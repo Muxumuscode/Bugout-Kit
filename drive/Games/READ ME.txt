@@ -1,0 +1,4 @@
+OPTIONAL: your game / emulation library.
+Put game files you own here, and emulator BIOS files and settings in Games\_Backup, so you can
+restore a handheld or emulator setup after a reset. The boot menu only looks inside ISO\, so
+game ISOs here won't clutter it.

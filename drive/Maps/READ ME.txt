@@ -1,0 +1,5 @@
+OFFLINE MAPS ({{MAP_REGION}})
+1. Install Tools\Android\APKs\OrganicMaps.apk on your phone.
+2. WHILE YOU HAVE INTERNET: Organic Maps -> Menu -> Download maps -> {{MAP_REGION}}.
+3. With no signal you can still search, see roads and trails, and navigate. GPS works without internet.
+Update the map every few months when you are online.

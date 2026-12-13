@@ -1,0 +1,8 @@
+VAULT: your encrypted emergency file
+Create it with KeePassXC (Tools\Windows\KeePassXC or the Linux AppImage):
+  Database -> New database -> name it {{VAULT}} -> keep the default encryption -> choose a strong
+  master password you will NOT forget (write it down somewhere safe at home, never on this drive)
+  -> save it here as {{VAULT}}.kdbx.
+Put in it: passwords, 2FA recovery codes, BitLocker recovery keys, and scans/photos of IDs,
+insurance cards, prescriptions and emergency contacts (as attachments).
+Open it on Android with KeePassDX (Tools\Android\APKs). Keep a second copy at home.

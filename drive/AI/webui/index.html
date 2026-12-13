@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask Bugout</title>
+<style>
+  :root { --bg:#14181b; --panel:#1d2327; --ink:#e8ecef; --mute:#93a1ab; --accent:#e0703c; --line:#2c353b; --ok:#5fbf7a; --warn:#ff6b57; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Segoe UI", system-ui, sans-serif; display:flex; flex-direction:column; height:100vh; }
+  header { padding:10px 18px; border-bottom:1px solid var(--line); }
+  .row { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; color:var(--accent); }
+  .status { font-size:12px; color:var(--mute); }
+  .opts { margin-left:auto; display:flex; gap:14px; font-size:13px; color:var(--mute); }
+  .opts label { display:flex; align-items:center; gap:5px; cursor:pointer; }
+  .model { font-size:12px; color:var(--mute); margin-top:4px; }
+  .model b { color:var(--ok); }
+  #log { flex:1; overflow-y:auto; padding:18px; max-width:920px; width:100%; margin:0 auto; }
+  .msg { margin:0 0 16px; line-height:1.5; white-space:pre-wrap; }
+  .user { background:#26343d; padding:10px 14px; border-radius:10px; margin-left:15%; }
+  .bot { background:var(--panel); padding:10px 14px; border-radius:10px; border-left:3px solid var(--accent); }
+  .bot.draft { opacity:.6; border-left-color:var(--mute); }
+  .bot code { background:#2c353b; padding:0 4px; border-radius:3px; font-family:Consolas, monospace; }
+  .tag { display:inline-block; font-size:11px; padding:1px 7px; border-radius:9px; margin-bottom:6px; background:#2c353b; color:var(--mute); white-space:normal; }
+  .tag.ok { background:#1f3b29; color:var(--ok); }
+  .sos { background:#4a1d17; border:1px solid var(--warn); color:#ffd9d3; padding:8px 12px; border-radius:8px; margin-bottom:8px; white-space:normal; font-weight:600; }
+  details { margin-top:8px; font-size:12.5px; color:var(--mute); white-space:normal; }
+  details summary { cursor:pointer; color:#8ec5ff; }
+  details .ev { border-left:2px solid var(--line); padding:4px 10px; margin:6px 0; white-space:pre-wrap; }
+  details a { color:#8ec5ff; }
+  .hint { color:var(--mute); font-size:14px; white-space:normal; }
+  .hint li { margin:4px 0; cursor:pointer; text-decoration:underline dotted; }
+  form { display:flex; gap:8px; padding:12px 18px; border-top:1px solid var(--line); max-width:920px; width:100%; margin:0 auto; }
+  textarea { flex:1; resize:none; height:56px; background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:10px; font:inherit; }
+  button { background:var(--accent); color:#111; border:0; border-radius:8px; padding:0 18px; font-weight:600; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:wait; }
+  footer { text-align:center; font-size:11px; color:var(--mute); padding:0 0 8px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <h1>Ask Bugout</h1>
+    <span class="status" id="status">Loading&hellip;</span>
+    <div class="opts">
+      <label title="Searches the offline Wikipedia, Medicine, iFixit and survival libraries"><input type="checkbox" id="useLib" checked> Search library</label>
+      <label title="After answering, the model re-checks its answer against the guide and articles and removes anything unsupported. Slower, more accurate."><input type="checkbox" id="verify" checked> Double-check answers</label>
+    </div>
+  </div>
+  <div class="model" id="model"></div>
+</header>
+<div id="log">
+  <div class="msg bot">Offline help, running entirely from this drive. I answer from the {{TITLE}} guide and the offline library, and I double-check myself before giving a final answer. <b>Accuracy over speed:</b> answers can take a while on slower computers.
+<div class="hint">Try:<ul>
+<li>My PC turns on but the screen stays black. What do I check?</li>
+<li>Windows is stuck on Automatic Repair. How do I fix it?</li>
+<li>How do I get photos off a phone that won't boot?</li>
+<li>How do I treat a deep cut that won't stop bleeding?</li>
+<li>How do I make water safe to drink without a filter?</li>
+</ul></div></div>
+</div>
+<form id="f"><textarea id="q" placeholder="Describe the problem&hellip; (Enter to send, Shift+Enter for a new line)"></textarea><button id="send">Ask</button></form>
+<footer>Offline AI can still be wrong. Check the evidence under each answer and the Guide PDF. Medical emergency: call {{EMERGENCY}} if you have any signal.</footer>
+<script>
+const KIWIX = 'http://127.0.0.1:8081';
+const $ = id => document.getElementById(id);
+const log = $('log'), q = $('q'), send = $('send');
+let KB = '', KB_SECTIONS = [], history = [], kiwixOK = false, BOOKS = [], RT = { excerpts: 3 };
+
+const MED = /\b(bleed|bleeding|blood|burn|burns|fracture|broken bone|sprain|cut|wound|injur|pain|fever|poison|overdose|bite|sting|snake|chest pain|heart attack|stroke|breath|breathing|choking|unconscious|faint|seizure|allerg|anaphyla|cpr|shock|dehydrat|diarrh|vomit|infection|pregnan|labor|dose|medication|medicine|drug|diabet|hypotherm|heat stroke|concussion|head injury|eye injury)\w*/i;
+const REPAIR = /\b(pc|computer|laptop|windows|linux|fedora|boot|bios|uefi|drive|ssd|hdd|disk|ram|gpu|cpu|screen|monitor|display|usb|driver|wifi|network|phone|android|thor|battery|charger|keyboard|virus|malware|password|bluescreen|bsod|repair|fix|broken|cable|router|printer|console|car|engine)\w*/i;
+const SURVIVAL = /\b(water|food|shelter|fire|purif|filter|hurricane|flood|earthquake|power outage|generator|sanitation|latrine|garden|preserve|storage|disaster|evacuat|survival|cook|camp)\w*/i;
+
+function el(cls, html) { const d = document.createElement('div'); d.className = 'msg ' + cls; if (html !== undefined) d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function md(t) { return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/^#{1,4}\s*(.+)$/gm, '<b>$1</b>'); }
+function clean(t) { return t.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trim(); }
+function strip(html) { const doc = new DOMParser().parseFromString(html, 'text/html'); doc.querySelectorAll('script,style,nav,table,sup,.reference,.mw-editsection,.navbox').forEach(n => n.remove()); return (doc.body ? doc.body.textContent : '').replace(/\s+/g, ' ').trim(); }
+const STOP = new Set('a an the and or but if of to in on at for with without from by my me i we you your it its is are was be been do does did how what why when where which who can could should would will there this that these those any some get got have has had not no please help won t doesn don can make keep'.split(' '));
+function terms(s) { return s.toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w)); }
+
+async function init() {
+  try { KB = await (await fetch('kb.md', { cache: 'no-store' })).text(); } catch (e) { KB = 'You are Ask Bugout, an offline troubleshooting assistant.'; }
+  KB_SECTIONS = KB.split(/\n(?=###? )/).map(s => s.trim()).filter(s => s.startsWith('#'));
+  try { RT = Object.assign(RT, await (await fetch('runtime.json', { cache: 'no-store' })).json()); } catch (e) {}
+  if (RT.model) $('model').innerHTML = `Model: <b>${esc(RT.model)}</b> &mdash; the most accurate one this computer can run &middot; Speed: ${esc(RT.speed || '?')} &middot; RAM ${RT.ram} GB &middot; GPU: ${esc(RT.gpu || '?')}`;
+  try {
+    const r = await fetch(KIWIX + '/catalog/v2/entries?count=100'); kiwixOK = r.ok;
+    if (r.ok) { const x = new DOMParser().parseFromString(await r.text(), 'application/xml');
+      BOOKS = [...x.querySelectorAll('entry')].map(e => ({ name: e.querySelector('name')?.textContent || '', title: e.querySelector('title')?.textContent || '',
+        content: ([...e.querySelectorAll('link')].map(l => l.getAttribute('href') || '').find(h => h.startsWith('/content/')) || '').replace('/content/', '').replace(/\/$/, '') })); }
+  } catch (e) { kiwixOK = false; }
+  $('status').textContent = 'Guide loaded' + (kiwixOK ? ` · library connected (${BOOKS.length} books)` : ' · library not connected (guide only)');
+  if (!kiwixOK) $('useLib').checked = false;
+}
+
+function kbEvidence(question) {
+  const t = terms(question); if (!t.length) return [];
+  return KB_SECTIONS.map(s => ({ s, score: t.reduce((n, w) => n + (s.toLowerCase().includes(w) ? 1 : 0), 0) }))
+    .filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 2).map(x => x.s);
+}
+
+function pickBookObjs(question) {
+  const by = re => BOOKS.filter(b => re.test(b.name + ' ' + b.title));
+  const top = by(/wikipedia_en_top|best of wikipedia/i);
+  if (MED.test(question)) return by(/wikipedia_en_medicine|wikimed/i).concat(by(/zimgit-medicine|medical library/i), top);
+  if (SURVIVAL.test(question)) return by(/disaster|water/i).concat(top);
+  if (REPAIR.test(question)) return by(/ifixit/i).concat(top);
+  return top.concat(BOOKS.filter(b => !top.includes(b)));
+}
+function pickBooks(question) { const o = pickBookObjs(question); return o.length === BOOKS.length ? [] : o.map(b => b.name); }
+
+// Accuracy step: ask the model which encyclopedia articles would answer the question, then look them up by title.
+async function planTitles(question) {
+  try {
+    const r = await fetch('/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: [{ role: 'user', content: 'Question: ' + question + '\nName 4 Wikipedia-style article titles that would best answer this question. Each title must be 1 to 3 words, a plain topic name like an encyclopedia entry (examples: Bleeding; Tourniquet; First aid; Water purification; Boil-water advisory; Hard disk drive failure; Laptop battery). Most useful first. Reply with ONLY the titles separated by semicolons.' }],
+        temperature: 0, max_tokens: 60, chat_template_kwargs: { enable_thinking: false } }) });
+    const j = await r.json();
+    return clean(j.choices?.[0]?.message?.content || '').split(/[;\n]/).map(s => s.replace(/^[\s\d.\-*"]+|["\s.]+$/g, '')).filter(s => s.length > 2).slice(0, 4);
+  } catch (e) { return []; }
+}
+
+async function titleHits(question, n) {
+  const titles = await planTitles(question), books = pickBookObjs(question), hits = [], seen = new Set();
+  for (const t of titles) {
+    for (const b of books) {
+      if (!b.content) continue;
+      try {
+        const s = await (await fetch(KIWIX + '/suggest?count=2&content=' + encodeURIComponent(b.content) + '&term=' + encodeURIComponent(t))).json();
+        const hit = s.find(x => x.kind === 'path' && x.path);
+        if (hit) { const link = KIWIX + '/content/' + b.content + '/' + hit.path; if (!seen.has(link)) { seen.add(link); hits.push({ title: hit.value + ' (' + b.title + ')', link }); } break; }
+      } catch (e) {}
+    }
+    if (hits.length >= n) break;
+  }
+  return hits;
+}
+
+async function searchLibrary(question) {
+  const n = RT.excerpts || 3, t = terms(question).join(' ') || question;
+  const planned = await titleHits(question, n);
+  if (planned.length) {
+    const out = [];
+    for (const h of planned.slice(0, n)) {
+      let text = '';
+      try { text = strip(await (await fetch(h.link)).text()); } catch (e) {}
+      if (text.length > 200) out.push({ title: h.title, link: h.link, text: text.slice(0, RT.ctx >= 16384 ? 3000 : 1800) });
+    }
+    if (out.length >= Math.min(2, n)) return out;
+  }
+  const books = pickBooks(question);
+  let url = KIWIX + '/search?format=xml&pageLength=' + (n + 2) + '&pattern=' + encodeURIComponent(t);
+  books.forEach(b => url += '&books.name=' + encodeURIComponent(b));
+  let xml = new DOMParser().parseFromString(await (await fetch(url)).text(), 'application/xml');
+  let items = [...xml.querySelectorAll('item')];
+  if (!items.length && books.length) { xml = new DOMParser().parseFromString(await (await fetch(KIWIX + '/search?format=xml&pageLength=' + (n + 2) + '&pattern=' + encodeURIComponent(t))).text(), 'application/xml'); items = [...xml.querySelectorAll('item')]; }
+  const out = [];
+  for (const it of items.slice(0, n)) {
+    const title = it.querySelector('title')?.textContent || 'Article';
+    let link = it.querySelector('link')?.textContent || '';
+    if (link && !/^https?:/.test(link)) link = KIWIX + link;
+    let text = it.querySelector('description')?.textContent || '';
+    try { const p = strip(await (await fetch(link)).text()); if (p.length > 200) text = p; } catch (e) {}
+    out.push({ title, link, text: text.slice(0, RT.ctx >= 16384 ? 3000 : 1800) });
+  }
+  return out;
+}
+
+async function chat(messages, onToken, maxTokens) {
+  const r = await fetch('/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messages, stream: true, temperature: 0.2, max_tokens: maxTokens || 1000, cache_prompt: true, chat_template_kwargs: { enable_thinking: false } }) });
+  const reader = r.body.getReader(), dec = new TextDecoder(); let buf = '', full = '';
+  while (true) {
+    const { value, done } = await reader.read(); if (done) break;
+    buf += dec.decode(value, { stream: true }); const lines = buf.split('\n'); buf = lines.pop();
+    for (const line of lines) {
+      if (!line.startsWith('data: ') || line.includes('[DONE]')) continue;
+      try { full += JSON.parse(line.slice(6)).choices?.[0]?.delta?.content || ''; } catch (e) {}
+      onToken(clean(full));
+    }
+  }
+  return clean(full);
+}
+
+async function ask(question) {
+  el('user', esc(question));
+  send.disabled = true;
+  const t0 = performance.now();
+  const emergency = MED.test(question);
+  const bot = el('bot');
+  const render = (tagHtml, body) => { bot.innerHTML = (emergency ? '<div class="sos">\u{1F691} Medical emergency? Call {{EMERGENCY}} now if you have any signal. Use this info only while help is on the way.</div>' : '') + tagHtml + md(body); log.scrollTop = log.scrollHeight; };
+
+  let sources = [];
+  if ($('useLib').checked && kiwixOK) {
+    render('<span class="tag">Searching the offline library…</span>', '');
+    try { sources = await searchLibrary(question); } catch (e) { sources = []; }
+  }
+  const excerptBlock = sources.length ? 'LIBRARY EXCERPTS:\n' + sources.map((s, i) => `[${i + 1}] ${s.title}\n${s.text}`).join('\n\n') + '\n\n' : '';
+  const rules = '(Answer with short numbered steps. Use the knowledge base first. Use an excerpt ONLY if it directly answers the question and cite it as [1], [2]... Never mention off-topic excerpts. Name the drive tool and Guide section when relevant. If you are not sure, say so.)';
+  history.push({ role: 'user', content: excerptBlock + 'QUESTION: ' + question + '\n' + rules });
+  const base = [{ role: 'system', content: KB }, ...history.slice(-6)];
+
+  const verify = $('verify').checked;
+  bot.classList.toggle('draft', verify);
+  let draft = '';
+  try {
+    draft = await chat(base, txt => render(`<span class="tag">${verify ? 'Draft — will be double-checked' : 'Answering'}…</span>`, txt || 'Thinking…'));
+  } catch (e) { render('', 'Could not reach the model. Is the Ask Bugout window still open?'); send.disabled = false; return; }
+
+  let final = draft;
+  if (verify && draft) {
+    bot.classList.remove('draft');
+    const checkMsgs = [{ role: 'system', content: KB }, { role: 'user', content:
+      excerptBlock + 'QUESTION: ' + question + '\n\nDRAFT ANSWER:\n' + draft +
+      '\n\nYou are a strict fact-checker. Using ONLY the knowledge base and the excerpts above, rewrite the draft as the final answer: keep correct steps, fix wrong ones, delete any claim that is not supported, and fix wrong Guide section numbers. Keep the same short numbered-step format and citations. If something important cannot be confirmed, add a line starting "Not confirmed:". Output only the final answer.' }];
+    try { final = await chat(checkMsgs, txt => render('<span class="tag">Double-checking against the guide and library…</span>', txt || draft), 1100); }
+    catch (e) { final = draft; }
+  }
+  const secs = Math.round((performance.now() - t0) / 1000);
+  render(`<span class="tag ok">${verify ? '✓ Double-checked' : 'Answer'} · ${secs}s</span><br>`, final);
+  history.push({ role: 'assistant', content: final });
+
+  const kbEv = kbEvidence(question);
+  const cited = sources.filter((x, i) => final.includes('[' + (i + 1) + ']'));
+  if (kbEv.length || cited.length) {
+    const d = document.createElement('details');
+    d.innerHTML = '<summary>Show the evidence this answer is based on</summary>' +
+      kbEv.map(s => `<div class="ev"><b>From the Bugout guide:</b>\n${esc(s.slice(0, 900))}</div>`).join('') +
+      cited.map(x => `<div class="ev"><b>[${sources.indexOf(x) + 1}] <a href="${x.link}" target="_blank">${esc(x.title)}</a></b> (offline library)\n${esc(x.text.slice(0, 700))}…</div>`).join('');
+    bot.appendChild(d);
+  }
+  send.disabled = false; q.focus();
+}
+
+$('f').addEventListener('submit', e => { e.preventDefault(); const t = q.value.trim(); if (t) { q.value = ''; ask(t); } });
+q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('f').requestSubmit(); } });
+document.querySelectorAll('.hint li').forEach(li => li.addEventListener('click', () => ask(li.textContent)));
+init();
+</script>
+</body>
+</html>

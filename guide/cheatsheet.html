@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{TITLE}} - Cheat Sheet</title>
+<style>
+  @page { size: Letter; margin: 8mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1d2327; font-size: 8.7pt; line-height: 1.27; margin: 0; }
+  h1 { font-size: 19pt; margin: 0; }
+  .sub { color: #5b6770; font-size: 9pt; margin-bottom: 6pt; }
+  h2 { font-size: 10.5pt; color: #fff; background: #b4471c; padding: 2pt 6pt; margin: 5pt 0 3pt; border-radius: 2pt; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12pt; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { border: 1px solid #d5dbe0; padding: 2.5pt 4pt; vertical-align: top; text-align: left; }
+  th { background: #f6f2ee; }
+  ol, ul { margin: 0; padding-left: 14pt; }
+  li { margin-bottom: 1.5pt; }
+  code { font-family: Consolas, monospace; font-size: 8.5pt; background: #eef1f3; padding: 0 2pt; }
+  .warn { border: 1.5px solid #a8321b; background: #fbefec; padding: 4pt 6pt; margin-top: 6pt; border-radius: 3pt; }
+</style>
+</head>
+<body>
+<h1>{{TITLE}} &mdash; Cheat Sheet</h1>
+<div class="sub">{{DRIVE_DESC}} "{{LABEL}}" &middot; Ventoy multiboot + exFAT &middot; Full guide: <b>{{TITLE}} - Guide.pdf</b> at the top of the drive</div>
+
+<div class="cols">
+<div>
+<h2>Boot any PC from it</h2>
+<ol>
+  <li>Plug into a rear/direct USB port with the <b>short cable</b>.</li>
+  <li>Power on and tap the boot key: <b>MSI F11 &middot; ASUS F8/Esc &middot; Gigabyte F12 &middot; Dell F12 &middot; HP Esc&rarr;F9 &middot; Lenovo F12 &middot; Acer F12 &middot; Intel Mac: hold Option</b></li>
+  <li>Pick <b>UEFI: Samsung / USB</b> &rarr; Ventoy menu &rarr; choose a tool &rarr; <b>normal mode</b>. If it freezes: grub2 mode (Linux) / wimboot (Windows).</li>
+  <li><b>"Security Violation":</b> OK &rarr; Enroll key from disk &rarr; VTOYEFI &rarr; <code>ENROLL_THIS_KEY_IN_MOKMANAGER.cer</code> &rarr; Continue &rarr; Yes &rarr; Reboot.</li>
+  <li>From Windows: hold <b>Shift</b> + click Restart &rarr; Use a device &rarr; USB.</li>
+</ol>
+
+<h2>Boot-menu tools</h2>
+<table>
+  <tr><th>Tool</th><th>Use it when&hellip;</th></tr>
+  <tr><td><b>Fedora KDE</b></td><td>You need a computer anywhere. Saves files and apps (pick <code>fedora.dat</code>). Won't start? Add <code>selinux=0</code>.</td></tr>
+  <tr><td><b>Hiren's PE</b></td><td>Windows won't start: copy files, reset local passwords, recover data, scan malware.</td></tr>
+  <tr><td><b>Windows 11</b></td><td>Repair your computer &rarr; Troubleshoot &rarr; <b>Startup Repair</b>. Or reinstall.</td></tr>
+  <tr><td><b>Rescuezilla</b></td><td>A drive is failing, or before risky work: Backup / Restore / Clone the whole drive.</td></tr>
+  <tr><td><b>SystemRescue</b></td><td>Deleted files (<code>photorec</code>), lost partition (<code>testdisk</code>). Type <code>startx</code> for a desktop.</td></tr>
+  <tr><td><b>Memtest86+</b></td><td>Random crashes or blue screens. Run 1+ full pass; any error = bad RAM.</td></tr>
+  <tr><td><b>ShredOS</b></td><td>Permanently wipe a drive you're getting rid of. Space = mark, Shift+S = start.</td></tr>
+</table>
+
+<h2>Golden rules</h2>
+<ol>
+  <li><b>Eject</b> before unplugging. Every time.</li>
+  <li>Rescuing data: <b>copy first, fix second</b>.</li>
+  <li>Never save recovered files onto the drive you're recovering from.</li>
+  <li>ShredOS, Format, Clone and Restore are <b>permanent</b>. Read drive names and sizes twice.</li>
+</ol>
+</div>
+
+<div>
+<h2>Folders</h2>
+<table>
+  <tr><td><code>ISO\</code></td><td>Bootable tools (add/remove .iso files freely)</td></tr>
+  <tr><td><code>Drivers\&lt;PC name&gt;</code></td><td>Drivers for your PCs (network first!)</td></tr>
+  <tr><td><code>Tools\Windows</code></td><td>Everything, Autoruns, KeePassXC, Kiwix, VLC&hellip; (no install)</td></tr>
+  <tr><td><code>Tools\Linux</code></td><td>Kiwix and KeePassXC AppImages (<code>chmod +x</code>)</td></tr>
+  <tr><td><code>Tools\Android</code></td><td>adb/fastboot, USB driver, APKs</td></tr>
+  <tr><td><code>Knowledge\</code></td><td>Wikipedia Top, Medicine, iFixit, Post-disaster, Water (.zim)</td></tr>
+  <tr><td><code>Games\</code></td><td>Optional game library + <code>_Backup</code> (BIOS, configs)</td></tr>
+  <tr><td><code>Vault\{{VAULT}}.kdbx</code></td><td>Passwords + ID scans (KeePassXC / KeePassDX)</td></tr>
+  <tr><td><code>persistence\fedora.dat</code></td><td>Fedora's saved data. Don't delete.</td></tr>
+</table>
+
+<h2>Quick fixes</h2>
+<table>
+  <tr><td><b>Not sure what to do?</b></td><td>Any working PC: double-click <code>AI\Ask Bugout.cmd</code> (Linux: <code>sh ask-bugout.sh</code>). The offline AI picks the most accurate model the PC can run. Be patient.</td></tr>
+  <tr><td>Fresh Windows, no network</td><td><code>pnputil /add-driver "E:\Drivers\PC-NAME\*.inf" /subdirs /install</code></td></tr>
+  <tr><td>Repair Windows files</td><td><code>DISM /Online /Cleanup-Image /RestoreHealth</code> then <code>sfc /scannow</code></td></tr>
+  <tr><td>Rebuild boot (installer cmd)</td><td><code>bcdboot C:\Windows</code> (C = Windows drive)</td></tr>
+  <tr><td>Drive health</td><td><code>smartctl -a /dev/sdX</code> (USB: add <code>-d sat</code>) or CrystalDiskInfo in Hiren's</td></tr>
+  <tr><td>"Write protected"</td><td><code>diskpart</code> &rarr; <code>select volume E</code> &rarr; <code>attributes volume clear readonly</code></td></tr>
+  <tr><td>Android backup</td><td><code>adb devices</code> &rarr; <code>adb pull /sdcard/ D:\Backup\</code></td></tr>
+</table>
+
+<h2>Offline on a phone</h2>
+<ul>
+  <li><b>Knowledge:</b> Kiwix APK &rarr; add files from <code>Knowledge\</code>.</li>
+  <li><b>Maps:</b> Organic Maps APK &rarr; {{MAP_REGION}} map (download it while online). GPS works without signal.</li>
+  <li><b>Vault:</b> KeePassDX APK &rarr; open <code>Vault\{{VAULT}}.kdbx</code>.</li>
+</ul>
+<div class="warn"><b>Master password</b> is NOT written on this sheet. Keep the vault copied at home too. Medical info is for emergencies; get professional care when you can.</div>
+</div>
+</div>
+</body>
+</html>

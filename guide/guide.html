@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{TITLE}} - Field Guide</title>
+<style>
+  @page { size: Letter; margin: 16mm 15mm 18mm 15mm; }
+  :root { --ink:#1d2327; --mute:#5b6770; --line:#d5dbe0; --accent:#b4471c; --soft:#f6f2ee; --ok:#2f6f3e; --warn:#a8321b; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.45; margin: 0; }
+  h1 { font-size: 30pt; margin: 0 0 4pt; letter-spacing: -0.5pt; }
+  h2 { font-size: 16pt; color: var(--accent); border-bottom: 2px solid var(--accent); padding-bottom: 3pt; margin: 0 0 10pt; page-break-after: avoid; }
+  h3 { font-size: 12pt; margin: 14pt 0 4pt; page-break-after: avoid; }
+  h4 { font-size: 10.5pt; margin: 10pt 0 2pt; page-break-after: avoid; }
+  p { margin: 0 0 6pt; }
+  ul, ol { margin: 0 0 7pt; padding-left: 18pt; }
+  li { margin-bottom: 2pt; }
+  code, .k { font-family: Consolas, "Courier New", monospace; font-size: 9.5pt; background: #eef1f3; padding: 0 3pt; border-radius: 2pt; }
+  pre { font-family: Consolas, monospace; font-size: 9pt; background: #1f262b; color: #e9eef1; padding: 7pt 9pt; border-radius: 4pt; white-space: pre-wrap; margin: 4pt 0 8pt; page-break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 10pt; font-size: 9.5pt; page-break-inside: avoid; }
+  th, td { border: 1px solid var(--line); padding: 4pt 6pt; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  .section { page-break-before: always; }
+  .box { border: 1px solid var(--line); border-left: 4px solid var(--accent); background: var(--soft); padding: 7pt 10pt; margin: 6pt 0 10pt; page-break-inside: avoid; }
+  .warn { border-left-color: var(--warn); background: #fbefec; }
+  .ok { border-left-color: var(--ok); background: #eef6f0; }
+  .cover { height: 245mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover .tag { font-size: 11pt; color: var(--mute); text-transform: uppercase; letter-spacing: 2pt; }
+  .cover .big { font-size: 13pt; color: var(--mute); max-width: 140mm; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8pt 14pt; }
+  .small { font-size: 9pt; color: var(--mute); }
+  .toc li { margin-bottom: 3pt; }
+  .qs td:first-child { width: 38%; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div>
+    <div class="tag">Field guide &middot; keep with the drive</div>
+    <h1>{{TITLE}}</h1>
+    <p class="big">One drive to boot, repair, rescue, wipe, learn, navigate and unlock: built so you can handle an emergency with <b>no internet and no one to ask</b>.</p>
+  </div>
+  <table>
+    <tr><th>Drive</th><td>{{DRIVE_DESC}}, labeled <b>{{LABEL}}</b></td></tr>
+    <tr><th>Format</th><td>exFAT data partition plus a small Ventoy boot partition. Reads on Windows, Linux, macOS and Android.</td></tr>
+    <tr><th>Built</th><td>{{BUILT}}, with Ventoy. The contents list is in section 2.</td></tr>
+    <tr><th>Cable</th><td>If it is an SSD in an enclosure, use the <b>short cable that came with it</b>. Long "fast-charging" cables are often USB 2.0 and may not work.</td></tr>
+  </table>
+  <div>
+    <h3>Contents</h3>
+    <ol class="toc">
+      <li>Emergency quick start</li>
+      <li>What's on the drive</li>
+      <li>How to boot any PC from this drive</li>
+      <li>Fedora KDE: your pocket computer</li>
+      <li>Windows rescue: Hiren's BootCD PE</li>
+      <li>Windows 11 installer: repair or reinstall</li>
+      <li>Rescuezilla: back up or clone a whole drive</li>
+      <li>SystemRescue: recover files and partitions</li>
+      <li>Memtest86+: test RAM</li>
+      <li>ShredOS: securely wipe a drive</li>
+      <li>Tools you run inside Windows or Linux</li>
+      <li>Android toolkit</li>
+      <li>Offline knowledge (Kiwix) and maps</li>
+      <li>The vault (KeePassXC)</li>
+      <li>Care, maintenance and troubleshooting</li>
+      <li>Ask Bugout: the offline AI helper</li>
+    </ol>
+  </div>
+</div>
+
+<!-- 1 QUICK START -->
+<div class="section">
+<h2>1. Emergency quick start</h2>
+<p>Find your situation, then follow the arrow. The section number tells you where the full steps are.</p>
+<table class="qs">
+  <tr><th>Situation</th><th>Do this</th></tr>
+  <tr><td>Not sure what to do</td><td>On any working PC, double-click <code>AI\Ask Bugout.cmd</code> and describe the problem. The offline AI answers from this guide and the library (§16).</td></tr>
+  <tr><td>A PC won't start Windows</td><td>Boot the drive (§3), then <b>Windows 11 installer &rarr; Repair your computer &rarr; Startup Repair</b> (§6). If that fails, use <b>Hiren's</b> (§5) to copy the files off first.</td></tr>
+  <tr><td>I need files off a dead or locked PC</td><td>Boot <b>Fedora</b> (§4) or <b>Hiren's</b> (§5), open the internal drive, and copy the files onto this drive or another USB drive.</td></tr>
+  <tr><td>Forgot a Windows local-account password</td><td><b>Hiren's</b> (§5) password tools. For a Microsoft account, reset it online at account.live.com from any phone.</td></tr>
+  <tr><td>Deleted files or a lost partition</td><td>Stop using that drive right away. Then <b>SystemRescue &rarr; PhotoRec / TestDisk</b> (§8).</td></tr>
+  <tr><td>A drive is clicking, slow or throwing errors</td><td><b>Rescuezilla</b>: image it NOW, before it dies (§7). Check its health with <code>smartctl</code> (§11).</td></tr>
+  <tr><td>PC crashes randomly or blue-screens</td><td><b>Memtest86+</b> (§9). Errors mean bad RAM.</td></tr>
+  <tr><td>Fresh Windows install with no network</td><td>Install the drivers from <code>Drivers\&lt;PC name&gt;</code> (§6). Start with the network driver.</td></tr>
+  <tr><td>Selling, donating or recycling a drive</td><td><b>ShredOS</b> (§10). Triple-check you picked the right drive.</td></tr>
+  <tr><td>Need a computer, anywhere</td><td>Boot <b>Fedora KDE</b> with persistence (§4). Your apps, Wi-Fi and files stay saved on this drive.</td></tr>
+  <tr><td>Medical question, repair or survival, offline</td><td><b>Kiwix</b> on a phone or any PC: WikiMed, iFixit, Post-disaster, Wikipedia (§13).</td></tr>
+  <tr><td>Lost phone or wallet, need IDs or passwords</td><td>Open <code>Vault\{{VAULT}}.kdbx</code> with KeePassXC or KeePassDX (§14).</td></tr>
+  <tr><td>Android phone won't boot (bricked)</td><td><code>Tools\Android</code> adb/fastboot steps (§12).</td></tr>
+  <tr><td>No signal, need a map</td><td><b>Organic Maps</b> on your phone with the {{MAP_REGION}} map (§13).</td></tr>
+</table>
+<div class="box warn"><b>Golden rules.</b> 1) Always <b>Eject</b> before unplugging. 2) When rescuing data, <b>copy first, fix second</b>. 3) Never write anything to a drive you're trying to recover files from. 4) ShredOS and "Format" are permanent: read the screen twice.</div>
+</div>
+
+<!-- 2 LAYOUT -->
+<div class="section">
+<h2>2. What's on the drive</h2>
+<table>
+  <tr><th>Folder</th><th>What's inside</th><th>Used from</th></tr>
+  <tr><td><code>ISO\Linux</code></td><td>Fedora KDE Plasma live; optional Bazzite (gaming Linux)</td><td>Boot menu</td></tr>
+  <tr><td><code>ISO\Windows</code></td><td>Hiren's BootCD PE; the Windows 11 installer (Win11_*.iso)</td><td>Boot menu</td></tr>
+  <tr><td><code>ISO\Rescue</code></td><td>Rescuezilla, SystemRescue, ShredOS, Memtest86+</td><td>Boot menu</td></tr>
+  <tr><td><code>persistence\</code></td><td><code>fedora.dat</code>: Fedora's saved files and settings. <b>Don't delete it.</b></td><td>Fedora</td></tr>
+  <tr><td><code>Drivers\&lt;PC name&gt;</code></td><td>Network, chipset, USB, Bluetooth and audio drivers for each of your PCs (made by <code>backup-drivers.ps1</code>; graphics drivers left out on purpose)</td><td>Windows</td></tr>
+  <tr><td><code>Tools\Windows</code></td><td>Kiwix, KeePassXC, Sysinternals, Everything, Notepad++, VLC, 7-Zip</td><td>Windows (no install)</td></tr>
+  <tr><td><code>Tools\Linux</code></td><td>Kiwix and KeePassXC AppImages</td><td>Fedora / any Linux</td></tr>
+  <tr><td><code>Tools\Android</code></td><td>adb/fastboot (Windows + Linux), Google USB driver, APKs</td><td>PC + Android</td></tr>
+  <tr><td><code>Knowledge\</code></td><td>Kiwix libraries (.zim): Wikipedia Top, Medicine, iFixit, Post-disaster, Water, Medicine guides</td><td>Kiwix everywhere</td></tr>
+  <tr><td><code>Maps\</code></td><td>Notes on the {{MAP_REGION}} offline map</td><td>Organic Maps</td></tr>
+  <tr><td><code>Games\</code></td><td>Optional: your game / emulation library</td><td>Emulators</td></tr>
+  <tr><td><code>Games\_Backup</code></td><td>Optional: emulator BIOS files and settings backup</td><td>Handheld / emulators</td></tr>
+  <tr><td><code>Vault\</code></td><td><code>{{VAULT}}.kdbx</code>: passwords, ID scans, recovery codes (encrypted)</td><td>KeePassXC / KeePassDX</td></tr>
+  <tr><td><code>AI\</code></td><td>Ask Bugout offline AI: <code>Ask Bugout.cmd</code> (Windows), <code>ask-bugout.sh</code> (Linux), offline models, phone setup notes</td><td>Windows / Linux / Android</td></tr>
+  <tr><td><code>ventoy\ventoy.json</code></td><td>Boot-menu settings: friendly names, Fedora persistence, and "only look in ISO\" (so game ISOs in Games\ never clutter the boot menu)</td><td>Ventoy</td></tr>
+  <tr><td><code>{{TITLE}} - Guide.pdf</code></td><td>This guide</td><td>Anything</td></tr>
+</table>
+<div class="box">The ISOs are ordinary files. To <b>add a tool</b>, copy its <code>.iso</code> into <code>ISO\</code> and it appears in the boot menu. To <b>update</b> one, replace the file. To <b>remove</b> one, delete it. Nothing else to do.</div>
+</div>
+
+<!-- 3 BOOTING -->
+<div class="section">
+<h2>3. How to boot any PC from this drive</h2>
+<ol>
+  <li>Plug the drive into a USB port directly on the PC (rear ports on desktops). Avoid hubs.</li>
+  <li>Turn the PC on and immediately tap the <b>boot-menu key</b> (table below) about twice a second.</li>
+  <li>Pick the entry with the drive's brand, <b>USB</b> or <b>UEFI: ...</b> in its name. If both "UEFI:" and plain entries exist, choose <b>UEFI</b>.</li>
+  <li>The <b>Ventoy menu</b> appears, listing every ISO. Use the arrow keys and Enter.</li>
+  <li>For most ISOs, Ventoy asks how to boot: choose <b>Boot in normal mode</b>. If that freezes, reboot and choose <b>Boot in grub2 mode</b> (Linux) or <b>wimboot mode</b> (Windows ISOs).</li>
+</ol>
+<table>
+  <tr><th>PC brand</th><th>Boot-menu key</th><th>BIOS setup key</th></tr>
+  <tr><td>MSI</td><td>F11</td><td>Del</td></tr>
+  <tr><td>ASUS</td><td>F8 (desktops), Esc (laptops)</td><td>Del / F2</td></tr>
+  <tr><td>Gigabyte</td><td>F12</td><td>Del</td></tr>
+  <tr><td>ASRock</td><td>F11</td><td>F2 / Del</td></tr>
+  <tr><td>Dell</td><td>F12</td><td>F2</td></tr>
+  <tr><td>HP</td><td>Esc then F9</td><td>Esc then F10</td></tr>
+  <tr><td>Lenovo</td><td>F12 (or the tiny Novo button / pinhole)</td><td>F1 / F2</td></tr>
+  <tr><td>Acer</td><td>F12 (may need enabling in BIOS)</td><td>F2</td></tr>
+  <tr><td>Toshiba / Dynabook</td><td>F12</td><td>F2</td></tr>
+  <tr><td>Samsung laptops</td><td>F10 / Esc</td><td>F2</td></tr>
+  <tr><td>Intel Macs</td><td>Hold Option (&#8997;) at the chime</td><td>&mdash; (Apple Silicon Macs can't boot this drive)</td></tr>
+</table>
+<h3>If Windows boots instead</h3>
+<p>From Windows: <b>Settings &rarr; System &rarr; Recovery &rarr; Advanced startup &rarr; Restart now &rarr; Use a device &rarr;</b> pick the USB drive. Or hold <b>Shift</b> while clicking <b>Restart</b>.</p>
+<h3>Secure Boot screen ("Verification failed / Security Violation")</h3>
+<p>This happens the first time on PCs with Secure Boot on. It's a one-time fix per PC:</p>
+<ol>
+  <li>Press <b>OK</b> (Enter). A blue screen appears (MOK management).</li>
+  <li>Choose <b>Enroll key from disk</b> &rarr; select the <b>VTOYEFI</b> volume &rarr; <code>ENROLL_THIS_KEY_IN_MOKMANAGER.cer</code>.</li>
+  <li><b>Continue</b> &rarr; <b>Yes</b> &rarr; <b>Reboot</b>. Boot from the drive again and the Ventoy menu will work.</li>
+</ol>
+<p class="small">Alternative: in that PC's BIOS, turn <b>Secure Boot</b> off temporarily, then back on afterwards. BitLocker-protected PCs may ask for their recovery key after BIOS changes, so prefer the enroll method on someone else's PC.</p>
+<h3>Ventoy menu keys</h3>
+<table>
+  <tr><td><code>Enter</code></td><td>Boot the selected ISO</td><td><code>F1</code></td><td>Help</td></tr>
+  <tr><td><code>F2</code></td><td>Browse partitions/files</td><td><code>F3</code></td><td>Switch list / tree view</td></tr>
+  <tr><td><code>F5</code></td><td>Tools (resolution, etc.)</td><td><code>Esc</code></td><td>Back</td></tr>
+</table>
+</div>
+
+<!-- 4 FEDORA -->
+<div class="section">
+<h2>4. Fedora KDE: your pocket computer</h2>
+<p>A full Fedora Linux desktop with KDE Plasma, running from the drive. With <b>persistence</b>, everything you change is saved in <code>persistence\fedora.dat</code>: installed apps, Wi-Fi passwords, browser logins and files in your home folder.</p>
+<h3>Boot it</h3>
+<ol>
+  <li>Ventoy menu &rarr; <b>Fedora KDE 45 (pocket PC)</b>.</li>
+  <li>Ventoy asks which persistence file to use: pick <b>/persistence/fedora.dat</b> (or "no persistence" for a clean, private session).</li>
+  <li>If Fedora's own menu appears, choose <b>Start Fedora-KDE-Live</b>.</li>
+</ol>
+<div class="box warn"><b>If persistence won't boot</b> (black screen or stuck): on Fedora's own menu, highlight <b>Start Fedora-KDE-Live</b>, press <b>e</b>, go to the line starting with <code>linux</code>, add <code>selinux=0</code> at the end, and press <b>Ctrl+X</b>. Ventoy's docs list this as needed for Fedora persistence.</div>
+<h3>One-time: grow the save file from 4 GB to 20 GB</h3>
+<p>The drive ships with a 4 GB save file. To grow it, boot Fedora choosing <b>no persistence</b>, open <b>Konsole</b>, and run:</p>
+<pre>cd /run/media/liveuser/{{LABEL}}/persistence     # the drive is auto-mounted here
+sudo truncate -s 20G fedora.dat                 # make the file 20 GB
+sudo e2fsck -f fedora.dat                       # check it (answer y if asked)
+sudo resize2fs fedora.dat                       # grow the filesystem to fill it</pre>
+<p class="small">If the path is different, open Dolphin, click the {{LABEL}} drive, and press F4 for a terminal opened right in that folder.</p>
+<h3>Everyday use</h3>
+<ul>
+  <li><b>Wi-Fi:</b> the network icon at the bottom right. With persistence, it's remembered.</li>
+  <li><b>Apps:</b> Discover (the app store), or in Konsole <code>sudo dnf install &lt;name&gt;</code>. Installed apps survive reboots with persistence.</li>
+  <li><b>Open the PC's internal drives:</b> Dolphin (file manager) &rarr; left panel &rarr; click the drive. Windows drives open read-write unless Windows was hibernated or "Fast startup" is on, in which case only read-only.</li>
+  <li><b>Rescue files:</b> open the internal drive in Dolphin and drag the files to <b>{{LABEL}}</b> or another USB drive.</li>
+  <li><b>Kiwix / KeePassXC:</b> in <code>Tools\Linux</code>. Right-click the AppImage &rarr; Properties &rarr; Permissions &rarr; tick <b>Is executable</b>, then double-click it.</li>
+  <li><b>Partitions:</b> install KDE Partition Manager from Discover, or <code>sudo dnf install gparted</code>.</li>
+</ul>
+<h3>Install Fedora permanently on a PC (optional)</h3>
+<p>Boot <b>without persistence</b> &rarr; double-click <b>Install to Hard Drive</b> on the desktop &rarr; follow the installer. <b>This can erase the target drive.</b> Back up first.</p>
+</div>
+
+<!-- 5 HIRENS -->
+<div class="section">
+<h2>5. Windows rescue: Hiren's BootCD PE</h2>
+<p>A portable Windows 10 desktop with repair tools. Use it when Windows won't start, to rescue files, reset local passwords, fix boot problems, scan for malware or work on disks, all in a familiar Windows look.</p>
+<h3>Boot it</h3>
+<p>Ventoy menu &rarr; <b>Hiren's BootCD PE (Windows rescue)</b> &rarr; <b>Boot in normal mode</b> (if it fails, reboot and try <b>wimboot mode</b>). It takes 1 to 3 minutes to reach a desktop.</p>
+<h3>What to reach for</h3>
+<p>The Start menu is organized by category. The main ones:</p>
+<table>
+  <tr><th>Job</th><th>Where to look</th><th>Notes</th></tr>
+  <tr><td>Copy files off the PC</td><td>File Explorer on the desktop</td><td>The internal drives show with letters. Copy them to {{LABEL}} or another USB.</td></tr>
+  <tr><td>Reset or clear a local Windows password</td><td>Start &rarr; Security &rarr; Passwords</td><td>Works for <b>local</b> accounts only. Microsoft-account passwords are reset online.</td></tr>
+  <tr><td>Recover deleted files</td><td>Start &rarr; Data recovery / Hard disk tools</td><td>Save recovered files to a DIFFERENT drive.</td></tr>
+  <tr><td>Fix Windows boot</td><td>Start &rarr; Windows Recovery / BCD tools</td><td>Or use the Windows 11 installer's Startup Repair (§6).</td></tr>
+  <tr><td>Check disk health</td><td>Start &rarr; Hard disk tools &rarr; diagnostics</td><td>Look for "Reallocated" or "Pending" sectors above 0.</td></tr>
+  <tr><td>Partition / resize</td><td>Start &rarr; Hard disk tools &rarr; partition manager</td><td>Back up before resizing.</td></tr>
+  <tr><td>Malware scan</td><td>Start &rarr; Security &rarr; Antivirus</td><td>Scanning offline catches things that hide while Windows runs.</td></tr>
+  <tr><td>Internet, to download a fix</td><td>Browser on the desktop</td><td>Wired network is most reliable. Wi-Fi works on many PCs.</td></tr>
+</table>
+<div class="box">Tool names inside Hiren's change between versions. If a category name above doesn't match, browse the Start menu or use its search: the categories are labeled in plain English.</div>
+</div>
+
+<!-- 6 WINDOWS INSTALLER -->
+<div class="section">
+<h2>6. Windows 11 installer: repair or reinstall</h2>
+<p>The official Microsoft installer (<code>ISO\Windows\Win11_*.iso</code>). It reinstalls Windows, and its <b>Repair your computer</b> mode fixes a lot of boot problems.</p>
+<h3>Repair a PC that won't boot</h3>
+<ol>
+  <li>Boot the drive &rarr; Ventoy &rarr; <b>Windows 11 installer</b> &rarr; normal mode.</li>
+  <li>Language screen &rarr; <b>Next</b> &rarr; bottom-left <b>Repair your computer</b>.</li>
+  <li><b>Troubleshoot</b> &rarr; try, in this order:
+    <ul>
+      <li><b>Startup Repair</b>: fixes most "won't boot" problems automatically.</li>
+      <li><b>Uninstall Updates</b>: if it broke right after an update.</li>
+      <li><b>System Restore</b>: goes back to an earlier restore point.</li>
+      <li><b>Command Prompt</b>: manual repair (below).</li>
+    </ul></li>
+</ol>
+<h4>Manual repair from Command Prompt</h4>
+<pre>diskpart                   # find the Windows drive letter
+list volume                # look for the big NTFS volume (often C: or D: here)
+exit
+sfc /scannow /offbootdir=C:\ /offwindir=C:\Windows     # replace C: with the Windows letter
+chkdsk C: /f               # fix file-system errors
+bcdboot C:\Windows         # rebuild the boot files</pre>
+<h3>Clean reinstall</h3>
+<ol>
+  <li>Back up the files first (§4 or §5).</li>
+  <li>Boot the installer &rarr; <b>Install now</b> &rarr; "I don't have a product key" (it activates automatically on PCs that had Windows before).</li>
+  <li><b>Custom: Install Windows only</b> &rarr; delete the old Windows partitions on the target drive only &rarr; select the unallocated space &rarr; Next.</li>
+</ol>
+<h3>Drivers after reinstalling (no internet yet)</h3>
+<p><b>On a PC you backed up:</b> right-click Start &rarr; <b>Device Manager</b> &rarr; right-click any device with a yellow "!" &rarr; <b>Update driver &rarr; Browse my computer</b> &rarr; pick <code>Drivers\&lt;PC name&gt;</code> &rarr; tick <b>Include subfolders</b>. Do the network adapter first, so you get internet. Or install them all at once from an admin Command Prompt:</p>
+<pre>pnputil /add-driver "E:\Drivers\PC-NAME\*.inf" /subdirs /install</pre>
+<p class="small">Replace E: with the drive's letter and PC-NAME with the folder name. On other PCs these drivers are a last resort: a network driver often works on other boards with the same network chip. Phone USB tethering needs no driver at all.</p>
+</div>
+
+<!-- 7 RESCUEZILLA -->
+<div class="section">
+<h2>7. Rescuezilla: back up or clone a whole drive</h2>
+<p>Point-and-click full-drive backup. Use it <b>before</b> risky work (a reinstall, partitioning, a BIOS flash) and <b>right away</b> when a drive starts failing.</p>
+<ol>
+  <li>Ventoy &rarr; <b>Rescuezilla</b> &rarr; normal mode &rarr; it boots to a simple desktop with the Rescuezilla window.</li>
+  <li>Plug in a <b>destination</b> USB drive with enough free space ({{LABEL}} itself is too small for most full images).</li>
+  <li>Choose:
+    <ul>
+      <li><b>Backup</b>: source drive &rarr; destination drive/folder &rarr; name it &rarr; compression (default is fine) &rarr; Start. It makes an image you can restore later.</li>
+      <li><b>Restore</b>: pick the image &rarr; pick the target drive (<b>will be overwritten</b>) &rarr; confirm.</li>
+      <li><b>Clone</b>: copy drive A directly onto drive B, for upgrading to a bigger or new drive. <b>Drive B gets erased.</b></li>
+      <li><b>Verify image</b>: checks a backup is readable. Do this for important backups.</li>
+      <li><b>Image Explorer</b>: open a backup and pull single files out of it.</li>
+    </ul></li>
+</ol>
+<div class="box warn"><b>Read the drive names and sizes twice.</b> Source = the drive you're saving. Destination/target = where it goes. Mixing them up overwrites the drive you meant to save.</div>
+<p class="small">Images made by Rescuezilla are Clonezilla-compatible.</p>
+</div>
+
+<!-- 8 SYSTEMRESCUE -->
+<div class="section">
+<h2>8. SystemRescue: recover files and partitions</h2>
+<p>A Linux repair toolkit. It's the best place for <b>TestDisk</b> (rebuild lost partitions, fix boot sectors) and <b>PhotoRec</b> (recover deleted files of almost any type).</p>
+<h3>Boot it</h3>
+<p>Ventoy &rarr; <b>SystemRescue</b> &rarr; normal mode &rarr; first menu option (default). You land at a text prompt. Type <code>startx</code> for a graphical desktop (recommended).</p>
+<h3>PhotoRec: recover deleted files</h3>
+<ol>
+  <li>Open a terminal and run <code>photorec</code>.</li>
+  <li>Select the drive the files were on &rarr; Proceed.</li>
+  <li>Select the partition (or "Whole disk") &rarr; filesystem type: <b>Other</b> for NTFS/FAT/exFAT, <b>ext2/ext3/ext4</b> for Linux.</li>
+  <li>Choose <b>Free</b> (only unallocated space, faster) or <b>Whole</b>.</li>
+  <li>Pick a destination folder <b>on a different drive</b> (for example {{LABEL}}, auto-mounted under <code>/run/media</code>, or mount it with the desktop file manager) &rarr; press <b>C</b>.</li>
+  <li>Files come back with generic names (f12345.jpg) sorted by type. Use the file manager's search to find what you need.</li>
+</ol>
+<h3>TestDisk: lost partition or a "drive needs formatting"</h3>
+<ol>
+  <li><code>testdisk</code> &rarr; <b>Create</b> log &rarr; select the drive &rarr; partition table type (usually detected, <b>EFI GPT</b> or <b>Intel</b>) &rarr; <b>Analyse</b> &rarr; <b>Quick Search</b>.</li>
+  <li>Found partitions are listed. Press <b>P</b> on one to preview its files. If your files show, it's the right one.</li>
+  <li>Mark the good partitions as <b>P</b> (primary) &rarr; Enter &rarr; <b>Write</b> &rarr; confirm &rarr; reboot.</li>
+  <li>If Quick Search finds nothing, try <b>Deeper Search</b>.</li>
+</ol>
+<h3>Other handy commands</h3>
+<pre>lsblk -f                       # list drives, partitions, filesystems, labels
+smartctl -a /dev/sdX           # drive health (X = drive letter from lsblk)
+ntfsfix /dev/sdX1              # fix an NTFS volume Linux can't mount
+gparted                        # graphical partition editor (inside startx)
+chntpw -i /mnt/windows/Windows/System32/config/SAM   # reset local Windows password</pre>
+</div>
+
+<!-- 9 MEMTEST -->
+<div class="section">
+<h2>9. Memtest86+: test RAM</h2>
+<p>Use it when a PC crashes, blue-screens, corrupts files, or won't finish booting.</p>
+<ol>
+  <li>Ventoy &rarr; <b>Memtest86+</b>. It starts testing automatically.</li>
+  <li>Let it complete <b>at least 1 full pass</b> (the "Pass" counter reaches 1). On 16 GB that takes about 30 to 60 minutes. Overnight is better.</li>
+  <li><b>0 errors</b> = the RAM is fine. <b>Any error</b> = bad RAM or unstable RAM settings.</li>
+  <li>If there are errors: turn off XMP/EXPO in the BIOS and test again. Still errors? Test one stick at a time to find the bad one.</li>
+  <li>Press <b>Esc</b> to exit and reboot.</li>
+</ol>
+<h2 style="margin-top:22pt">10. ShredOS: securely wipe a drive</h2>
+<div class="box warn"><b>Permanent. There's no undo.</b> Unplug every drive you don't want wiped (including {{LABEL}} after it boots, if you can) and identify the target by <b>model and size</b>.</div>
+<ol>
+  <li>Ventoy &rarr; <b>ShredOS</b>. It boots straight into <b>nwipe</b>, a list of drives.</li>
+  <li>Arrow to the drive to wipe &rarr; press <b>Space</b> to mark it <code>[wipe]</code>. Only mark the target.</li>
+  <li><b>M</b> = method. For HDDs, <b>DoD Short</b> or <b>PRNG Stream</b> is plenty. For SSDs, one pass of zeros or PRNG; better still, use the SSD maker's Secure Erase tool.</li>
+  <li><b>V</b> = verification: <b>Last pass</b>.</li>
+  <li>Press <b>Shift+S</b> to start. It shows progress and a final PASS/FAIL report.</li>
+</ol>
+<p class="small">Use it for drives leaving your hands, like the dead clicking HDD before recycling (if it still spins up), or old drives you sell.</p>
+</div>
+
+<!-- 11 TOOLS -->
+<div class="section">
+<h2>11. Tools you run inside Windows or Linux</h2>
+<p>Everything in <code>Tools\Windows</code> runs straight from the drive, with no install. Double-click the <code>.exe</code> inside each folder.</p>
+<table>
+  <tr><th>Tool</th><th>What it's for</th><th>How to use it</th></tr>
+  <tr><td>Everything</td><td>Find any file on a PC instantly</td><td>Run <code>Everything.exe</code> and type part of the name.</td></tr>
+  <tr><td>Sysinternals: Autoruns</td><td>See and disable everything that starts with Windows (malware hides here)</td><td>Run <code>Autoruns64.exe</code> as admin. Pink rows = unsigned; yellow = file missing. Untick instead of deleting.</td></tr>
+  <tr><td>Sysinternals: Process Explorer</td><td>A super Task Manager: what's running and what it's doing</td><td><code>procexp64.exe</code> &rarr; Options &rarr; VirusTotal check (when online).</td></tr>
+  <tr><td>Sysinternals: TCPView</td><td>What's connecting to the internet</td><td><code>tcpview64.exe</code></td></tr>
+  <tr><td>CrystalDiskInfo (inside Hiren's BootCD, &sect;5)</td><td>Drive health at a glance</td><td>Blue "Good" = fine. Yellow "Caution" = back up soon. Red = back up now.</td></tr>
+  <tr><td>7-Zip</td><td>Open .zip, .7z, .rar and ISO files</td><td><code>7zr.exe x file.7z</code> in a terminal; the extra pack has the full 7za.exe.</td></tr>
+  <tr><td>KeePassXC</td><td>Open the vault</td><td>§14</td></tr>
+  <tr><td>Kiwix</td><td>Read the offline libraries</td><td>§13</td></tr>
+  <tr><td>Notepad++</td><td>Edit config and text files</td><td><code>notepad++.exe</code></td></tr>
+  <tr><td>VLC</td><td>Plays any video or audio file</td><td><code>vlc.exe</code></td></tr>
+</table>
+<h3>Quick health check of any Windows PC (admin Command Prompt)</h3>
+<pre>sfc /scannow                                  # repair Windows system files
+DISM /Online /Cleanup-Image /RestoreHealth    # repair the repair source (run before sfc if sfc fails)
+chkdsk C: /scan                               # check the drive without a reboot
+powercfg /batteryreport                       # laptop battery health report</pre>
+<h3>Linux AppImages (Tools\Linux)</h3>
+<p>Make the file executable (right-click &rarr; Properties &rarr; Permissions &rarr; <b>Is executable</b>, or <code>chmod +x file.AppImage</code>) and double-click it.</p>
+</div>
+
+<!-- 12 ANDROID -->
+<div class="section">
+<h2>12. Android toolkit</h2>
+<h3>Install apps offline (APKs)</h3>
+<ol>
+  <li>Connect the drive to the phone or tablet with a USB-C OTG cable/adapter. {{LABEL}} shows up as USB storage.</li>
+  <li>Open a file manager (install <b>MaterialFiles.apk</b> first if needed) &rarr; <code>Tools/Android/APKs</code>.</li>
+  <li>Tap an APK &rarr; allow "Install unknown apps" for the file manager when asked &rarr; Install.</li>
+</ol>
+<table>
+  <tr><th>APK</th><th>What it is</th></tr>
+  <tr><td>Kiwix-arm64.apk</td><td>Offline Wikipedia, medical, iFixit and survival libraries</td></tr>
+  <tr><td>OrganicMaps.apk</td><td>Offline maps and navigation</td></tr>
+  <tr><td>KeePassDX.apk</td><td>Opens the vault on Android</td></tr>
+  <tr><td>MaterialFiles.apk</td><td>A clean file manager (USB drives, zip files)</td></tr>
+  </table>
+<h3>adb and fastboot (rescue, backup, unbrick)</h3>
+<p>On the phone: <b>Settings &rarr; About &rarr; tap "Build number" 7 times</b> &rarr; Developer options &rarr; turn on <b>USB debugging</b>. On the PC, open a terminal in <code>Tools\Android\platform-tools-windows</code> (or <code>-linux</code>). On Windows, if the device isn't seen, install <code>Google-USB-Driver</code> (Device Manager &rarr; Update driver &rarr; Browse) or the Samsung drivers in <code>Drivers\</code>.</p>
+<pre>adb devices                          # device should appear; accept the prompt on its screen
+adb pull /sdcard/DCIM  D:\PhoneBackup\DCIM     # copy photos off
+adb pull /sdcard/      D:\PhoneBackup\         # copy all user storage off
+adb install app.apk                  # install an APK from the PC
+adb reboot recovery                  # reboot into recovery
+adb reboot bootloader                # reboot into fastboot mode
+fastboot devices                     # device seen in fastboot mode?
+fastboot reboot                      # leave fastboot</pre>
+<div class="box warn"><b>fastboot flash</b> and <b>flashing firmware</b> can brick a device if the wrong file is used. Only flash files made for that exact model, from the maker's official site, and follow the maker's instructions.</div>
+<h3>Handheld backups</h3>
+<p><code>Games\_Backup</code> can hold your emulator BIOS files and settings: copy them back into the same folders on a reset device.</p>
+</div>
+
+<!-- 13 KNOWLEDGE -->
+<div class="section">
+<h2>13. Offline knowledge (Kiwix) and maps</h2>
+<table>
+  <tr><th>Library (.zim in <code>Knowledge\</code>)</th><th>Use it for</th></tr>
+  <tr><td>Wikipedia, Top articles (with images)</td><td>General knowledge: the most-read English Wikipedia articles</td></tr>
+  <tr><td>Wikipedia Medicine (WikiMed)</td><td>Diseases, symptoms, drugs and doses, anatomy, procedures</td></tr>
+  <tr><td>Medicine guides (zimgit)</td><td>Practical medical and first-aid manuals</td></tr>
+  <tr><td>Post-disaster (zimgit)</td><td>Shelter, sanitation, power, food and water when systems are down</td></tr>
+  <tr><td>Water (zimgit)</td><td>Finding, purifying and storing drinking water</td></tr>
+  <tr><td>iFixit</td><td>Step-by-step repair guides with photos: phones, consoles, PCs, appliances, cars</td></tr>
+</table>
+<h3>Open them</h3>
+<ul>
+  <li><b>Android:</b> install <b>Kiwix-arm64.apk</b> &rarr; open Kiwix &rarr; Library &rarr; the folder icon / "Add from storage" &rarr; browse to <code>Knowledge</code> on the USB drive, or copy the .zim files onto the Thor's storage for use without the drive.</li>
+  <li><b>Windows:</b> <code>Tools\Windows\Kiwix\kiwix-desktop.exe</code> &rarr; Open file &rarr; pick a .zim.</li>
+  <li><b>Linux / Fedora:</b> <code>Tools\Linux\Kiwix-x86_64.AppImage</code> (make it executable) &rarr; open a .zim.</li>
+  <li>Each library has a <b>search bar</b>. Search the symptom, part or problem.</li>
+</ul>
+<div class="box warn">Offline medical references are for information and emergencies when help isn't reachable. Get professional care as soon as you can.</div>
+<h3>Offline maps: Organic Maps</h3>
+<ol>
+  <li>Install <b>OrganicMaps.apk</b> on your phone.</li>
+  <li><b>While you still have internet:</b> open the app &rarr; Menu &rarr; <b>Download maps</b> &rarr; <b>{{MAP_REGION}}</b>. The map stays on the device.</li>
+  <li>With no signal, search places, see trails and roads, and navigate by car, bike or foot. GPS works without internet.</li>
+</ol>
+<p class="small">Keep the map on every phone you carry. Update it every few months when online.</p>
+</div>
+
+<!-- 14 VAULT -->
+<div class="section">
+<h2>14. The vault (KeePassXC)</h2>
+<p><code>Vault\{{VAULT}}.kdbx</code> is one encrypted file holding your passwords and, as attachments, scans of your important documents. Without the master password it's unreadable, so losing the drive doesn't expose anything.</p>
+<h3>Open it</h3>
+<ul>
+  <li><b>Windows:</b> <code>Tools\Windows\KeePassXC\KeePassXC.exe</code> &rarr; Open database &rarr; <code>Vault\{{VAULT}}.kdbx</code>.</li>
+  <li><b>Linux:</b> the KeePassXC AppImage in <code>Tools\Linux</code>.</li>
+  <li><b>Android:</b> install <b>KeePassDX.apk</b> &rarr; Open existing database &rarr; browse to <code>Vault</code> on the drive.</li>
+</ul>
+<h3>Create it the first time (do this at home)</h3>
+<ol>
+  <li>KeePassXC &rarr; <b>Database &rarr; New database</b> &rarr; name it <b>{{VAULT}}</b> &rarr; keep the default encryption settings.</li>
+  <li>Choose a <b>strong master password you'll never forget</b>: 4 to 6 random words, like <i>"lantern-mango-river-73-cobalt"</i>. Write it down once and keep that paper somewhere safe at home, <b>not</b> with the drive.</li>
+  <li>Save it as <code>Vault\{{VAULT}}.kdbx</code> on {{LABEL}}.</li>
+</ol>
+<h3>What to put in it</h3>
+<div class="grid2">
+<ul>
+  <li>Email, bank, phone carrier and Microsoft/Google account passwords</li>
+  <li>2FA backup / recovery codes for each account</li>
+  <li>BitLocker recovery keys for your PCs</li>
+  <li>Wi-Fi passwords, router admin login</li>
+</ul>
+<ul>
+  <li><b>Attachments</b> (open an entry &rarr; Advanced &rarr; Attachments &rarr; Add): photos/scans of ID card (c&eacute;dula), passport, driver's license, insurance, vehicle papers, medical info and prescriptions</li>
+  <li>Emergency contacts, blood type, allergies</li>
+  <li>Important account numbers (in entries, not loose files)</li>
+</ul>
+</div>
+<div class="box"><b>Two copies, always.</b> After each update, copy <code>{{VAULT}}.kdbx</code> to a second place at home (the PC or the desk drive). If this drive is lost, you still have everything.</div>
+</div>
+
+<!-- 15 CARE -->
+<div class="section">
+<h2>15. Care, maintenance and troubleshooting</h2>
+<h3>Every time</h3>
+<ul>
+  <li><b>Eject before unplugging</b> (Windows tray icon &rarr; Eject; Android &rarr; Settings &rarr; Storage &rarr; Eject; Linux &rarr; the eject arrow in Dolphin). Unplugging without ejecting caused the file-system error this drive had in 2026.</li>
+  <li>Keep the short cable and a USB-C&harr;USB-A adapter with the drive.</li>
+</ul>
+<h3>Every 3 months</h3>
+<ul>
+  <li>Update the vault and copy it home (§14).</li>
+  <li>Plug it into a PC and check its health (CrystalDiskInfo in Hiren's, or <code>smartctl</code> in SystemRescue). Long-unpowered SSDs like being powered now and then.</li>
+  <li>Update the Organic Maps DR map and the APKs, when online.</li>
+</ul>
+<h3>Every 6 to 12 months</h3>
+<ul>
+  <li>Replace ISOs with newer versions (just swap the files in <code>ISO\</code>).</li>
+  <li>Update Ventoy: run the newest <code>Ventoy2Disk.exe</code> &rarr; select the drive &rarr; <b>Update</b> (keeps all files; <b>never click Install</b>, which wipes the drive).</li>
+  <li>Refresh <code>Drivers\</code> after big changes to your PC (new GPU, new motherboard).</li>
+</ul>
+<h3>Troubleshooting</h3>
+<table>
+  <tr><th>Problem</th><th>Fix</th></tr>
+  <tr><td>Drive not detected at all</td><td>Try the short enclosure cable, a different USB port (rear on desktops) or a USB-A adapter. Long charging cables are often USB 2.0 data-only, which may not power or talk to the enclosure.</td></tr>
+  <tr><td>No Ventoy entry in the boot menu</td><td>Choose the <b>UEFI:</b> entry for the drive. Enable USB boot in the BIOS. Secure Boot fix: §3.</td></tr>
+  <tr><td>An ISO freezes at boot</td><td>Reboot &rarr; same ISO &rarr; <b>grub2 mode</b> (Linux) or <b>wimboot</b> (Windows). Or try another PC.</td></tr>
+  <tr><td>"The media is write protected"</td><td>Admin Command Prompt: <code>diskpart</code> &rarr; <code>select volume E</code> &rarr; <code>attributes volume clear readonly</code> &rarr; <code>exit</code>. Then <code>chkdsk E: /f</code>.</td></tr>
+  <tr><td>Windows says "scan and fix" this drive</td><td>Let it fix, or run <code>chkdsk E: /f</code> (E = drive letter). Check <code>FOUND.000</code> afterwards for recovered fragments.</td></tr>
+  <tr><td>Fedora won't start with persistence</td><td>Add <code>selinux=0</code> (§4), or boot with "no persistence".</td></tr>
+  <tr><td>Phone doesn't see the drive</td><td>Use a USB-C OTG adapter. Some devices can't power a drive enclosure, so try a powered hub.</td></tr>
+</table>
+<p class="small" style="margin-top:8pt">Every 3 months, plug the drive in: re-run <code>build.ps1</code> to update the tools and libraries, and check the drive's health.</p>
+<p class="small" style="margin-top:14pt">Made with Bugout Disk (github.com/Muxumuscode/bugout-disk), {{BUILT}}. Upgrade path: on a bigger drive, add full Wikipedia (about 49 GB text-only, about 120 GB with images) and more maps.</p>
+</div>
+
+<!-- 16 ASK BUGOUT -->
+<div class="section">
+<h2>16. Ask Bugout: the offline AI helper</h2>
+<p>An AI assistant that runs entirely from this drive, with <b>no internet</b>. It answers from this guide plus the offline library (Wikipedia, Medicine, iFixit, survival guides), <b>double-checks itself</b>, and shows the evidence it used.</p>
+<h3>Start it</h3>
+<ul>
+  <li><b>Windows:</b> double-click <code>AI\Ask Bugout.cmd</code>. A black window appears (keep it open), and a browser page opens when it's ready.</li>
+  <li><b>Linux / Fedora:</b> open a terminal in the <code>AI</code> folder and run <code>sh ask-bugout.sh</code>.</li>
+  <li><b>Android phone (no PC):</b> follow <code>AI\phone\READ ME - phone setup.txt</code> (ChatterUI app + a model).</li>
+  <li>Close the black window (or press Ctrl+C on Linux) to stop it.</li>
+</ul>
+<h3>How it picks a model: accuracy first</h3>
+<p>It checks the PC's memory and graphics card, then loads the <b>most accurate model that fits</b>, never the fastest:</p>
+<table>
+  <tr><th>Model</th><th>Needs (RAM + graphics memory)</th><th>Quality</th></tr>
+  <tr><td>Qwen3.5-35B-A3B</td><td>about 24 GB</td><td>Best: use it whenever possible</td></tr>
+  <tr><td>Qwen3.5-9B</td><td>about 8 GB</td><td>Strong</td></tr>
+  <tr><td>Qwen3.5-4B</td><td>about 5 GB</td><td>Good</td></tr>
+  <tr><td>Qwen3.5-2B</td><td>about 3 GB</td><td>Basic fallback, so any PC gets something</td></tr>
+</table>
+<p>The window says which model it chose and how slow it may be. <b>On a weak PC an answer can take several minutes. Wait for it.</b> In an emergency a careful answer beats a fast wrong one. To force a model: <code>Ask Bugout.cmd 9B</code> (or 35B, 4B, 2B).</p>
+<h3>Using it</h3>
+<ul>
+  <li>Describe the problem the way you'd tell a friend: what you see, what you tried, any error text.</li>
+  <li><b>Double-check answers</b> (on by default): it writes a draft, then re-checks it against the guide and library, and removes anything unsupported. "Not confirmed:" lines mean be careful.</li>
+  <li><b>Show the evidence</b>, under each answer: the guide passage and articles it used. Read them for anything important.</li>
+  <li>Medical questions show a red <b>call {{EMERGENCY}}</b> banner and search the medical libraries first.</li>
+</ul>
+<div class="box warn">Even with double-checking, a small offline AI can be wrong. Use it to figure out <b>what to try and where to look</b>, then confirm with the evidence and this guide, especially before anything that erases data, and for anything medical.</div>
+</div>
+
+</body>
+</html>
