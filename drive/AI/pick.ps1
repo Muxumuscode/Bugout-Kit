@@ -1,6 +1,6 @@
 # Ask Bugout - accuracy-first model picker (Windows).
 # Picks the MOST ACCURATE model that fits this PC's memory. Speed is never the criterion.
-param([string]$Force)
+param([string]$Force, [switch]$PickOnly)
 $ErrorActionPreference = 'SilentlyContinue'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $here
@@ -65,6 +65,8 @@ Write-Host ''
 # Tell the web page what was picked
 @{ model = $choice.Name; file = $choice.File; speed = $speed; ram = $ramGB; gpu = $gpuText; budget = $budget; excerpts = $choice.Excerpts; ctx = $choice.Ctx } |
   ConvertTo-Json | Set-Content -Path 'webui\runtime.json' -Encoding UTF8
+
+if ($PickOnly) { return }
 
 # Start the offline library server
 $zims = Get-ChildItem '..\Knowledge\*.zim' -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName }

@@ -6,7 +6,7 @@
 
 Bugout Disk turns any USB stick or SSD into an emergency kit for when things go wrong: a dead PC, a lost phone, no internet, a power cut, a disaster. One script fills the drive, and you get a printed guide so you can use every tool in a crisis.
 
-Its standout feature is **Ask Bugout**, a ChatGPT-style assistant that runs **entirely from the drive, offline**. It answers from the guide and an offline library (Wikipedia, a medical encyclopedia, iFixit), fact-checks its own answer, and shows you its sources.
+Everything comes together in **Bugout Mux**, one app with the same screen on a PC and an Android phone: **verified emergency cards**, **Ask Bugout** (a ChatGPT-style assistant that runs **entirely offline**, answers from the guide and an offline library, fact-checks itself and shows its sources), the library, and buttons for your vault, maps, guide and repair tools. On a phone it works **on its own** with a small pocket pack, and becomes the **full kit** the moment you plug the drive in.
 
 ## What's on it
 
@@ -15,15 +15,15 @@ Its standout feature is **Ask Bugout**, a ChatGPT-style assistant that runs **en
 | **Boot any PC** ([Ventoy](https://www.ventoy.net) menu) | Fedora KDE live with a save file (a pocket PC that keeps your files), Hiren's BootCD PE (Windows rescue desktop), Rescuezilla (back up / clone drives), SystemRescue (recover deleted files and partitions), Memtest86+ (test RAM), ShredOS (securely wipe a drive), your Windows 11 installer, and optionally Bazzite |
 | **Offline library** ([Kiwix](https://kiwix.org)) | WikiMed medical encyclopedia, iFixit repair guides, post-disaster and water-treatment guides, medical field guides, and Wikipedia (top articles, or all of it) |
 | **Portable apps** (no install) | KeePassXC, Kiwix, Sysinternals, Everything, Notepad++, VLC, 7-Zip, for Windows and Linux |
-| **Android kit** | adb/fastboot for Windows and Linux, Google USB driver, and APKs for Kiwix, Organic Maps (offline maps + GPS), KeePassDX, Material Files and ChatterUI, plus **Prepare my phone**: one double-click gets your phone ready to use the drive (see below) |
+| **Bugout Mux** | One app for all of it, on Windows (`Bugout Mux.cmd`) and Android (see below) |
 | **Your vault** | An encrypted KeePassXC file for passwords, recovery codes and scans of your IDs, which opens on Windows, Linux and Android |
 | **Your drivers** | Network, chipset and USB drivers for each of your PCs, so a fresh Windows install can get online. Graphics drivers are left out on purpose: [why](docs/drivers.md) |
 | **Ask Bugout** | Offline AI, described below |
-| **Field guide** | A ~17-page PDF guide and a 1-page cheat sheet, personalised with your details. Print the cheat sheet and keep it with the drive. |
+| **Field guide** | A ~20-page PDF guide and a 1-page cheat sheet, personalised with your details. Print the cheat sheet and keep it with the drive. |
 
 ## Ask Bugout: an offline AI that puts accuracy first
 
-Plug the drive into any Windows or Linux PC and double-click `AI\Ask Bugout.cmd` (or run `sh AI/ask-bugout.sh`). A chat page opens in the browser. Nothing touches the internet.
+On Windows, double-click `Bugout Mux.cmd` at the top of the drive and tap **Ask Bugout** (Linux: `sh AI/ask-bugout.sh`). On a phone, open the Bugout Mux app. Nothing touches the internet.
 
 - **Accuracy over speed.** It checks the PC's RAM and graphics card and loads the **most accurate model that fits**, never just the fastest one. A strong gaming PC gets the big model; an old laptop still gets an answer. It tells you how long answers may take, because in an emergency a slow right answer beats a fast wrong one.
 
@@ -37,10 +37,10 @@ Plug the drive into any Windows or Linux PC and double-click `AI\Ask Bugout.cmd`
 - **Looks things up before answering.** It works out which encyclopedia articles would answer the question, fetches them from the offline library, and answers from those. Medical questions search the medical libraries first, repair questions search iFixit, and survival questions search the disaster guides.
 - **Double-checks itself.** It writes a draft, then a second pass checks every claim against the guide and the articles and removes anything unsupported. Anything it couldn't confirm is labelled "Not confirmed".
 - **Shows its evidence.** Every answer has a "Show the evidence" panel with the exact passages it used.
-- **Medical safety.** Medical questions show a red "call your emergency number" banner.
-- **Works on phones too.** Load a model in ChatterUI with the drive's knowledge file.
+- **Medical safety.** For anything medical it shows the matching **verified emergency card** first (bleeding, CPR, choking, seizure, burns, shock, heart attack and stroke, allergy, fractures, heat, cold, carbon monoxide) and only repeats the card's steps: it never invents treatments or doses. The cards were checked against the offline WikiMed encyclopedia and Red Cross, AHA, CDC and WHO guidance ([mux/web/cards.json](mux/web/cards.json)).
+- **Works on phones too**, inside Bugout Mux (below).
 
-It runs on [llamafile](https://github.com/mozilla-ai/llamafile) (llama.cpp in a single file) and [kiwix-serve](https://github.com/kiwix/kiwix-tools).
+It runs on [llamafile](https://github.com/mozilla-ai/llamafile) / [llama.cpp](https://github.com/ggml-org/llama.cpp) and [kiwix-serve](https://github.com/kiwix/kiwix-tools).
 
 > Offline AI can still be wrong. Use it to work out *what to try and where to look*, then check the evidence and the guide, especially before anything that erases data, and for anything medical.
 
@@ -72,14 +72,23 @@ A small USB SSD (or an old SATA/mSATA SSD in a $10 enclosure) is far faster and 
    - Phone: install Organic Maps and download your country's map **while you're online**.
    - **Test-boot it** on your own PC before you need it. The guide covers boot keys and Secure Boot.
 
-## Get your phone ready for the drive
+## Bugout Mux on your phone
 
-In an emergency your phone is the device you'll have, so the drive is built to plug into it. With USB debugging on, plug the phone and the drive into a PC and double-click `Tools\Android\Prepare my phone.cmd`. It installs the offline apps (about 200 MB), lets them read the drive, and recommends the **most accurate AI model your phone's memory can run**. After that, plug the drive into the phone by USB-C: Kiwix opens the library, ChatterUI runs Ask Bugout with the model loaded straight from the drive, and KeePassDX opens your vault. **Nothing big lives on the phone.** Add `Tiny` to keep the medical and water field guides on the phone (~100 MB more), or `Full` to copy the AI and library over if you have the space.
+In an emergency your phone is the device you'll have. With USB debugging on, plug the phone and the drive into a PC, open `Bugout Mux.cmd` and choose **Tools → Prepare a phone** (or run `Tools\Android\Prepare my phone.cmd`). It installs Bugout Mux (22 MB, with the AI and library engines built in), KeePassDX, Organic Maps and Material Files, and copies a **pocket pack**:
+
+| | Phone alone | Drive plugged in by USB-C |
+|---|---|---|
+| Emergency cards | All of them | All of them |
+| Ask Bugout | Pocket AI: Qwen3.5-4B (2B on phones under 7 GB RAM) | The most accurate model the phone can run, read straight from the drive |
+| Library | Medical and water field guides | Everything on the drive |
+| Space used | ~2.8 GB (or ~25 MB with `Prepare my phone.cmd Drive`) | nothing extra |
+
+The app notices when the drive is plugged in or removed and switches modes by itself. **Tools → Update pocket pack** refreshes the phone's copy from the drive. Build the app yourself with [android/](android) (`get-engines.ps1`, then `gradle assembleRelease`); needs Android 11+ on 64-bit ARM.
 
 **Updating:** run `build.ps1` again every few months. New releases are fetched and older library versions are replaced.
 
 ## Credits and licences
 
-This repo contains only scripts, a web page and documentation (MIT). Every tool, library and model is downloaded from its own project at build time and keeps its own licence. Thanks to the people behind Ventoy, Fedora, Hiren's BootCD PE, Rescuezilla, SystemRescue, Memtest86+, ShredOS, Kiwix and the Wikimedia / WikiMed / iFixit / zimgit content, KeePassXC, KeePassDX, Organic Maps, Sysinternals, voidtools, Notepad++, VideoLAN, 7-Zip, Material Files, ChatterUI, llamafile / llama.cpp, Qwen and Unsloth.
+This repo contains only scripts, a web page and documentation (MIT). Every tool, library and model is downloaded from its own project at build time and keeps its own licence. Thanks to the people behind Ventoy, Fedora, Hiren's BootCD PE, Rescuezilla, SystemRescue, Memtest86+, ShredOS, Kiwix and the Wikimedia / WikiMed / iFixit / zimgit content, KeePassXC, KeePassDX, Organic Maps, Sysinternals, voidtools, Notepad++, VideoLAN, 7-Zip, Material Files, ChatterUI, llamafile / llama.cpp, Qwen and Unsloth. First-aid card guidance: American Red Cross, American Heart Association, CDC, WHO, Resuscitation Council UK, Epilepsy Foundation.
 
 **Not medical advice.** The offline medical content and the AI are for information when help isn't reachable. Always contact emergency services when you can.

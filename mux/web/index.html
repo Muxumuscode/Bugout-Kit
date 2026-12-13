@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bugout Mux</title>
+<style>
+  :root { --bg:#12161a; --panel:#1b2126; --panel2:#222a30; --ink:#e9edf0; --mute:#93a1ab; --accent:#f08a24; --line:#2c353b; --ok:#5fbf7a; --warn:#ff6b57; --blue:#8ec5ff; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font-family:"Segoe UI", Roboto, system-ui, sans-serif; }
+  body { display:flex; flex-direction:column; }
+  header { display:flex; align-items:center; gap:10px; padding:10px 14px; border-bottom:1px solid var(--line); padding-top:max(10px, env(safe-area-inset-top)); }
+  header .logo { font-weight:800; letter-spacing:.5px; color:var(--accent); font-size:17px; cursor:pointer; }
+  header .back { display:none; background:none; border:0; color:var(--ink); font-size:22px; padding:0 6px 0 0; cursor:pointer; }
+  .chip { font-size:11.5px; padding:3px 9px; border-radius:12px; background:var(--panel2); color:var(--mute); margin-left:auto; white-space:nowrap; }
+  .chip.full { background:#1f3b29; color:var(--ok); }
+  main { flex:1; overflow-y:auto; padding:14px; max-width:860px; width:100%; margin:0 auto; }
+  .view { display:none; } .view.on { display:block; }
+  .sosbar { display:flex; align-items:center; gap:10px; background:#4a1d17; border:1px solid var(--warn); color:#ffd9d3; border-radius:12px; padding:12px 14px; font-weight:600; cursor:pointer; margin-bottom:14px; }
+  .sosbar span { font-size:26px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; }
+  .tile { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px 14px; cursor:pointer; min-height:104px; display:flex; flex-direction:column; gap:6px; }
+  .tile:active { transform:scale(.98); }
+  .tile .ic { font-size:26px; } .tile b { font-size:15.5px; } .tile small { color:var(--mute); font-size:12px; line-height:1.35; }
+  .tile.off { opacity:.45; }
+  h2 { font-size:18px; margin:4px 0 12px; } h3 { font-size:15px; margin:16px 0 6px; color:var(--accent); }
+  .note { color:var(--mute); font-size:13px; line-height:1.45; }
+  .cats { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .cats button { background:var(--panel2); color:var(--ink); border:1px solid var(--line); border-radius:16px; padding:6px 12px; font:inherit; font-size:13px; cursor:pointer; }
+  .cats button.on { background:var(--accent); color:#111; border-color:var(--accent); }
+  .clist .row { display:flex; align-items:center; gap:10px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:13px 14px; margin-bottom:8px; cursor:pointer; }
+  .clist .row .em { color:var(--warn); font-size:11px; font-weight:700; margin-left:auto; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .card ol { padding-left:22px; margin:6px 0; } .card li { margin:7px 0; line-height:1.45; }
+  .card ul { padding-left:20px; margin:6px 0; } .card .dont li { color:#ffc9bf; } .card .help li { color:#ffe3a3; }
+  .call { background:#4a1d17; border:1px solid var(--warn); color:#ffd9d3; border-radius:10px; padding:10px 12px; font-weight:600; margin-bottom:10px; }
+  .src { font-size:12px; color:var(--mute); margin-top:12px; border-top:1px solid var(--line); padding-top:8px; }
+  .src a { color:var(--blue); }
+  .verified { display:inline-block; font-size:11px; background:#1f3b29; color:var(--ok); padding:1px 8px; border-radius:9px; margin-bottom:8px; }
+  /* ask */
+  #log .msg { margin:0 0 14px; line-height:1.5; white-space:pre-wrap; }
+  .user { background:#26343d; padding:10px 14px; border-radius:12px; margin-left:12%; }
+  .bot { background:var(--panel); padding:10px 14px; border-radius:12px; border-left:3px solid var(--accent); }
+  .bot.draft { opacity:.6; } .bot code { background:#2c353b; padding:0 4px; border-radius:3px; }
+  .tag { display:inline-block; font-size:11px; padding:1px 8px; border-radius:9px; margin-bottom:6px; background:#2c353b; color:var(--mute); white-space:normal; }
+  .tag.ok { background:#1f3b29; color:var(--ok); }
+  .cardref { white-space:normal; background:var(--panel2); border:1px solid #3b6b4a; border-radius:10px; padding:8px 12px; margin:6px 0 10px; }
+  .cardref a { color:var(--ok); font-weight:600; cursor:pointer; }
+  details { margin-top:8px; font-size:12.5px; color:var(--mute); white-space:normal; } details summary { cursor:pointer; color:var(--blue); }
+  details .ev { border-left:2px solid var(--line); padding:4px 10px; margin:6px 0; white-space:pre-wrap; } details a { color:var(--blue); }
+  .askbar { position:sticky; bottom:0; background:var(--bg); padding:10px 0 max(10px, env(safe-area-inset-bottom)); display:flex; gap:8px; }
+  textarea, input[type=search] { flex:1; background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:10px; font:inherit; font-size:15px; }
+  textarea { resize:none; height:52px; }
+  .btn { background:var(--accent); color:#111; border:0; border-radius:10px; padding:0 18px; font-weight:700; font-size:15px; cursor:pointer; min-height:44px; }
+  .btn.ghost { background:var(--panel2); color:var(--ink); border:1px solid var(--line); }
+  .btn:disabled { opacity:.5; }
+  .opts { display:flex; gap:14px; font-size:12.5px; color:var(--mute); margin:0 0 10px; flex-wrap:wrap; }
+  .books .row { display:flex; gap:10px; align-items:center; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:8px; cursor:pointer; }
+  .books .row small { color:var(--mute); margin-left:auto; font-size:11.5px; }
+  .hint li { margin:5px 0; cursor:pointer; color:var(--blue); }
+  footer { text-align:center; font-size:11px; color:var(--mute); padding:6px 10px max(6px, env(safe-area-inset-bottom)); }
+</style>
+</head>
+<body>
+<header>
+  <button class="back" id="back" aria-label="Back">&larr;</button>
+  <span class="logo" id="logo">BUGOUT MUX</span>
+  <span class="chip" id="mode">&hellip;</span>
+</header>
+<main>
+  <!-- HOME -->
+  <section class="view" id="v-home">
+    <div class="sosbar" data-go="cards/medical"><span>&#x1F691;</span><div>Emergency? Open the first-aid cards<br><small style="font-weight:400">Call <b class="emg">911</b> first if you have any signal</small></div></div>
+    <div class="grid" id="tiles"></div>
+    <p class="note" id="homeNote" style="margin-top:14px"></p>
+  </section>
+
+  <!-- CARDS -->
+  <section class="view" id="v-cards">
+    <h2>Emergency cards</h2>
+    <div class="cats" id="cats"></div>
+    <div class="clist" id="clist"></div>
+    <p class="note" id="cardsNote"></p>
+  </section>
+  <section class="view" id="v-card"><div id="cardBody"></div></section>
+
+  <!-- ASK -->
+  <section class="view" id="v-ask">
+    <div class="opts">
+      <label><input type="checkbox" id="useLib" checked> Search library</label>
+      <label><input type="checkbox" id="verify" checked> Double-check answers</label>
+      <span id="aiInfo"></span>
+    </div>
+    <div id="log"></div>
+    <form class="askbar" id="f"><textarea id="q" placeholder="Describe the problem&hellip;"></textarea><button class="btn" id="send">Ask</button></form>
+  </section>
+
+  <!-- LIBRARY -->
+  <section class="view" id="v-library">
+    <h2>Offline library</h2>
+    <form class="askbar" id="lf" style="position:static;padding-top:0"><input type="search" id="lq" placeholder="Search all books&hellip;"><button class="btn">Search</button></form>
+    <div class="books" id="books"></div>
+    <p class="note" id="libNote"></p>
+  </section>
+
+  <!-- TOOLS -->
+  <section class="view" id="v-tools">
+    <h2>Tools</h2>
+    <div class="grid" id="toolTiles"></div>
+  </section>
+</main>
+<div id="toast" style="display:none;position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#2c353b;color:var(--ink);padding:10px 16px;border-radius:10px;font-size:14px;max-width:90%;z-index:9"></div>
+<footer>Offline AI can be wrong: check the sources. Medical emergency: call <span class="emg">911</span> if you have any signal.</footer>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+let CFG = { platform: 'pc', title: 'Bugout Disk', emergency: '911', drive: false, llama: null, kiwix: null, model: null, excerpts: 3, ctx: 8192, actions: [] };
+let CARDS = [], CARDMETA = {}, KB = '', KB_SECTIONS = [], BOOKS = [], chatHist = [];
+
+// ---------- host bridge (Android app or PC launcher) ----------
+async function loadConfig() {
+  try {
+    if (window.MuxNative) Object.assign(CFG, JSON.parse(MuxNative.config()));
+    else Object.assign(CFG, await (await fetch('mux.json', { cache: 'no-store' })).json());
+  } catch (e) {}
+}
+function act(name, arg) {
+  if (window.MuxNative) return MuxNative.act(name, arg || '');
+  fetch('act?token=' + encodeURIComponent(CFG.token || '') + '&name=' + encodeURIComponent(name) + '&arg=' + encodeURIComponent(arg || '')).catch(() => {});
+}
+const has = a => (CFG.actions || []).includes(a);
+function openUrl(u) { if (window.MuxNative) location.href = u; else window.open(u, '_blank'); }
+
+// ---------- routing ----------
+const titles = { home: 'BUGOUT MUX', cards: 'CARDS', card: 'CARD', ask: 'ASK BUGOUT', library: 'LIBRARY', tools: 'TOOLS' };
+function go(h) { location.hash = h; }
+function route() {
+  const [v, a] = (location.hash.slice(1) || 'home').split('/');
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  $('back').style.display = v === 'home' ? 'none' : 'inline';
+  $('logo').textContent = titles[v] || 'BUGOUT MUX';
+  if (v === 'cards') showCards(a || 'all');
+  if (v === 'card') showCard(a);
+  if (v === 'library') showLibrary();
+  if (v === 'ask') setTimeout(() => $('q').focus(), 50);
+  document.querySelector('main').scrollTop = 0;
+}
+window.addEventListener('hashchange', route);
+$('back').onclick = () => (location.hash.startsWith('#card/') ? window.history.back() : go('home'));
+$('logo').onclick = () => go('home');
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
+
+// ---------- home ----------
+function tile(ic, name, sub, onclick, off) {
+  const d = document.createElement('div'); d.className = 'tile' + (off ? ' off' : '');
+  d.innerHTML = `<div class="ic">${ic}</div><b>${name}</b><small>${sub}</small>`; d.onclick = onclick; return d;
+}
+function renderHome() {
+  const t = $('tiles'); t.innerHTML = '';
+  const ai = !!CFG.llama, lib = !!CFG.kiwix;
+  t.append(
+    tile('&#x1FA79;', 'Emergency cards', `${CARDS.length} verified first-aid, survival and fix-it cards`, () => go('cards/all')),
+    tile('&#x1F4AC;', 'Ask Bugout', ai ? `AI: ${esc(CFG.model || 'ready')}` : (CFG.llamaLoading ? 'AI loading… cards and library work now' : 'AI not loaded: answers from cards and library'), () => go('ask')),
+    tile('&#x1F4DA;', 'Library', lib ? 'Offline books: medicine, repair, survival' : 'Plug in the drive for the full library', () => go('library'), !lib),
+    tile('&#x1F511;', 'Vault', 'Passwords, IDs, recovery codes', () => act('vault'), !has('vault')),
+    tile('&#x1F5FA;', 'Maps', 'Offline map + GPS (Organic Maps)', () => act('maps'), !has('maps')),
+    tile('&#x1F4D6;', 'Guide', 'The full field guide (PDF)', () => act('guide'), !has('guide')),
+    tile('&#x1F9F0;', 'Tools', CFG.platform === 'pc' ? 'Fix this PC, drivers, phone setup' : 'Files on the drive, settings', () => go('tools'))
+  );
+  $('mode').textContent = CFG.drive ? 'Full Bugout · drive connected' : 'Pocket mode';
+  $('mode').classList.toggle('full', !!CFG.drive);
+  $('homeNote').innerHTML = CFG.drive
+    ? `Everything on the drive is available. AI: <b>${esc(CFG.model || 'off')}</b>${CFG.speed ? ' (' + esc(CFG.speed) + ')' : ''}.`
+    : 'Works with no internet and no drive. <b>Plug in the Bugout Disk</b> for the full library, the strongest AI and your vault.';
+  document.querySelectorAll('.emg').forEach(e => e.textContent = CFG.emergency || '911');
+}
+function renderTools() {
+  const t = $('toolTiles'); t.innerHTML = '';
+  const T = [
+    ['fixpc', '&#x1F5A5;', 'Fix this PC', 'Install this PC\'s backed-up drivers, check drive health'],
+    ['phone', '&#x1F4F1;', 'Prepare a phone', 'Install Bugout Mux on an Android phone by USB'],
+    ['files', '&#x1F4C1;', 'Open the drive', 'Browse every file on the Bugout Disk'],
+    ['boot', '&#x1F680;', 'Boot tools', 'How to start this PC from the drive (Fedora, Hiren\'s, rescue)'],
+    ['cheatsheet', '&#x1F4C4;', 'Cheat sheet', 'The one-page summary (PDF)'],
+    ['pocket', '&#x1F4E5;', 'Update pocket pack', 'Copy the pocket AI, first-aid and water books and the guides from the drive to this phone'],
+    ['access', '&#x1F513;', 'Allow drive access', 'Needed once so Bugout Mux can read the USB drive']
+  ];
+  T.forEach(([a, ic, n, s]) => { if (has(a)) t.append(tile(ic, n, s, () => a === 'boot' ? go('card/boot') : act(a))); });
+  if (!t.children.length) t.innerHTML = '<p class="note">No extra tools on this device.</p>';
+}
+
+// ---------- cards ----------
+const CATS = [['all', 'All'], ['medical', 'First aid'], ['survival', 'Survival'], ['disaster', 'Disasters'], ['tech', 'Fix it']];
+function showCards(cat) {
+  $('cats').innerHTML = CATS.map(([k, n]) => `<button class="${k === cat ? 'on' : ''}" data-go="cards/${k}">${n}</button>`).join('');
+  const list = CARDS.filter(c => cat === 'all' || c.cat === cat);
+  $('clist').innerHTML = list.map(c => `<div class="row" data-go="card/${c.id}"><b>${esc(c.title)}</b>${c.emergency ? '<span class="em">EMERGENCY</span>' : ''}</div>`).join('');
+  $('cardsNote').textContent = CARDMETA.disclaimer || '';
+}
+function cardHtml(c, compact) {
+  const libLinks = (c.library || []).map(t => CFG.kiwix ? `<a onclick="openArticle('${esc(t).replace(/'/g, '&#39;')}')">${esc(t)}</a>` : esc(t)).join(' · ');
+  return `<div class="card">${c.emergency ? `<div class="call">Call ${esc(CFG.emergency || '911')} now if you have any signal.</div>` : ''}
+    <span class="verified">&#x2713; Verified card</span>
+    <h2 style="margin:2px 0 8px">${esc(c.title)}</h2>
+    <ol>${c.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+    ${c.dont && c.dont.length ? `<h3>Don't</h3><ul class="dont">${c.dont.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
+    ${c.help && c.help.length ? `<h3>Get professional help if</h3><ul class="help">${c.help.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
+    <div class="src">Sources: ${esc((c.sources || []).join('; '))}${libLinks ? `<br>Read more in the library: ${libLinks}` : ''}</div></div>`;
+}
+function showCard(id) { const c = CARDS.find(x => x.id === id); $('cardBody').innerHTML = c ? cardHtml(c) : '<p>Card not found.</p>'; }
+function matchCards(q, max) {
+  const s = q.toLowerCase();
+  return CARDS.map(c => ({ c, n: c.keys.reduce((n, k) => n + (s.includes(k) ? k.split(' ').length + 1 : 0), 0) }))
+    .filter(x => x.n > 0).sort((a, b) => b.n - a.n).slice(0, max || 2).map(x => x.c);
+}
+
+// ---------- library ----------
+async function loadBooks() {
+  if (!CFG.kiwix) return;
+  try {
+    const x = new DOMParser().parseFromString(await (await fetch(CFG.kiwix + '/catalog/v2/entries?count=200')).text(), 'application/xml');
+    BOOKS = [...x.querySelectorAll('entry')].map(e => ({ name: e.querySelector('name')?.textContent || '', title: e.querySelector('title')?.textContent || '',
+      summary: e.querySelector('summary')?.textContent || '',
+      content: ([...e.querySelectorAll('link')].map(l => l.getAttribute('href') || '').find(h => h.startsWith('/content/')) || '').replace('/content/', '').replace(/\/$/, '') }));
+  } catch (e) { BOOKS = []; }
+}
+function showLibrary() {
+  if (!CFG.kiwix) { $('books').innerHTML = ''; $('libNote').innerHTML = 'The library server is not running. Plug in the Bugout Disk to read the full library.'; return; }
+  $('books').innerHTML = BOOKS.map(b => `<div class="row" onclick="openUrl('${CFG.kiwix}/content/${b.content}')"><b>${esc(b.title)}</b><small>${esc(b.summary.slice(0, 60))}</small></div>`).join('');
+  $('libNote').textContent = BOOKS.length ? `${BOOKS.length} books ${CFG.drive ? 'on the drive' : 'in the pocket pack'}.` : 'No books found.';
+}
+$('lf').onsubmit = e => { e.preventDefault(); const t = $('lq').value.trim(); if (t && CFG.kiwix) openUrl(CFG.kiwix + '/search?pattern=' + encodeURIComponent(t)); };
+async function openArticle(title) {
+  for (const b of pickBookObjs(title, true)) {
+    try { const s = await (await fetch(CFG.kiwix + '/suggest?count=1&content=' + encodeURIComponent(b.content) + '&term=' + encodeURIComponent(title))).json();
+      const h = s.find(x => x.kind === 'path'); if (h) return openUrl(CFG.kiwix + '/content/' + b.content + '/' + h.path); } catch (e) {}
+  }
+  openUrl(CFG.kiwix + '/search?pattern=' + encodeURIComponent(title));
+}
+
+// ---------- Ask Bugout (accuracy-first: retrieve, answer, double-check, show evidence) ----------
+const MED = /\b(bleed|blood|burn|fracture|broken bone|sprain|cut|wound|injur|pain|fever|poison|overdose|bite|sting|snake|chest pain|heart attack|stroke|breath|choking|chok|unconscious|faint|seizure|convuls|allerg|anaphyla|cpr|shock|dehydrat|diarrh|vomit|infection|pregnan|labor|dose|medication|medicine|drug|diabet|hypotherm|heat ?stroke|concussion|head injury|carbon monoxide|generator fumes)\w*/i;
+const REPAIR = /\b(pc|computer|laptop|windows|linux|fedora|boot|bios|uefi|drive|ssd|hdd|disk|ram|gpu|cpu|screen|monitor|display|usb|driver|wifi|network|phone|android|battery|charger|keyboard|virus|malware|password|bsod|repair|fix|cable|router|printer|car|engine)\w*/i;
+const SURVIVAL = /\b(water|food|shelter|fire|purif|filter|hurricane|flood|earthquake|power outage|generator|sanitation|latrine|garden|preserve|storage|disaster|evacuat|survival|cook|camp|knot)\w*/i;
+const STOP = new Set('a an the and or but if of to in on at for with without from by my me i we you your it its is are was be been do does did how what why when where which who can could should would will there this that these those any some get got have has had not no please help won t doesn don can make keep'.split(' '));
+const terms = s => s.toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w));
+const clean = t => t.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trim();
+const md = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/^#{1,4}\s*(.+)$/gm, '<b>$1</b>');
+function strip(html) { const d = new DOMParser().parseFromString(html, 'text/html'); d.querySelectorAll('script,style,nav,table,sup,.reference,.mw-editsection,.navbox').forEach(n => n.remove()); return (d.body ? d.body.textContent : '').replace(/\s+/g, ' ').trim(); }
+function logEl(cls, html) { const d = document.createElement('div'); d.className = 'msg ' + cls; if (html !== undefined) d.innerHTML = html; $('log').appendChild(d); d.scrollIntoView({ block: 'end' }); return d; }
+
+function pickBookObjs(q, any) {
+  const by = re => BOOKS.filter(b => re.test(b.name + ' ' + b.title));
+  const top = by(/wikipedia_en_top|best of wikipedia|wikipedia/i);
+  let r;
+  if (MED.test(q)) r = by(/medicine|wikimed|medical/i).concat(top);
+  else if (SURVIVAL.test(q)) r = by(/disaster|water|food|knot/i).concat(top);
+  else if (REPAIR.test(q)) r = by(/ifixit/i).concat(top);
+  else r = top;
+  if (any || !r.length) r = r.concat(BOOKS.filter(b => !r.includes(b)));
+  return [...new Set(r)];
+}
+async function llm(messages, opts) {
+  return fetch(CFG.llama + '/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(Object.assign({ messages, temperature: 0.2, max_tokens: 1000, cache_prompt: true, chat_template_kwargs: { enable_thinking: false } }, opts || {})) });
+}
+async function planTitles(q) {
+  try { const j = await (await llm([{ role: 'user', content: 'Question: ' + q + '\nName 4 Wikipedia-style article titles that would best answer this question. Each title must be 1 to 3 words, a plain topic name like an encyclopedia entry (examples: Bleeding; Tourniquet; First aid; Water purification; Hard disk drive failure; Laptop battery). Most useful first. Reply with ONLY the titles separated by semicolons.' }], { temperature: 0, max_tokens: 60 })).json();
+    return clean(j.choices?.[0]?.message?.content || '').split(/[;\n]/).map(s => s.replace(/^[\s\d.\-*"]+|["\s.]+$/g, '')).filter(s => s.length > 2).slice(0, 4);
+  } catch (e) { return []; }
+}
+async function searchLibrary(q) {
+  const n = CFG.excerpts || 3, out = [], seen = new Set(), books = pickBookObjs(q);
+  const titles = CFG.llama ? await planTitles(q) : [];
+  for (const t of titles) {
+    for (const b of books) {
+      if (!b.content) continue;
+      try { const s = await (await fetch(CFG.kiwix + '/suggest?count=2&content=' + encodeURIComponent(b.content) + '&term=' + encodeURIComponent(t))).json();
+        const h = s.find(x => x.kind === 'path' && x.path);
+        if (h) { const link = CFG.kiwix + '/content/' + b.content + '/' + h.path; if (!seen.has(link)) { seen.add(link); out.push({ title: h.value + ' (' + b.title + ')', link }); } break; }
+      } catch (e) {}
+    }
+    if (out.length >= n) break;
+  }
+  if (out.length < 2) {
+    let url = CFG.kiwix + '/search?format=xml&pageLength=' + (n + 2) + '&pattern=' + encodeURIComponent(terms(q).join(' ') || q);
+    try { const x = new DOMParser().parseFromString(await (await fetch(url)).text(), 'application/xml');
+      [...x.querySelectorAll('item')].forEach(it => { let link = it.querySelector('link')?.textContent || ''; if (link && !/^https?:/.test(link)) link = CFG.kiwix + link;
+        if (link && !seen.has(link) && out.length < n) { seen.add(link); out.push({ title: it.querySelector('title')?.textContent || 'Article', link }); } }); } catch (e) {}
+  }
+  for (const s of out) { try { s.text = strip(await (await fetch(s.link)).text()).slice(0, (CFG.ctx || 8192) >= 16384 ? 3000 : 1600); } catch (e) { s.text = ''; } }
+  return out.filter(s => s.text && s.text.length > 150);
+}
+async function stream(messages, onTok, maxTokens) {
+  const r = await llm(messages, { stream: true, max_tokens: maxTokens || 1000 });
+  const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', full = '';
+  for (;;) { const { value, done } = await rd.read(); if (done) break;
+    buf += dec.decode(value, { stream: true }); const lines = buf.split('\n'); buf = lines.pop();
+    for (const l of lines) { if (!l.startsWith('data: ') || l.includes('[DONE]')) continue; try { full += JSON.parse(l.slice(6)).choices?.[0]?.delta?.content || ''; } catch (e) {} onTok(clean(full)); } }
+  return clean(full);
+}
+function kbEvidence(q) { const t = terms(q); if (!t.length) return [];
+  return KB_SECTIONS.map(s => ({ s, n: t.reduce((n, w) => n + (s.toLowerCase().includes(w) ? 1 : 0), 0) })).filter(x => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 2).map(x => x.s); }
+
+async function ask(q) {
+  logEl('user', esc(q)); $('send').disabled = true;
+  const t0 = performance.now(), medical = MED.test(q), cards = matchCards(q, 2), bot = logEl('bot');
+  const cardBox = cards.length ? `<div class="cardref">${medical ? '&#x1F691; <b>Call ' + esc(CFG.emergency) + ' now if you have any signal.</b><br>' : ''}Verified card${cards.length > 1 ? 's' : ''}: ${cards.map(c => `<a data-go="card/${c.id}">${esc(c.title)} &rsaquo;</a>`).join(' &nbsp; ')}</div>` : (medical ? `<div class="cardref">&#x1F691; <b>Call ${esc(CFG.emergency)} now if you have any signal.</b></div>` : '');
+  const render = (tag, body) => { bot.innerHTML = cardBox + tag + md(body); bot.scrollIntoView({ block: 'end' }); };
+
+  let sources = [];
+  if ($('useLib').checked && CFG.kiwix) { render('<span class="tag">Searching the offline library…</span>', ''); try { sources = await searchLibrary(q); } catch (e) {} }
+
+  if (!CFG.llama) {   // no AI on this device: show the verified cards and library hits only
+    render('<span class="tag">No AI loaded: here is what I found</span><br>', cards.length ? 'Open the verified card above.' : (sources.length ? '' : 'No matching card or article. Try other words, or open the Library.'));
+    if (sources.length) bot.insertAdjacentHTML('beforeend', '<br>' + sources.map(s => `&bull; <a href="${s.link}" target="_blank" style="color:var(--blue)">${esc(s.title)}</a>`).join('<br>'));
+    $('send').disabled = false; return;
+  }
+  const cardBlock = cards.length ? 'VERIFIED CARDS (authoritative; for medical steps repeat ONLY these, never add other medical steps):\n' + cards.map(c => `## ${c.title}\n` + c.steps.map((s, i) => `${i + 1}. ${s}`).join('\n') + (c.dont?.length ? '\nDon\'t: ' + c.dont.join(' ') : '') + (c.help?.length ? '\nGet help if: ' + c.help.join(' ') : '')).join('\n\n') + '\n\n' : '';
+  const exBlock = sources.length ? 'LIBRARY EXCERPTS:\n' + sources.map((s, i) => `[${i + 1}] ${s.title}\n${s.text}`).join('\n\n') + '\n\n' : '';
+  const rules = medical
+    ? '(This is a medical question. If a VERIFIED CARD covers it, give its steps in short numbered form and say "see the card above". Do NOT invent medical steps, doses or diagnoses that are not in the cards or excerpts. If nothing covers it, say you are not sure and tell them to get professional help.)'
+    : '(Answer with short numbered steps. Use the cards and knowledge base first. Use an excerpt ONLY if it directly answers the question and cite it as [1], [2]... Name the drive tool and Guide section when relevant. If you are not sure, say so.)';
+  chatHist.push({ role: 'user', content: cardBlock + exBlock + 'QUESTION: ' + q + '\n' + rules });
+  const base = [{ role: 'system', content: KB }, ...chatHist.slice(-6)];
+  const verify = $('verify').checked;
+  bot.classList.toggle('draft', verify);
+  let draft = '';
+  try { draft = await stream(base, t => render(`<span class="tag">${verify ? 'Draft: will be double-checked' : 'Answering'}…</span><br>`, t || 'Thinking…')); }
+  catch (e) { render('', 'The AI is not responding. ' + (CFG.platform === 'pc' ? 'Is the Bugout Mux window still open?' : 'Try restarting Bugout Mux.')); $('send').disabled = false; return; }
+  let final = draft;
+  if (verify && draft) {
+    bot.classList.remove('draft');
+    try { final = await stream([{ role: 'system', content: KB }, { role: 'user', content: cardBlock + exBlock + 'QUESTION: ' + q + '\n\nDRAFT ANSWER:\n' + draft +
+      '\n\nYou are a strict fact-checker. Using ONLY the verified cards, the knowledge base and the excerpts above, rewrite the draft as the final answer: keep correct steps, fix wrong ones, delete anything not supported (especially medical steps not in a verified card), and fix wrong Guide section numbers. Keep short numbered steps and citations. If an important STEP cannot be confirmed, add one line starting "Not confirmed:" (never about missing Guide section numbers). Output only the final answer.' }],
+      t => render('<span class="tag">Double-checking against the cards, guide and library…</span><br>', t || draft), 1100); } catch (e) { final = draft; }
+  }
+  render(`<span class="tag ok">${verify ? '&#x2713; Double-checked' : 'Answer'} · ${Math.round((performance.now() - t0) / 1000)}s</span><br>`, final);
+  chatHist.push({ role: 'assistant', content: final });
+  const kbEv = kbEvidence(q), cited = sources.filter((x, i) => final.includes('[' + (i + 1) + ']'));
+  if (kbEv.length || cited.length || cards.length) {
+    const d = document.createElement('details');
+    d.innerHTML = '<summary>Show the evidence this answer is based on</summary>' +
+      cards.map(c => `<div class="ev"><b>Verified card: ${esc(c.title)}</b> (${esc((c.sources || []).join('; '))})</div>`).join('') +
+      kbEv.map(s => `<div class="ev"><b>From the Bugout guide:</b>\n${esc(s.slice(0, 800))}</div>`).join('') +
+      cited.map(x => `<div class="ev"><b>[${sources.indexOf(x) + 1}] <a href="${x.link}" target="_blank">${esc(x.title)}</a></b> (offline library)\n${esc(x.text.slice(0, 600))}…</div>`).join('');
+    bot.appendChild(d);
+  }
+  $('send').disabled = false;
+}
+$('f').onsubmit = e => { e.preventDefault(); const t = $('q').value.trim(); if (t) { $('q').value = ''; ask(t); } };
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('f').requestSubmit(); } });
+
+// ---------- start ----------
+(async function init() {
+  await loadConfig();
+  try { const j = await (await fetch('cards.json')).json(); CARDS = j.cards; CARDMETA = j; } catch (e) {}
+  try { KB = await (await fetch('kb.md')).text(); } catch (e) { KB = 'You are Ask Bugout, an offline emergency and troubleshooting assistant.'; }
+  KB = KB.replace(/\{\{EMERGENCY\}\}/g, CFG.emergency || '911').replace(/\{\{TITLE\}\}/g, CFG.title || 'Bugout Disk').replace(/\{\{VAULT\}\}/g, 'the vault').replace(/\{\{LABEL\}\}/g, 'BUGOUT').replace(/\{\{MAP_REGION\}\}/g, 'your region');
+  KB_SECTIONS = KB.split(/\n(?=###? )/).map(s => s.trim()).filter(s => s.startsWith('#'));
+  await loadBooks();
+  $('aiInfo').textContent = CFG.llama ? 'AI: ' + (CFG.model || 'ready') : 'AI off: cards + library only';
+  if (!CFG.kiwix) $('useLib').checked = false;
+  logEl('bot', `Offline help, no internet needed. ${CFG.llama ? 'I answer from the verified cards, the guide and the library, and double-check myself.' : 'The AI is not loaded on this device, so I point you to the right card and library articles.'} <b>For medical emergencies I always show the verified first-aid card first.</b>
+<div class="hint" style="white-space:normal">Try:<ul>${['Someone is bleeding badly from the leg', 'How do I make river water safe to drink?', 'My PC turns on but the screen is black', 'A hurricane is coming tomorrow. What do I do?'].map(s => `<li>${s}</li>`).join('')}</ul></div>`);
+  document.querySelectorAll('.hint li').forEach(li => li.onclick = () => ask(li.textContent));
+  renderHome(); renderTools(); route();
+  if (CFG.llamaLoading) waitForAI();
+})();
+window.muxToast = t => { const d = $('toast'); d.textContent = t; d.style.display = 'block'; clearTimeout(d._t); d._t = setTimeout(() => d.style.display = 'none', 5000); };
+window.muxReload = async () => { await loadConfig(); await loadBooks(); $('useLib').checked = !!CFG.kiwix; renderHome(); renderTools(); route(); if (CFG.llamaLoading) waitForAI(); muxToast(CFG.drive ? 'Bugout Disk connected: full mode' : 'Drive removed: pocket mode'); };
+function waitForAI() {
+  $('aiInfo').textContent = 'AI loading… (big models take a minute or two)';
+  const t = setInterval(async () => { await loadConfig(); if (CFG.llama || !CFG.llamaLoading) { clearInterval(t); if (CFG.kiwix && !BOOKS.length) await loadBooks(); $('aiInfo').textContent = CFG.llama ? 'AI: ' + (CFG.model || 'ready') : 'AI off'; renderHome(); } }, 4000);
+}
+</script>
+</body>
+</html>

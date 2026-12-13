@@ -1,0 +1,288 @@
+{
+  "version": "2026-12-13",
+  "checked": "Medical facts checked against the offline WikiMed encyclopedia (Dec 2026): CPR depth and rate, burn cooling, seizure 5-minute rule, epinephrine thigh and 5-15 minute repeat, aspirin for heart attack, tourniquet, choking, heatstroke cooling, carbon monoxide. Water and rehydration numbers follow CDC and WHO guidance.",
+  "disclaimer": "First-aid basics for when help is not reachable. Call your emergency number first if there is ANY signal. These cards do not replace training: take a first-aid course.",
+  "cards": [
+    {
+      "id": "bleeding", "cat": "medical", "title": "Severe bleeding", "emergency": true,
+      "keys": ["bleed", "bleeding", "cut", "wound", "blood", "laceration", "tourniquet", "hemorrhage", "amputation"],
+      "steps": [
+        "Call for help. Protect yourself: gloves or a plastic bag over your hand if you have one.",
+        "Press HARD directly on the wound with a clean cloth, gauze or your hand. Keep pressing without lifting to check.",
+        "If blood soaks through, put more cloth ON TOP and keep pressing. Do not remove the first layer.",
+        "For a deep wound you can pack it: push cloth into the wound, then press hard on top.",
+        "Arm or leg still bleeding heavily (spurting or pooling) despite firm pressure: apply a tourniquet 5-8 cm (2-3 in) above the wound, not on a joint. Tighten until the bleeding stops. Write down the time. Do not loosen it.",
+        "Keep the person lying down and warm (blanket under and over them) to fight shock.",
+        "Once bleeding is controlled, bandage firmly and keep checking it."
+      ],
+      "dont": ["Don't keep lifting the cloth to look.", "Don't remove an object stuck in the wound: pad around it and press around it.", "Don't use a tourniquet on the neck, head or torso."],
+      "help": ["Bleeding that won't stop, spurting blood, a tourniquet used, or signs of shock (pale, cold, clammy, fast breathing, confused)."],
+      "sources": ["American Red Cross / Stop the Bleed guidance", "WikiMed: Bleeding; Tourniquet; First aid"],
+      "library": ["Bleeding", "Tourniquet", "First aid"]
+    },
+    {
+      "id": "cpr", "cat": "medical", "title": "Not breathing: CPR", "emergency": true,
+      "keys": ["cpr", "not breathing", "unconscious", "unresponsive", "cardiac arrest", "heart stopped", "no pulse", "collapsed", "drowning", "resuscitation"],
+      "steps": [
+        "Check the scene is safe. Tap the person and shout. No response and not breathing normally (or only gasping)? Start CPR.",
+        "Call your emergency number (speaker phone) or send someone. Send someone for an AED (defibrillator) if one exists.",
+        "Adult: kneel beside them. Heel of one hand in the center of the chest, other hand on top.",
+        "Push hard and fast: at least 5 cm (2 in) deep, 100-120 pushes a minute (the beat of 'Stayin' Alive'). Let the chest come fully back up each time.",
+        "If trained and willing: after 30 pushes, tilt the head back, lift the chin, pinch the nose and give 2 breaths (1 second each, watch the chest rise). Then 30 pushes again. If not, do hands-only CPR: keep pushing nonstop.",
+        "AED arrives: turn it on and follow its voice instructions. Keep doing CPR until it tells you to stop.",
+        "Don't stop until the person breathes normally, help takes over, or you physically can't continue. Swap with another person every 2 minutes if you can.",
+        "Child (1 year to puberty): same, about 5 cm deep; one hand is fine for a small child. Infant: 2 fingers in the center of the chest, about 4 cm (1.5 in) deep. For children and drowning victims, breaths matter more: give them if you can."
+      ],
+      "dont": ["Don't wait to 'check for a pulse' if you're not trained: no normal breathing = start CPR.", "Don't be afraid of hurting them: broken ribs are possible and survivable; doing nothing is not."],
+      "help": ["Always. CPR keeps someone alive until professional help or an AED arrives."],
+      "sources": ["American Heart Association CPR guidelines", "WikiMed: Cardiopulmonary resuscitation"],
+      "library": ["Cardiopulmonary resuscitation", "Automated external defibrillator"]
+    },
+    {
+      "id": "choking", "cat": "medical", "title": "Choking", "emergency": true,
+      "keys": ["choking", "choke", "can't breathe", "food stuck", "airway", "heimlich", "something in throat"],
+      "steps": [
+        "Ask 'Are you choking?' If they can cough forcefully or talk, encourage them to keep coughing.",
+        "If they can't breathe, cough or speak: stand behind them, lean them forward.",
+        "Give 5 firm back blows between the shoulder blades with the heel of your hand.",
+        "Then 5 abdominal thrusts: fist just above the belly button, other hand over it, pull sharply inward and upward.",
+        "Repeat 5 back blows and 5 thrusts until the object comes out or they become unresponsive.",
+        "If they become unresponsive: lower them to the ground, call for help, and start CPR (look in the mouth before breaths and remove an object only if you can see it).",
+        "Pregnant or very large person: do chest thrusts (hands in the center of the breastbone) instead of abdominal thrusts.",
+        "Infant under 1 year: hold face-down along your forearm, head lower than chest; 5 back blows, then turn face-up and give 5 chest thrusts with 2 fingers. No abdominal thrusts on infants."
+      ],
+      "dont": ["Don't do blind finger sweeps in the mouth.", "Don't give water to someone who is choking."],
+      "help": ["Always get checked after abdominal thrusts: they can cause internal injury."],
+      "sources": ["American Red Cross; European Resuscitation Council", "WikiMed: Choking; Abdominal thrusts"],
+      "library": ["Choking", "Abdominal thrusts"]
+    },
+    {
+      "id": "seizure", "cat": "medical", "title": "Seizure", "emergency": true,
+      "keys": ["seizure", "convulsion", "fit", "epilepsy", "shaking", "jerking"],
+      "steps": [
+        "Stay calm and time the seizure.",
+        "Move hard or sharp objects away. Cushion the head with something soft.",
+        "Loosen anything tight around the neck. Remove glasses.",
+        "When the jerking stops, roll them onto their side (recovery position) to keep the airway clear.",
+        "Stay with them until they are fully awake. Speak calmly; they may be confused for a while."
+      ],
+      "dont": ["Don't hold them down or try to stop the movements.", "Don't put ANYTHING in their mouth: they can't swallow their tongue.", "Don't give food or water until fully alert."],
+      "help": ["Seizure longer than 5 minutes, another one starts, trouble breathing afterwards, injury, in water, pregnant, diabetic, or it's their first seizure."],
+      "sources": ["CDC / Epilepsy Foundation seizure first aid", "WikiMed: Epileptic seizure; First aid"],
+      "library": ["Epileptic seizure", "Recovery position"]
+    },
+    {
+      "id": "burns", "cat": "medical", "title": "Burns", "emergency": false,
+      "keys": ["burn", "burned", "burnt", "scald", "fire injury", "hot water", "blister"],
+      "steps": [
+        "Stop the burning: get away from the source; 'stop, drop and roll' for burning clothes.",
+        "Cool the burn as soon as possible with cool running water (10-25 °C / 50-77 °F, not ice-cold) for at least 10 minutes, ideally 20. Clean water from a bottle works too. Stop cooling if the person starts shivering: over-cooling causes hypothermia, especially in children and large burns.",
+        "Remove rings, watches and clothing near the burn unless stuck to the skin.",
+        "Cover loosely with clean plastic wrap or a clean, non-fluffy cloth.",
+        "Keep the person warm (cool the burn, not the person)."
+      ],
+      "dont": ["Don't use ice, butter, toothpaste or oils.", "Don't pop blisters.", "Don't pull off clothing stuck to the burn."],
+      "help": ["Burns larger than the person's hand, on the face, hands, feet, groin or joints, deep (white, leathery or charred) burns, electrical or chemical burns, any burn on a baby or elderly person, or smoke inhaled."],
+      "sources": ["British Red Cross; WHO burns fact sheet", "WikiMed: Burn"],
+      "library": ["Burn", "First aid"]
+    },
+    {
+      "id": "shock", "cat": "medical", "title": "Shock", "emergency": true,
+      "keys": ["shock", "pale", "clammy", "faint", "cold sweat", "weak pulse"],
+      "steps": [
+        "Signs: pale or grey, cold and clammy skin, fast shallow breathing, fast weak pulse, confusion, thirst.",
+        "Call for help and treat the cause (for example stop bleeding).",
+        "Lay them down. Keep them warm: blanket under and over them.",
+        "If there's no leg, hip, head or spine injury, raise the legs about 30 cm (1 ft).",
+        "Stay with them, reassure them, and watch breathing. If they stop breathing normally, start CPR."
+      ],
+      "dont": ["Don't give food or drink.", "Don't let them walk around."],
+      "help": ["Always: shock is life-threatening."],
+      "sources": ["American Red Cross; St John Ambulance", "WikiMed: Shock (circulatory)"],
+      "library": ["Shock (circulatory)"]
+    },
+    {
+      "id": "heart", "cat": "medical", "title": "Heart attack or stroke", "emergency": true,
+      "keys": ["heart attack", "chest pain", "stroke", "face drooping", "slurred speech", "numb", "arm weakness", "fast"],
+      "steps": [
+        "HEART ATTACK signs: chest pain or pressure (may spread to arm, jaw, back), shortness of breath, cold sweat, nausea. Women and diabetics may have milder or unusual signs.",
+        "Call for help. Have them rest sitting up, calm.",
+        "If they are not allergic and have no bleeding problem: have them CHEW one regular aspirin (300 mg, or 4 low-dose 81 mg tablets).",
+        "STROKE signs, use FAST: Face drooping, Arm weakness, Speech slurred. Time: note when it started and get help immediately.",
+        "For stroke: no aspirin, no food or drink. Lay them on their side if they're drowsy or vomiting.",
+        "If they collapse and stop breathing normally: start CPR."
+      ],
+      "dont": ["Don't give aspirin for a suspected stroke.", "Don't let them drive themselves."],
+      "help": ["Always, immediately. Every minute counts."],
+      "sources": ["American Heart Association", "WikiMed: Myocardial infarction; Stroke"],
+      "library": ["Myocardial infarction", "Stroke"]
+    },
+    {
+      "id": "allergy", "cat": "medical", "title": "Severe allergic reaction", "emergency": true,
+      "keys": ["allergic", "allergy", "anaphylaxis", "swelling", "hives", "bee sting", "epipen", "throat closing"],
+      "steps": [
+        "Signs: swelling of lips, tongue or throat, trouble breathing or swallowing, wheezing, hives all over, dizziness or collapse.",
+        "If they have an epinephrine auto-injector (EpiPen): use it now, into the outer thigh (through clothing is OK). Hold as the device instructs.",
+        "Call for help. Let them sit up if breathing is hard, or lie flat with legs raised if they feel faint.",
+        "A second dose can be given after 5-15 minutes if there's no improvement and a second injector is available.",
+        "If they stop breathing normally: start CPR."
+      ],
+      "dont": ["Don't wait to see if it gets better.", "Don't make them stand or walk."],
+      "help": ["Always after using epinephrine: symptoms can come back."],
+      "sources": ["World Allergy Organization; Resuscitation Council UK", "WikiMed: Anaphylaxis"],
+      "library": ["Anaphylaxis", "Epinephrine autoinjector"]
+    },
+    {
+      "id": "bones", "cat": "medical", "title": "Broken bone or sprain", "emergency": false,
+      "keys": ["broken", "fracture", "bone", "sprain", "twisted ankle", "dislocated", "splint"],
+      "steps": [
+        "Stop any bleeding first (see Severe bleeding).",
+        "Keep the injured part still in the position you found it.",
+        "Splint it to something rigid (board, rolled magazine, stick) that reaches past the joints above and below, padded with cloth. Tie above and below the break, not on it.",
+        "Check fingers or toes beyond the splint stay warm and pink; loosen if they go numb, pale or blue.",
+        "Cold pack wrapped in cloth, 20 minutes at a time, to reduce swelling. Raise the limb if you can."
+      ],
+      "dont": ["Don't try to straighten a bent bone or push a bone back in.", "Don't move someone with a suspected neck or back injury unless they're in danger."],
+      "help": ["Bone through the skin, deformed limb, numbness, suspected neck, back, hip or thigh injury."],
+      "sources": ["American Red Cross", "WikiMed: Bone fracture; Splint"],
+      "library": ["Bone fracture", "Splint (medicine)"]
+    },
+    {
+      "id": "heat", "cat": "medical", "title": "Heatstroke and dehydration", "emergency": true,
+      "keys": ["heat", "heatstroke", "heat stroke", "dehydration", "dehydrated", "sunstroke", "diarrhea", "vomiting", "ors", "oral rehydration"],
+      "steps": [
+        "HEATSTROKE (hot skin, confusion, collapse, may stop sweating): this is an emergency. Get help.",
+        "Move them to shade. Cool them FAST: soak with water and fan, ice packs or wet cloths on neck, armpits and groin. Cold-water immersion is best if possible.",
+        "If awake and able to swallow: sips of cool water.",
+        "DEHYDRATION (thirst, dark urine, dizziness, diarrhea or vomiting): give oral rehydration solution in small, frequent sips.",
+        "Homemade oral rehydration solution: 1 liter of clean water + 6 level teaspoons of sugar + half a level teaspoon of salt. Stir until dissolved."
+      ],
+      "dont": ["Don't give drinks to someone confused or unconscious.", "Don't add more salt than the recipe."],
+      "help": ["Heatstroke, confusion, no urine for 8+ hours, bloody diarrhea, a dehydrated baby or elderly person."],
+      "sources": ["WHO oral rehydration guidance; CDC heat illness", "WikiMed: Heat stroke; Oral rehydration therapy"],
+      "library": ["Heat stroke", "Oral rehydration therapy", "Dehydration"]
+    },
+    {
+      "id": "cold", "cat": "medical", "title": "Hypothermia", "emergency": true,
+      "keys": ["hypothermia", "cold", "freezing", "shivering", "wet and cold"],
+      "steps": [
+        "Signs: shivering, slurred speech, clumsiness, confusion, drowsiness. Severe: shivering stops.",
+        "Get them out of wind and wet. Remove wet clothes gently.",
+        "Warm the core first: blankets, sleeping bag, skin-to-skin contact, warm (not hot) packs on chest, neck, armpits, groin.",
+        "If awake: warm sweet drinks (no alcohol).",
+        "Handle gently. If they stop breathing normally, start CPR."
+      ],
+      "dont": ["Don't rub arms and legs or use hot water or direct heat on limbs.", "Don't give alcohol."],
+      "help": ["Confusion, drowsiness, shivering stopped, or unconscious."],
+      "sources": ["CDC; Wilderness Medical Society", "WikiMed: Hypothermia"],
+      "library": ["Hypothermia"]
+    },
+    {
+      "id": "co", "cat": "medical", "title": "Generator fumes (carbon monoxide)", "emergency": true,
+      "keys": ["carbon monoxide", "generator", "fumes", "co poisoning", "headache dizzy", "planta", "inverter", "charcoal indoors"],
+      "steps": [
+        "Signs: headache, dizziness, weakness, nausea, confusion; several people or pets sick at once in the same place.",
+        "Get everyone OUT into fresh air immediately. Turn off the source only if safe.",
+        "Call for help. If someone is unconscious and not breathing normally, start CPR in fresh air.",
+        "Prevention: run generators OUTSIDE only, at least 6 m (20 ft) from doors and windows. Never use generators, charcoal or gas grills indoors, in garages or under carports."
+      ],
+      "dont": ["Don't go back in until the area is aired out.", "Don't trust an open window or door to make indoor generator use safe."],
+      "help": ["Always: carbon monoxide poisoning can damage the brain and heart even after the person feels better."],
+      "sources": ["CDC carbon monoxide guidance", "WikiMed: Carbon monoxide poisoning"],
+      "library": ["Carbon monoxide poisoning"]
+    },
+    {
+      "id": "water", "cat": "survival", "title": "Make water safe to drink", "emergency": false,
+      "keys": ["water", "drink", "drinking", "river", "purify", "boil", "bleach", "clorox", "filter", "disinfect"],
+      "steps": [
+        "If cloudy: let it settle, then pour off or filter the clear water through a clean cloth or coffee filter first.",
+        "BEST: boil it at a rolling boil for 1 minute (3 minutes above 2,000 m / 6,500 ft). Let it cool covered.",
+        "No way to boil: plain unscented household bleach (5-9% sodium hypochlorite, no scent or additives). 6%: 2 drops per liter, or 8 drops per gallon (4 L). Double it if the water is cloudy or very cold.",
+        "Stir and wait at least 30 minutes. It should smell slightly of chlorine; if not, repeat the dose and wait another 15 minutes.",
+        "Or use water purification tablets exactly as their packet says.",
+        "Last resort, sunlight (SODIS): clear plastic PET bottles of clear water, on a roof in full sun for 6 hours (2 days if cloudy).",
+        "Store treated water in clean, covered containers."
+      ],
+      "dont": ["Don't use scented, 'splash-less' or color-safe bleach.", "Don't drink water contaminated by fuel or chemicals: boiling and bleach don't fix that."],
+      "help": ["Diarrhea with blood, high fever, or signs of dehydration after drinking untreated water."],
+      "sources": ["CDC emergency water disinfection; WHO", "Library: Water Treatment Library; WikiMed: Water purification"],
+      "library": ["Water purification", "Portable water purification"]
+    },
+    {
+      "id": "hurricane", "cat": "disaster", "title": "Hurricane or flood", "emergency": false,
+      "keys": ["hurricane", "huracan", "storm", "tropical storm", "flood", "flooding", "cyclone", "evacuate"],
+      "steps": [
+        "BEFORE: water for 3+ days (4 L per person per day), food, medicines, flashlight, batteries, power banks, cash, documents in a waterproof bag (and in your vault).",
+        "Charge everything. Fill clean containers and the bathtub with water. Secure or bring in loose objects.",
+        "Know your evacuation route and shelter. Leave if authorities tell you to, or if you're in a flood-prone or low-lying area.",
+        "DURING: stay indoors away from windows, in an interior room. The calm 'eye' is not the end: the wind returns from the other side.",
+        "FLOOD: never walk or drive through flood water (15 cm/6 in can knock you down, 30 cm/1 ft can float a car). Move to higher ground.",
+        "AFTER: avoid downed power lines and flood water (sewage, electrocution). Treat drinking water (see the water card). Generators outside only."
+      ],
+      "dont": ["Don't go out during the eye of the storm.", "Don't use a generator indoors."],
+      "help": ["Injuries, someone trapped, signs of carbon monoxide poisoning."],
+      "sources": ["Ready.gov; American Red Cross", "Library: Post Disaster Resource Library"],
+      "library": ["Tropical cyclone", "Flood"]
+    },
+    {
+      "id": "earthquake", "cat": "disaster", "title": "Earthquake", "emergency": false,
+      "keys": ["earthquake", "terremoto", "sismo", "tremor", "quake", "aftershock", "tsunami"],
+      "steps": [
+        "DROP to your hands and knees, COVER your head and neck under a sturdy table (or next to an interior wall), HOLD ON until the shaking stops.",
+        "In bed: stay there and cover your head with a pillow. Outside: move away from buildings, poles and wires, then drop.",
+        "After: check for injuries and gas leaks (smell). If you smell gas, open windows and leave; don't use switches or flames.",
+        "Expect aftershocks. Stay out of damaged buildings.",
+        "On the coast: strong or long shaking, or the sea pulling back, means a tsunami may come. Go to high ground or inland immediately, on foot."
+      ],
+      "dont": ["Don't run outside during the shaking.", "Don't stand in a doorway: modern doorways are no safer."],
+      "help": ["Trapped people, injuries, gas leaks, fires."],
+      "sources": ["Ready.gov; USGS; Earthquake Country Alliance", "Library: Post Disaster Resource Library"],
+      "library": ["Earthquake", "Tsunami"]
+    },
+    {
+      "id": "boot", "cat": "tech", "title": "Start a PC from the Bugout Disk", "emergency": false,
+      "keys": ["boot from", "boot menu", "start from usb", "ventoy", "boot key", "secure boot", "bios"],
+      "steps": [
+        "Plug the drive into a USB port directly on the PC (on a desktop, a port on the back).",
+        "Turn the PC on and immediately tap the boot-menu key about twice a second: MSI F11, ASUS F8 (desktop) or Esc (laptop), Gigabyte F12, ASRock F11, Dell F12, HP Esc then F9, Lenovo F12, Acer F12, Samsung F10 or Esc.",
+        "Pick the entry with USB or UEFI and the drive's name. Choose the UEFI one if there are two.",
+        "In the Ventoy menu pick a tool: Fedora (a full desktop that saves your files), Hiren's (Windows rescue), Windows installer (repair or reinstall), Rescuezilla (back up or clone a drive), SystemRescue (recover deleted files), Memtest86+ (test RAM), ShredOS (wipe a drive: permanent).",
+        "Choose 'Boot in normal mode'. If it freezes, restart and choose 'grub2 mode' (Linux tools) or 'wimboot mode' (Windows tools).",
+        "Secure Boot error the first time: choose 'Enroll key from disk', open VTOYEFI, pick ENROLL_THIS_KEY_IN_MOKMANAGER.cer, Continue, Yes, Reboot. You only do this once per PC."
+      ],
+      "dont": ["Don't pick ShredOS unless you mean to erase a drive forever."],
+      "help": [],
+      "sources": ["Bugout Disk guide section 3; Ventoy documentation"],
+      "library": []
+    },    {
+      "id": "pc-wont-boot", "cat": "tech", "title": "PC won't start or Windows won't boot", "emergency": false,
+      "keys": ["pc", "computer", "won't boot", "black screen", "windows", "blue screen", "bsod", "automatic repair", "boot"],
+      "steps": [
+        "No power at all: check the wall socket and power-strip switch, reseat the power cable. Laptop: different charger; hold the power button 30 seconds with the charger unplugged.",
+        "Fans spin, black screen: monitor on and on the right input; cable into the GRAPHICS CARD, not the motherboard; reseat the RAM.",
+        "Windows stuck on Automatic Repair or blue screens: boot the Windows installer from the drive -> Repair your computer -> Startup Repair, or Uninstall Updates.",
+        "Need your files first: boot Fedora or Hiren's from the drive and copy files to another USB drive.",
+        "Random crashes: run Memtest86+ from the drive (errors = bad RAM)."
+      ],
+      "dont": ["Don't format or reinstall before you've copied your files."],
+      "help": ["Burning smell, swollen laptop battery, liquid spilled inside: unplug and don't power on."],
+      "sources": ["Bugout Disk guide sections 3-9"],
+      "library": []
+    },
+    {
+      "id": "phone", "cat": "tech", "title": "Phone problems", "emergency": false,
+      "keys": ["phone", "android", "won't turn on", "boot loop", "battery", "frozen", "lost phone", "backup photos"],
+      "steps": [
+        "Frozen or won't respond: hold power + volume down for 10-20 seconds to force restart.",
+        "Won't turn on: charge 30 minutes with a different cable and charger, then force restart.",
+        "Boot loop: try safe mode or recovery mode (power + volume combination for your model) -> wipe cache. 'Factory reset' ERASES everything.",
+        "Back up photos from a working phone: USB debugging on, then 'adb pull /sdcard/DCIM' from the drive's Tools\\Android folder.",
+        "Lost phone: passwords, recovery codes and ID scans are in your vault (KeePassXC / KeePassDX)."
+      ],
+      "dont": ["Don't factory reset before backing up if there's any other option.", "Don't charge a swollen battery."],
+      "help": [],
+      "sources": ["Bugout Disk guide section 12"],
+      "library": []
+    }
+  ]
+}

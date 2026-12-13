@@ -1,0 +1,135 @@
+package io.github.muxumuscode.bugoutmux
+
+import android.app.ActivityManager
+import android.content.Context
+import android.os.Environment
+import android.os.storage.StorageManager
+import android.util.Log
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.net.URL
+
+/**
+ * Finds the Bugout Disk and the pocket pack, picks the most accurate AI this phone can hold,
+ * and runs the two offline engines (llama.cpp server + kiwix-serve) on 127.0.0.1.
+ */
+class Engines(private val ctx: Context) {
+    companion object {
+        const val LLAMA_PORT = 8080
+        const val KIWIX_PORT = 8081
+        private const val TAG = "BugoutMux"
+
+        /** Most accurate first. needGB = total phone RAM needed (model + context + Android itself). */
+        data class Tier(val file: String, val name: String, val needGB: Double, val ctx: Int)
+        val TIERS = listOf(
+            Tier("Qwen3.5-9B-Q4_K_M.gguf", "Qwen3.5-9B (strong)", 11.0, 8192),
+            Tier("Qwen3.5-4B-Q4_K_M.gguf", "Qwen3.5-4B (good)", 7.0, 6144),
+            Tier("Qwen3.5-2B-Q4_K_M.gguf", "Qwen3.5-2B (basic)", 4.0, 4096)
+        )
+        // The pocket pack: small enough to live on the phone, useful without the drive.
+        val POCKET_ZIMS = listOf("zimgit-medicine", "zimgit-water")
+    }
+
+    private val libDir = File(ctx.applicationInfo.nativeLibraryDir)
+    var drive: File? = null; private set
+    var model: File? = null; private set
+    var tier: Tier? = null; private set
+    var zims: List<File> = emptyList(); private set
+    private var llama: Process? = null
+    private var kiwix: Process? = null
+
+    /** Where the pocket pack lives: the app's own folder (no permission needed), or /sdcard/Bugout/pocket. */
+    fun pocketDirs(): List<File> = listOfNotNull(ctx.getExternalFilesDir("pocket"),
+        File(Environment.getExternalStorageDirectory(), "Bugout/pocket"))
+    fun pocketTarget(): File = ctx.getExternalFilesDir("pocket")!!.apply { mkdirs() }
+
+    val ramGB: Double get() {
+        val mi = ActivityManager.MemoryInfo(); (ctx.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(mi)
+        return mi.totalMem / 1073741824.0
+    }
+    fun canReadDrives(): Boolean = Environment.isExternalStorageManager()
+
+    /** A USB drive counts as a Bugout Disk if it has the Knowledge or AI\models folder. */
+    fun findDrive(): File? {
+        val sm = ctx.getSystemService(Context.STORAGE_SERVICE) as StorageManager
+        for (v in sm.storageVolumes) {
+            if (v.isPrimary || v.state != Environment.MEDIA_MOUNTED) continue
+            val dir = v.directory ?: continue
+            if (File(dir, "Knowledge").isDirectory || File(dir, "AI/models").isDirectory) return dir
+        }
+        return null
+    }
+
+    fun scan() {
+        drive = findDrive()
+        val found = mutableListOf<File>()
+        drive?.let { d -> File(d, "Knowledge").listFiles { f -> f.name.endsWith(".zim") }?.let { found += it } }
+        if (found.isEmpty()) pocketDirs().forEach { p -> p.listFiles { f -> f.name.endsWith(".zim") }?.let { found += it } }
+        zims = found.sortedBy { it.name }
+        // Best model that fits this phone's memory, from the drive or the pocket pack.
+        val places = listOfNotNull(drive?.let { File(it, "AI/models") }) + pocketDirs()
+        val ram = ramGB
+        tier = null; model = null
+        for (t in TIERS) {
+            if (ram < t.needGB) continue
+            val f = places.map { File(it, t.file) }.firstOrNull { it.isFile && it.canRead() } ?: continue
+            tier = t; model = f; break
+        }
+        Log.i(TAG, "drive=$drive ram=${"%.1f".format(ram)} model=$model zims=${zims.size}")
+    }
+
+    @Synchronized fun start() {
+        stop()
+        if (zims.isNotEmpty()) kiwix = run("libkiwixserve.so", listOf("--address=127.0.0.1", "--port=$KIWIX_PORT") + zims.map { it.absolutePath })
+        val m = model; val t = tier
+        if (m != null && t != null) {
+            val threads = Runtime.getRuntime().availableProcessors().coerceIn(2, 8).let { if (it > 4) it - 2 else it }
+            llama = run("libllamaserver.so", listOf("-m", m.absolutePath, "--host", "127.0.0.1", "--port", "$LLAMA_PORT",
+                "-c", "${t.ctx}", "-t", "$threads"))
+        }
+    }
+
+    private fun run(exe: String, args: List<String>): Process? = try {
+        val pb = ProcessBuilder(listOf(File(libDir, exe).absolutePath) + args).redirectErrorStream(true).directory(ctx.filesDir)
+        pb.environment()["LD_LIBRARY_PATH"] = libDir.absolutePath
+        pb.environment()["HOME"] = ctx.filesDir.absolutePath
+        pb.start().also { p -> Thread { p.inputStream.bufferedReader().forEachLine { Log.d(TAG, "[$exe] $it") } }.apply { isDaemon = true }.start() }
+    } catch (e: Exception) { Log.e(TAG, "cannot start $exe", e); null }
+
+    @Synchronized fun stop() {
+        listOfNotNull(llama, kiwix).forEach { it.destroy() }
+        listOfNotNull(llama, kiwix).forEach { runCatching { it.waitFor() } }
+        llama = null; kiwix = null
+    }
+
+    private fun portOpen(port: Int) = try { Socket().use { it.connect(InetSocketAddress("127.0.0.1", port), 250); true } } catch (e: Exception) { false }
+    private fun llamaReady() = try {
+        (URL("http://127.0.0.1:$LLAMA_PORT/health").openConnection() as HttpURLConnection).run { connectTimeout = 300; readTimeout = 600; responseCode == 200 }
+    } catch (e: Exception) { false }
+
+    fun file(name: String): File? {
+        val roots = listOfNotNull(drive) + pocketDirs()
+        return roots.flatMap { r -> r.listFiles()?.toList() ?: emptyList() }.firstOrNull { it.isFile && it.name.endsWith(name) }
+    }
+
+    /** The config the shared Mux screen reads (same fields as the PC launcher's mux.json). */
+    fun config(actions: List<String>, emergency: String, title: String): String {
+        val ready = llama?.isAlive == true && llamaReady()
+        return JSONObject().apply {
+            put("platform", "android"); put("title", title); put("emergency", emergency)
+            put("drive", drive != null)
+            put("llama", if (ready) "http://127.0.0.1:$LLAMA_PORT" else JSONObject.NULL)
+            put("llamaLoading", llama?.isAlive == true && !ready)
+            put("kiwix", if (kiwix?.isAlive == true && portOpen(KIWIX_PORT)) "http://127.0.0.1:$KIWIX_PORT" else JSONObject.NULL)
+            put("model", tier?.name ?: JSONObject.NULL)
+            put("speed", if (drive != null && model?.startsWith(drive!!) == true) "from the drive" else "on this phone")
+            put("ctx", tier?.ctx ?: 4096); put("excerpts", 2)
+            put("ram", "%.1f".format(ramGB)); put("canReadDrives", canReadDrives())
+            put("actions", JSONArray(actions))
+        }.toString()
+    }
+}

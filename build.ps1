@@ -157,9 +157,12 @@ if (-not $SkipDownloads) {
   Log '===== Android =====' White
   Try-Step 'platform-tools' { foreach ($os in 'windows', 'linux') { if (Fetch "https://dl.google.com/android/repository/platform-tools-latest-$os.zip" "$dl\platform-tools-$os.zip" $null) { if (-not (Test-Path "$TA\platform-tools-$os")) { Unzip "$dl\platform-tools-$os.zip" "$TA\platform-tools-$os" } } } }
   Try-Step 'Google USB driver' { if (Fetch 'https://dl.google.com/android/repository/usb_driver_r13-windows.zip' "$dl\usb_driver.zip" $null) { if (-not (Test-Path "$TA\Google-USB-Driver")) { Unzip "$dl\usb_driver.zip" "$TA\Google-USB-Driver" } } }
-  $apks = @(@('kiwix/kiwix-android', 'arm64-v8a-standalone\.apk$', 'Kiwix-arm64.apk'), @('Kunzisoft/KeePassDX', 'libre\.apk$', 'KeePassDX.apk'),
-            @('organicmaps/organicmaps', '\.apk$', 'OrganicMaps.apk'), @('zhanghai/MaterialFiles', 'universal\.apk$', 'MaterialFiles.apk'), @('Vali-98/ChatterUI', '\.apk$', 'ChatterUI.apk'))
-  foreach ($p in $apks) { Try-Step $p[2] { $a = GH $p[0] $p[1]; $s = if ($a.digest -match 'sha256:(\w+)') { $Matches[1] }; Fetch $a.browser_download_url "$TA\APKs\$($p[2])" $s | Out-Null } }
+  $apks = @(@('Kunzisoft/KeePassDX', 'libre\.apk$', 'KeePassDX.apk'), @('organicmaps/organicmaps', '\.apk$', 'OrganicMaps.apk'), @('zhanghai/MaterialFiles', 'universal\.apk$', 'MaterialFiles.apk'))
+  # Bugout Mux for Android: your own build (android\build-apk.ps1) if present, else the published release.
+  Try-Step 'BugoutMux.apk' { $own = "$PSScriptRoot\android\app\build\outputs\apk\release\app-release.apk"
+    if ($ListOnly) { Log "list    BugoutMux.apk ($(if (Test-Path $own) { 'your own build' } else { 'latest release' }))" }
+    elseif (Test-Path $own) { New-Item -ItemType Directory -Force "$TA\APKs" | Out-Null; Copy-Item $own "$TA\APKs\BugoutMux.apk" -Force }
+    else { $a = GH 'Muxumuscode/bugout-disk' 'BugoutMux\.apk$'; $s = if ($a.digest -match 'sha256:(\w+)') { $Matches[1] }; Fetch $a.browser_download_url "$TA\APKs\BugoutMux.apk" $s | Out-Null } }
 
   Log '===== Ask Bugout (offline AI) =====' White
   Try-Step 'llamafile' { $a = GH 'Mozilla-Ocho/llamafile' '^llamafile-[\d\.]+$'; Fetch $a.browser_download_url "$AI\llamafile.exe" $null | Out-Null }
@@ -197,6 +200,12 @@ Get-ChildItem $tpl -Recurse -File | ForEach-Object {
   } else { Copy-Item -LiteralPath $_.FullName -Destination $dest -Force }
 }
 Copy-Item "$root\AI\webui\kb.md" "$root\AI\phone\Ask-Bugout-knowledge.txt" -Force
+# Bugout Mux for Windows: the one-screen launcher at the top of the drive
+New-Item -ItemType Directory -Force "$root\Mux\web" | Out-Null
+Copy-Item "$PSScriptRoot\mux\web\*" "$root\Mux\web" -Force
+Copy-Item "$PSScriptRoot\mux\pc\*.ps1", "$PSScriptRoot\backup-drivers.ps1" "$root\Mux" -Force
+Copy-Item "$PSScriptRoot\mux\pc\Bugout Mux.cmd" "$root\Bugout Mux.cmd" -Force
+[IO.File]::WriteAllText("$root\Mux\mux.config.json", (@{ title = $title; emergency = $cfg.emergencyNumber } | ConvertTo-Json), (New-Object Text.UTF8Encoding $false))
 Log '        launchers, knowledge base and folder notes copied'
 
 # Boot menu: friendly names for whatever ISOs are present, Fedora save file, only look in ISO\

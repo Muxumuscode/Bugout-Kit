@@ -1,0 +1,35 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
+android {
+    namespace = "io.github.muxumuscode.bugoutmux"
+    compileSdk = 35
+    ndkVersion = "27.2.12479018"
+    defaultConfig {
+        applicationId = "io.github.muxumuscode.bugoutmux"
+        minSdk = 30
+        targetSdk = 35
+        versionCode = 1
+        versionName = "1.0"
+        ndk { abiFilters += "arm64-v8a" }
+    }
+    buildTypes {
+        release { isMinifyEnabled = false; signingConfig = signingConfigs.getByName("debug") }
+    }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    kotlinOptions { jvmTarget = "17" }
+    // Engines run as programs, so they must be unpacked on the phone (lib*.so in nativeLibraryDir).
+    packaging { jniLibs { useLegacyPackaging = true } }
+    sourceSets["main"].jniLibs.srcDir("../engines/jniLibs")          // filled by get-engines.ps1
+    sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("muxassets"))
+}
+
+// The phone app shows the exact same screen as the PC: copy it from ../../mux/web at build time.
+val copyMuxWeb by tasks.registering(Copy::class) {
+    from("../../mux/web")
+    from("../../drive/AI/webui/kb.md")
+    into(layout.buildDirectory.dir("muxassets/web"))
+}
+tasks.named("preBuild") { dependsOn(copyMuxWeb) }
