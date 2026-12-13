@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $root = (Split-Path -Parent $here).TrimEnd('\')
 $man = Join-Path $here 'manifest.sha256'
-$skip = '^(Vault|Documents|Mux\\data|System Volume Information|\$RECYCLE\.BIN)\\|^Mux\\manifest\.sha256$|^AI\\webui\\runtime\.json$|\.tmp$|\.part$'
+$skip = '^(Vault|Documents|Mux\\data|System Volume Information|\$RECYCLE\.BIN)\\|^Mux\\manifest\.sha256$|^AI\\webui\\runtime\.json$|\.safety\.json$|\.tmp$|\.part$'
 function Get-Rel($f) { $f.FullName.Substring($root.Length + 1) }
 
 if ($Make) {

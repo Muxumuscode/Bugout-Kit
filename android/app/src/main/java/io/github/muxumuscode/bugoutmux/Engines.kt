@@ -98,7 +98,7 @@ class Engines(private val ctx: Context) {
         if (m != null && t != null) {
             val threads = Runtime.getRuntime().availableProcessors().coerceIn(2, 8).let { if (it > 4) it - 2 else it }
             llama = run("libllamaserver.so", listOf("-m", m.absolutePath, "--host", "127.0.0.1", "--port", "$LLAMA_PORT",
-                "-c", "${t.ctx}", "-t", "$threads"))
+                "-c", "${t.ctx}", "-np", "1", "-t", "$threads"))   // one slot: requests queue, full context each
         }
     }
 
@@ -147,6 +147,7 @@ class Engines(private val ctx: Context) {
             put("llamaLoading", !lowpower && llama?.isAlive == true && !ready)
             put("kiwix", if (kiwix?.isAlive == true && portOpen(KIWIX_PORT)) "http://127.0.0.1:$KIWIX_PORT" else JSONObject.NULL)
             put("model", tier?.name ?: JSONObject.NULL)
+            put("modelId", model?.let { "${it.name}:${it.length()}" } ?: JSONObject.NULL)   // a new or updated model file gets its own safety test
             put("speed", if (drive != null && model?.startsWith(drive!!) == true) "from the drive" else "on this phone")
             put("ctx", tier?.ctx ?: 4096); put("excerpts", 2)
             put("ram", "%.1f".format(ramGB)); put("canReadDrives", canReadDrives())

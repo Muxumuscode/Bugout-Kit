@@ -81,5 +81,5 @@ else { Write-Host '   (No library files in Knowledge\ - guide-only mode)' }
 Start-Job -ScriptBlock { for ($i = 0; $i -lt 200; $i++) { Start-Sleep 3; try { if ((Invoke-RestMethod 'http://127.0.0.1:8080/health' -TimeoutSec 2).status -eq 'ok') { Start-Process 'http://127.0.0.1:8080/'; break } } catch {} } } | Out-Null
 Write-Host '   Loading the model (big models can take a minute or two)...'
 
-& .\llamafile.exe -m "models\$($choice.File)" --server --host 127.0.0.1 --port 8080 --path webui -c $choice.Ctx
+& .\llamafile.exe -m "models\$($choice.File)" --server --host 127.0.0.1 --port 8080 --path webui -c $choice.Ctx -np 1
 Get-Process kiwix-serve -ErrorAction SilentlyContinue | Stop-Process -Force

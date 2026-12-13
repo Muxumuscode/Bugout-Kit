@@ -55,8 +55,8 @@ It runs on [llamafile](https://github.com/mozilla-ai/llamafile) / [llama.cpp](ht
 - **Verified cards first** for anything medical, in English and Spanish.
 - **"Not covered" instead of a guess** when no card, book or document covers a medical question.
 - **Citation check:** citations to sources the AI never read are removed; weak ones are flagged.
-- **Safety test** (Tools): 31 emergency and tech questions scored for missing facts and dangerous advice.
-- **Last resort** (opt-in, three confirmations): answers from the AI's general memory, asked 3 times, keeping only what agrees, clearly labeled unverified. Only on models that passed the safety test.
+- **Safety test**: 31 emergency and tech questions scored for missing facts and dangerous advice. It runs automatically the first time a new or updated model starts (the user's questions go first), and the result is stored next to the model file. Untested models get a warning on every answer.
+- **Last resort** (opt-in, three confirmations): answers from the AI's general memory, asked 3 times, keeping only what agrees, clearly labeled unverified. Only on models with a perfect safety-test score (31/31, nothing unsafe).
 
 ## Install on a PC too (optional)
 

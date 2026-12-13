@@ -85,6 +85,7 @@ function Select-AI {
     if (-not (Test-Path $p) -or -not (Test-Path (Join-Path $r 'AI\llamafile.exe')) -or -not (Get-ChildItem (Join-Path $r 'AI\models\*.gguf'))) { continue }
     & $p -Force $Force -PickOnly -Quiet
     $rt = Get-Content (Join-Path $r 'AI\webui\runtime.json') -Raw | ConvertFrom-Json
+    if ($Force -and $rt.file -notmatch [regex]::Escape($Force)) { continue }   # this copy doesn't have the model asked for
     if ($rt.file -and (-not $best -or [double]$rt.need -gt [double]$best.rt.need)) { $best = @{ rt = $rt; root = $r } }
   }
   $best
@@ -94,7 +95,7 @@ function Start-AI {
   $b = Select-AI; if (-not $b) { return }
   $script:rt = $b.rt; $script:aiRoot = $b.root; $ai = Join-Path $b.root 'AI'
   $script:llama = Start-Process (Join-Path $ai 'llamafile.exe') -WorkingDirectory $ai -WindowStyle Hidden -PassThru `
-    -ArgumentList @('-m', "models\$($script:rt.file)", '--server', '--host', '127.0.0.1', '--port', "$llamaPort", '-c', "$($script:rt.ctx)")
+    -ArgumentList @('-m', "models\$($script:rt.file)", '--server', '--host', '127.0.0.1', '--port', "$llamaPort", '-c', "$($script:rt.ctx)", '-np', '1')   # one slot: questions queue instead of splitting the memory
   Write-Host ("   AI      : {0} - {1}{2}" -f $script:rt.model, $script:rt.speed, $(if ($b.root -eq $script:drive) { ' (from the drive)' } else { ' (from this PC)' }))
   Save-Pids
 }
@@ -246,7 +247,7 @@ function Get-MuxConfig {
     llama = $(if ($ready) { "http://127.0.0.1:$llamaPort" } else { $null }); llamaLoading = [bool](($up -and -not $ready) -or $starting); lowpower = $script:lowpower
     kiwix = $(if (Test-Port $kiwixPort) { "http://127.0.0.1:$kiwixPort" } else { $null }); docs = [bool]$script:docDirs
     share = @{ on = [bool]$script:share; url = $(if ($script:share) { $script:share.url } else { $null }) }
-    model = $rt.model; speed = $rt.speed; ctx = $rt.ctx; excerpts = $rt.excerpts; actions = $script:actions } | ConvertTo-Json -Compress
+    model = $rt.model; modelId = $(if ($rt.file -and $script:aiRoot) { $m = Get-Item (Join-Path $script:aiRoot "AI\models\$($rt.file)"); "$($m.Name):$($m.Length)" }); speed = $rt.speed; ctx = $rt.ctx; excerpts = $rt.excerpts; actions = $script:actions } | ConvertTo-Json -Compress
 }
 
 # If this window is closed, stop the servers we started (their ids are kept up to date in data\servers.pid).
@@ -296,6 +297,14 @@ while ($listener.IsListening) {
         if ($txt.Length -lt 1MB) { [IO.File]::WriteAllText((Join-Path $data "$key.json"), $txt, $utf8) }
         Send-Bytes $res $utf8.GetBytes('ok') 'text/plain'
       } else { $f = Join-Path $data "$key.json"; Send-Bytes $res $(if (Test-Path $f) { [IO.File]::ReadAllBytes($f) } else { [byte[]]@() }) $types['.json'] }
+    }
+    elseif ($path -eq 'safety') {
+      # The safety-test result for the running AI model, kept beside the model file so it travels with it (drive <-> PC install).
+      $sf = if ($script:rt.file -and $script:aiRoot) { Join-Path $script:aiRoot "AI\models\$($script:rt.file).safety.json" }
+      if ($req.HttpMethod -eq 'POST') {
+        if ($authed -and $sf) { $sr = New-Object IO.StreamReader($req.InputStream, $utf8); $txt = $sr.ReadToEnd(); if ($txt.Length -lt 1MB) { [IO.File]::WriteAllText($sf, $txt, $utf8) } }
+        Send-Bytes $res $utf8.GetBytes('ok') 'text/plain'
+      } else { Send-Bytes $res $(if ($sf -and (Test-Path $sf)) { [IO.File]::ReadAllBytes($sf) } else { $utf8.GetBytes('{}') }) $types['.json'] }
     }
     elseif ($path -eq 'docs/list') { Send-Bytes $res $utf8.GetBytes((Get-DocList)) $types['.json'] }
     elseif ($path -eq 'docs/file') {

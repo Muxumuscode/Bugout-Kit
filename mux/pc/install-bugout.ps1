@@ -91,8 +91,10 @@ if ($Mode -eq 'Pocket') {
   Copy-Dir "$src\AI\kiwix-tools-win" "$Path\AI\kiwix-tools-win"
   if ($model) {
     Say ("  Copying the AI model {0} ({1:N1} GB): a few minutes from USB 3..." -f $rt.model, ($model.Length / 1GB)) Cyan
-    Get-ChildItem "$Path\AI\models\*.gguf" -ErrorAction SilentlyContinue | Where-Object Name -ne $model.Name | Remove-Item -Force   # older/other model
+    Get-ChildItem "$Path\AI\models\*.gguf" -ErrorAction SilentlyContinue | Where-Object Name -ne $model.Name | ForEach-Object { Remove-Item $_.FullName, "$($_.FullName).safety.json" -Force -ErrorAction SilentlyContinue }   # older/other model
     Copy-One $model.FullName "$Path\AI\models"
+    if (Test-Path "$($model.FullName).safety.json") { Copy-Item "$($model.FullName).safety.json" "$Path\AI\models" -Force }   # its safety-test result
+
   }
   Say '  Copying the first-aid library and books...' Cyan
   New-Item -ItemType Directory -Force "$Path\Knowledge" | Out-Null
