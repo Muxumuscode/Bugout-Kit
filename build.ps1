@@ -230,6 +230,7 @@ New-Item -ItemType Directory -Force "$root\Mux\web" | Out-Null
 Copy-Item "$PSScriptRoot\mux\web\*" "$root\Mux\web" -Recurse -Force
 Copy-Item "$PSScriptRoot\mux\pc\*.ps1", "$PSScriptRoot\backup-drivers.ps1" "$root\Mux" -Force
 Copy-Item "$PSScriptRoot\mux\pc\Bugout Mux.cmd" "$root\Bugout Mux.cmd" -Force
+Copy-Item "$PSScriptRoot\mux\pc\Install on this PC.cmd" "$root\Install on this PC.cmd" -Force
 [IO.File]::WriteAllText("$root\Mux\mux.config.json", (@{ title = $title; emergency = $cfg.emergencyNumber } | ConvertTo-Json), (New-Object Text.UTF8Encoding $false))
 Log '        launchers, knowledge base and folder notes copied'
 

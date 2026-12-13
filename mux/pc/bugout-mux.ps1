@@ -1,15 +1,17 @@
 # Bugout Mux for Windows: one window for everything on the Bugout Disk.
-# Starts the offline library and the most accurate AI this PC can run, then opens the Mux screen.
+# Runs from the drive, or from a copy installed on this PC (Install on this PC.cmd: Companion or Pocket).
+# It uses everything it can find: the installed copy AND a plugged-in Bugout Disk, picking the most
+# accurate AI and the newest copy of each book. Plug the drive in or out while it runs: it notices.
 # Everything stays on this computer (localhost only) unless you turn on "Share with nearby devices".
 # Close this window to stop.
 param([string]$Force, [switch]$NoAI)
 $ErrorActionPreference = 'SilentlyContinue'
-$here = Split-Path -Parent $MyInvocation.MyCommand.Path      # <drive>\Mux
-$root = Split-Path -Parent $here                              # <drive>\
+$here = Split-Path -Parent $MyInvocation.MyCommand.Path      # <root>\Mux
+$self = Split-Path -Parent $here                              # the drive, or the install folder
 $web  = Join-Path $here 'web'
 $mesh = Join-Path $here 'mesh'                                # Meshtastic web client (offline copy)
 $data = Join-Path $here 'data'                                # family info, checklist, test results
-$ai   = Join-Path $root 'AI'
+$installed = Test-Path (Join-Path $here 'install.json')       # running from a PC install, not the drive
 $port = 8090; $llamaPort = 8080; $kiwixPort = 8081; $meshPort = 8092; $shareKiwixPort = 8082; $sharePort = 8085
 $host.UI.RawUI.WindowTitle = 'Bugout Mux - keep this window open'
 
@@ -22,73 +24,144 @@ $cf = Join-Path $here 'mux.config.json'
 if (Test-Path $cf) { (Get-Content $cf -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $cfg[$_.Name] = $_.Value } }
 $token = [guid]::NewGuid().ToString('N')
 New-Item -ItemType Directory -Force $data | Out-Null
+$pidFile = Join-Path $data 'servers.pid'
+
+# --- where things are: this copy, the PC install, and a plugged-in Bugout Disk ---
+$localInstall = Join-Path $env:LOCALAPPDATA 'BugoutMux'
+function Find-Drive {
+  foreach ($d in [IO.DriveInfo]::GetDrives()) {
+    if (-not $d.IsReady -or $d.DriveType -notin 'Removable', 'Fixed') { continue }
+    $r = $d.RootDirectory.FullName.TrimEnd('\')
+    if ((Test-Path "$r\Mux\bugout-mux.ps1") -and ((Test-Path "$r\Knowledge") -or (Test-Path "$r\AI\models"))) { return $r }
+  }
+  $null
+}
+function Get-Roots {
+  # Installed copies first (faster disk), the drive last.
+  $r = @(); if ($installed) { $r += $self } elseif (Test-Path "$localInstall\Mux\install.json") { $r += $localInstall }
+  if ($script:drive) { $r += $script:drive } elseif (-not $installed) { $r += $self }
+  $r | Select-Object -Unique
+}
+function Find-First($rel) { foreach ($r in Get-Roots) { $f = Get-ChildItem (Join-Path $r $rel) | Select-Object -First 1 -ExpandProperty FullName; if ($f) { return $f } }; $null }
+# The newest copy of each book (name minus its date); on a tie, the installed copy (faster).
+function Get-Zims {
+  $all = foreach ($r in Get-Roots) { Get-ChildItem (Join-Path $r 'Knowledge\*.zim') }
+  # Group keeps the roots' order (installed copy first), so the first file with the newest name is the fastest copy.
+  $all | Group-Object { $_.Name -replace '_\d{4}-\d\d\.zim$', '' } | ForEach-Object { $n = ($_.Group | Sort-Object Name -Descending)[0].Name; ($_.Group | Where-Object Name -eq $n)[0].FullName }
+}
+function Save-Pids { @($script:kiwix, $script:llama) | Where-Object { $_ -and -not $_.HasExited } | ForEach-Object { $_.Id } | Set-Content $pidFile }
+
+$script:drive = Find-Drive
+if (-not $script:drive -and -not $installed) { $script:drive = $self }
 
 Write-Host ''
 Write-Host '  ============================================================' -ForegroundColor DarkYellow
 Write-Host '   BUGOUT MUX' -ForegroundColor Yellow
 Write-Host '  ============================================================' -ForegroundColor DarkYellow
+Write-Host ("   Running : {0}" -f $(if ($installed) { "installed on this PC ($((Get-Content (Join-Path $here 'install.json') -Raw | ConvertFrom-Json).mode))" } else { 'from the Bugout Disk' }))
+Write-Host ("   Drive   : {0}" -f $(if ($script:drive) { $script:drive } else { 'not plugged in (plug it in any time)' }))
 
 # --- 1. offline library ---
-$kiwix = $null
-$zims = Get-ChildItem (Join-Path $root 'Knowledge\*.zim') | ForEach-Object { $_.FullName }
-$kiwixExe = Join-Path $ai 'kiwix-tools-win\kiwix-serve.exe'
-if (Test-Port $kiwixPort) { Write-Host '   Library : already running' }
-elseif ($zims) {
-  $kiwix = Start-Process $kiwixExe -ArgumentList (@('--address=127.0.0.1', "--port=$kiwixPort") + ($zims | ForEach-Object { "`"$_`"" })) -WindowStyle Hidden -PassThru
-  Write-Host ("   Library : {0} books" -f $zims.Count)
-} else { Write-Host '   Library : none found in Knowledge\' }
+$script:kiwix = $null; $script:zims = @()
+function Start-Library {
+  if ($script:kiwix -and -not $script:kiwix.HasExited) { Stop-Process -Id $script:kiwix.Id -Force; Start-Sleep -Milliseconds 300 }
+  $script:kiwix = $null; $script:zims = @(Get-Zims)
+  $exe = Find-First 'AI\kiwix-tools-win\kiwix-serve.exe'
+  if (Test-Port $kiwixPort) { Write-Host '   Library : already running (started elsewhere)'; return }
+  if ($script:zims -and $exe) {
+    $script:kiwix = Start-Process $exe -ArgumentList (@('--address=127.0.0.1', "--port=$kiwixPort") + ($script:zims | ForEach-Object { "`"$_`"" })) -WindowStyle Hidden -PassThru
+    Write-Host ("   Library : {0} books" -f $script:zims.Count)
+  } else { Write-Host '   Library : none (plug in the Bugout Disk, or install Pocket)' }
+  Save-Pids
+}
+Start-Library
 
-# --- 2. AI: let the drive's picker choose the most accurate model that fits ---
-$script:llama = $null; $rt = $null; $script:lowpower = $false
+# --- 2. AI: ask each copy's picker, keep the most accurate model (installed copy wins a tie: faster disk) ---
+$script:llama = $null; $script:rt = $null; $script:aiRoot = $null; $script:lowpower = $false; $script:aiReady = $false
+function Select-AI {
+  $best = $null
+  foreach ($r in Get-Roots) {
+    $p = Join-Path $r 'AI\pick.ps1'
+    if (-not (Test-Path $p) -or -not (Test-Path (Join-Path $r 'AI\llamafile.exe')) -or -not (Get-ChildItem (Join-Path $r 'AI\models\*.gguf'))) { continue }
+    & $p -Force $Force -PickOnly -Quiet
+    $rt = Get-Content (Join-Path $r 'AI\webui\runtime.json') -Raw | ConvertFrom-Json
+    if ($rt.file -and (-not $best -or [double]$rt.need -gt [double]$best.rt.need)) { $best = @{ rt = $rt; root = $r } }
+  }
+  $best
+}
 function Start-AI {
-  if (-not $rt.file) { return }
+  if ($NoAI -or $script:lowpower) { return }
+  $b = Select-AI; if (-not $b) { return }
+  $script:rt = $b.rt; $script:aiRoot = $b.root; $ai = Join-Path $b.root 'AI'
   $script:llama = Start-Process (Join-Path $ai 'llamafile.exe') -WorkingDirectory $ai -WindowStyle Hidden -PassThru `
-    -ArgumentList @('-m', "models\$($rt.file)", '--server', '--host', '127.0.0.1', '--port', "$llamaPort", '-c', "$($rt.ctx)")
+    -ArgumentList @('-m', "models\$($script:rt.file)", '--server', '--host', '127.0.0.1', '--port', "$llamaPort", '-c', "$($script:rt.ctx)")
+  Write-Host ("   AI      : {0} - {1}{2}" -f $script:rt.model, $script:rt.speed, $(if ($b.root -eq $script:drive) { ' (from the drive)' } else { ' (from this PC)' }))
+  Save-Pids
 }
 function Stop-AI {
   if ($script:llama -and -not $script:llama.HasExited) { Stop-Process -Id $script:llama.Id -Force }
-  Get-NetTCPConnection -LocalPort $llamaPort -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
   $script:llama = $null; $script:aiReady = $false
 }
-if (-not $NoAI -and (Test-Path (Join-Path $ai 'llamafile.exe'))) {
-  if (Test-Port $llamaPort) { Write-Host '   AI      : already running' }
-  else {
-    & (Join-Path $ai 'pick.ps1') -Force $Force -PickOnly
-    $rt = Get-Content (Join-Path $ai 'webui\runtime.json') -Raw | ConvertFrom-Json
-    Start-AI
-  }
+if (Test-Port $llamaPort) { Write-Host '   AI      : already running (started elsewhere)' } else { Start-AI }
+if (-not $script:rt) { Write-Host '   AI      : off (none installed here; plug in the Bugout Disk, or install Pocket)' }
+
+# --- the drive came or went: re-pick the library and, if it helps, the AI ---
+$script:lastCheck = Get-Date
+function Update-Drive {
+  if (((Get-Date) - $script:lastCheck).TotalSeconds -lt 4) { return }
+  $script:lastCheck = Get-Date
+  $now = Find-Drive; if (-not $now -and -not $installed) { $now = $self }
+  if ($now -eq $script:drive) { return }
+  $old = $script:drive; $script:drive = $now
+  Write-Host ("   Drive   : {0}" -f $(if ($now) { "$now plugged in" } else { 'removed' })) -ForegroundColor Cyan
+  Update-Actions
+  Start-Library
+  if ($NoAI -or $script:lowpower) { return }
+  $aiGone = $old -and $script:aiRoot -eq $old                          # its model file was on the drive
+  $better = $false
+  if ($now) { $b = Select-AI; $better = $b -and (-not $script:rt -or [double]$b.rt.need -gt [double]$script:rt.need) }
+  if ($aiGone -or $better -or -not $script:llama) { Stop-AI; $script:rt = $null; Start-AI }
 }
-if (-not $rt) { $rt = Get-Content (Join-Path $ai 'webui\runtime.json') -Raw | ConvertFrom-Json }
 
 # --- 3. what the buttons can do on this PC ---
-$find = { param($pat) Get-ChildItem (Join-Path $root $pat) | Select-Object -First 1 -ExpandProperty FullName }
-$guide = & $find '*Guide.pdf'; $cheat = & $find '*Cheat Sheet.pdf'
-$keepass = Get-ChildItem (Join-Path $root 'Tools\Windows\KeePassXC') -Recurse -Filter 'KeePassXC.exe' | Select-Object -First 1 -ExpandProperty FullName
-$vaultDb = Get-ChildItem (Join-Path $root 'Vault') -Filter *.kdbx | Select-Object -First 1 -ExpandProperty FullName
-$maps = Get-ChildItem (Join-Path $root 'Maps') -File | Where-Object Name -notmatch 'READ ME' | Select-Object -First 1
-$phone = Join-Path $root 'Tools\Android\Prepare my phone.cmd'
-$docDirs = @('Documents', 'Knowledge\Books') | ForEach-Object { Join-Path $root $_ } | Where-Object { Test-Path $_ }
 $edge = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe').'(default)'
-$actions = @('files', 'boot', 'vault', 'fixpc', 'share', 'openfile')
-if ($guide) { $actions += 'guide' }; if ($cheat) { $actions += 'cheatsheet' }; if ($maps) { $actions += 'maps' }; if (Test-Path $phone) { $actions += 'phone' }
-if (Test-Path (Join-Path $mesh 'index.html.gz')) { $actions += 'mesh' }
-if (Test-Path (Join-Path $here 'verify-drive.ps1')) { $actions += 'verify' }
-if ($rt.file) { $actions += 'lowpower' }
+function Update-Actions {
+  $d = $script:drive
+  $script:guide = Find-First '*Guide.pdf'; $script:cheat = Find-First '*Cheat Sheet.pdf'
+  $script:keepass = if ($d) { Get-ChildItem "$d\Tools\Windows\KeePassXC" -Recurse -Filter 'KeePassXC.exe' | Select-Object -First 1 -ExpandProperty FullName }
+  $script:vaultDb = if ($d) { Get-ChildItem "$d\Vault" -Filter *.kdbx | Select-Object -First 1 -ExpandProperty FullName }
+  $script:maps = Find-First 'Maps\*.mwm'; if (-not $script:maps -and $d) { $script:maps = Get-ChildItem "$d\Maps" -File | Where-Object Name -notmatch 'READ ME' | Select-Object -First 1 -ExpandProperty FullName }
+  $script:phone = if ($d) { "$d\Tools\Android\Prepare my phone.cmd" }
+  $script:docDirs = @(foreach ($r in Get-Roots) { foreach ($s in 'Documents', 'Knowledge\Books') { $p = Join-Path $r $s; if (Test-Path $p) { $p } } })
+  $a = @('boot', 'fixpc', 'share', 'openfile')
+  if ($d) { $a += 'files', 'vault' }
+  if ($script:guide) { $a += 'guide' }; if ($script:cheat) { $a += 'cheatsheet' }; if ($script:maps) { $a += 'maps' }
+  if ($script:phone -and (Test-Path $script:phone)) { $a += 'phone' }
+  if (Test-Path (Join-Path $mesh 'index.html.gz')) { $a += 'mesh' }
+  if ($d -and (Test-Path "$d\Mux\verify-drive.ps1")) { $a += 'verify' }
+  if ($script:rt -or $script:lowpower) { $a += 'lowpower' }
+  $script:actions = $a
+}
+Update-Actions
 
 function Open-AppWindow($u, $size) { if ($edge) { Start-Process $edge "--app=$u --window-size=$size" } else { Start-Process $u } }
 
-# A document path from the page must stay inside Documents\ or Knowledge\Books\.
+# A document path from the page must stay inside a Documents\ or Knowledge\Books\ folder we listed.
 function Resolve-Doc($rel) {
   if (-not $rel) { return $null }
-  $full = [IO.Path]::GetFullPath((Join-Path $root $rel))
-  foreach ($d in $docDirs) { if ($full.StartsWith($d + '\', 'OrdinalIgnoreCase') -and (Test-Path $full -PathType Leaf)) { return $full } }
+  foreach ($r in Get-Roots) {
+    $full = [IO.Path]::GetFullPath((Join-Path $r $rel))
+    foreach ($d in $script:docDirs) { if ($full.StartsWith($d + '\', 'OrdinalIgnoreCase') -and (Test-Path $full -PathType Leaf)) { return $full } }
+  }
   $null
 }
 function Get-DocList {
-  $out = foreach ($d in $docDirs) {
-    Get-ChildItem $d -Recurse -File -Include *.pdf, *.txt, *.md, *.html, *.htm |
-      ForEach-Object { [ordered]@{ name = $_.Name; path = $_.FullName.Substring($root.TrimEnd('\').Length + 1); size = $_.Length } }
-  }
+  $seen = @{}
+  $out = foreach ($r in Get-Roots) { foreach ($s in 'Documents', 'Knowledge\Books') {
+    $d = Join-Path $r $s; if (-not (Test-Path $d)) { continue }
+    Get-ChildItem $d -Recurse -File -Include *.pdf, *.txt, *.md, *.html, *.htm | ForEach-Object {
+      $rel = $_.FullName.Substring($r.TrimEnd('\').Length + 1)
+      if (-not $seen[$rel]) { $seen[$rel] = 1; [ordered]@{ name = $_.Name; path = $rel; size = $_.Length } } } } }
   ConvertTo-Json @($out) -Compress
 }
 
@@ -101,8 +174,8 @@ function Get-LanIP {
 }
 function Start-Share {
   if ($script:share) { return }
-  $kw = $null
-  if ($zims) { $kw = Start-Process $kiwixExe -ArgumentList (@('--address=0.0.0.0', "--port=$shareKiwixPort") + ($zims | ForEach-Object { "`"$_`"" })) -WindowStyle Hidden -PassThru }
+  $kw = $null; $exe = Find-First 'AI\kiwix-tools-win\kiwix-serve.exe'
+  if ($script:zims -and $exe) { $kw = Start-Process $exe -ArgumentList (@('--address=0.0.0.0', "--port=$shareKiwixPort") + ($script:zims | ForEach-Object { "`"$_`"" })) -WindowStyle Hidden -PassThru }
   $sync = [hashtable]::Synchronized(@{})
   $guest = @{ platform = 'guest'; guest = $true; title = $cfg.title; emergency = $cfg.emergency; country = $cfg.country; lang = $cfg.lang; drive = $false; llama = $null; actions = @(); kiwixPort = $(if ($kw) { $shareKiwixPort } else { 0 }) }
   $ps = [PowerShell]::Create()
@@ -143,23 +216,23 @@ function Stop-Share {
 
 function Invoke-MuxAction($name, $arg) {
   switch ($name) {
-    'guide'      { Start-Process $guide }
-    'cheatsheet' { Start-Process $cheat }
-    'files'      { Start-Process explorer.exe $root }
-    'maps'       { Start-Process explorer.exe (Join-Path $root 'Maps') }
-    'vault'      { if ($keepass -and $vaultDb) { Start-Process $keepass "`"$vaultDb`"" } elseif ($keepass) { Start-Process $keepass } else { Start-Process explorer.exe (Join-Path $root 'Vault') } }
-    'phone'      { Start-Process $phone -WorkingDirectory (Split-Path $phone) }
+    'guide'      { Start-Process $script:guide }
+    'cheatsheet' { Start-Process $script:cheat }
+    'files'      { Start-Process explorer.exe $script:drive }
+    'maps'       { Start-Process explorer.exe (Split-Path $script:maps) }
+    'vault'      { if ($script:keepass -and $script:vaultDb) { Start-Process $script:keepass "`"$($script:vaultDb)`"" } elseif ($script:keepass) { Start-Process $script:keepass } else { Start-Process explorer.exe "$($script:drive)\Vault" } }
+    'phone'      { Start-Process $script:phone -WorkingDirectory (Split-Path $script:phone) }
     'fixpc'      { Start-Process powershell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $here 'fix-this-pc.ps1')`"" }
-    'verify'     { Start-Process powershell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $here 'verify-drive.ps1')`"" }
+    'verify'     { Start-Process powershell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$($script:drive)\Mux\verify-drive.ps1`"" }
     'mesh'       { Open-AppWindow "http://localhost:$meshPort/" '1200,860' }
     'openfile'   { $f = Resolve-Doc $arg; if ($f) { Start-Process $f } }
-    'lowpower'   { if ($arg -eq '1') { Stop-AI; $script:lowpower = $true; Write-Host '   AI      : off (low power)' } else { $script:lowpower = $false; if (-not (Test-Port $llamaPort)) { Start-AI }; Write-Host '   AI      : starting again' } }
+    'lowpower'   { if ($arg -eq '1') { Stop-AI; $script:lowpower = $true; Write-Host '   AI      : off (low power)' } else { $script:lowpower = $false; if (-not (Test-Port $llamaPort)) { Start-AI } } }
     'share'      { if ($arg -eq '1') { Start-Share } else { Stop-Share } }
   }
 }
 
-$script:aiReady = $false
 function Get-MuxConfig {
+  Update-Drive
   $up = Test-Port $llamaPort
   $ready = $false
   if ($up) {
@@ -168,17 +241,17 @@ function Get-MuxConfig {
   }
   $script:aiReady = $ready
   $starting = $script:llama -and -not $script:llama.HasExited -and -not $ready
-  [ordered]@{ platform = 'pc'; title = $cfg.title; emergency = $cfg.emergency; country = $cfg.country; lang = $cfg.lang; drive = $true; token = $token
+  $rt = $script:rt
+  [ordered]@{ platform = 'pc'; title = $cfg.title; emergency = $cfg.emergency; country = $cfg.country; lang = $cfg.lang; drive = [bool]$script:drive; installed = $installed; token = $token
     llama = $(if ($ready) { "http://127.0.0.1:$llamaPort" } else { $null }); llamaLoading = [bool](($up -and -not $ready) -or $starting); lowpower = $script:lowpower
-    kiwix = $(if (Test-Port $kiwixPort) { "http://127.0.0.1:$kiwixPort" } else { $null }); docs = [bool]$docDirs
+    kiwix = $(if (Test-Port $kiwixPort) { "http://127.0.0.1:$kiwixPort" } else { $null }); docs = [bool]$script:docDirs
     share = @{ on = [bool]$script:share; url = $(if ($script:share) { $script:share.url } else { $null }) }
-    model = $rt.model; speed = $rt.speed; ctx = $rt.ctx; excerpts = $rt.excerpts; actions = $actions } | ConvertTo-Json -Compress
+    model = $rt.model; speed = $rt.speed; ctx = $rt.ctx; excerpts = $rt.excerpts; actions = $script:actions } | ConvertTo-Json -Compress
 }
 
-# If this window is closed, stop the servers we started.
-$kids = @($kiwix, $script:llama) | Where-Object { $_ } | ForEach-Object { $_.Id }
-$watch = "Wait-Process -Id $PID; " + $(if ($kids) { "Stop-Process -Id $($kids -join ',') -Force; " } else { '' }) +
-  "Get-NetTCPConnection -LocalPort $llamaPort,$shareKiwixPort -State Listen -EA 0 | % { Stop-Process -Id `$_.OwningProcess -Force -EA 0 }"
+# If this window is closed, stop the servers we started (their ids are kept up to date in data\servers.pid).
+$watch = "Wait-Process -Id $PID; Get-Content '$pidFile' -EA 0 | % { Stop-Process -Id `$_ -Force -EA 0 }; " +
+  "Get-NetTCPConnection -LocalPort $shareKiwixPort -State Listen -EA 0 | % { Stop-Process -Id `$_.OwningProcess -Force -EA 0 }"
 Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile -Command `"$watch`""
 
 # --- 4. serve the Mux screen (and the mesh radio client on its own port) ---
@@ -186,11 +259,10 @@ $types = @{ '.html' = 'text/html; charset=utf-8'; '.json' = 'application/json; c
   '.png' = 'image/png'; '.svg' = 'image/svg+xml'; '.ico' = 'image/x-icon'; '.webmanifest' = 'application/manifest+json'; '.wasm' = 'application/wasm'; '.pdf' = 'application/pdf'; '.txt' = 'text/plain; charset=utf-8'; '.htm' = 'text/html; charset=utf-8'; '.woff2' = 'font/woff2'; '.json.gz' = 'application/json' }
 $listener = New-Object Net.HttpListener
 while ($true) { $listener.Prefixes.Clear(); $listener.Prefixes.Add("http://localhost:$port/"); try { $listener.Start(); break } catch { $port++; if ($port -gt 8089 + 9) { Write-Host 'No free port.' -ForegroundColor Red; exit 1 } } }
-if ($actions -contains 'mesh') { try { $listener.Stop(); $listener.Prefixes.Add("http://localhost:$meshPort/"); $listener.Start() } catch { $listener = New-Object Net.HttpListener; $listener.Prefixes.Add("http://localhost:$port/"); $listener.Start(); $actions = $actions | Where-Object { $_ -ne 'mesh' } } }
+if ($script:actions -contains 'mesh') { try { $listener.Stop(); $listener.Prefixes.Add("http://localhost:$meshPort/"); $listener.Start() } catch { $listener = New-Object Net.HttpListener; $listener.Prefixes.Add("http://localhost:$port/"); $listener.Start(); $script:actions = $script:actions | Where-Object { $_ -ne 'mesh' } } }
 $url = "http://localhost:$port/"
-Write-Host ("   AI      : {0}" -f $(if ($rt.model) { "$($rt.model) - $($rt.speed)" } else { 'off' }))
 Write-Host ("   Screen  : {0}" -f $url)
-if ($actions -contains 'mesh') { Write-Host ("   Mesh    : http://localhost:{0}/  (plug a Meshtastic radio in by USB, or pair by Bluetooth)" -f $meshPort) }
+if ($script:actions -contains 'mesh') { Write-Host ("   Mesh    : http://localhost:{0}/  (plug a Meshtastic radio in by USB, or pair by Bluetooth)" -f $meshPort) }
 Write-Host '   Keep this window open while you use Bugout Mux. Close it to stop.' -ForegroundColor Gray
 Write-Host '  ============================================================' -ForegroundColor DarkYellow
 Open-AppWindow $url '1100,860'
@@ -212,7 +284,7 @@ while ($listener.IsListening) {
     }
     elseif ($path -eq 'mux.json') { Send-Bytes $res $utf8.GetBytes((Get-MuxConfig)) $types['.json'] }
     elseif ($path -eq 'act') {
-      if ($authed -and $actions -contains $q['name']) { Invoke-MuxAction $q['name'] $q['arg']; Send-Bytes $res $utf8.GetBytes('ok') 'text/plain' }
+      if ($authed -and $script:actions -contains $q['name']) { Invoke-MuxAction $q['name'] $q['arg']; Send-Bytes $res $utf8.GetBytes('ok') 'text/plain' }
       else { $res.StatusCode = 403; Send-Bytes $res $utf8.GetBytes('no') 'text/plain' }
     }
     elseif ($path -eq 'store') {
@@ -231,7 +303,7 @@ while ($listener.IsListening) {
       if ($f) { $t = $types[[IO.Path]::GetExtension($f).ToLower()]; if (-not $t) { $t = 'application/octet-stream' }; Send-Bytes $res ([IO.File]::ReadAllBytes($f)) $t }
       else { $res.StatusCode = 404; Send-Bytes $res $utf8.GetBytes('not found') 'text/plain' }
     }
-    elseif ($path -eq 'kb.md' -and (Test-Path (Join-Path $ai 'webui\kb.md'))) { Send-Bytes $res ([IO.File]::ReadAllBytes((Join-Path $ai 'webui\kb.md'))) $types['.md'] }
+    elseif ($path -eq 'kb.md' -and ($kb = Find-First 'AI\webui\kb.md')) { Send-Bytes $res ([IO.File]::ReadAllBytes($kb)) $types['.md'] }
     else {
       $file = [IO.Path]::GetFullPath((Join-Path $web $path))
       if ($file.StartsWith($web + '\', 'OrdinalIgnoreCase') -and (Test-Path $file -PathType Leaf)) { $t = $types[[IO.Path]::GetExtension($file)]; if (-not $t) { $t = 'application/octet-stream' }; Send-Bytes $res ([IO.File]::ReadAllBytes($file)) $t }

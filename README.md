@@ -58,6 +58,15 @@ It runs on [llamafile](https://github.com/mozilla-ai/llamafile) / [llama.cpp](ht
 - **Safety test** (Tools): 31 emergency and tech questions scored for missing facts and dangerous advice.
 - **Last resort** (opt-in, three confirmations): answers from the AI's general memory, asked 3 times, keeping only what agrees, clearly labeled unverified. Only on models that passed the safety test.
 
+## Install on a PC too (optional)
+
+The drive is the easy way to carry 100+ GB, but you can also install Bugout Mux on a PC. Run `Install on this PC.cmd` from the drive (no admin rights, no internet):
+
+- **Companion (~10 MB):** the Mux screen, emergency cards in English and Spanish, family info, SOS light and the mesh-radio app. Plug the drive in and it becomes the full Bugout.
+- **Pocket (3-9 GB):** Companion plus the most accurate AI the PC can run (up to the 9B) and the first-aid, water and knots libraries. Works with no drive.
+
+The launcher uses the installed copy and the drive together, picks the most accurate model and the newest copy of each book, and notices when the drive is plugged in or removed.
+
 ## Pick a size
 
 | Profile | Drive size | What you get |

@@ -1,6 +1,7 @@
 # Ask Bugout - accuracy-first model picker (Windows).
 # Picks the MOST ACCURATE model that fits this PC's memory. Speed is never the criterion.
-param([string]$Force, [switch]$PickOnly)
+# -Quiet: no banner (Bugout Mux prints its own). -MaxNeedGB: only consider models up to this size (the PC installer's Pocket mode).
+param([string]$Force, [switch]$PickOnly, [switch]$Quiet, [double]$MaxNeedGB = 0)
 $ErrorActionPreference = 'SilentlyContinue'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $here
@@ -37,16 +38,18 @@ $budget = [math]::Round(($ramGB - 2.5) + $vramGB * 0.95, 1)   # leave ~2.5 GB of
 $choice = $null
 foreach ($t in $tiers) {
   if (-not (Test-Path "models\$($t.File)")) { continue }
+  if ($MaxNeedGB -gt 0 -and $t.NeedGB -gt $MaxNeedGB) { continue }
   if ($Force -and $t.File -notmatch [regex]::Escape($Force)) { continue }
   if ($Force -or $budget -ge $t.NeedGB) { $choice = $t; break }
 }
-if (-not $choice) { $choice = $tiers | Where-Object { Test-Path "models\$($_.File)" } | Select-Object -Last 1 }
+if (-not $choice) { $choice = $tiers | Where-Object { (Test-Path "models\$($_.File)") -and ($MaxNeedGB -le 0 -or $_.NeedGB -le $MaxNeedGB) } | Select-Object -Last 1 }
 
 $speed = if ($vramGB -ge $choice.NeedGB) { 'fast (fits entirely on the graphics card)' }
          elseif ($vramGB -ge 4) { 'moderate (split between graphics card and RAM) - answers may take 30 s to 2 min' }
          else { 'slow (CPU only) - answers may take 1 to 5 min' }
 
 $gpuText = if ($gpus) { ($gpus | ForEach-Object { "$($_.Name) $($_.VramGB) GB" }) -join ', ' } else { 'none usable (CPU mode)' }
+if (-not $Quiet) {
 Write-Host ''
 Write-Host '  ============================================================' -ForegroundColor DarkYellow
 Write-Host '   ASK BUGOUT  -  accuracy first, speed second' -ForegroundColor Yellow
@@ -61,9 +64,10 @@ Write-Host '   a careful slow answer beats a fast wrong one. Please be patient.'
 Write-Host '   Keep this window open while you use Ask Bugout. Close it to stop.'
 Write-Host '  ============================================================' -ForegroundColor DarkYellow
 Write-Host ''
+}
 
 # Tell the web page what was picked
-@{ model = $choice.Name; file = $choice.File; speed = $speed; ram = $ramGB; gpu = $gpuText; budget = $budget; excerpts = $choice.Excerpts; ctx = $choice.Ctx } |
+@{ model = $choice.Name; file = $choice.File; need = $choice.NeedGB; speed = $speed; ram = $ramGB; gpu = $gpuText; budget = $budget; excerpts = $choice.Excerpts; ctx = $choice.Ctx } |
   ConvertTo-Json | Set-Content -Path 'webui\runtime.json' -Encoding UTF8
 
 if ($PickOnly) { return }
