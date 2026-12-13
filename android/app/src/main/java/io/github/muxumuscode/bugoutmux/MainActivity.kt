@@ -27,7 +27,6 @@ class MainActivity : Activity() {
     private lateinit var http: MuxHttp
     private val main = Handler(Looper.getMainLooper())
     private var lastDrive: String? = "unset"
-    @Volatile private var copying = false
 
     private val apps = mapOf(
         "vault" to listOf("com.kunzisoft.keepass.free", "com.kunzisoft.keepass.libre"),
@@ -45,6 +44,10 @@ class MainActivity : Activity() {
         http.guestConfig = { host -> JSONObject().put("platform", "guest").put("guest", true).put("drive", false).put("llama", JSONObject.NULL)
             .put("title", prefs().getString("title", "Bugout Disk")).put("emergency", prefs().getString("emergency", "911"))
             .put("kiwix", if (engines.shareKiwixOn) "http://$host:${Engines.SHARE_KIWIX_PORT}" else JSONObject.NULL).put("actions", org.json.JSONArray()).toString() }
+        // The phone sets itself up (pocket AI, books, apps): from the internet or the drive.
+        Pocket.app = applicationContext; Pocket.drive = { engines.drive }; Pocket.ram = { engines.ramGB }; Pocket.readsAll = { engines.canReadDrives() }
+        Pocket.onChanged = { main.post { refresh(force = true, reload = true) } }
+        http.pocketApi = { path, q -> pocketApi(path, q) }
         http.start()
         web = WebView(this).apply {
             settings.javaScriptEnabled = true
@@ -71,14 +74,38 @@ class MainActivity : Activity() {
     override fun onResume() { super.onResume(); refresh(force = false) }
 
     /** Re-check for the drive; restart the engines only if the drive came or went. */
-    private fun refresh(force: Boolean) {
+    private fun refresh(force: Boolean, reload: Boolean = !force) {
         Thread {
             val now = engines.findDrive()?.absolutePath
             if (!force && now == lastDrive) return@Thread
             lastDrive = now
             engines.scan(); engines.start()
-            main.post { if (!force) web.evaluateJavascript("window.muxReload && muxReload()", null) }
+            main.post { if (reload) web.evaluateJavascript("window.muxReload && muxReload()", null) }
         }.start()
+    }
+
+    private fun pocketApi(path: String, q: Map<String, String>): String = when (path) {
+        "pocket" -> Pocket.state()
+        "pocket/get" -> { askNotify(); Pocket.get((q["ids"] ?: "").split(',').filter { it.isNotBlank() }, q["from"] ?: "net", q["force"] == "1") }
+        "pocket/check" -> Pocket.check()
+        "pocket/cancel" -> { Pocket.cancel(); "ok" }
+        "pocket/remove" -> Pocket.remove(q["id"] ?: "")
+        "pocket/catalog" -> Pocket.useCatalog()
+        "pocket/install" -> { main.post { installApk(q["id"] ?: "") }; "ok" }
+        else -> "unknown"
+    }
+    /** Progress shows in a notification while downloads run in the background (Android 13+ asks once). */
+    private fun askNotify() { if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+        main.post { requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 7) } }
+    /** Hand a downloaded app to Android's installer: Android shows what it is and asks you to confirm. */
+    private fun installApk(id: String) {
+        val f = Pocket.apkFile(id) ?: return toast("Download it first.")
+        if (!packageManager.canRequestPackageInstalls()) {
+            toast("Allow Bugout Mux to install apps, then press Install again.")
+            runCatching { startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))) }; return
+        }
+        runCatching { startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(DocProvider.share(f), "application/vnd.android.package-archive")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure { toast("Android could not open the installer: ${it.message}") }
     }
 
     private fun askForDriveAccess() {
@@ -133,47 +160,12 @@ class MainActivity : Activity() {
         apps.forEach { (k, pkgs) -> if (pkgs.any { installed(it) }) a += k }
         if (engines.file("Guide.pdf") != null) a += "guide"
         if (engines.file("Cheat Sheet.pdf") != null) a += "cheatsheet"
-        if (engines.drive != null) a += "pocket"
+        a += "pocket"
         if (!engines.canReadDrives()) a += "access"
         if (torchId != null) a += "torch"
         if (engines.model != null) a += "lowpower"
         a += "share"; a += "openfile"
         return a
-    }
-
-    /** Copy the pocket pack from the drive: the pocket AI (4B, or 2B on small phones), the pocket library, the guides. */
-    private fun updatePocket() {
-        val d = engines.drive ?: return toast("Plug in the Bugout Disk first.")
-        if (copying) return toast("Already copying…")
-        copying = true
-        Thread {
-            try {
-                val dest = engines.pocketTarget()
-                val ram = engines.ramGB
-                val ai = listOf("Qwen3.5-4B-Q4_K_M.gguf" to 7.0, "Qwen3.5-2B-Q4_K_M.gguf" to 4.0).firstOrNull { ram >= it.second }?.first
-                val files = mutableListOf<File>()
-                ai?.let { File(d, "AI/models/$it").takeIf { f -> f.isFile }?.let(files::add) }
-                File(d, "Knowledge").listFiles()?.filter { z -> Engines.POCKET_ZIMS.any { z.name.startsWith(it) } }?.let(files::addAll)
-                d.listFiles()?.filter { it.name.endsWith(".pdf") }?.let(files::addAll)
-                val need = files.filter { !File(dest, it.name).let { o -> o.isFile && o.length() == it.length() } }
-                val bytes = need.sumOf { it.length() }
-                val free = StatFs(dest.absolutePath).availableBytes
-                if (bytes + 2L * 1073741824 > free) { toast("Not enough space: needs ${bytes / 1048576} MB plus 2 GB free. Free up space and try again."); return@Thread }
-                // Remove an older, bigger pocket AI if we're switching models.
-                dest.listFiles()?.filter { it.name.endsWith(".gguf") && it.name != ai }?.forEach { it.delete() }
-                var done = 0L
-                for (f in need) {
-                    val tmp = File(dest, f.name + ".part")
-                    f.inputStream().use { i -> tmp.outputStream().use { o ->
-                        val buf = ByteArray(1 shl 20); var n: Int; var last = 0L
-                        while (i.read(buf).also { n = it } > 0) { o.write(buf, 0, n); done += n
-                            if (done - last > 50L * 1048576) { last = done; toast("Copying pocket pack… ${done * 100 / bytes.coerceAtLeast(1)}%") } }
-                    } }
-                    tmp.renameTo(File(dest, f.name))
-                }
-                toast(if (need.isEmpty()) "Pocket pack is already up to date." else "Pocket pack ready: ${bytes / 1048576} MB copied. It works without the drive now.")
-            } catch (e: Exception) { toast("Copy failed: ${e.message}") } finally { copying = false }
-        }.start()
     }
 
     inner class Bridge {
@@ -182,7 +174,8 @@ class MainActivity : Activity() {
             engines.drive?.let { d -> File(d, "Mux/mux.config.json").takeIf { it.isFile }?.let { f -> runCatching {
                 val j = JSONObject(f.readText().trimStart('﻿'))
                 p.edit().putString("emergency", j.optString("emergency", "911")).putString("title", j.optString("title", "Bugout Disk")).apply() } } }
-            val extra = JSONObject().put("docs", engines.drive != null)
+            val extra = JSONObject().put("docs", engines.drive != null).put("token", http.token).put("pocketApi", true)
+                .put("pocketEmpty", engines.model == null && engines.zims.isEmpty())
                 .put("share", JSONObject().put("on", http.sharing).put("url", shareUrl ?: JSONObject.NULL))
             return engines.config(actions(), p.getString("emergency", "911")!!, p.getString("title", "Bugout Disk")!!, extra)
         }
@@ -198,7 +191,6 @@ class MainActivity : Activity() {
                     "openfile" -> openDoc(arg)
                     "guide" -> openPdf("Guide.pdf")
                     "cheatsheet" -> openPdf("Cheat Sheet.pdf")
-                    "pocket" -> updatePocket()
                     "access" -> askForDriveAccess()
                 }
             }

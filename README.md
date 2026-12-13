@@ -121,16 +121,19 @@ A small USB SSD (or an old SATA/mSATA SSD in a $10 enclosure) is far faster and 
 
 ## Bugout Mux on your phone
 
-In an emergency your phone is the device you'll have. With USB debugging on, plug the phone and the drive into a PC, open `Bugout Mux.cmd` and choose **Tools → Prepare a phone** (or run `Tools\Android\Prepare my phone.cmd`). It installs Bugout Mux (22 MB, with the AI and library engines built in), KeePassDX, Organic Maps and Material Files, and copies a **pocket pack**:
+In an emergency your phone is the device you'll have. Bugout Mux runs on Android 11+ (64-bit ARM; 23 MB, with the AI and library engines built in). There are two ways to set a phone up, and either one is a complete start:
+
+- **From the phone itself, no PC.** Install the APK and open it. It offers to set up the phone: **Tools → This phone** downloads the pocket AI (the most accurate one the phone can run: 4B from 7 GB of RAM, 2B from 4 GB, never smaller), the first-aid books, and the other offline apps (KeePassDX, Organic Maps, Material Files, Meshtastic, Briar), each from its project's official release. Every download is checked against the publisher's checksum, resumes where it stopped after a dropped connection, and keeps going with the screen off. Android asks you to confirm each app install. With the Bugout drive plugged in by USB-C, the same screen copies everything from the drive instead (checked against the drive's own record), including the guide PDFs.
+- **From a PC with the app.** Turn on USB debugging, plug the phone in and choose **Tools → Set up a phone**. The page finds the phone, shows its memory and free space, and lists what it will install and copy. All of it comes from that PC or the drive, so no internet is needed. On a PC without the app, `Tools\Android\Prepare my phone.cmd` on the drive does the same.
 
 | | Phone alone | Drive plugged in by USB-C |
 |---|---|---|
 | Emergency cards | All of them | All of them |
 | Ask Bugout | Pocket AI: Qwen3.5-4B (2B on phones under 7 GB RAM) | The most accurate model the phone can run, read straight from the drive |
-| Library | Medical and water field guides | Everything on the drive |
-| Space used | ~2.8 GB (or ~25 MB with `Prepare my phone.cmd Drive`) | nothing extra |
+| Library | First aid, water, knots, food; medicine in Spanish | Everything on the drive |
+| Space used | ~3 GB (or ~25 MB with just the apps) | nothing extra |
 
-The app notices when the drive is plugged in or removed and switches modes by itself. **Tools → Update pocket pack** refreshes the phone's copy from the drive. Build the app yourself with [android/](android) (`get-engines.ps1`, then `gradle assembleRelease`); needs Android 11+ on 64-bit ARM.
+The app notices when the drive is plugged in or removed and switches modes by itself. **Tools → This phone → Check for updates** finds newer books, a newer pocket AI, newer app releases and a newer download list. With "All files access" allowed, the pocket pack lives in `Bugout/pocket` on the phone, where it survives reinstalling the app and where the PC's Set up a phone puts it too. Build the app yourself with [android/](android) (`get-engines.ps1`, then `gradle assembleRelease`).
 
 **Updating:** run `build.ps1` again every few months. New releases are fetched and older library versions are replaced.
 

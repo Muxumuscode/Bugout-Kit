@@ -18,7 +18,7 @@ class DocProvider : ContentProvider() {
         private fun get(uri: Uri) = synchronized(shared) { shared[uri.lastPathSegment] }
     }
     override fun onCreate() = true
-    override fun getType(uri: Uri) = when (get(uri)?.extension?.lowercase()) { "pdf" -> "application/pdf"; "htm", "html" -> "text/html"; else -> "text/plain" }
+    override fun getType(uri: Uri) = when (get(uri)?.extension?.lowercase()) { "pdf" -> "application/pdf"; "htm", "html" -> "text/html"; "apk" -> "application/vnd.android.package-archive"; else -> "text/plain" }
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor =
         ParcelFileDescriptor.open(get(uri) ?: throw java.io.FileNotFoundException(), ParcelFileDescriptor.MODE_READ_ONLY)
     override fun query(uri: Uri, p: Array<out String>?, s: String?, a: Array<out String>?, o: String?): Cursor? {

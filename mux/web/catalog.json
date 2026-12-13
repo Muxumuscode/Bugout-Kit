@@ -1,5 +1,5 @@
 {
- "version": "2026-12-13c",
+ "version": "2026-12-13d",
  "app": "2026.12.13",
  "catalogUrl": "https://raw.githubusercontent.com/Muxumuscode/bugout-disk/main/mux/web/catalog.json",
  "appRepo": "Muxumuscode/bugout-disk",
@@ -905,9 +905,6 @@
    "id": "phone-tools",
    "cat": "phone",
    "level": 1,
-   "places": [
-    "drive"
-   ],
    "size": 49787316,
    "name": {
     "en": "Phone setup tools (adb)",
@@ -951,9 +948,6 @@
    "id": "phone-apps",
    "cat": "phone",
    "level": 1,
-   "places": [
-    "drive"
-   ],
    "size": 203898959,
    "name": {
     "en": "Phone apps (Android)",

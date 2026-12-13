@@ -112,6 +112,7 @@
   <section class="view" id="v-home">
     <div class="sosbar" data-go="cards/medical"><span>&#x1F691;</span><div><span data-t="emgBar"></span><br><small style="font-weight:400" class="emgLine"></small></div></div>
     <div class="safetybar" id="safetyBar" style="display:none"></div>
+    <div id="pocketBar"></div>
     <div class="grid" id="tiles"></div>
     <p class="note" id="homeNote" style="margin-top:14px"></p>
   </section>
@@ -182,6 +183,8 @@
 
   <section class="view" id="v-setup"><div id="setupBody"></div></section>
   <section class="view" id="v-makedrive"><div id="mkBody"></div></section>
+  <section class="view" id="v-pocket"><div id="poBody"></div></section>
+  <section class="view" id="v-phone"><div id="phBody"></div><div id="phJobs"></div></section>
   <section class="view" id="v-updates"><div id="upBody"></div><div id="upJobs"></div></section>
 
   <section class="view" id="v-storage">
@@ -252,7 +255,7 @@ function renderEmg() {
 }
 
 // ---------------- routing ----------------
-const titles = { setup: 'SETUP', storage: 'STORAGE', makedrive: 'BUGOUT DRIVE', updates: 'UPDATES', home: 'BUGOUT MUX', cards: 'CARDS', card: 'CARD', ask: 'ASK BUGOUT', library: 'LIBRARY', tools: 'TOOLS', family: 'FAMILY', bag: 'GO-BAG', settings: 'SETTINGS', share: 'SHARE', eval: 'SAFETY TEST' };
+const titles = { setup: 'SETUP', storage: 'STORAGE', makedrive: 'BUGOUT DRIVE', updates: 'UPDATES', phone: 'SET UP A PHONE', pocket: 'THIS PHONE', home: 'BUGOUT MUX', cards: 'CARDS', card: 'CARD', ask: 'ASK BUGOUT', library: 'LIBRARY', tools: 'TOOLS', family: 'FAMILY', bag: 'GO-BAG', settings: 'SETTINGS', share: 'SHARE', eval: 'SAFETY TEST' };
 function go(h) { location.hash = h; }
 function route() {
   const [v, a] = (location.hash.slice(1) || 'home').split('/');
@@ -270,6 +273,8 @@ function route() {
   if (v === 'setup') showSetup();
   if (v === 'makedrive') showMakeDrive();
   if (v === 'updates') showUpdates();
+  if (v === 'phone') showPhone();
+  if (v === 'pocket') showPocket();
   if (v === 'sos') { startSOS(); return; }
   if (v === 'ask') setTimeout(() => $('q').focus(), 50);
   document.querySelector('main').scrollTop = 0;
@@ -290,6 +295,13 @@ function tile(ic, name, sub, onclick, off) {
 const L = (en, es) => LANG === 'es' ? es : en;
 function renderHome() {
   const tl = $('tiles'); tl.innerHTML = '';
+  // First run on a phone with nothing on it yet: offer to set it up (the cards work either way).
+  const pb = $('pocketBar');
+  if (CFG.pocketApi && CFG.pocketEmpty && !CFG.drive && !localStorage.getItem('pocketLater')) {
+    pb.innerHTML = `<div class="card" style="margin:0 0 12px"><b>&#x1F4E5; ${L('Set up this phone', 'Prepare este teléfono')}</b><small style="display:block;margin-top:4px">${L('The emergency cards already work with no signal. Get the offline AI and the first-aid books (about 3 GB) while you have internet, so this phone can answer questions with no drive and no signal.', 'Las tarjetas de emergencia ya funcionan sin señal. Descargue la IA sin internet y los libros de primeros auxilios (unos 3 GB) mientras tenga internet, para que el teléfono responda preguntas sin disco y sin señal.')}</small>
+      <div class="row2" style="margin-top:8px"><button class="btn" id="pbGo">${L('Set up', 'Preparar')}</button><button class="btn ghost" id="pbLater">${L('Not now', 'Ahora no')}</button></div></div>`;
+    $('pbGo').onclick = () => go('pocket'); $('pbLater').onclick = () => { localStorage.setItem('pocketLater', '1'); pb.innerHTML = ''; };
+  } else pb.innerHTML = '';
   const ai = !!CFG.llama && !CFG.lowpower, lib = !!CFG.kiwix;
   tl.append(
     tile('&#x1FA79;', t('cardsTitle'), L(`${CARDS.length} verified first-aid, survival and fix-it cards`, `${CARDS.length} tarjetas verificadas de primeros auxilios, supervivencia y arreglos`), () => go('cards/all')),
@@ -329,11 +341,11 @@ function renderTools() {
     ['_updates', '&#x1F504;', L('Updates', 'Actualizaciones'), (CFG.checked ? L('Last checked ', 'Revisado hace ') + Math.max(0, Math.floor((Date.now() - Date.parse(CFG.checked)) / 864e5)) + L(' days ago. ', ' días. ') : '') + L('Newer books, AI models, tools and the app (needs internet)', 'Libros, modelos de IA, herramientas y app más nuevos (necesita internet)'), () => go('updates')],
     ['_mkdrive', '&#x1F4BE;', L('Make a Bugout drive', 'Crear un disco Bugout'), L('Put Bugout on a USB drive to take anywhere, or make it bootable', 'Poner Bugout en un disco USB para llevar, o hacerlo arrancable'), () => go('makedrive')],
     ['_set', '&#x2699;', t('setTitle'), L('Country emergency numbers, language', 'Números de emergencia del país, idioma'), () => go('settings')],
-    ['phone', '&#x1F4F1;', L('Prepare a phone', 'Preparar un teléfono'), L('Install Bugout Mux on an Android phone by USB', 'Instalar Bugout Mux en un Android por USB'), () => act('phone')],
+    ['phone', '&#x1F4F1;', L('Prepare a phone', 'Preparar un teléfono'), L('Install Bugout Mux on an Android phone by USB', 'Instalar Bugout Mux en un Android por USB'), () => CFG.packs ? go('phone') : act('phone')],
     ['files', '&#x1F4C1;', L('Open the drive', 'Abrir el disco'), L('Browse every file on the Bugout Disk', 'Ver todos los archivos del disco'), () => act('files')],
     ['boot', '&#x1F680;', L('Boot tools', 'Arrancar desde el disco'), L('How to start a PC from the drive', 'Cómo arrancar una PC desde el disco'), () => go('card/boot')],
     ['cheatsheet', '&#x1F4C4;', L('Cheat sheet', 'Hoja resumen'), L('The one-page summary (PDF)', 'El resumen de una página (PDF)'), () => act('cheatsheet')],
-    ['pocket', '&#x1F4E5;', L('Update pocket pack', 'Actualizar paquete de bolsillo'), L('Copy the pocket AI, first-aid books and guides from the drive to this phone', 'Copiar la IA de bolsillo, libros y guías del disco a este teléfono'), () => act('pocket')],
+    ['pocket', '&#x1F4E5;', L('This phone: downloads and updates', 'Este teléfono: descargas y actualizaciones'), L('The pocket AI, first-aid books and offline apps: from the internet or the drive', 'La IA de bolsillo, libros de primeros auxilios y apps sin internet: de internet o del disco'), () => CFG.pocketApi ? go('pocket') : act('pocket')],
     ['access', '&#x1F513;', L('Allow drive access', 'Permitir acceso al disco'), L('Needed once so Bugout Mux can read the USB drive', 'Necesario una vez para leer el disco USB'), () => act('access')]
   ];
   T2.forEach(([a, ic, n, s, fn]) => {
@@ -818,13 +830,14 @@ function pkJobName(j) {
   if (j.kind === 'prepare') return L('Prepare the Bugout drive', 'Preparar el disco Bugout');
   if (j.kind === 'bootable') return L('Make the drive bootable (erases it)', 'Hacer el disco arrancable (lo borra)');
   if (j.kind === 'extras') return L('Finish the drive: launchers, guide, boot menu', 'Terminar el disco: lanzadores, guía, menú de arranque');
+  if (j.kind === 'phone') return L('Set up the phone', 'Preparar el teléfono');
   if (j.kind === 'check') return L('Looking for updates', 'Buscando actualizaciones');
   if (j.kind === 'appcopy') return L('Copy the newer app to ', 'Copiar la app más nueva a ') + pkWhereName(j.target);
   if (j.kind === 'appupdate') return L('Bugout Mux app ', 'App Bugout Mux ') + (j.ver || '') + ' → ' + pkWhereName(j.target);
   if (j.kind === 'update') { const p = pkGet(j.pack); return (p ? pkName(p) : j.pack) + L(' (update)', ' (actualización)'); }
   const p = pkGet(j.pack); return p ? pkName(p) : j.pack;
 }
-function pkWhereName(t) { return t === 'pc' ? L('this PC', 'esta PC') : L('the drive', 'el disco'); }
+function pkWhereName(t) { return t === 'pc' ? L('this PC', 'esta PC') : t === 'phone' ? L('the phone', 'el teléfono') : L('the drive', 'el disco'); }
 function renderJobs(el = 'stJobs') {
   const jobs = PK.info ? PK.info.jobs : [];
   if (!jobs.length) { $(el).innerHTML = ''; return; }
@@ -862,7 +875,7 @@ function renderStorage() {
                   ['library', L('Offline library', 'Biblioteca sin internet'), ''],
                   ['mesh', L('Mesh radios', 'Radios mesh'), L('Text family and neighbors over LoRa radios when phones are down.', 'Mensajes a la familia y vecinos por radios LoRa cuando no hay celular.')],
                   ['tools', L('Tools for any computer (drive)', 'Herramientas para cualquier computadora (disco)'), L('Portable programs that run straight from the drive, on Windows and Linux.', 'Programas portátiles que corren desde el disco, en Windows y Linux.')],
-                  ['phone', L('For phones (drive)', 'Para teléfonos (disco)'), L('Set up an Android phone from the drive, with no internet: Bugout Mux, maps, vault, mesh, messages.', 'Prepare un Android desde el disco, sin internet: Bugout Mux, mapas, bóveda, mesh, mensajes.')],
+                  ['phone', L('For phones', 'Para teléfonos'), L('Set up an Android phone with no internet: Bugout Mux, maps, vault, mesh, messages. On the drive they set up any phone anywhere; on this PC they are used by Tools > Set up a phone.', 'Prepare un Android sin internet: Bugout Mux, mapas, bóveda, mesh, mensajes. En el disco preparan cualquier teléfono; en esta PC los usa Herramientas > Preparar un teléfono.')],
                   ['boot', L('Start a PC from the drive (bootable drive)', 'Arrancar una PC desde el disco (disco arrancable)'), I.drive && I.drive.ventoy ? L('Turn the PC on with the drive plugged in and choose it in the boot menu (often F12, F11, F8 or Esc).', 'Encienda la PC con el disco conectado y elíjalo en el menú de arranque (casi siempre F12, F11, F8 o Esc).') : L('These need a bootable Bugout drive: ', 'Necesitan un disco Bugout arrancable: ') + `<a style="color:var(--blue);cursor:pointer" data-go="makedrive">${L('make one', 'crear uno')}</a>.`]];
   $('stList').innerHTML = groups.map(([c, h, n]) => `<h3>${h}</h3>${n ? `<p class="note">${n}</p>` : ''}` + PK.cat.filter(p => p.cat === c).map(p => {
     const tags = [];
@@ -912,13 +925,14 @@ function pkPoll() {
   clearInterval(PK.timer);
   PK.busy = pkActive();
   PK.timer = setInterval(async () => {
-    const onScreen = location.hash.startsWith('#storage') || location.hash.startsWith('#setup') || location.hash.startsWith('#updates');
+    const onScreen = location.hash.startsWith('#storage') || location.hash.startsWith('#setup') || location.hash.startsWith('#updates') || location.hash.startsWith('#phone');
     try { PK.info.jobs = await (await fetch('packs/jobs', { cache: 'no-store' })).json(); } catch (e) { return; }
     const busy = pkActive();
     if (PK.busy && !busy) { await pkLoad(); await muxReload(); if (!onScreen) muxToast(L('Downloads finished.', 'Descargas terminadas.')); }
     PK.busy = busy;
     if (location.hash.startsWith('#storage')) { if (!busy) { await pkLoad(); renderStorage(); } else renderJobs(); }
     if (location.hash.startsWith('#updates')) { if (!busy) { await pkLoad(); renderUpdates(); } else renderJobs('upJobs'); }
+    if (location.hash.startsWith('#phone')) renderJobs('phJobs');
     if (!busy) clearInterval(PK.timer);
   }, 1200);
 }
@@ -973,6 +987,149 @@ async function showMakeDrive() {
     };
   });
   clearTimeout(SET.mk); SET.mk = setTimeout(() => { if (location.hash === '#makedrive' && $('modal').style.display !== 'flex') showMakeDrive(); }, 5000);   // notice drives plugged in
+}
+
+// This phone (Android): what lives on the phone, from the internet or the Bugout drive, and its updates.
+const PO = { s: null, timer: null, last: '', wasBusy: false };
+async function poLoad() { try { const t = await (await fetch('pocket', { cache: 'no-store' })).text(); PO.changed = t !== PO.last; PO.last = t; PO.s = JSON.parse(t); } catch (e) { PO.s = null; } return PO.s; }
+async function poPost(what) {
+  const r = await (await fetch(what + (what.includes('?') ? '&' : '?') + 'token=' + CFG.token, { method: 'POST' })).text();
+  if (r !== 'ok') muxToast(r);
+  await poLoad(); renderPocket(); PO.wasBusy = poBusy() || PO.wasBusy; return r;
+}
+async function showPocket() {
+  if (!CFG.pocketApi) { $('poBody').innerHTML = `<p class="note">${L('Only in the phone app.', 'Solo en la app del teléfono.')}</p>`; return; }
+  if (!PO.s) $('poBody').innerHTML = `<p class="note">${L('Looking…', 'Buscando…')}</p>`;
+  await poLoad(); renderPocket();
+  // One timer while this screen is open: redraw when the phone's state changes (progress, finished, update found).
+  if (!PO.timer) PO.timer = setInterval(async () => {
+    if (location.hash !== '#pocket') { clearInterval(PO.timer); PO.timer = null; return; }
+    await poLoad(); if (!PO.s) return;
+    const busy = poBusy();
+    if (PO.changed) renderPocket();
+    if (PO.wasBusy && !busy) muxReload().catch(() => {});   // the AI or books changed: pick them up
+    PO.wasBusy = busy;
+  }, 2000);
+}
+const poBusy = () => !!PO.s && PO.s.jobs.some(j => ['queued', 'running', 'checking'].includes(j.state));
+function poName(it) { return (it.name && (it.name[LANG] || it.name.en)) || it.id; }
+function renderPocket() {
+  const S = PO.s; if (!S) return;
+  const busy = poBusy(), its = S.items, ram = parseFloat(S.ram);
+  const running = id => S.jobs.find(j => j.item === id && ['queued', 'running', 'checking'].includes(j.state));
+  // Recommended: the most accurate AI this phone can run (accuracy first), and every first-aid book.
+  const ais = its.filter(i => i.kind === 'ai' && i.fits).sort((a, b) => b.needGB - a.needGB);
+  const rec = [...ais.slice(0, 1), ...its.filter(i => i.kind === 'book')].filter(i => !i.have);
+  const recSize = rec.reduce((a, i) => a + i.size, 0), fromDrive = S.drive && rec.length && rec.every(i => i.drive);
+  const net = S.online ? (S.metered ? L('on mobile data', 'con datos móviles') : L('online', 'con internet')) : L('no internet', 'sin internet');
+  let h = `<h2>${L('This phone', 'Este teléfono')}</h2>
+    <p class="note">${L('What lives on the phone works with no drive and no signal. Get it while you have internet, or copy it from the Bugout drive. Every download is checked against the publisher’s checksum.', 'Lo que vive en el teléfono funciona sin disco y sin señal. Descárguelo mientras tenga internet, o cópielo del disco Bugout. Cada descarga se revisa con el checksum del publicador.')}</p>
+    <div class="card" style="margin:10px 0"><small>${fmt(S.free)} ${L('free', 'libres')} · ${S.ram} GB RAM · ${net}${S.drive ? ' · ' + L('Bugout drive plugged in', 'disco Bugout conectado') : ''}</small></div>`;
+  if (S.metered && S.online) h += `<div class="warnbox">${L('You are on mobile data. The AI alone is over 1 GB: Wi-Fi is better if you have it.', 'Está con datos móviles. Solo la IA pesa más de 1 GB: mejor use Wi-Fi si tiene.')}</div>`;
+  if (!S.readsAll) h += `<p class="note">${L('Tip: allow “All files access” (Tools) and the pocket pack is kept in Bugout/pocket, where it survives reinstalling the app.', 'Consejo: permita “Acceso a todos los archivos” (Herramientas) y el paquete se guarda en Bugout/pocket, donde sobrevive si reinstala la app.')}</p>`;
+  if (rec.length) h += `<div class="row2" style="margin:10px 0"><button class="btn" id="poRec" ${busy || (!S.online && !fromDrive) ? 'disabled' : ''}>${fromDrive ? L('Copy the recommended set from the drive', 'Copiar el conjunto recomendado del disco') : L('Get the recommended set', 'Descargar el conjunto recomendado')} (${fmt(recSize)})</button></div>`;
+  // updates
+  const ups = its.filter(i => i.update && i.update.status === 'new'), days = S.checked ? Math.floor((Date.now() - Date.parse(S.checked)) / 864e5) : null;
+  const chk = S.jobs.find(j => j.kind === 'check' && ['queued', 'running', 'checking'].includes(j.state));
+  const chkTxt = chk ? L('Checking for newer editions… ', 'Buscando ediciones más nuevas… ') + (chk.total ? chk.done + ' / ' + chk.total : '') : (days === null ? L('Never checked.', 'Nunca revisado.') : L('Last checked ', 'Revisado hace ') + days + L(' days ago.', ' días.')) + ' ' + (ups.length ? ups.length + L(' newer edition(s) found.', ' edición(es) más nueva(s).') : S.checked ? L('Everything is up to date.', 'Todo está al día.') : '');
+  h += `<div class="card" style="margin:10px 0"><b>&#x1F504; ${L('Updates', 'Actualizaciones')}</b><small style="display:block;margin-top:4px">${chkTxt}</small>
+    <div class="row2" style="margin-top:8px"><button class="btn ghost" id="poCheck" ${busy || !S.online ? 'disabled' : ''}>${L('Check for updates', 'Buscar actualizaciones')}</button>${ups.length ? `<button class="btn" id="poUpAll" ${busy ? 'disabled' : ''}>${L('Update all', 'Actualizar todo')}</button>` : ''}${S.catalog ? `<button class="btn ghost" id="poCat">${L('Use the newer download list', 'Usar la lista más nueva')} (${esc(S.catalog)})</button>` : ''}</div></div>`;
+  const row = it => {
+    const j = running(it.id), u = it.update;
+    let st, btns = '';
+    if (j) st = j.state === 'queued' ? L('waiting', 'en espera') : j.state === 'checking' ? L('checking the file…', 'revisando el archivo…') + (j.total ? ' ' + Math.round(100 * j.done / j.total) + '%' : '') : (j.total ? Math.round(100 * j.done / j.total) + '% · ' + fmt(j.done) + ' / ' + fmt(j.total) : esc(j.file));
+    else if (it.kind === 'ai' && !it.fits) st = L(`Too big for this phone (needs ${it.needGB} GB of RAM; this phone has ${S.ram} GB)`, `Muy grande para este teléfono (necesita ${it.needGB} GB de RAM; tiene ${S.ram} GB)`);
+    else if (it.have) st = '✓ ' + L('on the phone', 'en el teléfono') + ' · ' + esc(it.have.name) + (it.kind === 'app' ? (it.installed ? ' · ' + L('installed', 'instalada') : ' · ' + L('not installed yet', 'aún no instalada')) : '');
+    else if (it.kind === 'app' && it.installed) st = '✓ ' + L('installed', 'instalada');
+    else st = L('not on the phone', 'no está en el teléfono');
+    if (u && u.status === 'new' && !j) st += ` · <b>${L('newer', 'más nueva')}: ${esc(u.name || '')}</b>`;
+    if (u && u.status === 'unknown' && !j) st += ' · ' + L('edition not recorded', 'edición no registrada');
+    if (u && u.status === 'error' && !j) st += ' · ' + L('could not check: ', 'no se pudo revisar: ') + esc(u.msg || '');
+    if (!j && (it.kind !== 'ai' || it.fits)) {
+      const dis = busy ? 'disabled' : '';
+      if (u && (u.status === 'new' || u.status === 'unknown')) btns += `<button class="btn" data-po="get?from=update&force=1&ids=${encodeURIComponent(it.id)}" ${dis || (!S.online ? 'disabled' : '')}>${u.status === 'new' ? L('Update', 'Actualizar') : L('Get the newest', 'Obtener la más nueva')}</button>`;
+      if (!it.have && !(it.kind === 'app' && it.installed)) {   // an installed app is refreshed with Update / Get the newest
+        if (it.drive) btns += `<button class="btn" data-po="get?from=drive&ids=${encodeURIComponent(it.id)}" ${dis}>${L('Copy from the drive', 'Copiar del disco')}</button>`;
+        if (it.net) btns += `<button class="btn ${it.drive ? 'ghost' : ''}" data-po="get?from=net&ids=${encodeURIComponent(it.id)}" ${dis || (!S.online ? 'disabled' : '')}>${L('Download', 'Descargar')}${it.size ? ' (' + fmt(it.size) + ')' : ''}</button>`;
+      }
+      if (it.kind === 'app' && it.have) btns += `<button class="btn" data-poi="${esc(it.id)}">${it.installed ? L('Reinstall / update', 'Reinstalar / actualizar') : L('Install', 'Instalar')}</button>`;
+      if (it.have && it.id !== 'app:BugoutMux') btns += `<button class="btn ghost" data-por="${esc(it.id)}" ${dis}>${L('Remove', 'Quitar')}</button>`;
+    }
+    const bar = j && j.total ? `<div class="bar"><div style="width:${Math.min(100, Math.round(100 * j.done / j.total))}%"></div></div>` : '';
+    return `<div class="pk"><div class="nm"><b>${esc(poName(it))}</b><small>${st}</small>${bar}${btns ? `<div class="row2" style="margin-top:6px">${btns}</div>` : ''}</div><span class="sz">${it.size ? fmt(it.size) : ''}</span></div>`;
+  };
+  h += `<h3>${L('Offline AI', 'IA sin internet')}</h3><p class="note">${L('One is enough: the bigger one is more accurate. Medical answers always come from the verified cards.', 'Una basta: la más grande es más precisa. Las respuestas médicas siempre salen de las tarjetas verificadas.')}</p>` + its.filter(i => i.kind === 'ai').map(row).join('');
+  h += `<h3>${L('First-aid and survival books', 'Libros de primeros auxilios y supervivencia')}</h3>` + its.filter(i => i.kind === 'book').map(row).join('');
+  h += `<h3>${L('Other offline apps', 'Otras apps sin internet')}</h3><p class="note">${L('Downloaded from each project’s official release. Android asks you to confirm each install.', 'Descargadas de la publicación oficial de cada proyecto. Android le pide confirmar cada instalación.')}</p>` + its.filter(i => i.kind === 'app').map(row).join('');
+  h += `<h3>${L('Guides', 'Guías')}</h3><p class="note">${L('Made for each Bugout drive: plug in the drive to copy them.', 'Hechas para cada disco Bugout: conecte el disco para copiarlas.')}</p>` + its.filter(i => i.kind === 'guide').map(row).join('');
+  const errs = S.jobs.filter(j => j.state === 'error');
+  if (errs.length) h += `<h3>${L('Problems', 'Problemas')}</h3>` + errs.map(j => { const it = its.find(i => i.id === j.item); return `<div class="warnbox"><b>${esc(it ? poName(it) : j.item)}</b>: ${esc(j.msg)}</div>`; }).join('');
+  if (busy) h += `<div class="row2" style="margin:10px 0"><button class="btn ghost" id="poStop">${L('Stop (downloads resume where they stopped)', 'Detener (las descargas siguen donde quedaron)')}</button></div>`;
+  h += `<p class="note">${L('Downloads keep going with the screen off.', 'Las descargas siguen con la pantalla apagada.')}</p>`;
+  $('poBody').innerHTML = h;
+  document.querySelectorAll('[data-po]').forEach(b => b.onclick = () => poPost('pocket/' + b.dataset.po));
+  document.querySelectorAll('[data-poi]').forEach(b => b.onclick = () => poPost('pocket/install?id=' + encodeURIComponent(b.dataset.poi)));
+  document.querySelectorAll('[data-por]').forEach(b => b.onclick = () => { const it = its.find(i => i.id === b.dataset.por); if (confirm(L('Remove ', 'Quitar ') + poName(it) + L(' from this phone?', ' de este teléfono?'))) poPost('pocket/remove?id=' + encodeURIComponent(b.dataset.por)); });
+  if ($('poRec')) $('poRec').onclick = () => poPost(`pocket/get?from=${fromDrive ? 'drive' : 'net'}&ids=` + encodeURIComponent(rec.map(i => i.id).join(',')));
+  if ($('poCheck')) $('poCheck').onclick = () => poPost('pocket/check');
+  if ($('poUpAll')) $('poUpAll').onclick = () => poPost('pocket/get?from=update&force=1&ids=' + encodeURIComponent(ups.map(i => i.id).join(',')));
+  if ($('poCat')) $('poCat').onclick = async () => { if (await poPost('pocket/catalog') === 'ok') muxToast(L('New list in use.', 'Lista nueva en uso.')); };
+  if ($('poStop')) $('poStop').onclick = () => poPost('pocket/cancel');
+}
+
+// Set up a phone from this PC over USB: the apps and a pocket pack (works with no drive and no signal).
+const PH = { info: null, mode: 'pocket', timer: null };
+async function showPhone() {
+  clearInterval(PH.timer);
+  const tick = async () => {
+    if (location.hash !== '#phone') { clearInterval(PH.timer); return; }
+    if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#phBody input')) return;
+    try { PH.info = await (await fetch('phone', { cache: 'no-store' })).json(); } catch (e) { return; }
+    await pkLoad(); renderPhone();
+  };
+  $('phBody').innerHTML = `<p class="note">${L('Looking for a phone…', 'Buscando un teléfono…')}</p>`;
+  await tick(); PH.timer = setInterval(() => { if (!pkActive()) tick(); else { renderJobs('phJobs'); } }, 4000); pkPoll();
+}
+function renderPhone() {
+  const I = PH.info; if (!I) return;
+  const busy = pkActive(), ph = I.phone;
+  const steps = `<details ${I.state === 'device' ? '' : 'open'}><summary>${L('First time: turn on USB debugging', 'La primera vez: active la depuración USB')}</summary><ol class="note">
+    <li>${L('On the phone: Settings → About phone → tap <b>Build number</b> 7 times.', 'En el teléfono: Ajustes → Acerca del teléfono → toque <b>Número de compilación</b> 7 veces.')}</li>
+    <li>${L('Settings → System → Developer options → <b>USB debugging</b> on.', 'Ajustes → Sistema → Opciones de desarrollador → <b>Depuración USB</b> activada.')}</li>
+    <li>${L('Plug the phone into this PC and tap <b>Allow</b> on the phone.', 'Conecte el teléfono a esta PC y toque <b>Permitir</b> en el teléfono.')}</li>
+    <li>${L('When it is done, turn USB debugging off again.', 'Al terminar, desactive de nuevo la depuración USB.')}</li></ol></details>`;
+  const miss = I.missing || [];
+  const getBtn = miss.length ? `<div class="warnbox">${L('This PC and the drive do not have everything a phone needs yet:', 'Esta PC y el disco aún no tienen todo lo que necesita un teléfono:')} ${miss.map(id => esc(pkGet(id) ? pkName(pkGet(id)) : id)).join(', ')}. <button class="btn" id="phGet" ${busy ? 'disabled' : ''}>${L('Download to this PC', 'Descargar a esta PC')} (${fmt(miss.reduce((a, id) => a + ((pkGet(id) || {}).size || 0), 0))})</button></div>` : '';
+  let st;
+  if (!I.adb) st = L('The phone tools are not on this PC or the drive yet.', 'Las herramientas del teléfono aún no están en esta PC ni en el disco.');
+  else if (I.state === 'none') st = '&#x1F50C; ' + L('Plug in an Android phone with a USB cable (USB debugging on). This page checks by itself.', 'Conecte un teléfono Android con cable USB (depuración USB activada). Esta página revisa sola.');
+  else if (I.state === 'unauthorized') st = '&#x1F4F2; ' + L('Tap <b>Allow</b> on the phone (Allow USB debugging).', 'Toque <b>Permitir</b> en el teléfono (Permitir depuración USB).');
+  else if (I.state === 'several') st = L('More than one phone is plugged in: leave only one.', 'Hay más de un teléfono conectado: deje solo uno.');
+  else if (I.state !== 'device') st = L('The phone is in a state Bugout cannot use: ', 'El teléfono está en un estado que Bugout no puede usar: ') + esc(I.state);
+  let h = `<h2>${L('Set up a phone', 'Preparar un teléfono')}</h2>
+    <p class="note">${L('Installs Bugout Mux on an Android phone, plus the vault, offline maps, mesh radio and Briar apps, and copies a pocket pack: a small offline AI and the first-aid books, so the phone helps with no drive and no signal. Everything comes from this PC or the drive: no internet needed.', 'Instala Bugout Mux en un teléfono Android, más las apps de bóveda, mapas sin internet, radio mesh y Briar, y copia un paquete de bolsillo: una IA pequeña y los libros de primeros auxilios, para que el teléfono ayude sin disco y sin señal. Todo sale de esta PC o del disco: no necesita internet.')}</p>${getBtn}${steps}`;
+  if (st) h += `<div class="card" style="margin:10px 0"><small>${st}</small></div>`;
+  if (ph) {
+    const okTxt = ph.ok ? '' : `<div class="warnbox">${ph.abi !== 'arm64-v8a' ? L('This phone\'s processor is not supported (needs 64-bit ARM).', 'El procesador de este teléfono no es compatible (necesita ARM de 64 bits).') : L('Bugout Mux needs Android 11 or newer.', 'Bugout Mux necesita Android 11 o más nuevo.')}</div>`;
+    const pocketNeed = (I.pocket || []).filter(f => !f.onPhone).reduce((a, f) => a + f.size, 0);
+    const aiName = I.ai ? I.ai.replace('-Q4_K_M.gguf', '') : L('none (under 4 GB of memory)', 'ninguna (menos de 4 GB de memoria)');
+    h += `<div class="card" style="margin:10px 0"><b>&#x1F4F1; ${esc(ph.brand)} ${esc(ph.model)}</b><small> Android API ${ph.sdk} · ${ph.ram} GB RAM · ${fmt(ph.free)} ${L('free', 'libres')}</small>${okTxt}</div>
+      <h3>${L('Apps', 'Apps')}</h3>` + I.apps.map(a => `<div class="pk"><div class="nm"><b>${esc(a.name)}</b><small>${a.onPhone ? '✓ ' + L('on the phone (will be updated)', 'en el teléfono (se actualizará)') : a.src ? L('will be installed', 'se instalará') : L('not on this PC or the drive', 'no está en esta PC ni en el disco')}</small></div><span class="sz">${a.size ? fmt(a.size) : ''}</span></div>`).join('') +
+      `<h3>${L('What lives on the phone', 'Qué vive en el teléfono')}</h3>
+      <div class="where"><label class="card"><input type="radio" name="phMode" value="pocket" ${PH.mode === 'pocket' ? 'checked' : ''}> <b>${L('Pocket pack', 'Paquete de bolsillo')}</b> (+${fmt(pocketNeed)})<small>${L('Works with no drive and no signal: AI ', 'Funciona sin disco y sin señal: IA ')}${esc(aiName)}${L(', first-aid books, guides.', ', libros de primeros auxilios, guías.')}</small></label>
+      <label class="card"><input type="radio" name="phMode" value="app" ${PH.mode === 'app' ? 'checked' : ''}> <b>${L('Just the apps', 'Solo las apps')}</b><small>${L('The emergency cards work anywhere; plug in the drive for the AI and the library.', 'Las tarjetas de emergencia funcionan en todas partes; conecte el disco para la IA y la biblioteca.')}</small></label></div>` +
+      (PH.mode === 'pocket' ? (I.pocket || []).map(f => `<div class="pk"><div class="nm"><b>${esc(f.name)}</b><small>${f.onPhone ? '✓ ' + L('already on the phone', 'ya está en el teléfono') : L('will be copied', 'se copiará')}</small></div><span class="sz">${fmt(f.size)}</span></div>`).join('') : '') +
+      `<div class="row2" style="margin:12px 0"><button class="btn" id="phGo" ${busy || !ph.ok ? 'disabled' : ''}>${L('Set up the phone', 'Preparar el teléfono')}</button></div>
+      <p class="note">${L('Afterwards on the phone: open Bugout Mux once, try an emergency card and Ask Bugout, and while you still have internet download your country in Organic Maps.', 'Después en el teléfono: abra Bugout Mux una vez, pruebe una tarjeta de emergencia y Ask Bugout, y mientras tenga internet descargue su país en Organic Maps.')}</p>`;
+  }
+  $('phBody').innerHTML = h; renderJobs('phJobs');
+  document.querySelectorAll('[name=phMode]').forEach(r => r.onchange = () => { PH.mode = r.value; renderPhone(); });
+  if ($('phGet')) $('phGet').onclick = async () => { const w = {}; for (const id of miss) w[id] = { pc: true }; await fetch('packs/apply?token=' + CFG.token, { method: 'POST', body: JSON.stringify(w) }); await pkLoad(); renderPhone(); pkPoll(); };
+  if ($('phGo')) $('phGo').onclick = async () => {
+    const r = await fetch(`packs/phone?token=${CFG.token}&mode=${PH.mode}`, { method: 'POST' });
+    if (!r.ok) { muxToast(await r.text()); return; }
+    muxToast(L('Setting up the phone: keep it plugged in and unlocked.', 'Preparando el teléfono: déjelo conectado y desbloqueado.')); await pkLoad(); renderPhone(); pkPoll();
+  };
 }
 
 // Updates: look up the newest edition of everything installed (needs internet), then update what you choose.
@@ -1039,7 +1196,7 @@ function pkPreset(where, level) {
   for (const p of pkUser()) {
     const lvl = p.level || 1;
     let pc = false, dr = false;
-    if (where !== 'drive') pc = p.cat === 'ai' ? !!bestPc && p.id === bestPc.id : lvl <= pcLevel;
+    if (where !== 'drive') pc = p.cat === 'ai' ? !!bestPc && p.id === bestPc.id : lvl <= pcLevel && p.cat !== 'phone';   // phone kits: only when you set up a phone from this PC
     if (where !== 'pc' && I.drive) dr = lvl <= level && pkOk(p, 'drive');
     if (pc && !pkOk(p, 'pc')) pc = false;
     want[p.id] = { pc: pc || pkSt(p.id, 'pc').have !== 'no', drive: I.drive ? (dr || pkSt(p.id, 'drive').have !== 'no') : null };

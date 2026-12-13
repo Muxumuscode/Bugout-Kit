@@ -21,6 +21,10 @@ class MuxHttp(private val ctx: Context, private val kbOverride: () -> File?, pri
     private var server: ServerSocket? = null
     private var shareServer: ServerSocket? = null
     @Volatile var guestConfig: (String) -> String = { "{}" }
+    /** Only the app's own screen knows this: other apps on the phone can reach 127.0.0.1 too, so every change needs it. */
+    val token: String = java.util.UUID.randomUUID().toString().replace("-", "")
+    /** The This phone screen: GET pocket = the state; POST pocket/... = actions (answered by MainActivity). */
+    @Volatile var pocketApi: (String, Map<String, String>) -> String = { _, _ -> "{}" }
 
     fun start() {
         for (p in 8090..8099) {
@@ -61,6 +65,7 @@ class MuxHttp(private val ctx: Context, private val kbOverride: () -> File?, pri
         val line = rd.readLine() ?: return
         var host = ""
         while (true) { val h = rd.readLine() ?: break; if (h.isEmpty()) break; if (h.startsWith("Host:", true)) host = h.substring(5).trim().substringBefore(':') }
+        val method = line.substringBefore(' ')
         val target = line.split(" ").getOrElse(1) { "/" }
         val query = target.substringAfter('?', "").split('&').mapNotNull { kv -> kv.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0] to URLDecoder.decode(it[1], "UTF-8") } }.toMap()
         var path = URLDecoder.decode(target.substringBefore('?'), "UTF-8").trimStart('/')
@@ -70,6 +75,9 @@ class MuxHttp(private val ctx: Context, private val kbOverride: () -> File?, pri
             path.contains("..") -> null
             guest && path == "mux.json" -> { type = types["json"]; guestConfig(host).toByteArray() }
             guest && !guestFiles.matches(path) -> null
+            !guest && path == "pocket" -> { type = types["json"]; pocketApi(path, query).toByteArray() }
+            !guest && path.startsWith("pocket/") -> { type = types["txt"]
+                if (method != "POST" || query["token"] != token) "no".toByteArray() else pocketApi(path, query).toByteArray() }
             path == "kb.md" && kbOverride() != null -> kbOverride()!!.readBytes()   // the drive's own guide knowledge, if plugged in
             path == "docs/list" -> { type = types["json"]
                 JSONArray(docs().map { (r, f) -> JSONObject().put("name", f.name).put("path", r.name + "/" + f.relativeTo(r).path).put("size", f.length()) }).toString().toByteArray() }

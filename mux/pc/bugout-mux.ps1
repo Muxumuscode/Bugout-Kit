@@ -381,6 +381,68 @@ function Add-Updates($ids, $force) {
   if ($n -and $dr -and ($script:pk.jobs | Where-Object { $_.target -eq 'drive' -and $_.state -eq 'queued' })) { Add-PackJob 'extras' @{ id = 'finish'; size = 1MB } 'drive' $dr $null }
   $n
 }
+# --- phone: set up an Android phone over USB from this PC (the Set up a phone screen) ---
+# Everything comes from this PC or the drive (the phone tools, the apps, the pocket AI and books); Storage downloads what is missing.
+$script:phoneApps = [ordered]@{ BugoutMux = 'io.github.muxumuscode.bugoutmux'; KeePassDX = 'com.kunzisoft.keepass.libre|com.kunzisoft.keepass.free'; OrganicMaps = 'app.organicmaps'
+  MaterialFiles = 'me.zhanghai.android.files'; Meshtastic = 'com.geeksville.mesh'; Briar = 'org.briarproject.briar.android' }
+$script:pocketZims = 'zimgit-medicine', 'zimgit-water', 'zimgit-knots', 'wikipedia_es_medicine_nopic'   # same list as the phone app
+$script:pocketDst = '/sdcard/Bugout/pocket'
+function Get-PhoneRoots { $pc = Get-PcRoot; @($(if (Test-PcReady) { $pc }), $(if ($script:drive -and $script:drive -ne $pc) { $script:drive })) | Where-Object { $_ } }
+function Find-PhoneFile($pattern) { foreach ($r in Get-PhoneRoots) { $f = Get-ChildItem (Join-Path $r $pattern) -File -ErrorAction SilentlyContinue | Where-Object Name -notmatch '\.part$' | Sort-Object Name | Select-Object -Last 1; if ($f) { return $f } }; $null }
+function Find-Adb { $f = Find-PhoneFile 'Tools\Android\platform-tools-windows\*\adb.exe'; if (-not $f) { $f = Find-PhoneFile 'Tools\Android\platform-tools-windows\adb.exe' }; if ($f) { $f.FullName } }
+function Invoke-Adb($adb, [string[]]$a) { $o = & $adb @a 2>&1; ($o | ForEach-Object { "$_" }) -join "`n" }
+function Get-PhoneInfo {
+  # What is plugged in, what it can hold, what is already on it, and what this PC/drive can give it.
+  $adb = Find-Adb
+  $out = [ordered]@{ adb = [bool]$adb; state = 'none'; phone = $null; apps = @(); pocket = @(); ai = $null; missing = @() }
+  $apkSrc = [ordered]@{}; foreach ($n in $script:phoneApps.Keys) { $apkSrc[$n] = Find-PhoneFile "Tools\Android\APKs\$n.apk" }
+  if ($adb) {
+    [void](Invoke-Adb $adb @('start-server'))
+    $devs = @((Invoke-Adb $adb @('devices')) -split "`n" | Select-Object -Skip 1 | Where-Object { $_ -match '\t' } | ForEach-Object { $x = $_ -split '\t'; @{ serial = $x[0].Trim(); state = $x[1].Trim() } })
+    if ($devs.Count -gt 1) { $out.state = 'several' }
+    elseif ($devs.Count -eq 1) { $out.state = $devs[0].state; $out.serial = $devs[0].serial }
+  }
+  $ram = $null
+  if ($out.state -eq 'device') {
+    $s = $out.serial; $sh = { param($c) (Invoke-Adb $adb @('-s', $s, 'shell', $c)).Trim() }
+    $ram = [math]::Round([double]([regex]::Match((& $sh 'cat /proc/meminfo'), 'MemTotal:\s+(\d+)').Groups[1].Value) / 1MB, 1)
+    $df = ((& $sh 'df -k /sdcard') -split "`n" | Select-Object -Last 1) -split '\s+'
+    $pkgs = (& $sh 'pm list packages') -split "`n" | ForEach-Object { $_.Trim() -replace '^package:', '' }
+    $on = @{}; (& $sh "stat -c '%s|%n' $($script:pocketDst)/* 2>/dev/null") -split "`n" | Where-Object { $_ -match '^\d+\|' } | ForEach-Object { $x = $_ -split '\|', 2; $on[(Split-Path $x[1] -Leaf)] = [double]$x[0] }
+    $out.phone = [ordered]@{ model = (& $sh 'getprop ro.product.model'); brand = (& $sh 'getprop ro.product.manufacturer'); abi = (& $sh 'getprop ro.product.cpu.abi')
+      sdk = [int](& $sh 'getprop ro.build.version.sdk'); ram = $ram; free = [double]$df[3] * 1KB }
+    $out.phone.ok = $out.phone.abi -eq 'arm64-v8a' -and $out.phone.sdk -ge 30
+  }
+  foreach ($n in $script:phoneApps.Keys) {
+    $have = if ($pkgs) { [bool]($pkgs | Where-Object { $_ -match "^($($script:phoneApps[$n]))$" }) } else { $null }
+    $out.apps += [ordered]@{ name = $n; onPhone = $have; src = $(if ($apkSrc[$n]) { $apkSrc[$n].FullName }); size = $(if ($apkSrc[$n]) { $apkSrc[$n].Length } else { 0 }) }
+  }
+  # The pocket pack: the most accurate small AI this phone can run (4B from 7 GB of RAM, 2B from 4 GB), the first-aid books, the guide PDFs.
+  $aiFile = if ($null -eq $ram -or $ram -ge 7) { 'Qwen3.5-4B-Q4_K_M.gguf' } elseif ($ram -ge 4) { 'Qwen3.5-2B-Q4_K_M.gguf' }
+  $out.ai = $aiFile
+  $want = @(); if ($aiFile) { $want += @{ pat = "AI\models\$aiFile"; pack = $(if ($aiFile -match '4B') { 'ai-4b' } else { 'ai-2b' }) } }
+  foreach ($z in $script:pocketZims) { $want += @{ pat = "Knowledge\$z*.zim"; pack = $(if ($z -match 'wikipedia_es') { 'lib-es-med' } else { 'lib-basics' }) } }
+  foreach ($w in $want) {
+    $f = Find-PhoneFile $w.pat
+    if ($f) { $out.pocket += [ordered]@{ name = $f.Name; size = $f.Length; src = $f.FullName; onPhone = $(if ($on) { $on[$f.Name] -eq $f.Length } else { $null }) } } else { $out.missing += $w.pack }
+  }
+  foreach ($r in Get-PhoneRoots) { Get-ChildItem $r -Filter '*.pdf' -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -match ' - (Guide|Cheat Sheet)\.pdf$' -and -not ($out.pocket.name -contains $_.Name) } | ForEach-Object { $out.pocket += [ordered]@{ name = $_.Name; size = $_.Length; src = $_.FullName; onPhone = $(if ($on) { $on[$_.Name] -eq $_.Length } else { $null }) } } }
+  if (-not $adb) { $out.missing += 'phone-tools' }
+  if (-not $apkSrc['BugoutMux'] -or @($apkSrc.Values | Where-Object { -not $_ }).Count -gt 1) { $out.missing += 'phone-apps' }
+  $out.missing = @($out.missing | Select-Object -Unique)
+  $out
+}
+function Add-PhoneSetup($mode) {
+  $i = Get-PhoneInfo
+  if ($i.state -ne 'device' -or -not $i.phone.ok) { return 'phone not ready' }
+  $apks = @($i.apps | Where-Object { $_.src } | ForEach-Object { $_.src })
+  $files = @(if ($mode -eq 'pocket') { $i.pocket | Where-Object { -not $_.onPhone } | ForEach-Object { @{ src = $_.src; size = $_.size } } })
+  $need = ($files | ForEach-Object { $_.size } | Measure-Object -Sum).Sum
+  if ($need + 2GB -gt $i.phone.free) { return ('not enough space on the phone: needs {0:N1} GB plus 2 GB free' -f ($need / 1GB)) }
+  Add-PackJob 'phone' @{ id = 'phone'; size = [double]$need + 1 } 'phone' $null $null @{ adb = (Find-Adb); serial = $i.serial; apks = (ConvertTo-Json @($apks) -Compress); files = (ConvertTo-Json @($files) -Compress)
+    dst = $script:pocketDst; ai = $i.ai; model = "$($i.phone.brand) $($i.phone.model)" }
+  'ok'
+}
 function Sync-Packs {
   # A job finished (or files were removed): restart the library with the new books and pick the AI again.
   if (-not $script:pk.changed) { return }
@@ -741,6 +803,38 @@ $script:pkWorker = [PowerShell]::Create()
           catch { $pk.updates['_app'] = @{ state = $(if ("$_" -match '404|Not Found') { 'none' } else { 'error' }); msg = $_.Exception.Message } }
         }
         $uf = Join-Path $muxDir 'data\updates.json'; New-Parent $uf; [IO.File]::WriteAllText($uf, (@{ checked = (Get-Date -Format 'yyyy-MM-ddTHH:mm') } | ConvertTo-Json))
+      } elseif ($j.kind -eq 'phone') {
+        # Set up the phone over USB: install the apps, let Bugout Mux read the drive, copy the pocket pack.
+        $adb = $j.adb; $s = $j.serial; $warn = @()
+        $apks = $j.apks | ConvertFrom-Json; $files = $j.files | ConvertFrom-Json   # (assign first: one JSON list = one item otherwise)
+        foreach ($a in @($apks)) {
+          if ($pk.cancel) { throw 'cancelled' }
+          $j.file = "installing $(Split-Path $a -Leaf)"
+          $r = (& $adb -s $s install -r -g $a 2>&1 | ForEach-Object { "$_" }) -join ' '
+          if ($r -notmatch 'Success') { $warn += "$(Split-Path $a -Leaf): $($r.Trim())" }
+        }
+        & $adb -s $s shell appops set --uid io.github.muxumuscode.bugoutmux MANAGE_EXTERNAL_STORAGE allow 2>&1 | Out-Null
+        & $adb -s $s shell appops set --uid me.zhanghai.android.files MANAGE_EXTERNAL_STORAGE allow 2>&1 | Out-Null
+        if (@($files).Count) {
+          & $adb -s $s shell mkdir -p $j.dst 2>&1 | Out-Null
+          if ($j.ai) {   # the phone's best pocket AI changed: remove the other one (they are big)
+            (& $adb -s $s shell "ls $($j.dst)" 2>&1 | ForEach-Object { "$_".Trim() }) | Where-Object { $_ -match '^[\w\.\-]+\.gguf$' -and $_ -ne $j.ai } | ForEach-Object { & $adb -s $s shell rm "$($j.dst)/$_" 2>&1 | Out-Null }
+          }
+          $base = 0
+          foreach ($f in @($files)) {
+            $leaf = Split-Path $f.src -Leaf; $j.file = $leaf
+            $psi = New-Object Diagnostics.ProcessStartInfo $adb; $psi.Arguments = "-s $s push `"$($f.src)`" `"$($j.dst)/$leaf`""; $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true; $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true
+            $pr = [Diagnostics.Process]::Start($psi); $t = 0
+            while (-not $pr.WaitForExit(500)) {
+              if ($pk.cancel) { $pr.Kill(); throw 'cancelled' }
+              if ((++$t % 6 -eq 0) -and $leaf -match '^[\w\.\-]+$') { $n = "$(& $adb -s $s shell "stat -c %s $($j.dst)/$leaf" 2>&1)".Trim(); if ($n -match '^\d+$') { $j.done = $base + [double]$n } }   # (names with spaces: no progress, still copied)
+            }
+            $e = $pr.StandardError.ReadToEnd() + $pr.StandardOutput.ReadToEnd()
+            if ($pr.ExitCode -ne 0) { throw "Copy of $leaf to the phone failed: $($e.Trim()) Check the cable and that the phone is unlocked, then try again." }
+            $base += $f.size; $j.done = $base
+          }
+        }
+        if ($warn) { $j.msg = "Not installed: $($warn -join '; ')" }
       } elseif ($j.kind -eq 'appcopy') {
         $j.file = "$($j.from) -> $($j.root)"; Copy-App $j.from $j.root
       } elseif ($j.kind -eq 'appupdate') {
@@ -917,6 +1011,7 @@ while ($listener.IsListening) {
       } else { Send-Bytes $res $(if ($sf -and (Test-Path $sf)) { [IO.File]::ReadAllBytes($sf) } else { $utf8.GetBytes('{}') }) $types['.json'] }
     }
     elseif ($path -eq 'packs') { Send-Bytes $res $utf8.GetBytes((Get-PacksJson)) $types['.json'] }
+    elseif ($path -eq 'phone') { Send-Bytes $res $utf8.GetBytes((Get-PhoneInfo | ConvertTo-Json -Depth 5 -Compress)) $types['.json'] }
     elseif ($path -eq 'packs/jobs') { Sync-Packs; Send-Bytes $res $utf8.GetBytes((ConvertTo-Json @(Get-JobsJson) -Compress)) $types['.json'] }
     elseif ($path -like 'packs/*') {
       if (-not $authed -or $req.HttpMethod -ne 'POST') { $res.StatusCode = 403; Send-Bytes $res $utf8.GetBytes('no') 'text/plain' }
@@ -929,6 +1024,7 @@ while ($listener.IsListening) {
                             $x = @{}; if ($q['title']) { $x.title = $q['title'] }
                             if ($d) { Add-PackJob 'prepare' @{ id = 'drive'; size = 60MB } 'drive' $r $null $x } else { $res.StatusCode = 400; $out = 'not a usable drive' } }
           'packs/check'   { Add-UpdateCheck }
+          'packs/phone'   { $out = Add-PhoneSetup $q['mode']; if ($out -ne 'ok') { $res.StatusCode = 400 } }
           'packs/update'  { $out = "$(Add-Updates $(if ($q['id']) { @($q['id'] -split ',') }) ($q['force'] -eq '1'))" }
           'packs/catalog' {
             # Use the newer pack list the check found: saved in Mux\data, the app's own file stays as shipped.

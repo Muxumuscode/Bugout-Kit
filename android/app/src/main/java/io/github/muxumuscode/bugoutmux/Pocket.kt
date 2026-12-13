@@ -1,0 +1,377 @@
+package io.github.muxumuscode.bugoutmux
+
+import android.content.Context
+import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.Environment
+import android.os.StatFs
+import android.util.Log
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.io.FileNotFoundException
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.MessageDigest
+import java.time.Instant
+import java.util.concurrent.CopyOnWriteArrayList
+
+/**
+ * What lives on this phone (the pocket pack), so the phone can set itself up with no PC:
+ * the pocket AI, the first-aid books and the other offline apps, from the internet or from the Bugout drive.
+ * Every download is checked against the publisher's checksum when one is published, resumes after a dropped
+ * connection, and runs in the background (PocketService). The same list is checked for newer editions.
+ */
+object Pocket {
+    private const val TAG = "BugoutMux"
+    private const val UA = "BugoutMux-Android"
+    lateinit var app: Context
+    var drive: () -> File? = { null }
+    var ram: () -> Double = { 0.0 }
+    var readsAll: () -> Boolean = { false }
+    /** Called after the AI or the books changed, so the engines restart with them. */
+    @Volatile var onChanged: (() -> Unit)? = null
+
+    // Which phone app each APK is (to show "installed").
+    val pkgs = mapOf("KeePassDX" to listOf("com.kunzisoft.keepass.libre", "com.kunzisoft.keepass.free"), "OrganicMaps" to listOf("app.organicmaps"),
+        "MaterialFiles" to listOf("me.zhanghai.android.files"), "Meshtastic" to listOf("com.geeksville.mesh"),
+        "Briar" to listOf("org.briarproject.briar.android"), "BugoutMux" to listOf("io.github.muxumuscode.bugoutmux"))
+    private val bookNames = mapOf("zimgit-medicine_en_" to ("First aid and medicine" to "Primeros auxilios y medicina"),
+        "zimgit-water_en_" to ("Safe water" to "Agua segura"), "zimgit-knots_en_" to ("Knots" to "Nudos"),
+        "zimgit-food-preparation_en_" to ("Food preparation" to "Preparación de comida"),
+        "wikipedia_es_medicine_nopic_" to ("Medicine in Spanish (Wikipedia)" to "Medicina en español (Wikipedia)"))
+    private val appNames = mapOf("KeePassDX" to ("Password vault (KeePassDX)" to "Bóveda de contraseñas (KeePassDX)"),
+        "OrganicMaps" to ("Offline maps (Organic Maps)" to "Mapas sin internet (Organic Maps)"), "MaterialFiles" to ("File manager (Material Files)" to "Archivos (Material Files)"),
+        "Meshtastic" to ("Mesh radio texting (Meshtastic)" to "Mensajes por radio mesh (Meshtastic)"),
+        "Briar" to ("Messages with no signal (Briar)" to "Mensajes sin señal (Briar)"), "BugoutMux" to ("Bugout Mux (this app)" to "Bugout Mux (esta app)"))
+
+    /** One thing that can live on the phone. */
+    class Item(val id: String, val kind: String, val pack: String, val en: String, val es: String, val match: Regex, val src: JSONObject, val size: Long, val needGB: Double = 0.0, val apk: String? = null)
+
+    class Job(val id: Int, val item: String, val kind: String, val from: String) {
+        @Volatile var state = "queued"; @Volatile var done = 0L; @Volatile var total = 0L; @Volatile var file = ""; @Volatile var msg = ""
+        fun json() = JSONObject().put("id", id).put("item", item).put("kind", kind).put("from", from).put("state", state).put("done", done).put("total", total).put("file", file).put("msg", msg)
+    }
+    private val jobs = CopyOnWriteArrayList<Job>()
+    private var nextId = 1
+    @Volatile private var cancel = false
+    private var worker: Thread? = null
+    val busy get() = jobs.any { it.state == "queued" || it.state == "running" || it.state == "checking" }
+    fun summary(): String = jobs.firstOrNull { it.state == "running" || it.state == "checking" }?.let { j ->
+        val pct = if (j.total > 0) " ${j.done * 100 / j.total}%" else ""; "${j.file}$pct" } ?: "Waiting…"
+
+    // ---------- the list ----------
+    private fun catalog(): JSONObject {
+        val shipped = JSONObject(app.assets.open("web/catalog.json").bufferedReader().readText())
+        val newer = File(app.filesDir, "catalog.json").takeIf { it.isFile }?.let { runCatching { JSONObject(it.readText()) }.getOrNull() }
+        return if (newer != null && newer.optString("version") > shipped.optString("version")) newer else shipped
+    }
+    fun catalogVersion() = catalog().optString("version")
+
+    fun items(): List<Item> {
+        val out = mutableListOf<Item>()
+        val packs = catalog().getJSONArray("packs")
+        for (i in 0 until packs.length()) {
+            val p = packs.getJSONObject(i); val id = p.getString("id"); val files = p.getJSONArray("files")
+            when {
+                id == "ai-4b" || id == "ai-2b" -> {   // never the 0.8B: it gave harmful first aid in testing
+                    val f = files.getJSONObject(0); val file = f.getJSONObject("src").getString("file")
+                    val nm = p.getJSONObject("name")
+                    out += Item(id, "ai", id, nm.optString("en"), nm.optString("es"), Regex("^" + Regex.escape(file) + "$"), f.getJSONObject("src"), p.optLong("size"),
+                        if (id == "ai-4b") 7.0 else 4.0)   // phone RAM needed (same rule as Engines.TIERS)
+                }
+                id == "lib-basics" || id == "lib-es-med" -> for (k in 0 until files.length()) {
+                    val f = files.getJSONObject(k); val s = f.getJSONObject("src"); val pre = s.getString("prefix")
+                    val n = bookNames[pre] ?: (pre to pre)
+                    out += Item("book:" + pre.trimEnd('_'), "book", id, n.first, n.second, Regex("^" + Regex.escape(pre) + "\\d{4}-\\d\\d\\.zim$"), s,
+                        p.optLong("size") / files.length())
+                }
+                id == "phone-apps" -> for (k in 0 until files.length()) {
+                    val f = files.getJSONObject(k); val base = File(f.getString("path")).nameWithoutExtension
+                    val n = appNames[base] ?: (base to base)
+                    out += Item("app:$base", "app", id, n.first, n.second, Regex("^" + Regex.escape(base) + "\\.apk$"), f.getJSONObject("src"), p.optLong("size") / files.length(), apk = base)
+                }
+            }
+        }
+        // The guide and cheat sheet PDFs are made for each drive: they come only from the drive.
+        for ((k, en, es) in listOf(Triple("Guide", "Field guide (PDF)", "Guía de campo (PDF)"), Triple("Cheat Sheet", "Cheat sheet (PDF)", "Hoja resumen (PDF)")))
+            out += Item("guide:$k", "guide", "guide", en, es, Regex("^.+ - " + Regex.escape(k) + "\\.pdf$"), JSONObject().put("type", "drive"), 0)
+        return out
+    }
+
+    // ---------- where things live ----------
+    /** With "All files access" the pocket lives in /sdcard/Bugout/pocket (survives reinstalling the app, and the PC's Set up a phone fills the same folder). */
+    fun target(): File = (if (readsAll()) File(Environment.getExternalStorageDirectory(), "Bugout/pocket") else app.getExternalFilesDir("pocket")!!).apply { mkdirs() }
+    fun dirs(): List<File> = listOfNotNull(app.getExternalFilesDir("pocket"), File(Environment.getExternalStorageDirectory(), "Bugout/pocket")).distinct()
+    private fun apkDir() = app.getExternalFilesDir("apks")!!.apply { mkdirs() }
+
+    fun local(it: Item): File? = (if (it.kind == "app") listOf(apkDir()) else dirs()).flatMap { d -> d.listFiles()?.toList() ?: emptyList() }
+        .filter { f -> f.isFile && it.match.matches(f.name) }.maxByOrNull { it.name }
+    fun installed(it: Item) = it.apk != null && (pkgs[it.apk] ?: emptyList()).any { p -> runCatching { app.packageManager.getPackageInfo(p, 0) }.isSuccess }
+    private fun onDrive(it: Item): File? {
+        val d = drive() ?: return null
+        val dir = when (it.kind) { "ai" -> File(d, "AI/models"); "book" -> File(d, "Knowledge"); "guide" -> d; else -> File(d, "Tools/Android/APKs") }
+        return dir.listFiles()?.filter { f -> f.isFile && it.match.matches(f.name) }?.maxByOrNull { it.name }
+    }
+
+    // ---------- small saved records ----------
+    private fun jfile(n: String) = File(app.filesDir, n)
+    private fun jread(n: String) = jfile(n).takeIf { it.isFile }?.let { runCatching { JSONObject(it.readText()) }.getOrNull() } ?: JSONObject()
+    @Synchronized private fun jwrite(n: String, o: JSONObject) { val t = File(app.filesDir, "$n.tmp"); t.writeText(o.toString()); t.renameTo(jfile(n)) }
+    /** Which edition we put there (name + checksum), so updates can tell what is newer. */
+    private fun record(id: String, name: String, sha: String?, size: Long) = jwrite("pocket-sources.json", jread("pocket-sources.json").put(id, JSONObject().put("name", name).put("sha", sha ?: JSONObject.NULL).put("size", size)))
+
+    fun online(): Boolean = runCatching { val cm = app.getSystemService(ConnectivityManager::class.java)
+        cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true }.getOrDefault(false)
+    fun metered(): Boolean = runCatching { app.getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered }.getOrDefault(false)
+
+    /** Everything the This phone screen shows. */
+    fun state(): String {
+        val ups = jread("pocket-updates.json"); val upItems = ups.optJSONObject("items") ?: JSONObject()
+        val rec = jread("pocket-sources.json"); val r = ram()
+        val arr = JSONArray()
+        for (it in items()) {
+            val f = local(it); val dv = onDrive(it)
+            arr.put(JSONObject().put("id", it.id).put("kind", it.kind).put("name", JSONObject().put("en", it.en).put("es", it.es)).put("size", it.size)
+                .put("have", f?.let { JSONObject().put("name", it.name).put("size", it.length()).put("mine", it.startsWith(target()) || it.startsWith(apkDir()) ) } ?: JSONObject.NULL)
+                .put("net", it.src.optString("type") != "drive")
+                .put("drive", dv?.let { JSONObject().put("name", it.name).put("size", it.length()) } ?: JSONObject.NULL)
+                .put("installed", installed(it)).put("fits", it.kind != "ai" || r >= it.needGB).put("needGB", it.needGB)
+                .put("recorded", rec.has(it.id)).put("update", upItems.optJSONObject(it.id) ?: JSONObject.NULL))
+        }
+        val free = runCatching { StatFs(target().absolutePath).availableBytes }.getOrDefault(0L)
+        return JSONObject().put("items", arr).put("ram", "%.1f".format(r)).put("free", free).put("online", online()).put("metered", metered())
+            .put("drive", drive() != null).put("readsAll", readsAll()).put("where", target().absolutePath)
+            .put("checked", ups.opt("checked") ?: JSONObject.NULL).put("catalog", ups.opt("catalog") ?: JSONObject.NULL).put("catVer", catalogVersion())
+            .put("jobs", JSONArray(jobs.map { it.json() })).toString()
+    }
+
+    // ---------- actions from the screen ----------
+    @Synchronized fun get(ids: List<String>, from: String, force: Boolean = false): String {
+        val all = items().associateBy { it.id }
+        val pick = ids.mapNotNull { all[it] }
+        if (pick.isEmpty()) return "nothing to get"
+        if (from == "net" && !online()) return "No internet connection. Connect to Wi-Fi, or plug in the Bugout drive and copy from it."
+        val need = pick.filter { force || local(it) == null || from == "update" }.sumOf { it.size }
+        val free = StatFs(target().absolutePath).availableBytes
+        if (need + 1L * 1073741824 > free) return "Not enough space on the phone: needs %.1f GB plus 1 GB free.".format(need / 1073741824.0)
+        for (it in pick) if (jobs.none { j -> j.item == it.id && (j.state == "queued" || j.state == "running" || j.state == "checking") })
+            jobs += Job(nextId++, it.id, if (from == "update") "update" else if (from == "drive") "copy" else "download", if (from == "drive") "drive" else "net")
+        kick(); return "ok"
+    }
+    fun check(): String { if (!online()) return "No internet connection."; if (jobs.none { it.kind == "check" && it.state in listOf("queued", "running") }) jobs += Job(nextId++, "all", "check", "net"); kick(); return "ok" }
+    fun cancel() { if (jobs.any { it.state == "running" || it.state == "checking" }) cancel = true; jobs.filter { it.state == "queued" }.forEach { it.state = "cancelled" } }
+    fun useCatalog(): String {
+        val t = jread("pocket-updates.json").optString("catText", ""); if (t.isEmpty()) return "no newer list"
+        File(app.filesDir, "catalog.json").writeText(t); return "ok"
+    }
+    /** Remove one item from the phone (only files in the pocket folders and our downloaded APKs). */
+    fun remove(id: String): String {
+        val it = items().firstOrNull { it.id == id } ?: return "unknown"
+        if (jobs.any { j -> j.item == id && j.state in listOf("queued", "running", "checking") }) return "It is downloading: stop it first."
+        var n = 0
+        val dirs = if (it.kind == "app") listOf(apkDir()) else dirs()
+        dirs.forEach { d -> d.listFiles()?.filter { f -> f.isFile && (it.match.matches(f.name) || it.match.matches(f.name.removeSuffix(".part"))) }?.forEach { f -> if (f.delete()) n++ } }
+        jwrite("pocket-sources.json", jread("pocket-sources.json").apply { remove(id) })
+        if (it.kind != "app") onChanged?.invoke()
+        return if (n > 0) "ok" else "nothing to remove"
+    }
+    fun apkFile(id: String): File? = items().firstOrNull { it.id == id && it.kind == "app" }?.let { local(it) }
+
+    private fun kick() {
+        if (worker?.isAlive == true) return
+        runCatching { app.startForegroundService(Intent(app, PocketService::class.java)) }.onFailure { Log.w(TAG, "no background service", it) }
+        worker = Thread { work() }.apply { isDaemon = true; start() }
+    }
+    private fun work() {
+        while (true) {
+            val j = jobs.firstOrNull { it.state == "queued" } ?: break
+            cancel = false; j.state = "running"
+            try {
+                if (j.kind == "check") runCheck(j) else runGet(j)
+                j.state = "done"
+            } catch (e: Exception) {
+                if (cancel) { j.state = "cancelled"; j.msg = "" } else { j.state = "error"; j.msg = e.message ?: e.toString() }
+                Log.w(TAG, "pocket job ${j.item}", e)
+            }
+        }
+        // keep the finished list short
+        while (jobs.size > 12) jobs.firstOrNull { it.state !in listOf("queued", "running", "checking") }?.let { jobs.remove(it) } ?: break
+    }
+
+    // ---------- finding the newest edition online ----------
+    class Src(val url: String, val name: String, val sha: String?, val size: Long, val tag: String? = null)
+    private fun http(u: String, method: String = "GET"): HttpURLConnection = (URL(u).openConnection() as HttpURLConnection).apply {
+        requestMethod = method; connectTimeout = 15000; readTimeout = 30000; instanceFollowRedirects = true; setRequestProperty("User-Agent", UA) }
+    private fun text(u: String): String = http(u).run { if (responseCode == 404) throw FileNotFoundException(u); if (responseCode >= 400) throw Exception("$u: HTTP $responseCode"); inputStream.bufferedReader().readText() }
+    private fun sizeOf(u: String): Long = runCatching { http(u, "HEAD").run { contentLengthLong } }.getOrDefault(-1L)
+    private fun shaIn(t: String, name: String): String? = (t.lines().firstOrNull { it.contains(name) } ?: t.lines().firstOrNull())?.let { Regex("[0-9a-fA-F]{64}").find(it)?.value?.lowercase() }
+
+    fun resolve(it: Item): Src? {
+        val s = it.src
+        return when (s.getString("type")) {
+            "hf" -> {
+                val tree = JSONArray(text("https://huggingface.co/api/models/${s.getString("repo")}/tree/main"))
+                val x = (0 until tree.length()).map { tree.getJSONObject(it) }.firstOrNull { it.optString("path") == s.getString("file") } ?: throw Exception("${s.getString("file")} is no longer published")
+                Src("https://huggingface.co/${s.getString("repo")}/resolve/main/${s.getString("file")}", s.getString("file"), x.optJSONObject("lfs")?.optString("oid")?.lowercase(), x.optLong("size"))
+            }
+            "kiwix" -> {
+                val base = "https://download.kiwix.org/zim/${s.getString("dir")}/"
+                val re = Regex("^" + Regex.escape(s.getString("prefix")) + "\\d{4}-\\d\\d\\.zim$")
+                val n = Regex("href=\"([^\"]+)\"").findAll(text(base)).map { it.groupValues[1] }.filter { re.matches(it) }.maxOrNull()
+                    ?: throw Exception("No ${s.getString("prefix")} file found on download.kiwix.org")
+                Src(base + n, n, runCatching { shaIn(text("$base$n.sha256"), n) }.getOrNull(), sizeOf(base + n))
+            }
+            "github" -> {
+                val rel = try { JSONObject(text("https://api.github.com/repos/${s.getString("repo")}/releases/latest")) } catch (e: FileNotFoundException) { return null }   // nothing published yet
+                val re = Regex(s.getString("asset")); val assets = rel.getJSONArray("assets")
+                val a = (0 until assets.length()).map { assets.getJSONObject(it) }.firstOrNull { re.containsMatchIn(it.getString("name")) } ?: return null
+                Src(a.getString("browser_download_url"), a.getString("name"), a.optString("digest").takeIf { it.startsWith("sha256:") }?.substring(7)?.lowercase(), a.optLong("size"), rel.optString("tag_name"))
+            }
+            "drive" -> null
+            "url" -> { val u = s.getString("url"); Src(u, File(URL(u).path).name, null, sizeOf(u)) }
+            else -> throw Exception("unknown source")
+        }
+    }
+
+    // ---------- download, copy and update ----------
+    private fun runGet(j: Job) {
+        val it = items().firstOrNull { x -> x.id == j.item } ?: throw Exception("not in the list any more")
+        val dest = if (it.kind == "app") apkDir() else target()
+        if (j.from == "drive") {
+            val src = onDrive(it) ?: throw Exception("Not on the drive. Plug in the Bugout drive, or download it.")
+            if (it.kind == "guide") dest.listFiles()?.filter { f -> it.match.matches(f.name) && f.name != src.name }?.forEach { it.delete() }   // the drive was renamed
+            val sha = driveSha(src)
+            val final = File(dest, if (it.kind == "app") "${it.apk}.apk" else src.name)
+            copy(j, src, final, sha)
+            record(it.id, src.name, sha, src.length())
+        } else {
+            j.file = "Looking up the newest edition…"
+            val s = resolve(it) ?: throw Exception("Not published yet.")
+            val final = File(dest, if (it.kind == "app") "${it.apk}.apk" else s.name)
+            download(j, s, final)
+            record(it.id, s.name, s.sha ?: sha256(final), final.length())
+            if (it.kind == "app" && s.tag != null) jwrite("pocket-sources.json", jread("pocket-sources.json").apply { optJSONObject(it.id)?.put("tag", s.tag) })
+        }
+        // An older edition of the same book is replaced (only in our own folder).
+        if (it.kind == "book") dest.listFiles()?.filter { f -> it.match.matches(f.name) }?.sortedBy { it.name }?.dropLast(1)?.forEach { it.delete() }
+        // The update screen's notice for this item is answered now.
+        jwrite("pocket-updates.json", jread("pocket-updates.json").apply { optJSONObject("items")?.remove(it.id) })
+        if (it.kind != "app") onChanged?.invoke()
+    }
+
+    /** The drive's own record of a file's checksum (written by the PC app), else hash the drive's copy. */
+    private fun driveSha(f: File): String? {
+        val d = drive() ?: return null
+        val rec = File(d, "Mux/data/sources.json").takeIf { it.isFile }?.let { runCatching { JSONObject(it.readText().trimStart('﻿')) }.getOrNull() }
+        rec?.keys()?.forEach { k -> val o = rec.optJSONObject(k); if (o != null && o.optString("name") == f.name && o.optLong("size", -1) in listOf(-1L, f.length()) && o.optString("sha").length == 64) return o.getString("sha").lowercase() }
+        return null   // no record: the copy is checked by size; the drive's own Check the drive verifies its files
+    }
+
+    private fun copy(j: Job, src: File, final: File, sha: String?) {
+        val part = File(final.parentFile, final.name + ".part")
+        j.total = src.length(); j.done = 0; j.file = src.name
+        if (final.isFile && final.length() == src.length() && (sha == null || sha256(final, j) == sha)) { j.done = j.total; return }
+        val md = MessageDigest.getInstance("SHA-256")
+        src.inputStream().use { i -> part.outputStream().use { o ->
+            val buf = ByteArray(1 shl 20); var n: Int
+            while (i.read(buf).also { n = it } > 0) { if (cancel) throw Exception("cancelled"); o.write(buf, 0, n); md.update(buf, 0, n); j.done += n }
+        } }
+        if (part.length() != src.length()) { part.delete(); throw Exception("The copy is incomplete. Check the cable and try again.") }
+        if (sha != null && hex(md.digest()) != sha) { part.delete(); throw Exception("The copy does not match the drive's checksum. The drive may be damaged: run Check the drive on a PC.") }
+        swap(part, final)
+    }
+
+    private fun download(j: Job, s: Src, final: File) {
+        val part = File(final.parentFile, final.name + ".part")
+        j.file = s.name; j.total = s.size.coerceAtLeast(0)
+        if (final.isFile && s.sha != null && final.length() == s.size && sha256(final, j) == s.sha) { j.done = j.total; return }   // already the newest
+        if (part.isFile && s.size > 0 && part.length() > s.size) part.delete()
+        var tries = 0
+        while (true) {
+            try {
+                val have = if (part.isFile) part.length() else 0L
+                if (s.size > 0 && have == s.size) break
+                val c = http(s.url).apply { if (have > 0) setRequestProperty("Range", "bytes=$have-") }
+                val code = c.responseCode
+                if (code >= 400) throw Exception("Download failed: HTTP $code")
+                val append = code == 206 && have > 0
+                if (j.total <= 0) j.total = (if (append) have else 0) + c.contentLengthLong
+                j.done = if (append) have else 0
+                c.inputStream.use { i -> java.io.FileOutputStream(part, append).use { o ->
+                    val buf = ByteArray(1 shl 16); var n: Int
+                    while (i.read(buf).also { n = it } > 0) { if (cancel) throw InterruptedException("cancelled"); o.write(buf, 0, n); j.done += n }
+                } }
+                break
+            } catch (e: InterruptedException) { throw Exception("cancelled")
+            } catch (e: Exception) {
+                // A dropped connection: wait and resume where it stopped (up to 6 times).
+                if (cancel || ++tries > 6 || e.message?.startsWith("Download failed") == true) throw e
+                j.file = "${s.name}: connection lost, retrying ($tries/6)…"; Thread.sleep(5000L * tries); j.file = s.name
+            }
+        }
+        if (s.size > 0 && part.length() != s.size) throw Exception("The download is incomplete (${part.length()} of ${s.size} bytes). Try again: it resumes.")
+        if (s.sha != null) {
+            j.state = "checking"
+            val got = sha256(part, j)
+            if (got != s.sha) { part.delete(); throw Exception("The download does not match the publisher's checksum and was deleted. Try again.") }
+            j.state = "running"
+        }
+        swap(part, final)
+    }
+    private fun swap(part: File, final: File) {
+        if (final.exists() && !final.delete()) throw Exception("Cannot replace ${final.name}.")
+        if (!part.renameTo(final)) throw Exception("Cannot save ${final.name}.")
+    }
+
+    private fun hex(b: ByteArray) = b.joinToString("") { "%02x".format(it) }
+    /** SHA-256 of a file, remembered by name, size and date so a 2.7 GB model is hashed once. */
+    fun sha256(f: File, j: Job? = null): String {
+        val key = "${f.absolutePath}|${f.length()}|${f.lastModified()}"
+        jread("pocket-hashes.json").optString(key).takeIf { it.length == 64 }?.let { return it }
+        val md = MessageDigest.getInstance("SHA-256")
+        j?.let { it.done = 0; it.total = f.length() }
+        f.inputStream().use { i -> val buf = ByteArray(1 shl 20); var n: Int
+            while (i.read(buf).also { n = it } > 0) { if (cancel) throw Exception("cancelled"); md.update(buf, 0, n); j?.let { it.done += n } } }
+        val h = hex(md.digest())
+        if (!f.name.endsWith(".part")) jwrite("pocket-hashes.json", jread("pocket-hashes.json").put(key, h))
+        return h
+    }
+
+    // ---------- updates ----------
+    private fun newerVer(a: String, b: String): Boolean {   // "v2026.12.14" vs "2026.12.13"
+        val x = a.trimStart('v').split('.').map { it.toIntOrNull() ?: 0 }; val y = b.trimStart('v').split('.').map { it.toIntOrNull() ?: 0 }
+        for (i in 0 until maxOf(x.size, y.size)) { val d = x.getOrElse(i) { 0 } - y.getOrElse(i) { 0 }; if (d != 0) return d > 0 }
+        return false
+    }
+    private fun runCheck(j: Job) {
+        val out = JSONObject(); val rec = jread("pocket-sources.json")
+        val list = items().filter { local(it) != null || (it.kind == "app" && installed(it)) }
+        j.total = list.size.toLong(); j.done = 0
+        for (it in list) {
+            if (cancel) throw Exception("cancelled")
+            j.file = it.en
+            val r = try { resolve(it) } catch (e: Exception) { out.put(it.id, JSONObject().put("status", "error").put("msg", e.message)); j.done++; continue }
+            if (r == null) { j.done++; continue }   // not published (yet)
+            val f = local(it); val mine = rec.optJSONObject(it.id)
+            val status = when {
+                it.id == "app:BugoutMux" -> { val v = runCatching { app.packageManager.getPackageInfo(app.packageName, 0).versionName }.getOrNull() ?: ""
+                    if (r.tag != null && newerVer(r.tag, v)) "new" else "current" }
+                it.kind == "book" -> if (f != null && r.name > f.name) "new" else "current"
+                it.kind == "ai" -> { val sha = mine?.optString("sha")?.takeIf { it.length == 64 && mine.optString("name") == f?.name } ?: f?.let { x -> j.state = "checking"; sha256(x).also { j.state = "running" } }
+                    if (r.sha == null) "current" else if (sha == r.sha) "current" else "new" }
+                else -> when { mine == null -> "unknown"; r.sha != null && mine.optString("sha") == r.sha -> "current"; r.sha == null && mine.optString("name") == r.name && mine.optLong("size") == r.size -> "current"; else -> "new" }
+            }
+            if (status != "current") out.put(it.id, JSONObject().put("status", status).put("name", r.name).put("size", r.size))
+            j.done++
+        }
+        // A newer list of downloads (new books, new AI models) published with the app.
+        val o = jread("pocket-updates.json").put("items", out).put("checked", Instant.now().toString())
+        runCatching {
+            val url = catalog().optString("catalogUrl"); if (url.isNotEmpty()) { val t = text(url); val c = JSONObject(t)
+                if (c.optString("version") > catalogVersion()) o.put("catalog", c.optString("version")).put("catText", t) else { o.remove("catalog"); o.remove("catText") } }
+        }
+        jwrite("pocket-updates.json", o)
+    }
+}
