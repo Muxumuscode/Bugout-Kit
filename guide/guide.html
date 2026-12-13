@@ -67,6 +67,7 @@
       <li>The vault (KeePassXC)</li>
       <li>Care, maintenance and troubleshooting</li>
       <li>Ask Bugout: the offline AI helper</li>
+      <li>Prepare your phone now, before you need it</li>
     </ol>
   </div>
 </div>
@@ -77,6 +78,7 @@
 <p>Find your situation, then follow the arrow. The section number tells you where the full steps are.</p>
 <table class="qs">
   <tr><th>Situation</th><th>Do this</th></tr>
+  <tr><td>Phone only, no PC</td><td>If you prepared it (&sect;17): Kiwix, ChatterUI "Ask Bugout", Organic Maps and KeePassDX all work offline. Plug the drive in by USB-C for the full library.</td></tr>
   <tr><td>Not sure what to do</td><td>On any working PC, double-click <code>AI\Ask Bugout.cmd</code> and describe the problem. The offline AI answers from this guide and the library (§16).</td></tr>
   <tr><td>A PC won't start Windows</td><td>Boot the drive (§3), then <b>Windows 11 installer &rarr; Repair your computer &rarr; Startup Repair</b> (§6). If that fails, use <b>Hiren's</b> (§5) to copy the files off first.</td></tr>
   <tr><td>I need files off a dead or locked PC</td><td>Boot <b>Fedora</b> (§4) or <b>Hiren's</b> (§5), open the internal drive, and copy the files onto this drive or another USB drive.</td></tr>
@@ -508,5 +510,39 @@ fastboot reboot                      # leave fastboot</pre>
 <div class="box warn">Even with double-checking, a small offline AI can be wrong. Use it to figure out <b>what to try and where to look</b>, then confirm with the evidence and this guide, especially before anything that erases data, and for anything medical.</div>
 </div>
 
+<!-- 17 PREPARE YOUR PHONE -->
+<div class="section">
+<h2>17. Prepare your phone now, before you need it</h2>
+<p>In an emergency your phone is the device you'll actually have. Set it up <b>today</b>, so that with no internet and no drive it already has offline AI, medical and survival guides, maps and your passwords. It takes about 15 minutes, once.</p>
+<h3>One-time setup (Windows PC + USB cable)</h3>
+<ol>
+  <li>On the phone: <b>Settings &rarr; About phone &rarr; tap "Build number" 7 times</b> &rarr; back &rarr; <b>Developer options &rarr; USB debugging ON</b>.</li>
+  <li>Plug the phone and this drive into the PC. On the phone, tap <b>Allow</b> (tick "Always allow from this computer").</li>
+  <li>On the drive, double-click <code>Tools\Android\Prepare my phone.cmd</code>. It:
+    <ul>
+      <li>installs Kiwix, Organic Maps, KeePassDX, Material Files and ChatterUI;</li>
+      <li>copies the <b>most accurate AI model the phone can run</b> (9B on phones with 12 GB+ RAM, 4B on 8 GB, otherwise 2B);</li>
+      <li>copies the Ask Bugout knowledge and an "Ask Bugout" character, plus this guide and the cheat sheet;</li>
+      <li>copies as much of the library as fits, <b>most essential first</b>: medical field guides, water, post-disaster, WikiMed, iFixit, then Wikipedia (it always leaves 6 GB free);</li>
+      <li>copies your encrypted vault, if you've made one;</li>
+      <li>puts everything in a <b>Bugout</b> folder on the phone, with a <code>START HERE.txt</code>.</li>
+    </ul></li>
+  <li>Finish on the phone (the window lists these steps too):
+    <ul>
+      <li><b>ChatterUI &rarr; Models &rarr; + &rarr;</b> <code>Bugout/models</code> &rarr; pick the model &rarr; load it.</li>
+      <li><b>ChatterUI &rarr; Characters &rarr; import &rarr;</b> <code>Bugout/Ask-Bugout.json</code>. If it won't import, create a character named "Ask Bugout" and paste <code>Bugout/Ask-Bugout-knowledge.txt</code> as its description.</li>
+      <li><b>Organic Maps &rarr; Download maps &rarr; {{MAP_REGION}}</b>. This step <b>needs internet</b>, so do it now.</li>
+      <li>Open each app once, ask Ask Bugout a test question, and open a Kiwix book, so you know it all works.</li>
+    </ul></li>
+  <li>Turn <b>USB debugging off</b> again when you're done (Developer options), for security.</li>
+</ol>
+<h3>In an emergency</h3>
+<ul>
+  <li><b>Phone alone:</b> Kiwix (library), ChatterUI (Ask Bugout), Organic Maps (GPS works with no signal), KeePassDX (IDs and passwords). All offline.</li>
+  <li><b>Phone + drive:</b> plug the drive into the phone with a <b>USB-C (OTG) adapter</b>. Kiwix &rarr; folder icon &rarr; the drive &rarr; <code>Knowledge</code> opens the big books that didn't fit on the phone.</li>
+  <li><b>Save battery:</b> airplane mode with GPS still on, low brightness, and close ChatterUI when you're done: the AI is the heaviest app on the battery.</li>
+</ul>
+<div class="box">Re-run <b>Prepare my phone</b> after you update the drive, or when you get a new phone. Do it for everyone in your household.</div>
+</div>
 </body>
 </html>

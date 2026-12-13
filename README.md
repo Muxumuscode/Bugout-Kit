@@ -15,7 +15,7 @@ Its standout feature is **Ask Bugout**, a ChatGPT-style assistant that runs **en
 | **Boot any PC** ([Ventoy](https://www.ventoy.net) menu) | Fedora KDE live with a save file (a pocket PC that keeps your files), Hiren's BootCD PE (Windows rescue desktop), Rescuezilla (back up / clone drives), SystemRescue (recover deleted files and partitions), Memtest86+ (test RAM), ShredOS (securely wipe a drive), your Windows 11 installer, and optionally Bazzite |
 | **Offline library** ([Kiwix](https://kiwix.org)) | WikiMed medical encyclopedia, iFixit repair guides, post-disaster and water-treatment guides, medical field guides, and Wikipedia (top articles, or all of it) |
 | **Portable apps** (no install) | KeePassXC, Kiwix, Sysinternals, Everything, Notepad++, VLC, 7-Zip, for Windows and Linux |
-| **Android kit** | adb/fastboot for Windows and Linux, Google USB driver, and APKs for Kiwix, Organic Maps (offline maps + GPS), KeePassDX, Material Files and ChatterUI |
+| **Android kit** | adb/fastboot for Windows and Linux, Google USB driver, and APKs for Kiwix, Organic Maps (offline maps + GPS), KeePassDX, Material Files and ChatterUI, plus **Prepare my phone**: one double-click turns your phone into an offline emergency kit (see below) |
 | **Your vault** | An encrypted KeePassXC file for passwords, recovery codes and scans of your IDs, which opens on Windows, Linux and Android |
 | **Your drivers** | Network, chipset and USB drivers for each of your PCs, so a fresh Windows install can get online. Graphics drivers are left out on purpose: [why](docs/drivers.md) |
 | **Ask Bugout** | Offline AI, described below |
@@ -71,6 +71,10 @@ A small USB SSD (or an old SATA/mSATA SSD in a $10 enclosure) is far faster and 
    - Vault: create it in KeePassXC (see `Vault\READ ME.txt`).
    - Phone: install Organic Maps and download your country's map **while you're online**.
    - **Test-boot it** on your own PC before you need it. The guide covers boot keys and Secure Boot.
+
+## Prepare your phone (do this now)
+
+In an emergency your phone is the device you'll actually have. With USB debugging on, plug the phone and the drive into a PC and double-click `Tools\Android\Prepare my phone.cmd`. It installs the offline apps, copies the **most accurate AI model the phone can run** (by its RAM), the Ask Bugout character, the guide, your encrypted vault, and as much of the library as fits, **most essential first** (medical, water, post-disaster, WikiMed, iFixit, Wikipedia). After two taps in ChatterUI, the phone works offline with no drive. Plug the drive in by USB-C later for the full library.
 
 **Updating:** run `build.ps1` again every few months. New releases are fetched and older library versions are replaced.
 
