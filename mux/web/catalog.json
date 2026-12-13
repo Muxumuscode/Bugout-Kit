@@ -1,90 +1,1229 @@
 {
-  "version": "2026-12-13",
-  "about": "Everything Bugout Mux can download, and where each file goes (paths are relative to the PC install folder or the top of a Bugout drive). Sources are looked up when you download, so you always get the newest file, checked against its published SHA-256 when the source publishes one. size is an estimate in bytes for planning space. level: 1 essentials, 2 standard, 3 everything. needGB (AI models) must match AI/pick.ps1.",
-  "packs": [
-    { "id": "engine-ai-win", "cat": "engine", "os": "win", "size": 367091253,
-      "name": { "en": "AI engine for Windows (llamafile)", "es": "Motor de IA para Windows (llamafile)" },
-      "files": [ { "path": "AI/llamafile.exe", "match": "AI/llamafile.exe", "src": { "type": "github", "repo": "Mozilla-Ocho/llamafile", "asset": "^llamafile-[\\d\\.]+$" } } ] },
-    { "id": "engine-lib-win", "cat": "engine", "os": "win", "size": 44938320,
-      "name": { "en": "Library engine for Windows (kiwix-serve)", "es": "Motor de biblioteca para Windows (kiwix-serve)" },
-      "files": [ { "path": "AI/kiwix-tools-win/", "match": "AI/kiwix-tools-win/kiwix-serve.exe", "unzip": true, "src": { "type": "kiwix-tools", "file": "^kiwix-tools_win-x86_64-([\\d\\.]+)\\.zip$" } } ] },
-
-    { "id": "ai-35b", "cat": "ai", "level": 3, "needGB": 24.0, "size": 22016023168, "requires": ["engine-ai-win"],
-      "name": { "en": "AI: Qwen3.5 35B (best accuracy)", "es": "IA: Qwen3.5 35B (la más precisa)" },
-      "desc": { "en": "Needs about 24 GB of memory (32 GB RAM, or a big graphics card).", "es": "Necesita unos 24 GB de memoria (32 GB de RAM o una tarjeta gráfica grande)." },
-      "files": [ { "path": "AI/models/Qwen3.5-35B-A3B-Q4_K_M.gguf", "match": "AI/models/Qwen3.5-35B-A3B-Q4_K_M.gguf", "src": { "type": "hf", "repo": "unsloth/Qwen3.5-35B-A3B-GGUF", "file": "Qwen3.5-35B-A3B-Q4_K_M.gguf" } } ] },
-    { "id": "ai-9b", "cat": "ai", "level": 1, "needGB": 7.5, "size": 5680522464, "requires": ["engine-ai-win"],
-      "name": { "en": "AI: Qwen3.5 9B (strong)", "es": "IA: Qwen3.5 9B (fuerte)" },
-      "desc": { "en": "Needs about 7.5 GB of memory (16 GB RAM). Passed the safety test 31/31.", "es": "Necesita unos 7,5 GB de memoria (16 GB de RAM). Pasó la prueba de seguridad 31/31." },
-      "files": [ { "path": "AI/models/Qwen3.5-9B-Q4_K_M.gguf", "match": "AI/models/Qwen3.5-9B-Q4_K_M.gguf", "src": { "type": "hf", "repo": "unsloth/Qwen3.5-9B-GGUF", "file": "Qwen3.5-9B-Q4_K_M.gguf" } } ] },
-    { "id": "ai-4b", "cat": "ai", "level": 1, "needGB": 4.2, "size": 2740937888, "requires": ["engine-ai-win"],
-      "name": { "en": "AI: Qwen3.5 4B (good)", "es": "IA: Qwen3.5 4B (buena)" },
-      "desc": { "en": "Needs about 4 GB of memory (8 GB RAM).", "es": "Necesita unos 4 GB de memoria (8 GB de RAM)." },
-      "files": [ { "path": "AI/models/Qwen3.5-4B-Q4_K_M.gguf", "match": "AI/models/Qwen3.5-4B-Q4_K_M.gguf", "src": { "type": "hf", "repo": "unsloth/Qwen3.5-4B-GGUF", "file": "Qwen3.5-4B-Q4_K_M.gguf" } } ] },
-    { "id": "ai-2b", "cat": "ai", "level": 1, "needGB": 2.3, "size": 1280835840, "requires": ["engine-ai-win"],
-      "name": { "en": "AI: Qwen3.5 2B (basic)", "es": "IA: Qwen3.5 2B (básica)" },
-      "desc": { "en": "For old or small computers (4-6 GB RAM). Less accurate: it leans on the cards.", "es": "Para computadoras viejas o pequeñas (4-6 GB de RAM). Menos precisa: se apoya en las tarjetas." },
-      "files": [ { "path": "AI/models/Qwen3.5-2B-Q4_K_M.gguf", "match": "AI/models/Qwen3.5-2B-Q4_K_M.gguf", "src": { "type": "hf", "repo": "unsloth/Qwen3.5-2B-GGUF", "file": "Qwen3.5-2B-Q4_K_M.gguf" } } ] },
-
-    { "id": "lib-basics", "cat": "library", "level": 1, "size": 216871734, "requires": ["engine-lib-win"],
-      "name": { "en": "First aid, water, knots and food", "es": "Primeros auxilios, agua, nudos y comida" },
-      "desc": { "en": "Small, practical survival books.", "es": "Libros de supervivencia pequeños y prácticos (en inglés)." },
-      "files": [
-        { "path": "Knowledge/", "match": "Knowledge/zimgit-medicine_en_*.zim", "src": { "type": "kiwix", "dir": "other", "prefix": "zimgit-medicine_en_" } },
-        { "path": "Knowledge/", "match": "Knowledge/zimgit-water_en_*.zim", "src": { "type": "kiwix", "dir": "other", "prefix": "zimgit-water_en_" } },
-        { "path": "Knowledge/", "match": "Knowledge/zimgit-knots_en_*.zim", "src": { "type": "kiwix", "dir": "other", "prefix": "zimgit-knots_en_" } },
-        { "path": "Knowledge/", "match": "Knowledge/zimgit-food-preparation_en_*.zim", "src": { "type": "kiwix", "dir": "other", "prefix": "zimgit-food-preparation_en_" } } ] },
-    { "id": "lib-disaster", "cat": "library", "level": 1, "size": 644665513, "requires": ["engine-lib-win"],
-      "name": { "en": "After a disaster", "es": "Después de un desastre" },
-      "desc": { "en": "Shelter, sanitation, power and rebuilding after a disaster.", "es": "Refugio, saneamiento, energía y reconstrucción (en inglés)." },
-      "files": [ { "path": "Knowledge/", "match": "Knowledge/zimgit-post-disaster_en_*.zim", "src": { "type": "kiwix", "dir": "other", "prefix": "zimgit-post-disaster_en_" } } ] },
-    { "id": "lib-field-med", "cat": "library", "level": 1, "size": 64986090, "requires": ["engine-lib-win"],
-      "name": { "en": "Field medicine manuals", "es": "Manuales de medicina de campo" },
-      "desc": { "en": "Military first-aid and field-medicine manuals.", "es": "Manuales militares de primeros auxilios y medicina de campo (en inglés)." },
-      "files": [ { "path": "Knowledge/", "match": "Knowledge/irp.fas.org_en_military-medicine_*.zim", "src": { "type": "kiwix", "dir": "zimit", "prefix": "irp.fas.org_en_military-medicine_" } } ] },
-    { "id": "lib-es-med", "cat": "library", "level": 1, "size": 171178026, "requires": ["engine-lib-win"],
-      "name": { "en": "Medicine in Spanish (text only)", "es": "Medicina en español (solo texto)" },
-      "desc": { "en": "Wikipedia's medical articles in Spanish, no pictures.", "es": "Los artículos médicos de Wikipedia en español, sin imágenes." },
-      "files": [ { "path": "Knowledge/", "match": "Knowledge/wikipedia_es_medicine_nopic_*.zim", "src": { "type": "kiwix", "dir": "wikipedia", "prefix": "wikipedia_es_medicine_nopic_" } } ] },
-    { "id": "books-wtnd", "cat": "library", "level": 1, "size": 9237477,
-      "name": { "en": "Where There Is No Doctor (PDF)", "es": "Donde no hay doctor (PDF, en inglés)" },
-      "desc": { "en": "Hesperian's classic village health care handbook, 2024 edition. Free for personal use.", "es": "El clásico manual de salud de Hesperian, edición 2024 en inglés. Gratis para uso personal." },
-      "files": [ { "path": "Knowledge/Books/Where There Is No Doctor (Hesperian 2024)/wtnd_{p}.pdf", "match": "Knowledge/Books/Where There Is No Doctor (Hesperian 2024)/wtnd_*.pdf",
-                   "src": { "type": "parts", "url": "https://hesperian.org/wp-content/uploads/pdf/en_wtnd_2024/en_wtnd_2024_{p}.pdf",
-                            "parts": ["fm","01","02","03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","20","21","22","23","bm"] } } ] },
-    { "id": "lib-medicine", "cat": "library", "level": 2, "size": 4167049088, "requires": ["engine-lib-win"],
-      "name": { "en": "Medical encyclopedia (English)", "es": "Enciclopedia médica (inglés)" },
-      "desc": { "en": "Wikipedia medicine with pictures, plus the mdwiki medical wiki.", "es": "Medicina de Wikipedia con imágenes, más la wiki médica mdwiki." },
-      "files": [
-        { "path": "Knowledge/", "match": "Knowledge/wikipedia_en_medicine_maxi_*.zim", "src": { "type": "kiwix", "dir": "wikipedia", "prefix": "wikipedia_en_medicine_maxi_" } },
-        { "path": "Knowledge/", "match": "Knowledge/mdwiki_en_all_maxi_*.zim", "src": { "type": "kiwix", "dir": "other", "prefix": "mdwiki_en_all_maxi_" } } ] },
-    { "id": "lib-es-full", "cat": "library", "level": 2, "size": 4583303750, "requires": ["engine-lib-win"],
-      "name": { "en": "Spanish Wikipedia + medicine with pictures", "es": "Wikipedia en español + medicina con imágenes" },
-      "desc": { "en": "Every Spanish Wikipedia article (short versions) and the full Spanish medical articles.", "es": "Todos los artículos de Wikipedia en español (versión corta) y los artículos médicos completos." },
-      "files": [
-        { "path": "Knowledge/", "match": "Knowledge/wikipedia_es_medicine_maxi_*.zim", "src": { "type": "kiwix", "dir": "wikipedia", "prefix": "wikipedia_es_medicine_maxi_" } },
-        { "path": "Knowledge/", "match": "Knowledge/wikipedia_es_all_mini_*.zim", "src": { "type": "kiwix", "dir": "wikipedia", "prefix": "wikipedia_es_all_mini_" } } ] },
-    { "id": "lib-readygov", "cat": "library", "level": 2, "size": 2063895408, "requires": ["engine-lib-win"],
-      "name": { "en": "Ready.gov disaster preparedness", "es": "Ready.gov: preparación para desastres" },
-      "desc": { "en": "The US government's guides for every kind of disaster.", "es": "Las guías del gobierno de EE. UU. para cada tipo de desastre (en inglés)." },
-      "files": [ { "path": "Knowledge/", "match": "Knowledge/ready.gov_en_all_*.zim", "src": { "type": "kiwix", "dir": "zimit", "prefix": "ready.gov_en_all_" } } ] },
-    { "id": "lib-ifixit", "cat": "library", "level": 2, "size": 3570695757, "requires": ["engine-lib-win"],
-      "name": { "en": "Repair guides (iFixit)", "es": "Guías de reparación (iFixit)" },
-      "desc": { "en": "Step-by-step repairs for phones, computers, cars and appliances.", "es": "Reparaciones paso a paso de teléfonos, computadoras, carros y electrodomésticos (en inglés)." },
-      "files": [ { "path": "Knowledge/", "match": "Knowledge/ifixit_en_all_*.zim", "src": { "type": "kiwix", "dir": "ifixit", "prefix": "ifixit_en_all_" } } ] },
-    { "id": "lib-wiki-top", "cat": "library", "level": 2, "size": 6991081681, "requires": ["engine-lib-win"],
-      "name": { "en": "Wikipedia: top articles with pictures", "es": "Wikipedia: artículos principales con imágenes (inglés)" },
-      "desc": { "en": "The most-read English Wikipedia articles.", "es": "Los artículos más leídos de Wikipedia en inglés." },
-      "files": [ { "path": "Knowledge/", "match": "Knowledge/wikipedia_en_top_maxi_*.zim", "src": { "type": "kiwix", "dir": "wikipedia", "prefix": "wikipedia_en_top_maxi_" } } ] },
-    { "id": "lib-travel", "cat": "library", "level": 2, "size": 1124156527, "requires": ["engine-lib-win"],
-      "name": { "en": "Travel guides (Wikivoyage)", "es": "Guías de viaje (Wikivoyage)" },
-      "desc": { "en": "Places, routes and local tips, in English and Spanish.", "es": "Lugares, rutas y consejos locales, en inglés y español." },
-      "files": [
-        { "path": "Knowledge/", "match": "Knowledge/wikivoyage_en_all_maxi_*.zim", "src": { "type": "kiwix", "dir": "wikivoyage", "prefix": "wikivoyage_en_all_maxi_" } },
-        { "path": "Knowledge/", "match": "Knowledge/wikivoyage_es_all_nopic_*.zim", "src": { "type": "kiwix", "dir": "wikivoyage", "prefix": "wikivoyage_es_all_nopic_" } } ] },
-    { "id": "lib-wiki-full", "cat": "library", "level": 3, "size": 55000000000, "requires": ["engine-lib-win"],
-      "name": { "en": "All of English Wikipedia (text only)", "es": "Toda la Wikipedia en inglés (solo texto)" },
-      "desc": { "en": "Every English Wikipedia article, no pictures. Very large.", "es": "Todos los artículos de Wikipedia en inglés, sin imágenes. Muy grande." },
-      "files": [ { "path": "Knowledge/", "match": "Knowledge/wikipedia_en_all_nopic_*.zim", "src": { "type": "kiwix", "dir": "wikipedia", "prefix": "wikipedia_en_all_nopic_" } } ] }
-  ]
+ "version": "2026-12-13b",
+ "about": "Everything Bugout Mux can download, and where each file goes (paths are relative to the PC install folder or the top of a Bugout drive). Sources are looked up when you download, so you always get the newest file, checked against its published SHA-256 when the source publishes one. size is an estimate in bytes for planning space. level: 1 essentials, 2 standard, 3 everything. needGB (AI models) must match AI/pick.ps1. places: where a pack may go (default both); drive-only packs are tools for other computers. needs ventoy: only on a bootable Bugout drive.",
+ "packs": [
+  {
+   "id": "engine-ai-win",
+   "cat": "engine",
+   "os": "win",
+   "size": 367091253,
+   "name": {
+    "en": "AI engine for Windows (llamafile)",
+    "es": "Motor de IA para Windows (llamafile)"
+   },
+   "files": [
+    {
+     "path": "AI/llamafile.exe",
+     "match": "AI/llamafile.exe",
+     "src": {
+      "type": "github",
+      "repo": "Mozilla-Ocho/llamafile",
+      "asset": "^llamafile-[\\d\\.]+$"
+     }
+    }
+   ]
+  },
+  {
+   "id": "engine-lib-win",
+   "cat": "engine",
+   "os": "win",
+   "size": 44938320,
+   "name": {
+    "en": "Library engine for Windows (kiwix-serve)",
+    "es": "Motor de biblioteca para Windows (kiwix-serve)"
+   },
+   "files": [
+    {
+     "path": "AI/kiwix-tools-win/",
+     "match": "AI/kiwix-tools-win/kiwix-serve.exe",
+     "unzip": true,
+     "src": {
+      "type": "kiwix-tools",
+      "file": "^kiwix-tools_win-x86_64-([\\d\\.]+)\\.zip$"
+     },
+     "flatten": true
+    }
+   ]
+  },
+  {
+   "id": "ai-35b",
+   "cat": "ai",
+   "level": 3,
+   "needGB": 24.0,
+   "size": 22016023168,
+   "requires": [
+    "engine-ai-win"
+   ],
+   "name": {
+    "en": "AI: Qwen3.5 35B (best accuracy)",
+    "es": "IA: Qwen3.5 35B (la más precisa)"
+   },
+   "desc": {
+    "en": "Needs about 24 GB of memory (32 GB RAM, or a big graphics card).",
+    "es": "Necesita unos 24 GB de memoria (32 GB de RAM o una tarjeta gráfica grande)."
+   },
+   "files": [
+    {
+     "path": "AI/models/Qwen3.5-35B-A3B-Q4_K_M.gguf",
+     "match": "AI/models/Qwen3.5-35B-A3B-Q4_K_M.gguf",
+     "src": {
+      "type": "hf",
+      "repo": "unsloth/Qwen3.5-35B-A3B-GGUF",
+      "file": "Qwen3.5-35B-A3B-Q4_K_M.gguf"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ai-9b",
+   "cat": "ai",
+   "level": 1,
+   "needGB": 7.5,
+   "size": 5680522464,
+   "requires": [
+    "engine-ai-win"
+   ],
+   "name": {
+    "en": "AI: Qwen3.5 9B (strong)",
+    "es": "IA: Qwen3.5 9B (fuerte)"
+   },
+   "desc": {
+    "en": "Needs about 7.5 GB of memory (16 GB RAM). Passed the safety test 31/31.",
+    "es": "Necesita unos 7,5 GB de memoria (16 GB de RAM). Pasó la prueba de seguridad 31/31."
+   },
+   "files": [
+    {
+     "path": "AI/models/Qwen3.5-9B-Q4_K_M.gguf",
+     "match": "AI/models/Qwen3.5-9B-Q4_K_M.gguf",
+     "src": {
+      "type": "hf",
+      "repo": "unsloth/Qwen3.5-9B-GGUF",
+      "file": "Qwen3.5-9B-Q4_K_M.gguf"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ai-4b",
+   "cat": "ai",
+   "level": 1,
+   "needGB": 4.2,
+   "size": 2740937888,
+   "requires": [
+    "engine-ai-win"
+   ],
+   "name": {
+    "en": "AI: Qwen3.5 4B (good)",
+    "es": "IA: Qwen3.5 4B (buena)"
+   },
+   "desc": {
+    "en": "Needs about 4 GB of memory (8 GB RAM).",
+    "es": "Necesita unos 4 GB de memoria (8 GB de RAM)."
+   },
+   "files": [
+    {
+     "path": "AI/models/Qwen3.5-4B-Q4_K_M.gguf",
+     "match": "AI/models/Qwen3.5-4B-Q4_K_M.gguf",
+     "src": {
+      "type": "hf",
+      "repo": "unsloth/Qwen3.5-4B-GGUF",
+      "file": "Qwen3.5-4B-Q4_K_M.gguf"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ai-2b",
+   "cat": "ai",
+   "level": 1,
+   "needGB": 2.3,
+   "size": 1280835840,
+   "requires": [
+    "engine-ai-win"
+   ],
+   "name": {
+    "en": "AI: Qwen3.5 2B (basic)",
+    "es": "IA: Qwen3.5 2B (básica)"
+   },
+   "desc": {
+    "en": "For old or small computers (4-6 GB RAM). Less accurate: it leans on the cards.",
+    "es": "Para computadoras viejas o pequeñas (4-6 GB de RAM). Menos precisa: se apoya en las tarjetas."
+   },
+   "files": [
+    {
+     "path": "AI/models/Qwen3.5-2B-Q4_K_M.gguf",
+     "match": "AI/models/Qwen3.5-2B-Q4_K_M.gguf",
+     "src": {
+      "type": "hf",
+      "repo": "unsloth/Qwen3.5-2B-GGUF",
+      "file": "Qwen3.5-2B-Q4_K_M.gguf"
+     }
+    }
+   ]
+  },
+  {
+   "id": "lib-basics",
+   "cat": "library",
+   "level": 1,
+   "size": 216871734,
+   "requires": [
+    "engine-lib-win",
+    "engine-lib-linux"
+   ],
+   "name": {
+    "en": "First aid, water, knots and food",
+    "es": "Primeros auxilios, agua, nudos y comida"
+   },
+   "desc": {
+    "en": "Small, practical survival books.",
+    "es": "Libros de supervivencia pequeños y prácticos (en inglés)."
+   },
+   "files": [
+    {
+     "path": "Knowledge/",
+     "match": "Knowledge/zimgit-medicine_en_*.zim",
+     "src": {
+      "type": "kiwix",
+      "dir": "other",
+      "prefix": "zimgit-medicine_en_"
+     }
+    },
+    {
+     "path": "Knowledge/",
+     "match": "Knowledge/zimgit-water_en_*.zim",
+     "src": {
+      "type": "kiwix",
+      "dir": "other",
+      "prefix": "zimgit-water_en_"
+     }
+    },
+    {
+     "path": "Knowledge/",
+     "match": "Knowledge/zimgit-knots_en_*.zim",
+     "src": {
+      "type": "kiwix",
+      "dir": "other",
+      "prefix": "zimgit-knots_en_"
+     }
+    },
+    {
+     "path": "Knowledge/",
+     "match": "Knowledge/zimgit-food-preparation_en_*.zim",
+     "src": {
+      "type": "kiwix",
+      "dir": "other",
+      "prefix": "zimgit-food-preparation_en_"
+     }
+    }
+   ]
+  },
+  {
+   "id": "lib-disaster",
+   "cat": "library",
+   "level": 1,
+   "size": 644665513,
+   "requires": [
+    "engine-lib-win",
+    "engine-lib-linux"
+   ],
+   "name": {
+    "en": "After a disaster",
+    "es": "Después de un desastre"
+   },
+   "desc": {
+    "en": "Shelter, sanitation, power and rebuilding after a disaster.",
+    "es": "Refugio, saneamiento, energía y reconstrucción (en inglés)."
+   },
+   "files": [
+    {
+     "path": "Knowledge/",
+     "match": "Knowledge/zimgit-post-disaster_en_*.zim",
+     "src": {
+      "type": "kiwix",
+      "dir": "other",
+      "prefix": "zimgit-post-disaster_en_"
+     }
+    }
+   ]
+  },
+  {
+   "id": "lib-field-med",
+   "cat": "library",
+   "level": 1,
+   "size": 64986090,
+   "requires": [
+    "engine-lib-win",
+    "engine-lib-linux"
+   ],
+   "name": {
+    "en": "Field medicine manuals",
+    "es": "Manuales de medicina de campo"
+   },
+   "desc": {
+    "en": "Military first-aid and field-medicine manuals.",
+    "es": "Manuales militares de primeros auxilios y medicina de campo (en inglés)."
+   },
+   "files": [
+    {
+     "path": "Knowledge/",
+     "match": "Knowledge/irp.fas.org_en_military-medicine_*.zim",
+     "src": {
+      "type": "kiwix",
+      "dir": "zimit",
+      "prefix": "irp.fas.org_en_military-medicine_"
+     }
+    }
+   ]
+  },
+  {
+   "id": "lib-es-med",
+   "cat": "library",
+   "level": 1,
+   "size": 171178026,
+   "requires": [
+    "engine-lib-win",
+    "engine-lib-linux"
+   ],
+   "name": {
+    "en": "Medicine in Spanish (text only)",
+    "es": "Medicina en español (solo texto)"
+   },
+   "desc": {
+    "en": "Wikipedia's medical articles in Spanish, no pictures.",
+    "es": "Los artículos médicos de Wikipedia en español, sin imágenes."
+   },
+   "files": [
+    {
+     "path": "Knowledge/",
+     "match": "Knowledge/wikipedia_es_medicine_nopic_*.zim",
+     "src": {
+      "type": "kiwix",
+      "dir": "wikipedia",
+      "prefix": "wikipedia_es_medicine_nopic_"
+     }
+    }
+   ]
+  },
+  {
+   "id": "books-wtnd",
+   "cat": "library",
+   "level": 1,
+   "size": 9237477,
+   "name": {
+    "en": "Where There Is No Doctor (PDF)",
+    "es": "Donde no hay doctor (PDF, en inglés)"
+   },
+   "desc": {
+    "en": "Hesperian's classic village health care handbook, 2024 edition. Free for personal use.",
+    "es": "El clásico manual de salud de Hesperian, edición 2024 en inglés. Gratis para uso personal."
+   },
+   "files": [
+    {
+     "path": "Knowledge/Books/Where There Is No Doctor (Hesperian 2024)/wtnd_{p}.pdf",
+     "match": "Knowledge/Books/Where There Is No Doctor (Hesperian 2024)/wtnd_*.pdf",
+     "src": {
+      "type": "parts",
+      "url": "https://hesperian.org/wp-content/uploads/pdf/en_wtnd_2024/en_wtnd_2024_{p}.pdf",
+      "parts": [
+       "fm",
+       "01",
+       "02",
+       "03",
+       "04",
+       "05",
+       "06",
+       "07",
+       "08",
+       "09",
+       "10",
+       "11",
+       "12",
+       "13",
+       "14",
+       "15",
+       "16",
+       "17",
+       "18",
+       "19",
+       "20",
+       "21",
+       "22",
+       "23",
+       "bm"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "lib-medicine",
+   "cat": "library",
+   "level": 2,
+   "size": 4167049088,
+   "requires": [
+    "engine-lib-win",
+    "engine-lib-linux"
+   ],
+   "name": {
+    "en": "Medical encyclopedia (English)",
+    "es": "Enciclopedia médica (inglés)"
+   },
+   "desc": {
+    "en": "Wikipedia medicine with pictures, plus the mdwiki medical wiki.",
+    "es": "Medicina de Wikipedia con imágenes, más la wiki médica mdwiki."
+   },
+   "files": [
+    {
+     "path": "Knowledge/",
+     "match": "Knowledge/wikipedia_en_medicine_maxi_*.zim",
+     "src": {
+      "type": "kiwix",
+      "dir": "wikipedia",
+      "prefix": "wikipedia_en_medicine_maxi_"
+     }
+    },
+    {
+     "path": "Knowledge/",
+     "match": "Knowledge/mdwiki_en_all_maxi_*.zim",
+     "src": {
+      "type": "kiwix",
+      "dir": "other",
+      "prefix": "mdwiki_en_all_maxi_"
+     }
+    }
+   ]
+  },
+  {
+   "id": "lib-es-full",
+   "cat": "library",
+   "level": 2,
+   "size": 4583303750,
+   "requires": [
+    "engine-lib-win",
+    "engine-lib-linux"
+   ],
+   "name": {
+    "en": "Spanish Wikipedia + medicine with pictures",
+    "es": "Wikipedia en español + medicina con imágenes"
+   },
+   "desc": {
+    "en": "Every Spanish Wikipedia article (short versions) and the full Spanish medical articles.",
+    "es": "Todos los artículos de Wikipedia en español (versión corta) y los artículos médicos completos."
+   },
+   "files": [
+    {
+     "path": "Knowledge/",
+     "match": "Knowledge/wikipedia_es_medicine_maxi_*.zim",
+     "src": {
+      "type": "kiwix",
+      "dir": "wikipedia",
+      "prefix": "wikipedia_es_medicine_maxi_"
+     }
+    },
+    {
+     "path": "Knowledge/",
+     "match": "Knowledge/wikipedia_es_all_mini_*.zim",
+     "src": {
+      "type": "kiwix",
+      "dir": "wikipedia",
+      "prefix": "wikipedia_es_all_mini_"
+     }
+    }
+   ]
+  },
+  {
+   "id": "lib-readygov",
+   "cat": "library",
+   "level": 2,
+   "size": 2063895408,
+   "requires": [
+    "engine-lib-win",
+    "engine-lib-linux"
+   ],
+   "name": {
+    "en": "Ready.gov disaster preparedness",
+    "es": "Ready.gov: preparación para desastres"
+   },
+   "desc": {
+    "en": "The US government's guides for every kind of disaster.",
+    "es": "Las guías del gobierno de EE. UU. para cada tipo de desastre (en inglés)."
+   },
+   "files": [
+    {
+     "path": "Knowledge/",
+     "match": "Knowledge/ready.gov_en_all_*.zim",
+     "src": {
+      "type": "kiwix",
+      "dir": "zimit",
+      "prefix": "ready.gov_en_all_"
+     }
+    }
+   ]
+  },
+  {
+   "id": "lib-ifixit",
+   "cat": "library",
+   "level": 2,
+   "size": 3570695757,
+   "requires": [
+    "engine-lib-win",
+    "engine-lib-linux"
+   ],
+   "name": {
+    "en": "Repair guides (iFixit)",
+    "es": "Guías de reparación (iFixit)"
+   },
+   "desc": {
+    "en": "Step-by-step repairs for phones, computers, cars and appliances.",
+    "es": "Reparaciones paso a paso de teléfonos, computadoras, carros y electrodomésticos (en inglés)."
+   },
+   "files": [
+    {
+     "path": "Knowledge/",
+     "match": "Knowledge/ifixit_en_all_*.zim",
+     "src": {
+      "type": "kiwix",
+      "dir": "ifixit",
+      "prefix": "ifixit_en_all_"
+     }
+    }
+   ]
+  },
+  {
+   "id": "lib-wiki-top",
+   "cat": "library",
+   "level": 2,
+   "size": 6991081681,
+   "requires": [
+    "engine-lib-win",
+    "engine-lib-linux"
+   ],
+   "name": {
+    "en": "Wikipedia: top articles with pictures",
+    "es": "Wikipedia: artículos principales con imágenes (inglés)"
+   },
+   "desc": {
+    "en": "The most-read English Wikipedia articles.",
+    "es": "Los artículos más leídos de Wikipedia en inglés."
+   },
+   "files": [
+    {
+     "path": "Knowledge/",
+     "match": "Knowledge/wikipedia_en_top_maxi_*.zim",
+     "src": {
+      "type": "kiwix",
+      "dir": "wikipedia",
+      "prefix": "wikipedia_en_top_maxi_"
+     }
+    }
+   ]
+  },
+  {
+   "id": "lib-travel",
+   "cat": "library",
+   "level": 2,
+   "size": 1124156527,
+   "requires": [
+    "engine-lib-win",
+    "engine-lib-linux"
+   ],
+   "name": {
+    "en": "Travel guides (Wikivoyage)",
+    "es": "Guías de viaje (Wikivoyage)"
+   },
+   "desc": {
+    "en": "Places, routes and local tips, in English and Spanish.",
+    "es": "Lugares, rutas y consejos locales, en inglés y español."
+   },
+   "files": [
+    {
+     "path": "Knowledge/",
+     "match": "Knowledge/wikivoyage_en_all_maxi_*.zim",
+     "src": {
+      "type": "kiwix",
+      "dir": "wikivoyage",
+      "prefix": "wikivoyage_en_all_maxi_"
+     }
+    },
+    {
+     "path": "Knowledge/",
+     "match": "Knowledge/wikivoyage_es_all_nopic_*.zim",
+     "src": {
+      "type": "kiwix",
+      "dir": "wikivoyage",
+      "prefix": "wikivoyage_es_all_nopic_"
+     }
+    }
+   ]
+  },
+  {
+   "id": "lib-wiki-full",
+   "cat": "library",
+   "level": 3,
+   "size": 55000000000,
+   "requires": [
+    "engine-lib-win",
+    "engine-lib-linux"
+   ],
+   "name": {
+    "en": "All of English Wikipedia (text only)",
+    "es": "Toda la Wikipedia en inglés (solo texto)"
+   },
+   "desc": {
+    "en": "Every English Wikipedia article, no pictures. Very large.",
+    "es": "Todos los artículos de Wikipedia en inglés, sin imágenes. Muy grande."
+   },
+   "files": [
+    {
+     "path": "Knowledge/",
+     "match": "Knowledge/wikipedia_en_all_nopic_*.zim",
+     "src": {
+      "type": "kiwix",
+      "dir": "wikipedia",
+      "prefix": "wikipedia_en_all_nopic_"
+     }
+    }
+   ]
+  },
+  {
+   "id": "engine-lib-linux",
+   "cat": "engine",
+   "os": "linux",
+   "places": [
+    "drive"
+   ],
+   "size": 57340144,
+   "name": {
+    "en": "Library engine for Linux (kiwix-serve)",
+    "es": "Motor de biblioteca para Linux (kiwix-serve)"
+   },
+   "files": [
+    {
+     "path": "AI/kiwix-tools-linux/",
+     "match": "AI/kiwix-tools-linux/*/kiwix-serve",
+     "untar": true,
+     "src": {
+      "type": "kiwix-tools",
+      "file": "^kiwix-tools_linux-x86_64-([\\d\\.]+)\\.tar\\.gz$"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mesh-web",
+   "cat": "mesh",
+   "level": 1,
+   "places": [
+    "pc",
+    "drive"
+   ],
+   "size": 2637872,
+   "name": {
+    "en": "Mesh radio app (Meshtastic web)",
+    "es": "App de radio mesh (Meshtastic web)"
+   },
+   "desc": {
+    "en": "Lets this PC text through a Meshtastic radio over USB or Bluetooth, with no internet.",
+    "es": "Permite que esta PC mande mensajes por un radio Meshtastic por USB o Bluetooth, sin internet."
+   },
+   "files": [
+    {
+     "path": "Mux/mesh/",
+     "match": "Mux/mesh/index.html.gz",
+     "untar": true,
+     "src": {
+      "type": "github",
+      "repo": "meshtastic/web",
+      "asset": "^build\\.tar$"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mesh-firmware",
+   "cat": "mesh",
+   "level": 1,
+   "places": [
+    "drive"
+   ],
+   "size": 54599741,
+   "name": {
+    "en": "Radio firmware (Meshtastic)",
+    "es": "Firmware de radios (Meshtastic)"
+   },
+   "desc": {
+    "en": "Update T1000-E, T114, RAK4631, T-Echo, XIAO and Wio L1 radios by copying one file, no internet needed.",
+    "es": "Actualice radios T1000-E, T114, RAK4631, T-Echo, XIAO y Wio L1 copiando un archivo, sin internet."
+   },
+   "files": [
+    {
+     "path": "Tools/Mesh/Firmware/",
+     "match": "Tools/Mesh/Firmware/firmware-*.uf2",
+     "unzip": true,
+     "keep": "^firmware-(tracker-t1000-e|heltec-mesh-node-t114|rak4631|t-echo|seeed_xiao_nrf52840_kit|seeed_wio_tracker_L1)-\\d.*\\.uf2$",
+     "src": {
+      "type": "github",
+      "repo": "meshtastic/firmware",
+      "asset": "^firmware-nrf52840-[\\d\\.]+\\w*\\.zip$"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tool-keepassxc",
+   "cat": "tools",
+   "level": 1,
+   "places": [
+    "drive"
+   ],
+   "size": 196139125,
+   "name": {
+    "en": "Password vault (KeePassXC)",
+    "es": "Bóveda de contraseñas (KeePassXC)"
+   },
+   "desc": {
+    "en": "Opens the encrypted vault on the drive: passwords, ID numbers, recovery codes. Windows and Linux.",
+    "es": "Abre la bóveda cifrada del disco: contraseñas, números de documentos, códigos. Windows y Linux."
+   },
+   "files": [
+    {
+     "path": "Tools/Windows/KeePassXC/",
+     "match": "Tools/Windows/KeePassXC/KeePassXC.exe|Tools/Windows/KeePassXC/*/KeePassXC.exe",
+     "unzip": true,
+     "src": {
+      "type": "github",
+      "repo": "keepassxreboot/keepassxc",
+      "asset": "-Win64\\.zip$|-x64\\.zip$"
+     }
+    },
+    {
+     "path": "Tools/Linux/",
+     "match": "Tools/Linux/KeePassXC-*-x86_64.AppImage",
+     "src": {
+      "type": "github",
+      "repo": "keepassxreboot/keepassxc",
+      "asset": "^KeePassXC-[\\d\\.]+-x86_64\\.AppImage$"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tool-7zip",
+   "cat": "tools",
+   "level": 1,
+   "places": [
+    "drive"
+   ],
+   "size": 1630452,
+   "name": {
+    "en": "7-Zip",
+    "es": "7-Zip"
+   },
+   "desc": {
+    "en": "Opens zip, 7z and most other archives.",
+    "es": "Abre zip, 7z y casi todos los archivos comprimidos."
+   },
+   "files": [
+    {
+     "path": "Tools/Windows/7-Zip/7zr.exe",
+     "match": "Tools/Windows/7-Zip/7zr.exe",
+     "src": {
+      "type": "url",
+      "url": "https://www.7-zip.org/a/7zr.exe"
+     }
+    },
+    {
+     "path": "Tools/Windows/7-Zip/",
+     "match": "Tools/Windows/7-Zip/7z*-extra.7z",
+     "src": {
+      "type": "listing",
+      "page": "https://www.7-zip.org/download.html",
+      "base": "https://www.7-zip.org/",
+      "re": "^a/7z(\\d+)-extra\\.7z$"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tool-everything",
+   "cat": "tools",
+   "level": 1,
+   "places": [
+    "drive"
+   ],
+   "size": 3305531,
+   "name": {
+    "en": "Find any file (Everything)",
+    "es": "Buscar cualquier archivo (Everything)"
+   },
+   "desc": {
+    "en": "Instant file search on any Windows PC.",
+    "es": "Búsqueda instantánea de archivos en cualquier PC con Windows."
+   },
+   "files": [
+    {
+     "path": "Tools/Windows/Everything/",
+     "match": "Tools/Windows/Everything/everything.exe",
+     "unzip": true,
+     "src": {
+      "type": "listing",
+      "page": "https://www.voidtools.com/downloads/",
+      "base": "https://www.voidtools.com",
+      "re": "^/Everything-([\\d\\.]+)\\.x64\\.zip$"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tool-npp",
+   "cat": "tools",
+   "level": 1,
+   "places": [
+    "drive"
+   ],
+   "size": 27709729,
+   "name": {
+    "en": "Text editor (Notepad++)",
+    "es": "Editor de texto (Notepad++)"
+   },
+   "desc": {
+    "en": "Read and fix config files and logs.",
+    "es": "Leer y arreglar archivos de configuración y registros."
+   },
+   "files": [
+    {
+     "path": "Tools/Windows/Notepad++/",
+     "match": "Tools/Windows/Notepad++/notepad++.exe",
+     "unzip": true,
+     "src": {
+      "type": "github",
+      "repo": "notepad-plus-plus/notepad-plus-plus",
+      "asset": "portable\\.x64\\.zip$"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tool-sysinternals",
+   "cat": "tools",
+   "level": 2,
+   "places": [
+    "drive"
+   ],
+   "size": 471807384,
+   "name": {
+    "en": "Windows repair tools (Sysinternals)",
+    "es": "Herramientas de reparación de Windows (Sysinternals)"
+   },
+   "desc": {
+    "en": "Microsoft's tools to find what is slowing down or breaking a PC.",
+    "es": "Las herramientas de Microsoft para ver qué hace lenta o daña una PC."
+   },
+   "files": [
+    {
+     "path": "Tools/Windows/Sysinternals/",
+     "match": "Tools/Windows/Sysinternals/procexp64.exe",
+     "unzip": true,
+     "src": {
+      "type": "url",
+      "url": "https://download.sysinternals.com/files/SysinternalsSuite.zip"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tool-vlc",
+   "cat": "tools",
+   "level": 2,
+   "places": [
+    "drive"
+   ],
+   "size": 197063123,
+   "name": {
+    "en": "Video player (VLC)",
+    "es": "Reproductor de video (VLC)"
+   },
+   "desc": {
+    "en": "Plays any video or audio file.",
+    "es": "Reproduce cualquier video o audio."
+   },
+   "files": [
+    {
+     "path": "Tools/Windows/VLC/",
+     "match": "Tools/Windows/VLC/vlc.exe|Tools/Windows/VLC/*/vlc.exe",
+     "unzip": true,
+     "src": {
+      "type": "listing",
+      "page": "https://download.videolan.org/pub/videolan/vlc/last/win64/",
+      "base": "https://download.videolan.org/pub/videolan/vlc/last/win64/",
+      "re": "^vlc-([\\d\\.]+)-win64\\.zip$",
+      "sha": ".sha256"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tool-kiwix-desktop",
+   "cat": "tools",
+   "level": 2,
+   "places": [
+    "drive"
+   ],
+   "size": 504579032,
+   "name": {
+    "en": "Library reader app (Kiwix)",
+    "es": "App lectora de la biblioteca (Kiwix)"
+   },
+   "desc": {
+    "en": "Read the library without Bugout Mux, on Windows or Linux.",
+    "es": "Leer la biblioteca sin Bugout Mux, en Windows o Linux."
+   },
+   "files": [
+    {
+     "path": "Tools/Windows/Kiwix/",
+     "match": "Tools/Windows/Kiwix/kiwix-desktop.exe|Tools/Windows/Kiwix/*/kiwix-desktop.exe",
+     "unzip": true,
+     "src": {
+      "type": "url",
+      "url": "https://download.kiwix.org/release/kiwix-desktop/kiwix-desktop_windows_x64.zip"
+     }
+    },
+    {
+     "path": "Tools/Linux/Kiwix-x86_64.AppImage",
+     "match": "Tools/Linux/Kiwix-x86_64.AppImage",
+     "src": {
+      "type": "url",
+      "url": "https://download.kiwix.org/release/kiwix-desktop/kiwix-desktop_x86_64.appimage"
+     }
+    }
+   ]
+  },
+  {
+   "id": "phone-tools",
+   "cat": "phone",
+   "level": 1,
+   "places": [
+    "drive"
+   ],
+   "size": 49787316,
+   "name": {
+    "en": "Phone setup tools (adb)",
+    "es": "Herramientas para teléfonos (adb)"
+   },
+   "desc": {
+    "en": "Install Bugout Mux and the apps below on an Android phone by USB (Tools, Prepare a phone).",
+    "es": "Instale Bugout Mux y las apps de abajo en un Android por USB (Herramientas, Preparar un teléfono)."
+   },
+   "files": [
+    {
+     "path": "Tools/Android/platform-tools-windows/",
+     "match": "Tools/Android/platform-tools-windows/*/adb.exe",
+     "unzip": true,
+     "src": {
+      "type": "url",
+      "url": "https://dl.google.com/android/repository/platform-tools-latest-windows.zip"
+     }
+    },
+    {
+     "path": "Tools/Android/platform-tools-linux/",
+     "match": "Tools/Android/platform-tools-linux/*/adb",
+     "unzip": true,
+     "src": {
+      "type": "url",
+      "url": "https://dl.google.com/android/repository/platform-tools-latest-linux.zip"
+     }
+    },
+    {
+     "path": "Tools/Android/Google-USB-Driver/",
+     "match": "Tools/Android/Google-USB-Driver/*/android_winusb.inf",
+     "unzip": true,
+     "src": {
+      "type": "url",
+      "url": "https://dl.google.com/android/repository/usb_driver_r13-windows.zip"
+     }
+    }
+   ]
+  },
+  {
+   "id": "phone-apps",
+   "cat": "phone",
+   "level": 1,
+   "places": [
+    "drive"
+   ],
+   "size": 203898959,
+   "name": {
+    "en": "Phone apps (Android)",
+    "es": "Apps para el teléfono (Android)"
+   },
+   "desc": {
+    "en": "Bugout Mux, KeePassDX vault, Organic Maps, Meshtastic, Briar messages without internet, a file manager.",
+    "es": "Bugout Mux, bóveda KeePassDX, Organic Maps, Meshtastic, mensajes Briar sin internet, un explorador de archivos."
+   },
+   "files": [
+    {
+     "path": "Tools/Android/APKs/KeePassDX.apk",
+     "match": "Tools/Android/APKs/KeePassDX.apk",
+     "src": {
+      "type": "github",
+      "repo": "Kunzisoft/KeePassDX",
+      "asset": "libre\\.apk$"
+     }
+    },
+    {
+     "path": "Tools/Android/APKs/OrganicMaps.apk",
+     "match": "Tools/Android/APKs/OrganicMaps.apk",
+     "src": {
+      "type": "github",
+      "repo": "organicmaps/organicmaps",
+      "asset": "\\.apk$"
+     }
+    },
+    {
+     "path": "Tools/Android/APKs/MaterialFiles.apk",
+     "match": "Tools/Android/APKs/MaterialFiles.apk",
+     "src": {
+      "type": "github",
+      "repo": "zhanghai/MaterialFiles",
+      "asset": "universal\\.apk$"
+     }
+    },
+    {
+     "path": "Tools/Android/APKs/Meshtastic.apk",
+     "match": "Tools/Android/APKs/Meshtastic.apk",
+     "src": {
+      "type": "github",
+      "repo": "meshtastic/Meshtastic-Android",
+      "asset": "^androidApp-fdroid-arm64-v8a-release\\.apk$"
+     }
+    },
+    {
+     "path": "Tools/Android/APKs/Briar.apk",
+     "match": "Tools/Android/APKs/Briar.apk",
+     "src": {
+      "type": "url",
+      "url": "https://briarproject.org/apk/briar.apk"
+     }
+    },
+    {
+     "path": "Tools/Android/APKs/BugoutMux.apk",
+     "match": "Tools/Android/APKs/BugoutMux.apk",
+     "optional": true,
+     "src": {
+      "type": "github",
+      "repo": "Muxumuscode/bugout-disk",
+      "asset": "BugoutMux\\.apk$"
+     }
+    }
+   ]
+  },
+  {
+   "id": "boot-fedora",
+   "cat": "boot",
+   "level": 1,
+   "places": [
+    "drive"
+   ],
+   "size": 7838570496,
+   "name": {
+    "en": "Fedora Linux, pocket PC (bootable)",
+    "es": "Fedora Linux, PC de bolsillo (arrancable)"
+   },
+   "desc": {
+    "en": "Start any PC from the drive into a full desktop that keeps your files (4 GB save file).",
+    "es": "Arranque cualquier PC desde el disco en un escritorio completo que guarda sus archivos (4 GB)."
+   },
+   "files": [
+    {
+     "path": "ISO/Linux/",
+     "match": "ISO/Linux/Fedora-KDE*.iso",
+     "src": {
+      "type": "fedora"
+     }
+    },
+    {
+     "path": "persistence/fedora.dat",
+     "match": "persistence/fedora.dat",
+     "src": {
+      "type": "ventoy-persistence"
+     }
+    }
+   ],
+   "needs": "ventoy"
+  },
+  {
+   "id": "boot-hirens",
+   "cat": "boot",
+   "level": 1,
+   "places": [
+    "drive"
+   ],
+   "size": 4146921472,
+   "name": {
+    "en": "Hiren's BootCD PE (bootable)",
+    "es": "Hiren's BootCD PE (arrancable)"
+   },
+   "desc": {
+    "en": "A Windows rescue desktop: reset passwords, copy files off a PC that won't start.",
+    "es": "Un escritorio de rescate de Windows: cambiar contraseñas, sacar archivos de una PC que no arranca."
+   },
+   "files": [
+    {
+     "path": "ISO/Windows/HBCD_PE_x64.iso",
+     "match": "ISO/Windows/HBCD_PE_x64.iso",
+     "src": {
+      "type": "url",
+      "url": "https://www.hirensbootcd.org/files/HBCD_PE_x64.iso",
+      "shaPage": "https://www.hirensbootcd.org/download/"
+     }
+    }
+   ],
+   "needs": "ventoy"
+  },
+  {
+   "id": "boot-rescuezilla",
+   "cat": "boot",
+   "level": 1,
+   "places": [
+    "drive"
+   ],
+   "size": 1594339328,
+   "name": {
+    "en": "Rescuezilla (bootable)",
+    "es": "Rescuezilla (arrancable)"
+   },
+   "desc": {
+    "en": "Back up or clone a whole drive.",
+    "es": "Respaldar o clonar un disco completo."
+   },
+   "files": [
+    {
+     "path": "ISO/Rescue/",
+     "match": "ISO/Rescue/rescuezilla-*.iso",
+     "src": {
+      "type": "github",
+      "repo": "rescuezilla/rescuezilla",
+      "asset": "noble\\.iso$"
+     }
+    }
+   ],
+   "needs": "ventoy"
+  },
+  {
+   "id": "boot-memtest",
+   "cat": "boot",
+   "level": 1,
+   "places": [
+    "drive"
+   ],
+   "size": 6256640,
+   "name": {
+    "en": "Memtest86+ (bootable)",
+    "es": "Memtest86+ (arrancable)"
+   },
+   "desc": {
+    "en": "Test a PC's memory (RAM).",
+    "es": "Probar la memoria (RAM) de una PC."
+   },
+   "files": [
+    {
+     "path": "ISO/Rescue/",
+     "match": "ISO/Rescue/memtest*.iso|ISO/Rescue/mt86plus*.iso",
+     "unzip": true,
+     "keep": "\\.iso$",
+     "src": {
+      "type": "listing",
+      "page": "https://www.memtest.org/",
+      "base": "https://www.memtest.org/",
+      "re": "download/v[\\d\\.]+/mt86plus_([\\d\\.]+)_x86_64\\.iso\\.zip$"
+     }
+    }
+   ],
+   "needs": "ventoy"
+  },
+  {
+   "id": "boot-systemrescue",
+   "cat": "boot",
+   "level": 2,
+   "places": [
+    "drive"
+   ],
+   "size": 1434386432,
+   "name": {
+    "en": "SystemRescue (bootable)",
+    "es": "SystemRescue (arrancable)"
+   },
+   "desc": {
+    "en": "Recover deleted files and broken partitions.",
+    "es": "Recuperar archivos borrados y particiones dañadas."
+   },
+   "files": [
+    {
+     "path": "ISO/Rescue/",
+     "match": "ISO/Rescue/systemrescue-*.iso",
+     "src": {
+      "type": "systemrescue"
+     }
+    }
+   ],
+   "needs": "ventoy"
+  },
+  {
+   "id": "boot-shredos",
+   "cat": "boot",
+   "level": 2,
+   "places": [
+    "drive"
+   ],
+   "size": 108003328,
+   "name": {
+    "en": "ShredOS (bootable, wipes drives)",
+    "es": "ShredOS (arrancable, borra discos)"
+   },
+   "desc": {
+    "en": "PERMANENTLY wipes a drive before you give a computer away.",
+    "es": "Borra un disco PARA SIEMPRE antes de regalar o vender una computadora."
+   },
+   "files": [
+    {
+     "path": "ISO/Rescue/",
+     "match": "ISO/Rescue/shredos-*.iso",
+     "src": {
+      "type": "github",
+      "repo": "PartialVolume/shredos.x86_64",
+      "asset": "x86-64_v[\\d\\.]+_\\d+_lite\\.iso$"
+     }
+    }
+   ],
+   "needs": "ventoy"
+  },
+  {
+   "id": "boot-bazzite",
+   "cat": "boot",
+   "level": 3,
+   "places": [
+    "drive"
+   ],
+   "size": 9242644480,
+   "name": {
+    "en": "Bazzite gaming Linux (bootable)",
+    "es": "Bazzite, Linux para juegos (arrancable)"
+   },
+   "desc": {
+    "en": "A Steam-ready Linux to try or install.",
+    "es": "Un Linux listo para Steam, para probar o instalar."
+   },
+   "files": [
+    {
+     "path": "ISO/Linux/bazzite-stable-live-amd64.iso",
+     "match": "ISO/Linux/bazzite-*.iso",
+     "src": {
+      "type": "url",
+      "url": "https://download.bazzite.gg/bazzite-stable-live-amd64.iso"
+     }
+    }
+   ],
+   "needs": "ventoy"
+  }
+ ]
 }

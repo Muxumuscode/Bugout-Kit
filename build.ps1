@@ -229,6 +229,9 @@ Copy-Item "$root\AI\webui\kb.md" "$root\AI\phone\Ask-Bugout-knowledge.txt" -Forc
 New-Item -ItemType Directory -Force "$root\Mux\web" | Out-Null
 Copy-Item "$PSScriptRoot\mux\web\*" "$root\Mux\web" -Recurse -Force
 Copy-Item "$PSScriptRoot\mux\pc\*.ps1", "$PSScriptRoot\backup-drivers.ps1" "$root\Mux" -Force
+# The template the app uses to make more Bugout drives from this one.
+Remove-Item "$root\Mux\template" -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force "$root\Mux\template" | Out-Null
+Copy-Item "$PSScriptRoot\drive" "$root\Mux\template\drive" -Recurse; Copy-Item "$PSScriptRoot\guide" "$root\Mux\template\guide" -Recurse
 Copy-Item "$PSScriptRoot\mux\pc\Bugout Mux.cmd" "$root\Bugout Mux.cmd" -Force
 Copy-Item "$PSScriptRoot\mux\pc\Install on this PC.cmd" "$root\Install on this PC.cmd" -Force
 [IO.File]::WriteAllText("$root\Mux\mux.config.json", (@{ title = $title; emergency = $cfg.emergencyNumber } | ConvertTo-Json), (New-Object Text.UTF8Encoding $false))

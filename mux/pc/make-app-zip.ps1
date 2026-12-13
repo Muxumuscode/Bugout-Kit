@@ -14,6 +14,9 @@ New-Item -ItemType Directory -Force "$app\Mux", "$app\AI\webui" | Out-Null
 Copy-Item "$repo\mux\pc\*.ps1" "$app\Mux" -Exclude 'make-app-zip.ps1'
 Copy-Item "$repo\backup-drivers.ps1" "$app\Mux" -ErrorAction SilentlyContinue
 Copy-Item "$repo\mux\web" "$app\Mux\web" -Recurse
+# What the app puts on a Bugout drive it makes: folder notes, Ask Bugout launchers, phone setup, the guide.
+New-Item -ItemType Directory -Force "$app\Mux\template" | Out-Null
+Copy-Item "$repo\drive" "$app\Mux\template\drive" -Recurse; Copy-Item "$repo\guide" "$app\Mux\template\guide" -Recurse
 if ($MeshFrom -and (Test-Path "$MeshFrom\index.html.gz")) { Copy-Item $MeshFrom "$app\Mux\mesh" -Recurse }
 Copy-Item "$repo\drive\AI\pick.ps1" "$app\AI"
 Copy-Item "$repo\drive\AI\webui\kb.md" "$app\AI\webui"

@@ -76,7 +76,11 @@ Bugout Mux can also start as a small download (~3.4 MB): build it with `mux\pc\m
   - The app downloads what is missing. If one place already has a pack, the app copies it from there, which is faster and needs no internet.
   - Unticking a box removes that pack, after the app asks you to confirm.
 - **Downloads** are resumable. Each is checked against the SHA-256 its publisher posts, when the publisher posts one.
-- **Make a Bugout drive** from any plugged-in USB drive. Nothing on it is erased: the app adds itself, the two launchers and empty folders.
+- **Tools > Make a Bugout drive** turns a USB drive into a Bugout drive, the same drive `build.ps1` makes, without the command line:
+  - **Add Bugout to it** keeps everything already on the drive. The app adds itself, the two launchers, the folder notes, the phone setup, the Ask Bugout launchers and the printed guide and cheat sheet (made with Microsoft Edge).
+  - **Make it bootable** also lets the drive start a PC that will not boot. It **erases the drive**: you type the drive letter to confirm. The app downloads Ventoy from its official GitHub release and checks it against GitHub's checksum. Windows then asks once for admin rights, for `mux\pc\make-bootable.ps1` only. That script checks everything again and refuses Windows' own disk, any disk that is not USB, and a drive letter that is not on that disk.
+  - Then **Fill it** (Essentials, Standard, Everything) in Storage, or tick packs one by one. Drive-only packs are mesh firmware, portable tools for Windows and Linux, and phone apps and tools. Boot systems (Fedora with a save file, Hiren's, Rescuezilla, Memtest86+, SystemRescue, ShredOS, Bazzite) appear only for bootable drives, and the app names each one in the boot menu.
+  - The app rewrites only files it wrote itself (recorded in `Mux\data\made-by-app.json`). Notes you or `build.ps1` wrote, your boot-menu settings and your guide PDFs are left alone.
 - **`mux\web\catalog.json`** lists every pack and where it comes from. The app always looks up the newest edition when it downloads.
 
 ## Pick a size

@@ -225,23 +225,43 @@ $script:pk = [hashtable]::Synchronized(@{ jobs = [Collections.ArrayList]::Synchr
 $script:hw = $null
 function Get-PcRoot { if ($installed) { $self } else { $localInstall } }
 function Test-PcReady { $installed -or (Test-Path "$localInstall\Mux\install.json") }
+function Get-Matched($root, $match) {
+  # match may list layouts separated by | (an app unzipped flat, or inside its own folder): the first that exists counts.
+  foreach ($alt in ($match -split '\|')) { $m = @(Get-ChildItem -Path (Join-Path $root $alt) -File | Where-Object Name -notmatch '\.part$'); if ($m) { return , $m } }
+  , @()
+}
+function Test-WholeDir($f) { ($f.unzip -or $f.untar) -and -not $f.keep }   # the pack owns that whole folder (a program)
 function Get-PackMatches($p, $root) {
   # For each file entry of the pack: the files of it that are in this root (a program folder counts once its main file is there).
   foreach ($f in $p.files) {
-    $m = @(Get-ChildItem -Path (Join-Path $root $f.match) -File | Where-Object Name -notmatch '\.part$')
-    if ($f.unzip -and $m) { $m = @(Get-ChildItem (Join-Path $root $f.path) -Recurse -File) }
+    $m = Get-Matched $root $f.match
+    if ((Test-WholeDir $f) -and $m.Count) { $m = @(Get-ChildItem (Join-Path $root $f.path) -Recurse -File) }
     , $m
   }
+}
+$script:vtoy = @{}
+function Test-Ventoy($root) {
+  # A bootable Bugout drive: Ventoy put a small VTOYEFI partition on the same disk.
+  if (-not $root) { return $false }
+  if ($null -eq $script:vtoy[$root]) {
+    $n = (Get-Partition -DriveLetter $root.Substring(0, 1)).DiskNumber
+    $script:vtoy[$root] = [bool]($null -ne $n -and (Get-Partition -DiskNumber $n | Get-Volume | Where-Object FileSystemLabel -eq 'VTOYEFI'))
+  }
+  $script:vtoy[$root]
+}
+function Test-PackAllowed($p, $t, $root) {
+  $places = if ($p.places) { @($p.places) } else { @('pc', 'drive') }
+  ($places -contains $t) -and (-not $p.needs -or ($t -eq 'drive' -and (Test-Ventoy $root)))
 }
 function Get-PackState($p, $root) {
   if (-not $root -or -not (Test-Path $root)) { return @{ have = 'no'; bytes = 0; names = @() } }
   $m = @(Get-PackMatches $p $root); $n = 0; $bytes = 0; $names = @()
   for ($i = 0; $i -lt $p.files.Count; $i++) {
     $want = if ($p.files[$i].src.type -eq 'parts') { $p.files[$i].src.parts.Count } else { 1 }
-    if ($m[$i].Count -ge $want) { $n++ }
+    if ($m[$i].Count -ge $want -or $p.files[$i].optional) { $n++ }   # optional: not published yet, or not for every drive
     $m[$i] | ForEach-Object { $bytes += $_.Length; $names += $_.Name }
   }
-  @{ have = $(if ($n -eq $p.files.Count) { 'yes' } elseif ($names.Count) { 'partial' } else { 'no' }); bytes = $bytes; names = $names }
+  @{ have = $(if ($n -eq $p.files.Count -and $names.Count) { 'yes' } elseif ($names.Count) { 'partial' } else { 'no' }); bytes = $bytes; names = $names }
 }
 function Get-Hardware {
   if ($script:hw) { return $script:hw }
@@ -256,7 +276,10 @@ function Get-SpareDrives {
   foreach ($d in [IO.DriveInfo]::GetDrives()) {
     if (-not $d.IsReady -or $d.DriveType -notin 'Removable', 'Fixed' -or $d.RootDirectory.FullName -eq $sys) { continue }
     $r = $d.RootDirectory.FullName.TrimEnd('\')
-    [ordered]@{ root = $r; label = $d.VolumeLabel; free = $d.AvailableFreeSpace; total = $d.TotalSize; usb = $d.DriveType -eq 'Removable'; bugout = [bool](Test-Path "$r\Mux\bugout-mux.ps1") }
+    $part = Get-Partition -DriveLetter $r.Substring(0, 1); $disk = if ($part) { Get-Disk -Number $part.DiskNumber }
+    [ordered]@{ root = $r; label = $d.VolumeLabel; free = $d.AvailableFreeSpace; total = $d.TotalSize; fs = $d.DriveFormat; usb = ($d.DriveType -eq 'Removable' -or "$($disk.BusType)" -eq 'USB')
+      bugout = [bool](Test-Path "$r\Mux\bugout-mux.ps1"); ventoy = (Test-Ventoy $r); disk = $part.DiskNumber; model = $disk.FriendlyName; diskSize = $disk.Size
+      system = [bool]($disk.IsSystem -or $disk.IsBoot); others = @($(if ($part) { Get-Partition -DiskNumber $part.DiskNumber }) | Where-Object DriveLetter | ForEach-Object { "$($_.DriveLetter):" } | Where-Object { $_ -ne $r }) }
   }
 }
 function Get-JobsJson { @(foreach ($j in @($script:pk.jobs.ToArray())) { [ordered]@{ id = $j.id; pack = $j.pack; target = $j.target; kind = $j.kind; state = $j.state; done = $j.done; total = $j.total; file = $j.file; msg = $j.msg } }) }
@@ -266,15 +289,17 @@ function Get-PacksJson {
   $st = foreach ($p in $script:catalog) { [ordered]@{ id = $p.id; pc = (Get-PackState $p $pc); drive = (Get-PackState $p $dr) } }
   $fpc = Get-Free $pc; $fdr = if ($dr) { Get-Free $dr }
   [ordered]@{ pc = [ordered]@{ root = $pc; ready = (Test-PcReady); free = $fpc.free; total = $fpc.total }
-    drive = $(if ($dr) { [ordered]@{ root = $dr; free = $fdr.free; total = $fdr.total } } else { $null })
+    drive = $(if ($dr) { [ordered]@{ root = $dr; free = $fdr.free; total = $fdr.total; ventoy = (Test-Ventoy $dr) } } else { $null })
     hw = (Get-Hardware); state = @($st); jobs = @(Get-JobsJson); spare = @(Get-SpareDrives); running = $script:rt.file } | ConvertTo-Json -Depth 6 -Compress
 }
-function Add-PackJob($kind, $p, $target, $root, $from) {
-  # Skip if the same thing is already waiting or running.
-  foreach ($j in @($script:pk.jobs.ToArray())) { if ($j.pack -eq $p.id -and $j.target -eq $target -and $j.state -in 'queued', 'running', 'checking') { return } }
+function Add-PackJob($kind, $p, $target, $root, $from, $extra = @{}) {
+  # Skip if the same thing is already waiting or running. Finishing the drive always moves to the end of the queue.
+  foreach ($j in @($script:pk.jobs.ToArray())) {
+    if ($j.pack -eq $p.id -and $j.target -eq $target -and $j.state -in 'queued', 'running', 'checking') { if ($kind -eq 'extras' -and $j.state -eq 'queued') { $script:pk.jobs.Remove($j) } else { return } } }
   $script:pk.n++
   $j = [hashtable]::Synchronized(@{ id = $script:pk.n; pack = $p.id; target = $target; kind = $kind; root = $root; from = $from; state = 'queued'; done = 0; total = [double]$p.size; file = ''; msg = ''
-    spec = ($p | ConvertTo-Json -Depth 8 -Compress) })
+    spec = ($p | ConvertTo-Json -Depth 8 -Compress); title = $cfg.title; emergency = $cfg.emergency; country = $cfg.country })
+  foreach ($k in $extra.Keys) { $j[$k] = $extra[$k] }
   [void]$script:pk.jobs.Add($j)
 }
 function Remove-PackFiles($p, $root) {
@@ -283,7 +308,7 @@ function Remove-PackFiles($p, $root) {
   if ($files | Where-Object { $script:zims -contains $_.FullName }) { if ($script:kiwix -and -not $script:kiwix.HasExited) { Stop-Process -Id $script:kiwix.Id -Force; Start-Sleep -Milliseconds 400 } }
   if ($script:rt.file -and $script:aiRoot -eq $root -and ($files | Where-Object Name -eq $script:rt.file)) { Stop-AI; $script:rt = $null }
   foreach ($f in $files) { Remove-Item -LiteralPath $f.FullName -Force; Remove-Item -LiteralPath "$($f.FullName).safety.json" -Force }
-  foreach ($e in $p.files) { if ($e.unzip) { Remove-Item (Join-Path $root $e.path) -Recurse -Force } }
+  foreach ($e in $p.files) { if (Test-WholeDir $e) { Remove-Item (Join-Path $root $e.path) -Recurse -Force } }
   $script:pk.changed = $true
 }
 function Invoke-PackPlan($want) {
@@ -302,11 +327,11 @@ function Invoke-PackPlan($want) {
   }
   foreach ($t in 'pc', 'drive') {
     $root = $roots[$t]; if (-not $root) { continue }; $other = if ($t -eq 'pc') { $dr } else { $pc }
-    $todo = @($script:catalog | Where-Object { $w = $want.($_.id); $w -and $w.$t -and (Get-PackState $_ $root).have -ne 'yes' })
+    $todo = @($script:catalog | Where-Object { $w = $want.($_.id); $w -and $w.$t -and (Test-PackAllowed $_ $t $root) -and (Get-PackState $_ $root).have -ne 'yes' })
     # The programs that run the AI and library come first: needed by anything wanted here (new, or already here and kept).
     $kept = @($script:catalog | Where-Object { $w = $want.($_.id); if ($w -and $null -ne $w.$t) { $w.$t } else { (Get-PackState $_ $root).have -ne 'no' } })
     $need = @($kept | ForEach-Object { $_.requires } | Where-Object { $_ } | Select-Object -Unique)
-    $eng = @($script:catalog | Where-Object { $need -contains $_.id -and (Get-PackState $_ $root).have -ne 'yes' })
+    $eng = @($script:catalog | Where-Object { $need -contains $_.id -and (Test-PackAllowed $_ $t $root) -and (Get-PackState $_ $root).have -ne 'yes' })
     if (-not $todo -and -not $eng) { continue }
     if ($t -eq 'pc' -and -not (Test-PcReady)) { Add-PackJob 'install' @{ id = 'app'; size = 20MB } 'pc' $pc $null; $queued++ }
     foreach ($p in @($eng) + @($todo)) {
@@ -314,6 +339,7 @@ function Invoke-PackPlan($want) {
       if ($other -and (Get-PackState $p $other).have -eq 'yes') { Add-PackJob 'copy' $p $t $root $other } else { Add-PackJob 'download' $p $t $root $null }
       $queued++
     }
+    if ($t -eq 'drive') { Add-PackJob 'extras' @{ id = 'finish'; size = 1MB } 'drive' $root $null }
   }
   @{ removed = $removed; queued = $queued }
 }
@@ -334,29 +360,49 @@ $script:pkWorker = [PowerShell]::Create()
 [void]$script:pkWorker.AddScript({
   param($pk, $muxDir)
   $ErrorActionPreference = 'Stop'
+  $ProgressPreference = 'SilentlyContinue'
   $UA = 'BugoutMux/1.0 (offline emergency kit)'
   function Txt($u) { $r = Invoke-WebRequest $u -UseBasicParsing -Headers @{ 'User-Agent' = $UA }; if ($r.Content -is [byte[]]) { [Text.Encoding]::UTF8.GetString($r.Content) } else { $r.Content } }
-  function ShaOf($text, $name) { $m = [regex]::Match($text, "(?im)(?:^([0-9a-f]{64})\s+\*?(?:\S*/)?$([regex]::Escape($name))\s*$|^([0-9a-f]{64})\s*$)"); if ($m.Success) { $m.Groups[1].Value + $m.Groups[2].Value } }
+  function ShaOf($text, $name) { $m = [regex]::Match($text, "(?im)(?:SHA256 \($([regex]::Escape($name))\) = ([0-9a-f]{64})|^([0-9a-f]{64})\s+\*?(?:\S*/)?$([regex]::Escape($name))\s*$|^([0-9a-f]{64})\s*$)"); if ($m.Success) { $m.Groups[1].Value + $m.Groups[2].Value + $m.Groups[3].Value } }
   function SizeOf($u) { try { $q = [Net.HttpWebRequest]::Create($u); $q.Method = 'HEAD'; $q.UserAgent = $UA; $q.Timeout = 15000; $r = $q.GetResponse(); $n = $r.ContentLength; $r.Close(); [double]$n } catch { 0 } }
-  function Latest($list, $re) { [regex]::Matches($list, 'href="([^"]+)"') | ForEach-Object { $_.Groups[1].Value } | Where-Object { $_ -match $re } | Sort-Object { $_ -replace '\D', '' } | Select-Object -Last 1 }
-  # What to download for one file entry of a pack: newest file, its checksum (when published) and size.
+  function Hrefs($page) { [regex]::Matches((Txt $page), 'href="([^"]+)"') | ForEach-Object { $_.Groups[1].Value } }
+  function Latest($list, $re) { $list | Where-Object { $_ -match $re } | Sort-Object { $_ -replace '\D', '' } | Select-Object -Last 1 }
+  function GH($repo, $re) { $a = (Invoke-RestMethod "https://api.github.com/repos/$repo/releases/latest" -Headers @{ 'User-Agent' = $UA }).assets | Where-Object name -match $re | Select-Object -First 1
+                            if (-not $a) { throw "No download found in $repo" }; @{ url = $a.browser_download_url; name = $a.name; sha = $(if ($a.digest -match 'sha256:(\w+)') { $Matches[1] }); size = [double]$a.size } }
+  function Get-Matched($root, $match) { foreach ($alt in ($match -split '\|')) { $m = @(Get-ChildItem -Path (Join-Path $root $alt) -File -ErrorAction SilentlyContinue | Where-Object Name -notmatch '\.part$'); if ($m) { return , $m } }; , @() }
+  function Test-WholeDir($f) { ($f.unzip -or $f.untar) -and -not $f.keep }
+  function New-Parent($path) { $d = Split-Path $path; if ($d -and -not (Test-Path -LiteralPath $d)) { New-Item -ItemType Directory -Force $d | Out-Null } }   # (fails on a drive root otherwise)
+  # What to download for one file entry of a pack: the newest file, its checksum (when the publisher posts one) and size.
   function Resolve-Src($e) {
     $s = $e.src
     switch ($s.type) {
       'hf' { $meta = Invoke-RestMethod "https://huggingface.co/api/models/$($s.repo)/tree/main" -Headers @{ 'User-Agent' = $UA }; $x = $meta | Where-Object path -eq $s.file
              , @(@{ url = "https://huggingface.co/$($s.repo)/resolve/main/$($s.file)"; name = $s.file; sha = $x.lfs.oid; size = [double]$x.size }) }
-      'kiwix' { $base = "https://download.kiwix.org/zim/$($s.dir)/"; $n = Latest (Txt $base) ('^' + [regex]::Escape($s.prefix) + '\d{4}-\d\d\.zim$')
+      'kiwix' { $base = "https://download.kiwix.org/zim/$($s.dir)/"; $n = Latest (Hrefs $base) ('^' + [regex]::Escape($s.prefix) + '\d{4}-\d\d\.zim$')
                 if (-not $n) { throw "No $($s.prefix) file found on download.kiwix.org" }
                 , @(@{ url = $base + $n; name = $n; sha = (ShaOf (Txt ($base + $n + '.sha256')) $n); size = (SizeOf ($base + $n)) }) }
-      'kiwix-tools' { $base = 'https://download.kiwix.org/release/kiwix-tools/'; $l = Txt $base
-                      $n = [regex]::Matches($l, 'href="([^"]+)"') | ForEach-Object { $_.Groups[1].Value } | Where-Object { $_ -match $s.file } | Sort-Object { [version]([regex]::Match($_, $s.file).Groups[1].Value) } | Select-Object -Last 1
+      'kiwix-tools' { $base = 'https://download.kiwix.org/release/kiwix-tools/'
+                      $n = Hrefs $base | Where-Object { $_ -match $s.file } | Sort-Object { [version]([regex]::Match($_, $s.file).Groups[1].Value) } | Select-Object -Last 1
                       $sha = try { ShaOf (Txt ($base + $n + '.sha256')) $n } catch { $null }
                       , @(@{ url = $base + $n; name = $n; sha = $sha; size = (SizeOf ($base + $n)) }) }
-      'github' { $a = (Invoke-RestMethod "https://api.github.com/repos/$($s.repo)/releases/latest" -Headers @{ 'User-Agent' = $UA }).assets | Where-Object name -match $s.asset | Select-Object -First 1
-                 if (-not $a) { throw "No download found in $($s.repo)" }
-                 , @(@{ url = $a.browser_download_url; name = $a.name; sha = $(if ($a.digest -match 'sha256:(\w+)') { $Matches[1] }); size = [double]$a.size }) }
+      'github' { , @(GH $s.repo $s.asset) }
+      'listing' { $h = Latest (Hrefs $s.page) $s.re; if (-not $h) { throw "No download link found on $($s.page)" }
+                  $u = if ($h -match '^https?://') { $h } else { $s.base.TrimEnd('/') + '/' + $h.TrimStart('/') }; $n = Split-Path $u -Leaf
+                  $sha = if ($s.sha) { try { ShaOf (Txt ($u + $s.sha)) $n } catch { $null } }
+                  , @(@{ url = $u; name = $n; sha = $sha; size = (SizeOf $u) }) }
+      'fedora' { $rel = 'https://download.fedoraproject.org/pub/fedora/linux/releases/'
+                 $v = [regex]::Matches((Txt $rel), 'href="(\d+)/"') | ForEach-Object { [int]$_.Groups[1].Value } | Sort-Object | Select-Object -Last 1
+                 $dir = "$rel$v/KDE/x86_64/iso/"; $l = Txt $dir
+                 $n = ([regex]::Match($l, 'href="(?:\./)?(Fedora-KDE[^"/]*\.iso)"')).Groups[1].Value; $ck = ([regex]::Match($l, 'href="(?:\./)?([^"/]*CHECKSUM)"')).Groups[1].Value
+                 if (-not $n) { throw 'No Fedora KDE download found' }
+                 , @(@{ url = $dir + $n; name = $n; sha = (ShaOf (Txt ($dir + $ck)) $n); size = (SizeOf ($dir + $n)) }) }
+      'systemrescue' { $v = [regex]::Matches((Txt 'https://www.system-rescue.org/Download/'), 'systemrescue-([\d\.]+)-amd64\.iso') | ForEach-Object { $_.Groups[1].Value } | Sort-Object { [version]$_ } | Select-Object -Last 1
+                       $u = "https://fastly-cdn.system-rescue.org/releases/$v/systemrescue-$v-amd64.iso"; $n = Split-Path $u -Leaf
+                       , @(@{ url = $u; name = $n; sha = (ShaOf (Txt "$u.sha256") $n); size = (SizeOf $u) }) }
       'parts' { , @(foreach ($p in $s.parts) { @{ url = $s.url.Replace('{p}', $p); name = (Split-Path $e.path.Replace('{p}', $p) -Leaf); part = $p; sha = $null; size = 0 } }) }
-      default { , @(@{ url = $s.url; name = (Split-Path $s.url -Leaf); sha = $s.sha256; size = [double]$s.size }) }
+      'ventoy-persistence' { , @(@{ special = 'persistence'; name = 'fedora.dat'; size = 4GB }) }
+      default { $sha = $s.sha256; if (-not $sha -and $s.shaPage) { $sha = ([regex]::Match((Txt $s.shaPage), '(?is)SHA-?256.{0,200}?([0-9A-Fa-f]{64})')).Groups[1].Value }
+                , @(@{ url = $s.url; name = (Split-Path $s.url -Leaf); sha = $sha; size = $(if ($s.size) { [double]$s.size } else { SizeOf $s.url }) }) }
     }
   }
   function Get-Dest($root, $e, $item) {
@@ -367,7 +413,7 @@ $script:pkWorker = [PowerShell]::Create()
     if ($bytes -gt 0 -and $d.AvailableFreeSpace -lt $bytes + 512MB) { throw ("Not enough space on {0}: needs {1:N1} GB more" -f $d.Name, (($bytes + 512MB - $d.AvailableFreeSpace) / 1GB)) }
   }
   function Get-Url($j, $url, $dest, $sha, $base) {
-    New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
+    New-Parent $dest
     $part = "$dest.part"
     for ($try = 0; $try -lt 2; $try++) {
       $psi = New-Object Diagnostics.ProcessStartInfo 'curl.exe'
@@ -392,24 +438,159 @@ $script:pkWorker = [PowerShell]::Create()
     Move-Item -LiteralPath $part $dest -Force
   }
   function Copy-Big($j, $from, $dest, $base) {
-    New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
+    New-Parent $dest
     $part = "$dest.part"; $in = [IO.File]::OpenRead($from); $out = [IO.File]::Create($part); $buf = New-Object byte[] (4MB); $n = 0
     try { while (($r = $in.Read($buf, 0, $buf.Length)) -gt 0) { if ($pk.cancel) { throw 'cancelled' }; $out.Write($buf, 0, $r); $n += $r; $j.done = $base + $n } }
     finally { $in.Close(); $out.Close() }
     if ((Get-Item -LiteralPath $part).Length -ne (Get-Item -LiteralPath $from).Length) { Remove-Item -LiteralPath $part -Force; throw "Copy of $(Split-Path $from -Leaf) came out the wrong size: the drive may be failing." }
     Move-Item -LiteralPath $part $dest -Force
   }
-  function Expand-Into($zip, $dir) {
-    $tmp = "$dir.unzip"; Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
-    Expand-Archive -LiteralPath $zip -DestinationPath $tmp -Force
-    $top = @(Get-ChildItem $tmp); if ($top.Count -eq 1 -and $top[0].PSIsContainer) { $tmp2 = $top[0].FullName } else { $tmp2 = $tmp }   # zip with one folder inside: use its contents
-    Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force (Split-Path $dir) | Out-Null
-    Move-Item $tmp2 $dir; Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue; Remove-Item -LiteralPath $zip -Force
+  # Unpack an archive. Whole folder: the folder is replaced by the archive's contents (one top folder is unwrapped only with flatten).
+  # keep: only the files whose names match go into the folder, which keeps its other files (ISO\Rescue, the firmware folder).
+  function Expand-Pack($arc, $dir, $e, $root) {
+    $tmp = "$dir.unpack"; Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $tmp | Out-Null
+    try {
+    if ($e.untar) { & tar.exe -xf $arc -C $tmp; if ($LASTEXITCODE) { throw "Could not unpack $(Split-Path $arc -Leaf)" } } else { Expand-Archive -LiteralPath $arc -DestinationPath $tmp -Force }
+    if ($e.keep) {
+      New-Item -ItemType Directory -Force $dir | Out-Null
+      $new = @(Get-ChildItem $tmp -Recurse -File | Where-Object Name -match $e.keep)
+      if (-not $new) { throw "Nothing usable inside $(Split-Path $arc -Leaf)" }
+      $old = Get-Matched $root $e.match; $old | Where-Object { $new.Name -notcontains $_.Name } | Remove-Item -Force   # older versions
+      $new | Copy-Item -Destination $dir -Force
+    } else {
+      $top = @(Get-ChildItem $tmp); $src = if ($e.flatten -and $top.Count -eq 1 -and $top[0].PSIsContainer) { $top[0].FullName } else { $tmp }
+      Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue; New-Parent $dir
+      Move-Item $src $dir
+    }
+    Remove-Item -LiteralPath $arc -Force
+    } finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
   }
   # An older copy of the same book (different date) is removed once the new one is in place.
   function Drop-Older($root, $e, $keep) {
-    if ($e.unzip -or -not $e.path.EndsWith('/')) { return }
-    Get-ChildItem -Path (Join-Path $root $e.match) -File | Where-Object { $_.Name -ne $keep -and $_.Name -notmatch '\.part$' } | ForEach-Object { [void]$pk.drop.Add($_.FullName) }
+    if ($e.unzip -or $e.untar -or -not $e.path.EndsWith('/')) { return }
+    $old = Get-Matched $root $e.match; $old | Where-Object { $_.Name -ne $keep } | ForEach-Object { [void]$pk.drop.Add($_.FullName) }
+  }
+  # Fedora's save file (keeps your files between boots): Ventoy's 4 GB ext4 image, unpacked with 7-Zip.
+  function Get-Persistence($j, $root, $dest) {
+    $tmp = Join-Path $env:TEMP "bugout-persist-$PID"; New-Item -ItemType Directory -Force $tmp | Out-Null
+    try {
+      Get-Url $j 'https://www.7-zip.org/a/7zr.exe' "$tmp\7zr.exe" $null 0
+      Get-Url $j 'https://github.com/ventoy/backend/releases/download/v5.0/images.zip' "$tmp\images.zip" $null 0
+      Expand-Archive "$tmp\images.zip" "$tmp\img" -Force
+      $img = Get-ChildItem "$tmp\img" -Recurse -Filter 'persistence_ext4_4GB_vtoycow.dat.7z' | Select-Object -First 1
+      if (-not $img) { throw 'The Fedora save-file image was not in the Ventoy download.' }
+      Assert-Space $dest 4GB
+      & "$tmp\7zr.exe" e $img.FullName "-o$tmp\out" -y | Out-Null
+      New-Parent $dest
+      Move-Item "$tmp\out\persistence_ext4_4GB_vtoycow.dat" $dest -Force
+    } finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
+  }
+
+  # ---- finishing a drive: the launchers, folder notes, guide PDFs and the boot menu ----
+  function Test-VentoyDisk($r) { $n = (Get-Partition -DriveLetter $r.Substring(0, 1) -ErrorAction SilentlyContinue).DiskNumber; [bool]($null -ne $n -and (Get-Partition -DiskNumber $n | Get-Volume -ErrorAction SilentlyContinue | Where-Object FileSystemLabel -eq 'VTOYEFI')) }
+  function Write-IfChanged($path, $text) { if (-not (Test-Path -LiteralPath $path) -or [IO.File]::ReadAllText($path) -ne $text) { $dd = Split-Path $path; if (-not (Test-Path -LiteralPath $dd)) { New-Item -ItemType Directory -Force $dd | Out-Null }; [IO.File]::WriteAllText($path, $text, (New-Object Text.UTF8Encoding $false)) } }
+  function Set-DriveApp($r) {
+    # The app itself, and the two launchers at the top of the drive. Nothing else on the drive is touched.
+    robocopy $muxDir "$r\Mux" /E /R:1 /W:1 /NJH /NJS /NDL /NFL /XD data /XF install.json manifest.sha256 mux.config.json | Out-Null
+    New-Item -ItemType Directory -Force "$r\AI\models", "$r\AI\webui", "$r\Knowledge", "$r\Documents" | Out-Null
+    $src = Split-Path $muxDir
+    foreach ($f in 'AI\pick.ps1', 'AI\webui\kb.md') { $s2 = Join-Path $src $f; if (Test-Path $s2) { Copy-Item $s2 (Join-Path $r $f) -Force } }
+    Remove-Item "$r\Mux\Bugout Mux.cmd", "$r\Mux\Install on this PC.cmd" -Force -ErrorAction SilentlyContinue
+    Write-IfChanged "$r\Bugout Mux.cmd" "@echo off`r`ntitle Bugout Mux - keep this window open`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0Mux\bugout-mux.ps1`" %*`r`nif errorlevel 1 pause`r`n"
+    Write-IfChanged "$r\Install on this PC.cmd" "@echo off`r`nrem Install Bugout Mux on this PC (Companion or Pocket). No admin rights needed.`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0Mux\install-bugout.ps1`" %*`r`n"
+    if (-not (Test-Path "$r\Mux\bugout-mux.ps1")) { throw "Could not write to $r (is it read-only or full?)" }
+  }
+  function Complete-Drive($j, $r) {
+    $j.file = L 'finishing the drive'
+    $mc = "$r\Mux\mux.config.json"
+    $conf = if (Test-Path $mc) { Get-Content $mc -Raw | ConvertFrom-Json } else { $null }
+    $title = if ($conf.title) { $conf.title } elseif ($j.title) { $j.title } else { 'Bugout Disk' }
+    $emg = if ($conf.emergency) { $conf.emergency } elseif ($j.emergency) { $j.emergency } else { '911' }
+    if (-not $conf) { Write-IfChanged $mc (@{ title = $title; emergency = $emg; country = $j.country } | ConvertTo-Json) }
+    $d = [IO.DriveInfo]::new("$r\")
+    $vars = @{ '{{TITLE}}' = $title; '{{VAULT}}' = (($title -replace "'s Bugout Disk$", '' -replace '[^\w\-]', '') + '-Vault').TrimStart('-'); '{{LABEL}}' = $d.VolumeLabel
+               '{{DRIVE_DESC}}' = ('{0:N0} GB drive' -f ($d.TotalSize / 1GB)); '{{EMERGENCY}}' = $emg; '{{MAP_REGION}}' = 'your region'; '{{BUILT}}' = (Get-Date -Format 'MMMM yyyy') }
+    if ($vars['{{VAULT}}'] -eq '-Vault' -or $title -eq 'Bugout Disk') { $vars['{{VAULT}}'] = 'Bugout-Vault' }
+    # The app rewrites only files it wrote itself and nobody changed since (Mux\data\made-by-app.json).
+    # Files from the developer builder, or ones you edited, are left alone; missing ones are added.
+    $recF = "$r\Mux\data\made-by-app.json"; $rec = @{}
+    if (Test-Path $recF) { (Get-Content $recF -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $rec[$_.Name] = $_.Value } }
+    $hashOf = { param($f) (Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash }
+    $mayWrite = { param($rel) $f = Join-Path $r $rel; (-not (Test-Path -LiteralPath $f)) -or ($rec[$rel] -and (& $hashOf $f) -eq $rec[$rel]) }
+    $tpl = Join-Path $muxDir 'template\drive'
+    if (Test-Path $tpl) {
+      # Folder notes, Ask Bugout launchers, phone setup: the same files the developer builder puts on a drive, with this drive's details.
+      Get-ChildItem $tpl -Recurse -File | ForEach-Object {
+        $rel = $_.FullName.Substring($tpl.Length + 1); $dest = Join-Path $r $rel
+        if (-not (& $mayWrite $rel)) { return }
+        if ($_.Extension -in '.md', '.txt', '.html', '.json', '.ps1', '.cmd', '.sh') {
+          $t = [IO.File]::ReadAllText($_.FullName); foreach ($v in $vars.Keys) { $t = $t.Replace($v, $vars[$v]) }
+          if ($_.Extension -eq '.sh') { $t = $t.Replace("`r`n", "`n") }
+          Write-IfChanged $dest ($t.Replace('Vault\Bugout-Vault.kdbx', "Vault\$($vars['{{VAULT}}']).kdbx"))
+        } else { New-Parent $dest; Copy-Item -LiteralPath $_.FullName $dest -Force }
+        $rec[$rel] = & $hashOf $dest
+      }
+      if (Test-Path "$r\AI\webui\kb.md") { New-Item -ItemType Directory -Force "$r\AI\phone" | Out-Null; Copy-Item "$r\AI\webui\kb.md" "$r\AI\phone\Ask-Bugout-knowledge.txt" -Force }
+    }
+    # The printable guide and cheat sheet, made by Microsoft Edge (only when missing, or older than the app's guide).
+    $gt = Join-Path $muxDir 'template\guide'
+    $edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ((Test-Path $gt) -and $edge) {
+      $tmpG = Join-Path $env:TEMP "bugout-guide-$PID"; New-Item -ItemType Directory -Force $tmpG | Out-Null
+      foreach ($g in @(@('guide.html', "$title - Guide.pdf"), @('cheatsheet.html', "$title - Cheat Sheet.pdf"))) {
+        $out = Join-Path $r $g[1]; $srcG = Join-Path $gt $g[0]; $kind = ($g[1] -split ' - ')[-1]
+        if (-not (Test-Path $srcG)) { continue }
+        if (Test-Path -LiteralPath $out) { if (-not $rec[$g[1]] -or (Get-Item -LiteralPath $out).LastWriteTime -gt (Get-Item $srcG).LastWriteTime) { continue } }
+        elseif (Get-ChildItem $r -Filter "* - $kind" -File -ErrorAction SilentlyContinue) { continue }   # the drive already has its own guide
+        $t = [IO.File]::ReadAllText($srcG); foreach ($v in $vars.Keys) { $t = $t.Replace($v, $vars[$v]) }
+        [IO.File]::WriteAllText("$tmpG\$($g[0])", $t, (New-Object Text.UTF8Encoding $false))
+        $pr = Start-Process $edge -ArgumentList @('--headless=new', '--disable-gpu', '--no-pdf-header-footer', "`"--user-data-dir=$tmpG\edge`"", "`"--print-to-pdf=$out`"", ("file:///" + ("$tmpG\$($g[0])" -replace '\\', '/'))) -WindowStyle Hidden -PassThru
+        [void]$pr.WaitForExit(60000)
+        if (Test-Path -LiteralPath $out) { $rec[$g[1]] = & $hashOf $out }
+      }
+      Remove-Item $tmpG -Recurse -Force -ErrorAction SilentlyContinue
+    }
+    # Boot menu (bootable drives): friendly names for the ISOs, only look in ISO\, Fedora's save file. Your own entries are kept.
+    if (Test-VentoyDisk $r) {
+      $names = [ordered]@{ 'Fedora-KDE' = 'Fedora KDE  (pocket PC - saves your files)'; 'bazzite' = 'Bazzite  (gaming Linux)'; 'HBCD_PE' = "Hiren's BootCD PE  (Windows rescue desktop)"
+        'Win1' = 'Windows installer  (repair / reinstall)'; 'rescuezilla' = 'Rescuezilla  (back up / clone a whole drive)'; 'systemrescue' = 'SystemRescue  (recover files & partitions)'
+        'memtest' = 'Memtest86+  (test RAM)'; 'mt86plus' = 'Memtest86+  (test RAM)'; 'shredos' = 'ShredOS  (PERMANENTLY wipe a drive)' }
+      $vf = "$r\ventoy\ventoy.json"
+      $vj = if (Test-Path $vf) { Get-Content $vf -Raw | ConvertFrom-Json } else { $null }
+      $out = [ordered]@{}; if ($vj) { $vj.PSObject.Properties | ForEach-Object { $out[$_.Name] = $_.Value } }   # your settings stay
+      if (-not $out.Contains('control')) { $out.control = @(@{ VTOY_DEFAULT_SEARCH_ROOT = '/ISO' }, @{ VTOY_FILT_DOT_UNDERSCORE_FILE = '1' }) }
+      $isos = @(Get-ChildItem "$r\ISO" -Recurse -Filter *.iso -ErrorAction SilentlyContinue | Where-Object FullName -notmatch '\.unpack\\' | ForEach-Object { '/' + $_.FullName.Substring($r.Length + 1).Replace('\', '/') })
+      $alias = @($vj.menu_alias | Where-Object { $_ -and ((Test-Path -LiteralPath ($r + $_.image)) -or $_.image -match '/Win1[^/]*\.iso$') })   # yours stay (and the Windows entry for the ISO you add by hand)
+      foreach ($i in $isos) { if ($alias.image -contains $i) { continue }; $leaf = Split-Path $i -Leaf; foreach ($k in $names.Keys) { if ($leaf -match "^$k") { $alias += [pscustomobject]@{ image = $i; alias = $names[$k] }; break } } }
+      $fed = $isos | Where-Object { (Split-Path $_ -Leaf) -match '^Fedora' } | Select-Object -Last 1
+      $out.menu_alias = $alias
+      $pers = @($out['persistence'] | Where-Object { $_ -and (Test-Path -LiteralPath ($r + $_.image)) })
+      if ($fed -and (Test-Path "$r\persistence\fedora.dat") -and -not ($pers.backend -contains '/persistence/fedora.dat')) { $pers += [pscustomobject][ordered]@{ image = $fed; backend = '/persistence/fedora.dat'; autosel = 1; timeout = 10 } }
+      if ($pers) { $out.persistence = $pers } elseif ($out.Contains('persistence')) { $out.Remove('persistence') }
+      $new = $out | ConvertTo-Json -Depth 8
+      if (-not $vj -or (($vj | ConvertTo-Json -Depth 8) -ne $new)) { Write-IfChanged $vf $new }
+    }
+    if ($rec.Count) { Write-IfChanged $recF ($rec | ConvertTo-Json) }
+  }
+  function L($en) { $en }
+  # Make a USB drive bootable: get Ventoy (here, as you), then Windows asks you to allow the one step that needs admin rights.
+  function Set-Bootable($j) {
+    $a = GH 'ventoy/Ventoy' '^ventoy-[\d\.]+-windows\.zip$'
+    $tmp = Join-Path $env:TEMP 'bugout-ventoy'; Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $tmp | Out-Null
+    $j.file = $a.name; $j.total = $a.size
+    Get-Url $j $a.url "$tmp\$($a.name)" $a.sha 0
+    Expand-Archive "$tmp\$($a.name)" "$tmp\v" -Force
+    $exe = Get-ChildItem "$tmp\v" -Recurse -Filter 'Ventoy2Disk.exe' | Where-Object { $_.DirectoryName -notmatch 'altexe' } | Select-Object -First 1
+    if (-not $exe) { throw 'Ventoy2Disk.exe was not in the Ventoy download.' }
+    $j.state = 'running'; $j.file = L 'waiting for you to allow it (Windows will ask)'
+    $res = "$tmp\result.json"
+    try { $pr = Start-Process powershell -Verb RunAs -PassThru -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$muxDir\make-bootable.ps1`" -DiskNumber $($j.disk) -Letter $($j.root) -Ventoy `"$($exe.FullName)`" -Result `"$res`"" }
+    catch { throw 'Windows asked for permission and it was not given: nothing was changed on the drive.' }
+    $j.file = L 'installing the boot menu (the drive is being erased)'
+    $pr.WaitForExit()
+    $r = if (Test-Path $res) { Get-Content $res -Raw | ConvertFrom-Json } else { $null }
+    if (-not $r.ok) { throw "Making the drive bootable failed: $(if ($r.msg) { $r.msg } else { 'no result (the window was closed?)' })" }
+    $j.root = $r.letter
   }
 
   while ($true) {
@@ -424,22 +605,16 @@ $script:pkWorker = [PowerShell]::Create()
         $j.file = 'Bugout Mux'
         $pr = Start-Process powershell -WindowStyle Hidden -PassThru -Wait -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$muxDir\install-bugout.ps1`" -Mode Companion -Yes -Path `"$($j.root)`""
         if (-not (Test-Path "$($j.root)\Mux\install.json")) { throw 'Could not install the app on this PC.' }
-      } elseif ($j.kind -eq 'prepare') {
-        # Turn a USB drive into a Bugout drive: add the app and the empty folders. Nothing on the drive is erased.
-        $r = $j.root; $j.file = $r
-        robocopy $muxDir "$r\Mux" /E /R:1 /W:1 /NJH /NJS /NDL /NFL /XD data /XF install.json manifest.sha256 | Out-Null
-        $src = Split-Path $muxDir
-        New-Item -ItemType Directory -Force "$r\AI\models", "$r\AI\webui", "$r\Knowledge", "$r\Documents" | Out-Null
-        foreach ($f in 'AI\pick.ps1', 'AI\webui\kb.md') { $s2 = Join-Path $src $f; if (Test-Path $s2) { Copy-Item $s2 (Join-Path $r $f) -Force } }
-        Remove-Item "$r\Mux\Bugout Mux.cmd", "$r\Mux\Install on this PC.cmd" -Force -ErrorAction SilentlyContinue
-        # The two launchers at the top of the drive.
-        Set-Content "$r\Bugout Mux.cmd" -Encoding ASCII -Value "@echo off`r`ntitle Bugout Mux - keep this window open`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0Mux\bugout-mux.ps1`" %*`r`nif errorlevel 1 pause"
-        Set-Content "$r\Install on this PC.cmd" -Encoding ASCII -Value "@echo off`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0Mux\install-bugout.ps1`" %*"
-        if (-not (Test-Path "$r\Mux\bugout-mux.ps1")) { throw "Could not write to $r (is it read-only or full?)" }
+      } elseif ($j.kind -in 'prepare', 'bootable') {
+        # Turn a USB drive into a Bugout drive: the app, its launchers and empty folders (bootable: Ventoy first, which erases it).
+        if ($j.kind -eq 'bootable') { Set-Bootable $j }
+        $j.file = $j.root; Set-DriveApp $j.root; Complete-Drive $j $j.root
+      } elseif ($j.kind -eq 'extras') {
+        Complete-Drive $j $j.root
       } elseif ($j.kind -eq 'copy') {
         $items = foreach ($e in $p.files) {
-          $g = if ($e.unzip) { Get-ChildItem (Join-Path $j.from $e.path) -Recurse -File } else { Get-ChildItem -Path (Join-Path $j.from $e.match) -File }   # a program folder: all of it
-          foreach ($f in @($g | Where-Object Name -notmatch '\.part$')) { @{ e = $e; f = $f } } }
+          $g = if (Test-WholeDir $e) { if ((Get-Matched $j.from $e.match).Count) { Get-ChildItem (Join-Path $j.from $e.path) -Recurse -File } } else { Get-Matched $j.from $e.match }   # a program folder: all of it
+          foreach ($f in @($g | Where-Object { $_ -and $_.Name -notmatch '\.part$' })) { @{ e = $e; f = $f } } }
         $j.total = [double](($items | ForEach-Object { $_.f.Length } | Measure-Object -Sum).Sum)
         Assert-Space $j.root $j.total
         $base = 0
@@ -451,16 +626,22 @@ $script:pkWorker = [PowerShell]::Create()
           $base += $it.f.Length; $j.done = $base
         }
       } else {
-        $plan = foreach ($e in $p.files) { foreach ($it in (Resolve-Src $e)) { @{ e = $e; it = $it } } }
+        $plan = @(); $skipped = @()
+        foreach ($e in $p.files) {
+          if ($e.src.type -ne 'parts' -and (Get-Matched $j.root $e.match).Count) { continue }   # this part is already here
+          try { foreach ($it in (Resolve-Src $e)) { $plan += @{ e = $e; it = $it } } }
+          catch { if ($e.optional) { $skipped += (Split-Path $e.path -Leaf) } else { throw } }
+        }
         $known = [double](($plan | ForEach-Object { $_.it.size } | Measure-Object -Sum).Sum); if ($known -gt 0) { $j.total = $known }
         Assert-Space $j.root $j.total
         $base = 0
         foreach ($x in $plan) {
           $e = $x.e; $it = $x.it; $j.file = $it.name; $dest = $null
-          if ($e.unzip) {
-            $zip = Join-Path $j.root "Mux\data\dl\$($it.name)"
-            Get-Url $j $it.url $zip $it.sha $base
-            Expand-Into $zip (Join-Path $j.root $e.path.TrimEnd('/'))
+          if ($it.special -eq 'persistence') { $dest = Get-Dest $j.root $e $it; Get-Persistence $j $j.root $dest }
+          elseif ($e.unzip -or $e.untar) {
+            $arc = Join-Path $j.root "Mux\data\dl\$($it.name)"
+            if (-not (Test-Path -LiteralPath $arc)) { Get-Url $j $it.url $arc $it.sha $base }   # (a finished download is only ever there after its checksum passed)
+            Expand-Pack $arc (Join-Path $j.root $e.path.TrimEnd('/')) $e $j.root
           } else {
             $dest = Get-Dest $j.root $e $it
             if (-not (Test-Path -LiteralPath $dest)) { Get-Url $j $it.url $dest $it.sha $base }
@@ -470,6 +651,7 @@ $script:pkWorker = [PowerShell]::Create()
           $j.done = $base
         }
         if ($j.done -gt 0) { $j.total = [math]::Max($j.total, $j.done) }
+        if ($skipped) { $j.msg = "Not available yet, skipped: $($skipped -join ', ')" }
       }
       $j.state = 'done'; $j.done = $j.total; $j.file = ''
     } catch {
@@ -538,7 +720,7 @@ Write-Host '   Keep this window open while you use Bugout Mux. Close it to stop.
 Write-Host '  ============================================================' -ForegroundColor DarkYellow
 if (-not $NoWindow) { Open-AppWindow $url '1100,860' }
 
-function Send-Bytes($res, $bytes, $type) { $res.ContentType = $type; $res.ContentLength64 = $bytes.Length; $res.OutputStream.Write($bytes, 0, $bytes.Length) }
+function Send-Bytes($res, $bytes, $type) { if ($null -eq $bytes) { $bytes = [byte[]]@() }; $res.ContentType = $type; $res.ContentLength64 = $bytes.Length; $res.OutputStream.Write($bytes, 0, $bytes.Length) }
 $utf8 = [Text.Encoding]::UTF8
 while ($listener.IsListening) {
   $ctx = $listener.GetContext(); $req = $ctx.Request; $res = $ctx.Response
@@ -585,7 +767,14 @@ while ($listener.IsListening) {
         switch ($path) {
           'packs/apply'   { $out = Invoke-PackPlan ($txt | ConvertFrom-Json) | ConvertTo-Json -Compress }
           'packs/cancel'  { if (@($script:pk.jobs.ToArray() | Where-Object { $_.state -in 'running', 'checking' })) { $script:pk.cancel = $true } else { foreach ($j in @($script:pk.jobs.ToArray())) { if ($j.state -eq 'queued') { $j.state = 'cancelled' } } } }
-          'packs/prepare' { $r = $q['root']; if (Get-SpareDrives | Where-Object { $_.root -eq $r }) { Add-PackJob 'prepare' @{ id = 'drive'; size = 60MB } 'drive' $r $null } else { $res.StatusCode = 400; $out = 'not a usable drive' } }
+          'packs/prepare' { $r = $q['root']; $d = Get-SpareDrives | Where-Object { $_.root -eq $r -and -not $_.system }
+                            $x = @{}; if ($q['title']) { $x.title = $q['title'] }
+                            if ($d) { Add-PackJob 'prepare' @{ id = 'drive'; size = 60MB } 'drive' $r $null $x } else { $res.StatusCode = 400; $out = 'not a usable drive' } }
+          'packs/bootable' {
+            # Erases the drive. Only a USB drive that is not Windows' own disk, and only when the page sends back the drive letter the person typed.
+            $r = $q['root']; $d = Get-SpareDrives | Where-Object { $_.root -eq $r -and $_.usb -and -not $_.system }
+            $x = @{ disk = $d.disk }; if ($q['title']) { $x.title = $q['title'] }
+            if ($d -and $q['confirm'] -eq $r -and $null -ne $d.disk) { Add-PackJob 'bootable' @{ id = 'boot'; size = 20MB } 'drive' $r $null $x } else { $res.StatusCode = 400; $out = 'not allowed' } }
         }
         Send-Bytes $res $utf8.GetBytes($out) 'text/plain'
       }
@@ -602,5 +791,5 @@ while ($listener.IsListening) {
       if ($file.StartsWith($web + '\', 'OrdinalIgnoreCase') -and (Test-Path $file -PathType Leaf)) { $t = $types[[IO.Path]::GetExtension($file)]; if (-not $t) { $t = 'application/octet-stream' }; Send-Bytes $res ([IO.File]::ReadAllBytes($file)) $t }
       else { $res.StatusCode = 404; Send-Bytes $res $utf8.GetBytes('not found') 'text/plain' }
     }
-  } catch {} finally { $res.Close() }
+  } catch { try { $res.StatusCode = 500; Send-Bytes $res $utf8.GetBytes("error: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))") "text/plain" } catch {} } finally { $res.Close() }
 }

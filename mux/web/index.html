@@ -181,6 +181,7 @@
   </section>
 
   <section class="view" id="v-setup"><div id="setupBody"></div></section>
+  <section class="view" id="v-makedrive"><div id="mkBody"></div></section>
 
   <section class="view" id="v-storage">
     <h2 id="stTitle"></h2>
@@ -250,7 +251,7 @@ function renderEmg() {
 }
 
 // ---------------- routing ----------------
-const titles = { setup: 'SETUP', storage: 'STORAGE', home: 'BUGOUT MUX', cards: 'CARDS', card: 'CARD', ask: 'ASK BUGOUT', library: 'LIBRARY', tools: 'TOOLS', family: 'FAMILY', bag: 'GO-BAG', settings: 'SETTINGS', share: 'SHARE', eval: 'SAFETY TEST' };
+const titles = { setup: 'SETUP', storage: 'STORAGE', makedrive: 'BUGOUT DRIVE', home: 'BUGOUT MUX', cards: 'CARDS', card: 'CARD', ask: 'ASK BUGOUT', library: 'LIBRARY', tools: 'TOOLS', family: 'FAMILY', bag: 'GO-BAG', settings: 'SETTINGS', share: 'SHARE', eval: 'SAFETY TEST' };
 function go(h) { location.hash = h; }
 function route() {
   const [v, a] = (location.hash.slice(1) || 'home').split('/');
@@ -266,6 +267,7 @@ function route() {
   if (v === 'eval') showEvalPrev();
   if (v === 'storage') showStorage();
   if (v === 'setup') showSetup();
+  if (v === 'makedrive') showMakeDrive();
   if (v === 'sos') { startSOS(); return; }
   if (v === 'ask') setTimeout(() => $('q').focus(), 50);
   document.querySelector('main').scrollTop = 0;
@@ -322,6 +324,7 @@ function renderTools() {
     ['_low', '&#x26A1;', t('low'), CFG.lowpower ? t('lowOn') : L('Turn the AI off to save battery (cards and books still work)', 'Apaga la IA para ahorrar batería (tarjetas y libros siguen)'), () => toggleLow()],
     ['_eval', '&#x1F9EA;', t('evalTitle'), L('Check the AI for wrong or dangerous answers', 'Revisa si la IA da respuestas malas o peligrosas'), () => go('eval')],
     ['_store', '&#x1F4BE;', L('Storage and downloads', 'Espacio y descargas'), L('Choose what is on this PC and on the Bugout drive; download the AI and library', 'Elija qué hay en esta PC y en el disco Bugout; descargue la IA y la biblioteca'), () => go('storage')],
+    ['_mkdrive', '&#x1F4BE;', L('Make a Bugout drive', 'Crear un disco Bugout'), L('Put Bugout on a USB drive to take anywhere, or make it bootable', 'Poner Bugout en un disco USB para llevar, o hacerlo arrancable'), () => go('makedrive')],
     ['_set', '&#x2699;', t('setTitle'), L('Country emergency numbers, language', 'Números de emergencia del país, idioma'), () => go('settings')],
     ['phone', '&#x1F4F1;', L('Prepare a phone', 'Preparar un teléfono'), L('Install Bugout Mux on an Android phone by USB', 'Instalar Bugout Mux en un Android por USB'), () => act('phone')],
     ['files', '&#x1F4C1;', L('Open the drive', 'Abrir el disco'), L('Browse every file on the Bugout Disk', 'Ver todos los archivos del disco'), () => act('files')],
@@ -331,7 +334,7 @@ function renderTools() {
     ['access', '&#x1F513;', L('Allow drive access', 'Permitir acceso al disco'), L('Needed once so Bugout Mux can read the USB drive', 'Necesario una vez para leer el disco USB'), () => act('access')]
   ];
   T2.forEach(([a, ic, n, s, fn]) => {
-    const show = a === '_set' || (a === '_store' && CFG.packs) || (a === '_low' && (CFG.llama || CFG.lowpower || CFG.llamaLoading)) || (a === '_eval' && CFG.llama && !CFG.lowpower) || has(a);
+    const show = a === '_set' || ((a === '_store' || a === '_mkdrive') && CFG.packs) || (a === '_low' && (CFG.llama || CFG.lowpower || CFG.llamaLoading)) || (a === '_eval' && CFG.llama && !CFG.lowpower) || has(a);
     if (show) tl.append(tile(ic, n, s, fn));
   });
 }
@@ -778,6 +781,8 @@ async function pkLoad() {
 const pkSt = (id, t) => ((PK.info && PK.info.state.find(s => s.id === id)) || {})[t] || { have: 'no', bytes: 0 };
 const pkGet = id => PK.cat.find(p => p.id === id);
 const pkUser = () => PK.cat.filter(p => p.cat !== 'engine');
+// May this pack go there? Some only make sense on a drive (tools for other computers); boot systems need a bootable drive.
+const pkOk = (p, t) => (p.places || ['pc', 'drive']).includes(t) && (t === 'pc' || (!!PK.info.drive && (!p.needs || !!PK.info.drive.ventoy)));
 const pkActive = () => (PK.info ? PK.info.jobs : []).some(j => ['queued', 'running', 'checking'].includes(j.state));
 // Wanted on this place? (the user's change, else what is there now; a half-finished download stays wanted so it completes)
 function pkWant(id, t) { const w = PK.want[id]; return w && w[t] !== undefined ? w[t] : pkSt(id, t).have !== 'no'; }
@@ -794,20 +799,22 @@ function pkPlan() {
     const o = t === 'pc' ? 'drive' : 'pc', eng = new Set();
     for (const p of pkUser()) {
       const s = pkSt(p.id, t), want = pkWant(p.id, t);
-      if (want && s.have !== 'yes') {
+      if (want && s.have !== 'yes' && pkOk(p, t)) {
         r[t].add.push(p); (p.requires || []).forEach(e => eng.add(e));
         const left = Math.max(p.size - s.bytes, 0);
         if (PK.info[o] && pkSt(p.id, o).have === 'yes') r[t].cp += left; else r[t].dl += left;
       }
       if (!want && s.have !== 'no') { r[t].del.push(p); r[t].rm += s.bytes; }
     }
-    for (const e of eng) { const p = pkGet(e), s = pkSt(e, t); if (p && s.have !== 'yes') { if (PK.info[o] && pkSt(e, o).have === 'yes') r[t].cp += p.size; else r[t].dl += p.size; } }
+    for (const e of eng) { const p = pkGet(e), s = pkSt(e, t); if (p && s.have !== 'yes' && pkOk(p, t)) { if (PK.info[o] && pkSt(e, o).have === 'yes') r[t].cp += p.size; else r[t].dl += p.size; } }
   }
   return r;
 }
 function pkJobName(j) {
   if (j.kind === 'install') return L('Bugout Mux app on this PC', 'App Bugout Mux en esta PC');
   if (j.kind === 'prepare') return L('Prepare the Bugout drive', 'Preparar el disco Bugout');
+  if (j.kind === 'bootable') return L('Make the drive bootable (erases it)', 'Hacer el disco arrancable (lo borra)');
+  if (j.kind === 'extras') return L('Finish the drive: launchers, guide, boot menu', 'Terminar el disco: lanzadores, guía, menú de arranque');
   const p = pkGet(j.pack); return p ? pkName(p) : j.pack;
 }
 function pkWhereName(t) { return t === 'pc' ? L('this PC', 'esta PC') : L('the drive', 'el disco'); }
@@ -837,15 +844,25 @@ function renderStorage() {
   const used = t => pkUser().concat(PK.cat.filter(p => p.cat === 'engine')).reduce((a, p) => a + pkSt(p.id, t).bytes, 0);
   $('stWhere').innerHTML = `<p class="note">${L('Choose where each part lives. <b>This PC</b>: fastest, always here. <b>Drive</b>: off this PC, take it anywhere and use it on any computer. Tick both to have it in both places. Everything works with no internet once it is here.', 'Elija dónde vive cada parte. <b>Esta PC</b>: lo más rápido, siempre aquí. <b>Disco</b>: fuera de esta PC, lléveselo y úselo en cualquier computadora. Marque ambos para tenerlo en los dos. Todo funciona sin internet una vez aquí.')}</p>
     <div class="where"><div class="card"><b>&#x1F5A5; ${L('This PC', 'Esta PC')}</b><small>${esc(I.pc.root)}<br>${L('Bugout uses', 'Bugout usa')} ${fmt(used('pc'))} · ${fmt(I.pc.free)} ${L('free', 'libres')}<br>${L('Memory for AI', 'Memoria para IA')}: ~${hw.budget} GB (${hw.ram} GB RAM)${best ? ' · ' + L('best AI here', 'mejor IA aquí') + ': ' + esc(pkName(best).replace(/^(AI|IA): /, '')) : ''}</small></div>
-    <div class="card"><b>&#x1F4BE; ${L('Bugout drive', 'Disco Bugout')}</b><small>${I.drive ? esc(I.drive.root) + '<br>' + L('Bugout uses', 'Bugout usa') + ' ' + fmt(used('drive')) + ' · ' + fmt(I.drive.free) + ' ' + L('free', 'libres') : L('None plugged in.', 'No hay ninguno conectado.') + ' ' + pkSpareHtml()}</small></div></div>`;
-  pkSpareBind();
+    <div class="card"><b>&#x1F4BE; ${L('Bugout drive', 'Disco Bugout')}</b><small>${I.drive ? esc(I.drive.root) + (I.drive.ventoy ? ' · ' + L('bootable', 'arrancable') : '') + '<br>' + L('Bugout uses', 'Bugout usa') + ' ' + fmt(used('drive')) + ' · ' + fmt(I.drive.free) + ' ' + L('free', 'libres') +
+      '<br>' + L('Fill it:', 'Llenarlo:') + ' ' + [[1, L('Essentials', 'Lo esencial')], [2, L('Standard', 'Estándar')], [3, L('Everything', 'Todo')]].map(([k, n]) => `<button class="chip" data-fill="${k}">${n} (+${fmt(presetSize('drive', k).drive)})</button>`).join(' ') +
+      ` · <a style="color:var(--blue);cursor:pointer" data-go="makedrive">${L('make another', 'crear otro')}</a>` : L('None plugged in.', 'No hay ninguno conectado.') + ' ' + pkSpareHtml()}</small></div></div>`;
+  document.querySelectorAll('[data-fill]').forEach(b => b.onclick = () => {
+    // Plan to add everything of that size to the drive; you see the plan and press Apply.
+    const w = pkPreset('drive', +b.dataset.fill); for (const id in w) if (w[id].drive) (PK.want[id] = PK.want[id] || {}).drive = true; renderStorage();
+  });
   const groups = [['ai', L('Offline AI (Ask Bugout)', 'IA sin internet (Ask Bugout)'), L('The AI answers from the cards and books. Bigger is more accurate but needs more memory. Keep several on the drive so it works on small and big computers.', 'La IA responde con las tarjetas y libros. Más grande es más precisa pero necesita más memoria. Guarde varias en el disco para que funcione en computadoras pequeñas y grandes.')],
-                  ['library', L('Offline library', 'Biblioteca sin internet'), '']];
+                  ['library', L('Offline library', 'Biblioteca sin internet'), ''],
+                  ['mesh', L('Mesh radios', 'Radios mesh'), L('Text family and neighbors over LoRa radios when phones are down.', 'Mensajes a la familia y vecinos por radios LoRa cuando no hay celular.')],
+                  ['tools', L('Tools for any computer (drive)', 'Herramientas para cualquier computadora (disco)'), L('Portable programs that run straight from the drive, on Windows and Linux.', 'Programas portátiles que corren desde el disco, en Windows y Linux.')],
+                  ['phone', L('For phones (drive)', 'Para teléfonos (disco)'), L('Set up an Android phone from the drive, with no internet: Bugout Mux, maps, vault, mesh, messages.', 'Prepare un Android desde el disco, sin internet: Bugout Mux, mapas, bóveda, mesh, mensajes.')],
+                  ['boot', L('Start a PC from the drive (bootable drive)', 'Arrancar una PC desde el disco (disco arrancable)'), I.drive && I.drive.ventoy ? L('Turn the PC on with the drive plugged in and choose it in the boot menu (often F12, F11, F8 or Esc).', 'Encienda la PC con el disco conectado y elíjalo en el menú de arranque (casi siempre F12, F11, F8 o Esc).') : L('These need a bootable Bugout drive: ', 'Necesitan un disco Bugout arrancable: ') + `<a style="color:var(--blue);cursor:pointer" data-go="makedrive">${L('make one', 'crear uno')}</a>.`]];
   $('stList').innerHTML = groups.map(([c, h, n]) => `<h3>${h}</h3>${n ? `<p class="note">${n}</p>` : ''}` + PK.cat.filter(p => p.cat === c).map(p => {
     const tags = [];
     if (c === 'ai') { if (best && p.id === best.id) tags.push(`<span class="tag ok">${L('Best for this PC', 'La mejor para esta PC')}</span>`); else if (p.needGB > hw.budget) tags.push(`<span class="tag warn">${L('Too big for this PC (fine on the drive for bigger computers)', 'Muy grande para esta PC (bien en el disco para computadoras más grandes)')}</span>`); if (I.running === p.files[0].path.split('/').pop()) tags.push(`<span class="tag">${L('running now', 'en uso')}</span>`); }
-    const box = t => { const s = pkSt(p.id, t), dis = t === 'drive' && !I.drive;
-      return `<label class="${dis ? 'dis' : ''}"><input type="checkbox" data-pk="${p.id}" data-t="${t}" ${pkWant(p.id, t) ? 'checked' : ''} ${dis ? 'disabled' : ''}>${t === 'pc' ? L('This PC', 'Esta PC') : L('Drive', 'Disco')}<span class="st ${s.have === 'yes' ? 'y' : s.have === 'partial' ? 'p' : ''}">${s.have === 'yes' ? '✓ ' + L('here', 'aquí') : s.have === 'partial' ? L('part', 'parcial') : ''}</span></label>`; };
+    const box = t => { const s = pkSt(p.id, t), dis = !pkOk(p, t) && s.have === 'no';
+      const why = dis ? (t === 'pc' ? L('drive only', 'solo disco') : I.drive && p.needs ? L('bootable only', 'solo arrancable') : '') : '';
+      return `<label class="${dis ? 'dis' : ''}"><input type="checkbox" data-pk="${p.id}" data-t="${t}" ${pkWant(p.id, t) ? 'checked' : ''} ${dis ? 'disabled' : ''}>${t === 'pc' ? L('This PC', 'Esta PC') : L('Drive', 'Disco')}<span class="st ${s.have === 'yes' ? 'y' : s.have === 'partial' ? 'p' : ''}">${s.have === 'yes' ? '✓ ' + L('here', 'aquí') : s.have === 'partial' ? L('part', 'parcial') : why}</span></label>`; };
     return `<div class="pk"><div class="nm"><b>${esc(pkName(p))}</b> ${tags.join(' ')}<small>${esc(pkDesc(p))}</small></div><span class="sz">${fmt(p.size)}</span>${box('pc')}${box('drive')}</div>`;
   }).join('')).join('') + `<p class="note">${L('Sizes are estimates; new editions can be a little bigger. Each download is checked against the checksum its publisher posts (when there is one), and an interrupted download resumes where it stopped.', 'Los tamaños son aproximados. Cada descarga se revisa con el checksum que publica su fuente (cuando lo hay), y una descarga interrumpida sigue donde quedó.')}</p>`;
   document.querySelectorAll('#stList input[data-pk]').forEach(cb => cb.onchange = () => { (PK.want[cb.dataset.pk] = PK.want[cb.dataset.pk] || {})[cb.dataset.t] = cb.checked; renderFoot(); });
@@ -899,16 +916,55 @@ function pkPoll() {
 }
 // Turn a plugged-in USB drive into a Bugout drive (adds folders and the app; erases nothing).
 function pkSpareHtml() {
-  const sp = (PK.info.spare || []).filter(d => !d.bugout && d.root + '\\' !== PK.info.pc.root.slice(0, 3));
-  if (!sp.length) return L('Plug in a USB drive (64 GB or more is best) to make one. Nothing on it is erased.', 'Conecte un disco USB (64 GB o más es mejor) para crear uno. No se borra nada de lo que tenga.');
-  return L('Make one from:', 'Crear uno en:') + ' ' + sp.map(d => `<button class="chip" data-mk="${esc(d.root)}">${esc(d.root)} ${esc(d.label || '')} · ${fmt(d.free)} ${L('free', 'libres')}</button>`).join(' ') +
-    '<br>' + L('Nothing on it is erased: Bugout adds its own folders.', 'No se borra nada: Bugout agrega sus propias carpetas.');
+  return L('Plug in a USB drive (64 GB or more is best), then:', 'Conecte un disco USB (64 GB o más es mejor) y luego:') + ` <button class="chip" data-go="makedrive">${L('Make a Bugout drive', 'Crear un disco Bugout')}</button>`;
 }
-function pkSpareBind() {
-  document.querySelectorAll('[data-mk]').forEach(b => b.onclick = async () => {
-    await fetch('packs/prepare?token=' + CFG.token + '&root=' + encodeURIComponent(b.dataset.mk), { method: 'POST' });
-    muxToast(L('Preparing the drive…', 'Preparando el disco…')); await pkLoad(); renderJobs(); pkPoll();
+function pkSpareBind() {}
+
+// Make a Bugout drive: add Bugout to a drive (keeps its files), or make it bootable (erases it, needs admin once).
+async function showMakeDrive() {
+  const b = $('mkBody'); await pkLoad();
+  if (!PK.info) { b.innerHTML = `<p class="note">${L('Looking for drives…', 'Buscando discos…')}</p>`; clearTimeout(SET.mk); SET.mk = setTimeout(() => { if (location.hash === '#makedrive') showMakeDrive(); }, 3000); return; }
+  const all = (PK.info.spare || []).filter(d => !d.system), usb = all.filter(d => d.usb), other = all.filter(d => !d.usb);
+  const card = d => {
+    const tags = [d.usb ? 'USB' : L('inside this PC', 'dentro de esta PC'), d.bugout ? '✓ ' + L('Bugout drive', 'disco Bugout') : '', d.ventoy ? '✓ ' + L('bootable', 'arrancable') : ''].filter(x => x).map(x => `<span class="tag">${esc(x)}</span>`).join(' ');
+    const btns = [];
+    if (!d.bugout) btns.push(`<button class="btn" data-prep="${esc(d.root)}">${L('Add Bugout to it (keeps its files)', 'Agregarle Bugout (mantiene sus archivos)')}</button>`);
+    if (d.usb && !d.ventoy) btns.push(`<button class="btn red" data-boot="${esc(d.root)}">${L('Make it bootable (ERASES it)', 'Hacerlo arrancable (lo BORRA)')}</button>`);
+    if (d.bugout) btns.push(`<button class="btn ghost" data-go="storage">${L('Choose what goes on it', 'Elegir qué lleva')}</button>`);
+    return `<div class="card" style="margin-bottom:10px"><b>&#x1F4BE; ${esc(d.root)} ${esc(d.label || '')}</b> ${tags}<br><small class="note">${esc(d.model || '')} · ${fmt(d.diskSize || d.total)} · ${fmt(d.free)} ${L('free', 'libres')} · ${esc(d.fs || '')}</small><div class="row2" style="margin-top:8px">${btns.join('')}</div></div>`;
+  };
+  b.innerHTML = `<h2>${L('Make a Bugout drive', 'Crear un disco Bugout')}</h2>
+    <p class="note">${L('A Bugout drive carries the app, the AI and the library to any computer, even one without Bugout Mux: open <b>Bugout Mux.cmd</b> on it, or <b>Install on this PC.cmd</b>. 64 GB or more is best; 128 GB or more for everything.', 'Un disco Bugout lleva la app, la IA y la biblioteca a cualquier computadora, aunque no tenga Bugout Mux: abra <b>Bugout Mux.cmd</b> en él, o <b>Install on this PC.cmd</b>. Lo ideal es 64 GB o más; 128 GB o más para todo.')}</p>
+    <div class="where"><div class="card"><b>${L('Add Bugout to a drive', 'Agregar Bugout a un disco')}</b><small>${L('Keeps everything already on it. Works on any Windows PC.', 'Mantiene todo lo que ya tiene. Funciona en cualquier PC con Windows.')}</small></div>
+    <div class="card"><b>${L('Bootable Bugout drive', 'Disco Bugout arrancable')}</b><small>${L('Also starts a PC that will not boot: a Linux desktop that keeps your files, Windows rescue, backup and clone, memory test. <b>Erases the drive</b>, and Windows asks once for admin permission.', 'También arranca una PC que no inicia: un escritorio Linux que guarda sus archivos, rescate de Windows, respaldo y clonado, prueba de memoria. <b>Borra el disco</b>, y Windows pide permiso de administrador una vez.')}</small></div></div>
+    <div class="field"><label>${L('Name on the drive (guide title)', 'Nombre en el disco (título de la guía)')}</label><input type="text" id="mkName" value="${esc(CFG.title || 'Bugout Disk')}"></div>
+    ${usb.length ? usb.map(card).join('') : `<div class="warnbox">${L('No USB drive found. Plug one in: this page checks again by itself.', 'No hay disco USB. Conecte uno: esta página revisa sola.')}</div>`}
+    ${other.length ? `<details><summary>${L('Other drives in this PC', 'Otros discos en esta PC')} (${other.length})</summary>${other.map(card).join('')}</details>` : ''}`;
+  const title = () => encodeURIComponent($('mkName').value.trim() || 'Bugout Disk');
+  b.querySelectorAll('[data-prep]').forEach(x => x.onclick = async () => {
+    await fetch(`packs/prepare?token=${CFG.token}&root=${encodeURIComponent(x.dataset.prep)}&title=${title()}`, { method: 'POST' });
+    muxToast(L('Preparing the drive…', 'Preparando el disco…')); go('storage');
   });
+  b.querySelectorAll('[data-boot]').forEach(x => x.onclick = () => {
+    const d = all.find(z => z.root === x.dataset.boot), L1 = d.root.slice(0, 1);
+    const bug = d.bugout ? L(' Its Bugout downloads are erased too: copy them to this PC first in Storage if you want to keep them.', ' Las descargas de Bugout también se borran: cópielas a esta PC primero en Espacio si quiere guardarlas.') : '';
+    $('modalBox').innerHTML = `<h2 style="color:var(--warn)">${L('Erase', 'Borrar')} ${esc(d.root)}?</h2>
+      <p><b>${esc(d.model || '')}</b>, ${fmt(d.diskSize || d.total)}${d.label ? ' (“' + esc(d.label) + '”)' : ''}.</p>
+      <p>${L('<b>Everything on this drive will be deleted</b> and cannot be recovered.', '<b>Todo lo que hay en este disco se borrará</b> y no se puede recuperar.')}${d.others && d.others.length ? ' ' + L('Also on the same drive, and erased too:', 'También en el mismo disco, y se borran:') + ' <b>' + esc(d.others.join(', ')) + '</b>.' : ''}${bug}</p>
+      <p class="note">${L('Bugout downloads Ventoy (the boot menu, from its official GitHub release, checksum-checked), then Windows asks you to allow it. After that the drive is a Bugout drive and the rescue systems can be added in Storage.', 'Bugout descarga Ventoy (el menú de arranque, de su versión oficial en GitHub, con checksum) y Windows le pide permiso. Después el disco es un disco Bugout y puede agregar los sistemas de rescate en Espacio.')}</p>
+      <div class="field"><label>${L('To confirm, type the drive letter', 'Para confirmar, escriba la letra del disco')} (${esc(L1)})</label><input type="text" id="mkConfirm" autocomplete="off" maxlength="2" style="width:5em;padding:8px 10px;font-size:18px;text-transform:uppercase;border-radius:8px;border:1px solid var(--warn);background:transparent;color:inherit"></div>
+      <div class="row2"><button class="btn red" id="mOk" disabled>${L('Erase and make bootable', 'Borrar y hacer arrancable')}</button><button class="btn ghost" id="mNo">${t('cancel')}</button></div>`;
+    $('modal').style.display = 'flex';
+    $('mkConfirm').oninput = () => { $('mOk').disabled = $('mkConfirm').value.trim().replace(':', '').toUpperCase() !== L1; };
+    $('mNo').onclick = () => { $('modal').style.display = 'none'; };
+    $('mOk').onclick = async () => {
+      $('modal').style.display = 'none';
+      const r = await fetch(`packs/bootable?token=${CFG.token}&root=${encodeURIComponent(d.root)}&confirm=${encodeURIComponent(L1 + ':')}&title=${title()}`, { method: 'POST' });
+      if (!r.ok) { muxToast(L('That drive cannot be used.', 'Ese disco no se puede usar.')); return; }
+      muxToast(L('Windows will ask for permission in a moment.', 'Windows le pedirá permiso en un momento.')); go('storage');
+    };
+  });
+  clearTimeout(SET.mk); SET.mk = setTimeout(() => { if (location.hash === '#makedrive' && $('modal').style.display !== 'flex') showMakeDrive(); }, 5000);   // notice drives plugged in
 }
 
 // First run: what this is, where it should live, how much.
@@ -921,7 +977,8 @@ function pkPreset(where, level) {
     const lvl = p.level || 1;
     let pc = false, dr = false;
     if (where !== 'drive') pc = p.cat === 'ai' ? !!bestPc && p.id === bestPc.id : lvl <= pcLevel;
-    if (where !== 'pc' && I.drive) dr = lvl <= level;
+    if (where !== 'pc' && I.drive) dr = lvl <= level && pkOk(p, 'drive');
+    if (pc && !pkOk(p, 'pc')) pc = false;
     want[p.id] = { pc: pc || pkSt(p.id, 'pc').have !== 'no', drive: I.drive ? (dr || pkSt(p.id, 'drive').have !== 'no') : null };
   }
   return want;
