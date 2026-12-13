@@ -1,3 +1,4 @@
 bugout.config.json
 build-log.txt
 *.pdf
+dist/

@@ -9,7 +9,7 @@
 #   install-bugout.ps1 -Mode Pocket    no questions (add -Yes to skip the confirmation)
 #   install-bugout.ps1 -Uninstall      remove it (asks before deleting your saved family info)
 # Run it again any time to update the installed copy from the drive (only changed files are copied).
-param([ValidateSet('', 'Companion', 'Pocket')][string]$Mode = '', [switch]$Uninstall, [string]$Path = (Join-Path $env:LOCALAPPDATA 'BugoutMux'), [switch]$Yes)
+param([ValidateSet('', 'Companion', 'Pocket')][string]$Mode = '', [switch]$Uninstall, [string]$Path = (Join-Path $env:LOCALAPPDATA 'BugoutMux'), [switch]$Yes, [switch]$Launch)
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path      # <drive>\Mux (or <install>\Mux when uninstalling)
 $src = Split-Path -Parent $here
@@ -50,7 +50,7 @@ $rt = Get-Content "$src\AI\webui\runtime.json" -Raw | ConvertFrom-Json
 $model = if ($rt.file -and (Test-Path "$src\AI\models\$($rt.file)")) { Get-Item "$src\AI\models\$($rt.file)" }
 $zims = foreach ($b in $pocketBooks) { Get-ChildItem "$src\Knowledge\$b*.zim" -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -Last 1 }
 $books = Get-ChildItem "$src\Knowledge\Books" -Recurse -File -ErrorAction SilentlyContinue
-$engine = @(Get-Item "$src\AI\llamafile.exe") + @(Get-ChildItem "$src\AI\kiwix-tools-win" -Recurse -File)
+$engine = @(Get-Item "$src\AI\llamafile.exe" -ErrorAction SilentlyContinue) + @(Get-ChildItem "$src\AI\kiwix-tools-win" -Recurse -File -ErrorAction SilentlyContinue)   # none in the downloaded app
 $pocketBytes = (@($model) + $zims + $books + $engine | Where-Object { $_ } | Measure-Object Length -Sum).Sum
 $free = (Get-PSDrive ($Path.Substring(0, 1))).Free
 
@@ -84,6 +84,7 @@ if (Test-Path "$src\Mux\mux.config.json") { Copy-Item "$src\Mux\mux.config.json"
 Get-ChildItem $src -Filter *.pdf | ForEach-Object { Copy-Item $_.FullName $Path -Force }                    # guide + cheat sheet
 New-Item -ItemType Directory -Force "$Path\AI\webui" | Out-Null
 Copy-Item "$src\AI\webui\kb.md" "$Path\AI\webui" -Force -ErrorAction SilentlyContinue                     # Ask Bugout's knowledge
+Copy-Item "$src\AI\pick.ps1" "$Path\AI" -Force -ErrorAction SilentlyContinue                              # picks the AI (for models added later from Storage)
 
 if ($Mode -eq 'Pocket') {
   Say '  Copying the AI engine and library server...' Cyan
@@ -129,4 +130,6 @@ Say ("`n  Done: Bugout Mux {0} installed ({1}). Open it from the desktop or Star
 if ($Mode -eq 'Companion') { Say '  Plug in the Bugout Disk any time: the AI and full library switch on by themselves.' }
 else { Say '  It works with no drive. Plugging the drive in adds the full library (and a bigger AI if this PC can run one).' }
 Say '  Run this again after updating the drive to update the PC copy.'
+# -Launch (Setup.cmd in the downloaded app): open it now; its first screen sets up the AI and library.
+if ($Launch) { Start-Process powershell -WindowStyle Minimized -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$Path\Mux\bugout-mux.ps1`""; exit 0 }
 if (-not $Yes) { Read-Host "`n  Press Enter to close" }

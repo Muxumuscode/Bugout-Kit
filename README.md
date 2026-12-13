@@ -67,6 +67,18 @@ The drive is the easy way to carry 100+ GB, but you can also install Bugout Mux 
 
 The launcher uses the installed copy and the drive together, picks the most accurate model and the newest copy of each book, and notices when the drive is plugged in or removed.
 
+## Start from the app (no drive needed)
+
+Bugout Mux can also start as a small download (~3.4 MB): build it with `mux\pc\make-app-zip.ps1` (add `-MeshFrom E:\Mux\mesh` to include the mesh-radio app). Unzip it and run `Setup.cmd`: it installs the app and opens it.
+
+- **First run** explains that the app is for emergencies with no internet. It then asks where the AI and library should live: **this PC**, **a Bugout drive** (take it anywhere, use it on any computer), or **both** (essentials here, everything on the drive). It also asks how much: Essentials, Standard or Everything.
+- **Tools, Storage and downloads** has a tick box for each pack, one for This PC and one for Drive.
+  - The app downloads what is missing. If one place already has a pack, the app copies it from there, which is faster and needs no internet.
+  - Unticking a box removes that pack, after the app asks you to confirm.
+- **Downloads** are resumable. Each is checked against the SHA-256 its publisher posts, when the publisher posts one.
+- **Make a Bugout drive** from any plugged-in USB drive. Nothing on it is erased: the app adds itself, the two launchers and empty folders.
+- **`mux\web\catalog.json`** lists every pack and where it comes from. The app always looks up the newest edition when it downloads.
+
 ## Pick a size
 
 | Profile | Drive size | What you get |
