@@ -14,6 +14,7 @@ $data = Join-Path $here 'data'                                # family info, che
 $installed = Test-Path (Join-Path $here 'install.json')       # running from a PC install, not the drive
 $port = 8090; $llamaPort = 8080; $kiwixPort = 8081; $meshPort = 8092; $shareKiwixPort = 8082; $sharePort = 8085
 $host.UI.RawUI.WindowTitle = 'Bugout Mux - keep this window open'
+$appVersion = '2026.12.13'   # Updates compares this with other copies (PC, drive) and the newest release
 
 # Short timeout: while the AI loads its model it stops accepting connections, and a plain Connect() would block the screen for ~20 s.
 function Test-Port($p) { $c = New-Object Net.Sockets.TcpClient; try { $ok = $c.BeginConnect('127.0.0.1', $p, $null, $null).AsyncWaitHandle.WaitOne(400) -and $c.Connected; $ok } catch { $false } finally { $c.Close() } }
@@ -220,8 +221,21 @@ function Stop-Share {
 # --- packs: download or copy the AI and library onto this PC and/or the Bugout drive (Storage screen) ---
 # Web\catalog.json lists every pack. A background worker does the slow part (download, checksum, copy) so the
 # screen keeps working; removing files and restarting the library/AI happen here, in the main loop.
-$script:catalog = (Get-Content (Join-Path $web 'catalog.json') -Raw | ConvertFrom-Json).packs
-$script:pk = [hashtable]::Synchronized(@{ jobs = [Collections.ArrayList]::Synchronized((New-Object Collections.ArrayList)); cancel = $false; changed = $false; drop = [Collections.ArrayList]::Synchronized((New-Object Collections.ArrayList)); n = 0 })
+function Read-Catalog {
+  # The app's own pack list, or a newer one that Updates saved in Mux\data (only if this app is new enough for it).
+  $a = Get-Content (Join-Path $web 'catalog.json') -Raw | ConvertFrom-Json; $f = Join-Path $data 'catalog.json'; $script:catalogFile = Join-Path $web 'catalog.json'
+  if (Test-Path $f) { try { $b = Get-Content $f -Raw | ConvertFrom-Json; if ($b.packs -and "$($b.version)" -gt "$($a.version)" -and (-not $b.app -or [version]$b.app -le [version]$appVersion)) { $script:catalogFile = $f; return $b } } catch {} }
+  $a
+}
+$script:catalogDoc = Read-Catalog; $script:catalog = $script:catalogDoc.packs
+$script:pk = [hashtable]::Synchronized(@{ jobs = [Collections.ArrayList]::Synchronized((New-Object Collections.ArrayList)); cancel = $false; changed = $false; drop = [Collections.ArrayList]::Synchronized((New-Object Collections.ArrayList)); n = 0
+  updates = [hashtable]::Synchronized(@{}); catText = $null; app = $appVersion; catVer = "$($script:catalogDoc.version)" })
+function Get-AppVersion($root) {
+  # The app version of the copy in that root (older copies have none: 0).
+  $f = Join-Path $root 'Mux\bugout-mux.ps1'
+  if ($root -and (Test-Path $f)) { $m = Select-String -Path $f -Pattern "^\`$appVersion = '([\d\.]+)'" | Select-Object -First 1; if ($m) { return $m.Matches[0].Groups[1].Value } ; return '0.0' }
+  $null
+}
 $script:hw = $null
 function Get-PcRoot { if ($installed) { $self } else { $localInstall } }
 function Test-PcReady { $installed -or (Test-Path "$localInstall\Mux\install.json") }
@@ -282,7 +296,7 @@ function Get-SpareDrives {
       system = [bool]($disk.IsSystem -or $disk.IsBoot); others = @($(if ($part) { Get-Partition -DiskNumber $part.DiskNumber }) | Where-Object DriveLetter | ForEach-Object { "$($_.DriveLetter):" } | Where-Object { $_ -ne $r }) }
   }
 }
-function Get-JobsJson { @(foreach ($j in @($script:pk.jobs.ToArray())) { [ordered]@{ id = $j.id; pack = $j.pack; target = $j.target; kind = $j.kind; state = $j.state; done = $j.done; total = $j.total; file = $j.file; msg = $j.msg } }) }
+function Get-JobsJson { @(foreach ($j in @($script:pk.jobs.ToArray())) { [ordered]@{ id = $j.id; pack = $j.pack; target = $j.target; kind = $j.kind; state = $j.state; done = $j.done; total = $j.total; file = $j.file; msg = $j.msg; ver = $j.ver } }) }
 function Get-PacksJson {
   Update-Drive; Sync-Packs
   $pc = Get-PcRoot; $dr = if ($script:drive -and $script:drive -ne $pc) { $script:drive }
@@ -290,7 +304,9 @@ function Get-PacksJson {
   $fpc = Get-Free $pc; $fdr = if ($dr) { Get-Free $dr }
   [ordered]@{ pc = [ordered]@{ root = $pc; ready = (Test-PcReady); free = $fpc.free; total = $fpc.total }
     drive = $(if ($dr) { [ordered]@{ root = $dr; free = $fdr.free; total = $fdr.total; ventoy = (Test-Ventoy $dr) } } else { $null })
-    hw = (Get-Hardware); state = @($st); jobs = @(Get-JobsJson); spare = @(Get-SpareDrives); running = $script:rt.file } | ConvertTo-Json -Depth 6 -Compress
+    hw = (Get-Hardware); state = @($st); jobs = @(Get-JobsJson); spare = @(Get-SpareDrives); running = $script:rt.file
+    app = [ordered]@{ running = $appVersion; self = (Get-AppVersion $self); pc = $(if (Test-PcReady) { Get-AppVersion $pc }); drive = $(if ($dr) { Get-AppVersion $dr }); installed = $installed }
+    catalog = "$($script:catalogDoc.version)"; updates = @{} + $script:pk.updates; checked = $(try { (Get-Content (Join-Path $data 'updates.json') -Raw | ConvertFrom-Json).checked } catch { $null }) } | ConvertTo-Json -Depth 6 -Compress
 }
 function Add-PackJob($kind, $p, $target, $root, $from, $extra = @{}) {
   # Skip if the same thing is already waiting or running. Finishing the drive always moves to the end of the queue.
@@ -343,10 +359,33 @@ function Invoke-PackPlan($want) {
   }
   @{ removed = $removed; queued = $queued }
 }
+function Add-UpdateCheck {
+  # One background job looks up the newest edition of everything installed here and on the drive (needs internet).
+  $pc = Get-PcRoot; $dr = if ($script:drive -and $script:drive -ne $pc) { $script:drive }
+  $list = @(foreach ($t in 'pc', 'drive') { $root = if ($t -eq 'pc') { if (Test-PcReady) { $pc } } else { $dr }; if (-not $root) { continue }
+    foreach ($p in $script:catalog) { if ((Get-PackState $p $root).have -ne 'no') { @{ t = $t; root = $root; p = $p } } } })
+  Add-PackJob 'check' @{ id = 'updates'; size = 0 } 'all' $null $null @{ list = (ConvertTo-Json $list -Depth 10 -Compress); total = [double]$list.Count
+    catalogUrl = $script:catalogDoc.catalogUrl; appRepo = $script:catalogDoc.appRepo; pcRoot = $(if (Test-PcReady) { $pc }); driveRoot = $dr }
+}
+function Add-Updates($ids, $force) {
+  # Update the packs the last check found newer (force: also the ones whose version was not recorded).
+  $pc = Get-PcRoot; $dr = if ($script:drive -and $script:drive -ne $pc) { $script:drive }; $n = 0
+  foreach ($j in @($script:pk.jobs.ToArray())) { if ($j.state -notin 'queued', 'running', 'checking') { $script:pk.jobs.Remove($j) } }
+  foreach ($k in @($script:pk.updates.Keys)) {
+    if ($k -like '_*') { continue }; $u = $script:pk.updates[$k]; $id, $t = $k -split '@'
+    if ($ids -and $ids -notcontains $k) { continue }
+    if ($u.state -ne 'new' -and -not ($force -and $u.state -eq 'unknown')) { continue }
+    $p = $script:catalog | Where-Object id -eq $id; $root = if ($t -eq 'pc') { $pc } else { $dr }
+    if ($p -and $root) { Add-PackJob 'update' $p $t $root $null @{ force = [bool]$force }; $n++ }
+  }
+  if ($n -and $dr -and ($script:pk.jobs | Where-Object { $_.target -eq 'drive' -and $_.state -eq 'queued' })) { Add-PackJob 'extras' @{ id = 'finish'; size = 1MB } 'drive' $dr $null }
+  $n
+}
 function Sync-Packs {
   # A job finished (or files were removed): restart the library with the new books and pick the AI again.
   if (-not $script:pk.changed) { return }
   $script:pk.changed = $false
+  if ($script:pk.reload) { $script:pk.reload = $false; $script:catalogDoc = Read-Catalog; $script:catalog = $script:catalogDoc.packs; $script:pk.catVer = "$($script:catalogDoc.version)" }
   if ($script:pk.drop.Count) {
     if ($script:kiwix -and -not $script:kiwix.HasExited) { Stop-Process -Id $script:kiwix.Id -Force; Start-Sleep -Milliseconds 400 }
     foreach ($f in @($script:pk.drop.ToArray())) { Remove-Item -LiteralPath $f -Force; if (-not (Test-Path -LiteralPath $f)) { $script:pk.drop.Remove($f) } }
@@ -362,7 +401,8 @@ $script:pkWorker = [PowerShell]::Create()
   $ErrorActionPreference = 'Stop'
   $ProgressPreference = 'SilentlyContinue'
   $UA = 'BugoutMux/1.0 (offline emergency kit)'
-  function Txt($u) { $r = Invoke-WebRequest $u -UseBasicParsing -Headers @{ 'User-Agent' = $UA }; if ($r.Content -is [byte[]]) { [Text.Encoding]::UTF8.GetString($r.Content) } else { $r.Content } }
+  $script:tc = @{}   # pages already fetched by this job (one listing serves many books)
+  function Txt($u) { if (-not $script:tc.ContainsKey($u)) { $r = Invoke-WebRequest $u -UseBasicParsing -Headers @{ 'User-Agent' = $UA }; $script:tc[$u] = if ($r.Content -is [byte[]]) { [Text.Encoding]::UTF8.GetString($r.Content) } else { $r.Content } }; $script:tc[$u] }
   function ShaOf($text, $name) { $m = [regex]::Match($text, "(?im)(?:SHA256 \($([regex]::Escape($name))\) = ([0-9a-f]{64})|^([0-9a-f]{64})\s+\*?(?:\S*/)?$([regex]::Escape($name))\s*$|^([0-9a-f]{64})\s*$)"); if ($m.Success) { $m.Groups[1].Value + $m.Groups[2].Value + $m.Groups[3].Value } }
   function SizeOf($u) { try { $q = [Net.HttpWebRequest]::Create($u); $q.Method = 'HEAD'; $q.UserAgent = $UA; $q.Timeout = 15000; $r = $q.GetResponse(); $n = $r.ContentLength; $r.Close(); [double]$n } catch { 0 } }
   function Hrefs($page) { [regex]::Matches((Txt $page), 'href="([^"]+)"') | ForEach-Object { $_.Groups[1].Value } }
@@ -371,6 +411,7 @@ $script:pkWorker = [PowerShell]::Create()
                             if (-not $a) { throw "No download found in $repo" }; @{ url = $a.browser_download_url; name = $a.name; sha = $(if ($a.digest -match 'sha256:(\w+)') { $Matches[1] }); size = [double]$a.size } }
   function Get-Matched($root, $match) { foreach ($alt in ($match -split '\|')) { $m = @(Get-ChildItem -Path (Join-Path $root $alt) -File -ErrorAction SilentlyContinue | Where-Object Name -notmatch '\.part$'); if ($m) { return , $m } }; , @() }
   function Test-WholeDir($f) { ($f.unzip -or $f.untar) -and -not $f.keep }
+  function Get-AppVersionW($root) { $f = Join-Path $root 'Mux\bugout-mux.ps1'; if (Test-Path $f) { $m = Select-String -Path $f -Pattern "^\`$appVersion = '([\d\.]+)'" | Select-Object -First 1; if ($m) { return $m.Matches[0].Groups[1].Value } }; '0.0' }
   function New-Parent($path) { $d = Split-Path $path; if ($d -and -not (Test-Path -LiteralPath $d)) { New-Item -ItemType Directory -Force $d | Out-Null } }   # (fails on a drive root otherwise)
   # What to download for one file entry of a pack: the newest file, its checksum (when the publisher posts one) and size.
   function Resolve-Src($e) {
@@ -412,7 +453,70 @@ $script:pkWorker = [PowerShell]::Create()
     $d = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($dest))
     if ($bytes -gt 0 -and $d.AvailableFreeSpace -lt $bytes + 512MB) { throw ("Not enough space on {0}: needs {1:N1} GB more" -f $d.Name, (($bytes + 512MB - $d.AvailableFreeSpace) / 1GB)) }
   }
-  function Get-Url($j, $url, $dest, $sha, $base) {
+  # What was downloaded into each root, by file entry (name, checksum, size): Updates compares it with the newest edition.
+  function Get-Sources($root) { $f = "$root\Mux\data\sources.json"; $h = @{}; if (Test-Path $f) { try { (Get-Content $f -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $h[$_.Name] = $_.Value } } catch {} }; $h }
+  function Save-Source($root, $key, $it) {
+    $h = Get-Sources $root; $h[$key] = [ordered]@{ name = $it.name; sha = $it.sha; size = $it.size; date = (Get-Date -Format 'yyyy-MM-dd') }
+    $f = "$root\Mux\data\sources.json"; New-Parent $f; [IO.File]::WriteAllText($f, ($h | ConvertTo-Json -Depth 4), (New-Object Text.UTF8Encoding $false))
+  }
+  # SHA-256 of a local file, remembered by path, size and date (hashing a 20 GB model over USB takes minutes: only once).
+  function Get-Sha($path) {
+    $cf = Join-Path $muxDir 'data\hashes.json'; $h = @{}; if (Test-Path $cf) { try { (Get-Content $cf -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $h[$_.Name] = $_.Value } } catch {} }
+    $i = Get-Item -LiteralPath $path; $k = "$($i.FullName)|$($i.Length)|$($i.LastWriteTimeUtc.Ticks)"
+    if (-not $h[$k]) { $h[$k] = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash; New-Parent $cf; [IO.File]::WriteAllText($cf, ($h | ConvertTo-Json), (New-Object Text.UTF8Encoding $false)) }
+    $h[$k]
+  }
+  # Programs that have a file or folder open (the library server, the AI) are stopped before it is replaced; the screen starts them again.
+  function Close-Users($path, $dir) {
+    $leaf = Split-Path $path -Leaf
+    $ps = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessId -ne $PID -and (($dir -and $_.ExecutablePath -like "$path\*") -or (-not $dir -and ($_.ExecutablePath -eq $path -or ($_.CommandLine -and $_.CommandLine.Contains($leaf))))) })
+    foreach ($x in $ps) { Stop-Process -Id $x.ProcessId -Force -ErrorAction SilentlyContinue }
+    if ($ps) { Start-Sleep -Milliseconds 800; $pk.changed = $true }
+  }
+  # Is a newer edition of this file entry published? new / current / unknown (no record of what is here) / error.
+  function Get-Stale($root, $e) {
+    if ($e.src.type -in 'parts', 'ventoy-persistence') { return @{ state = 'current' } }   # a fixed book; your Fedora save file is never replaced
+    try { $its = @(Resolve-Src $e) } catch { if ($e.optional) { return @{ state = 'current' } }; return @{ state = 'error'; msg = $_.Exception.Message } }
+    $it = $its[0]; $rec = (Get-Sources $root)[$e.match]
+    $have = Get-Matched $root $e.match   # (no @(): it would turn "none found" into one item)
+    if ($e.unzip -or $e.untar) {
+      if (-not $have.Count) { return @{ state = 'missing' } }   # not here at all: Storage adds it, Updates only refreshes
+      if (-not $rec) { return @{ state = 'unknown'; from = ''; to = $it.name; items = $its; size = $it.size } }
+      if ($rec.name -eq $it.name -and (-not $it.sha -or -not $rec.sha -or $rec.sha -eq $it.sha)) { return @{ state = 'current'; to = $it.name } }
+      return @{ state = 'new'; from = $rec.name; to = $it.name; items = $its; size = $it.size }
+    }
+    if (-not $have.Count) { return @{ state = 'missing' } }
+    if ($e.path.EndsWith('/')) {   # dated names (books, ISOs): newer = a name that is not here yet
+      if ($have.Name -contains $it.name) { return @{ state = 'current'; to = $it.name } }
+      return @{ state = 'new'; from = ($have.Name -join ', '); to = $it.name; items = $its; size = $it.size }
+    }
+    $dest = Get-Dest $root $e $it
+    if (-not (Test-Path -LiteralPath $dest)) { return @{ state = 'current'; to = $it.name } }   # you have another edition under another name (e.g. Bazzite deck): yours stays
+    $len = (Get-Item -LiteralPath $dest).Length; $same = $null
+    if ($it.sha) { $loc = if ($rec.sha -and [double]$rec.size -eq $len) { $rec.sha } else { Get-Sha $dest }; $same = $loc -eq $it.sha.ToUpper() -or $loc -eq $it.sha }
+    elseif ($rec.name -and $rec.name -ne $it.name) { $same = $false }
+    elseif ($it.size -gt 0) { $same = [double]$it.size -eq $len }
+    if ($null -eq $same) { return @{ state = 'unknown'; from = ''; to = $it.name; items = $its; size = $it.size } }
+    if ($same) { return @{ state = 'current'; to = $it.name } }
+    @{ state = 'new'; from = $(if ($rec.name) { $rec.name } else { Split-Path $dest -Leaf }); to = $it.name; items = $its; size = $it.size }
+  }
+  function Test-PackUpdate($root, $p) {
+    $r = @{ state = 'current'; from = @(); to = @(); size = 0; msg = '' }
+    foreach ($e in $p.files) {
+      $s = Get-Stale $root $e
+      if ($s.state -eq 'error') { $r.msg = $s.msg; if ($r.state -eq 'current') { $r.state = 'error' } }
+      elseif ($s.state -eq 'new') { $r.state = 'new'; if ($s.from) { $r.from += $s.from }; $r.to += $s.to; $r.size += [double]$s.size }
+      elseif ($s.state -eq 'unknown' -and $r.state -in 'current', 'error') { $r.state = 'unknown'; $r.to += $s.to; $r.size += [double]$s.size }
+    }
+    $r.from = $r.from -join ', '; $r.to = $r.to -join ', '; $r
+  }
+  # Copy the app (not your data, settings or mesh app) from one copy to another: a newer PC install onto the drive, or back.
+  function Copy-App($from, $to) {
+    robocopy "$from\Mux" "$to\Mux" /E /R:1 /W:1 /NJH /NJS /NDL /NFL /XD data mesh /XF install.json manifest.sha256 mux.config.json servers.pid | Out-Null
+    if ($LASTEXITCODE -ge 8) { throw "Could not copy the app to $to (is it full or read-only?)" }
+    foreach ($f in 'AI\pick.ps1', 'AI\webui\kb.md') { if (Test-Path "$from\$f") { New-Parent "$to\$f"; Copy-Item "$from\$f" "$to\$f" -Force } }
+  }
+  function Get-Url($j, $url, $dest, $sha, $base, $before = $null) {
     New-Parent $dest
     $part = "$dest.part"
     for ($try = 0; $try -lt 2; $try++) {
@@ -435,6 +539,7 @@ $script:pkWorker = [PowerShell]::Create()
       if ($h -ne $sha.ToUpper()) { Remove-Item -LiteralPath $part -Force; throw "Checksum did not match for $(Split-Path $dest -Leaf): the download was damaged and was deleted. Press Apply to try again." }
       $j.state = 'running'
     }
+    if ($before) { & $before }
     Move-Item -LiteralPath $part $dest -Force
   }
   function Copy-Big($j, $from, $dest, $base) {
@@ -459,7 +564,8 @@ $script:pkWorker = [PowerShell]::Create()
       $new | Copy-Item -Destination $dir -Force
     } else {
       $top = @(Get-ChildItem $tmp); $src = if ($e.flatten -and $top.Count -eq 1 -and $top[0].PSIsContainer) { $top[0].FullName } else { $tmp }
-      Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue; New-Parent $dir
+      if (Test-Path $dir) { Close-Users $dir $true; Remove-Item $dir -Recurse -Force; if (Test-Path $dir) { throw "Could not replace $dir (a program from it is still open?)" } }
+      New-Parent $dir
       Move-Item $src $dir
     }
     Remove-Item -LiteralPath $arc -Force
@@ -611,6 +717,43 @@ $script:pkWorker = [PowerShell]::Create()
         $j.file = $j.root; Set-DriveApp $j.root; Complete-Drive $j $j.root
       } elseif ($j.kind -eq 'extras') {
         Complete-Drive $j $j.root
+      } elseif ($j.kind -eq 'check') {
+        # Look up the newest edition of each installed pack, the pack list and the app. Nothing is downloaded.
+        $pk.updates.Clear(); $pk.catText = $null; $n = 0
+        $lst = $j.list | ConvertFrom-Json   # (assign first: Windows PowerShell hands a JSON list over as one item)
+        foreach ($x in $lst) {
+          if ($pk.cancel) { throw 'cancelled' }
+          $j.file = "$($x.p.id) ($($x.t))"; $pk.updates["$($x.p.id)@$($x.t)"] = Test-PackUpdate $x.root $x.p; $j.done = ++$n
+        }
+        if ($j.catalogUrl) {
+          try { $txt = Txt $j.catalogUrl; $c = $txt | ConvertFrom-Json
+                $st = if ("$($c.version)" -gt $pk.catVer) { if ($c.app -and [version]$c.app -gt [version]$pk.app) { 'needsapp' } else { 'new' } } else { 'current' }
+                if ($st -eq 'new') { $pk.catText = $txt }
+                $pk.updates['_catalog'] = @{ state = $st; from = $pk.catVer; to = "$($c.version)"; app = "$($c.app)" } }
+          catch { $pk.updates['_catalog'] = @{ state = $(if ("$_" -match '404|Not Found') { 'none' } else { 'error' }); msg = $_.Exception.Message } }
+        }
+        if ($j.appRepo) {
+          try { $rel = Invoke-RestMethod "https://api.github.com/repos/$($j.appRepo)/releases/latest" -Headers @{ 'User-Agent' = $UA }
+                $a = $rel.assets | Where-Object name -eq 'BugoutMux-Windows.zip' | Select-Object -First 1; $v = $rel.tag_name -replace '^v', ''
+                $mine = @($pk.app, $(if ($j.pcRoot) { Get-AppVersionW $j.pcRoot }), $(if ($j.driveRoot) { Get-AppVersionW $j.driveRoot })) | Where-Object { $_ } | Sort-Object { [version]$_ } | Select-Object -Last 1
+                if (-not $a -or $v -notmatch '^\d+\.\d+(\.\d+)*$') { $pk.updates['_app'] = @{ state = 'none' } }
+                else { $pk.updates['_app'] = @{ state = $(if ([version]$v -gt [version]$mine) { 'new' } else { 'current' }); to = $v; url = $a.browser_download_url; sha = $(if ($a.digest -match 'sha256:(\w+)') { $Matches[1] }); size = [double]$a.size } } }
+          catch { $pk.updates['_app'] = @{ state = $(if ("$_" -match '404|Not Found') { 'none' } else { 'error' }); msg = $_.Exception.Message } }
+        }
+        $uf = Join-Path $muxDir 'data\updates.json'; New-Parent $uf; [IO.File]::WriteAllText($uf, (@{ checked = (Get-Date -Format 'yyyy-MM-ddTHH:mm') } | ConvertTo-Json))
+      } elseif ($j.kind -eq 'appcopy') {
+        $j.file = "$($j.from) -> $($j.root)"; Copy-App $j.from $j.root
+      } elseif ($j.kind -eq 'appupdate') {
+        # The newest app from the project's GitHub release, checked against GitHub's SHA-256, then copied over this app (your data stays).
+        $tmp = Join-Path $env:TEMP "bugout-app-$PID"; Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $tmp | Out-Null
+        try {
+          if (-not $j.sha) { throw 'The release has no checksum: not installed.' }
+          $j.file = 'BugoutMux-Windows.zip'; Get-Url $j $j.url "$tmp\app.zip" $j.sha 0
+          Expand-Archive "$tmp\app.zip" "$tmp\x" -Force
+          $src = Get-ChildItem "$tmp\x" -Recurse -Filter 'bugout-mux.ps1' | Where-Object { $_.Directory.Name -eq 'Mux' } | Select-Object -First 1
+          if (-not $src) { throw 'The download does not contain the app.' }
+          Copy-App (Split-Path $src.DirectoryName) $j.root
+        } finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
       } elseif ($j.kind -eq 'copy') {
         $items = foreach ($e in $p.files) {
           $g = if (Test-WholeDir $e) { if ((Get-Matched $j.from $e.match).Count) { Get-ChildItem (Join-Path $j.from $e.path) -Recurse -File } } else { Get-Matched $j.from $e.match }   # a program folder: all of it
@@ -622,12 +765,20 @@ $script:pkWorker = [PowerShell]::Create()
           $rel = $it.f.FullName.Substring($j.from.TrimEnd('\').Length + 1); $dest = Join-Path $j.root $rel; $j.file = $it.f.Name
           if (-not ((Test-Path -LiteralPath $dest) -and (Get-Item -LiteralPath $dest).Length -eq $it.f.Length)) { Copy-Big $j $it.f.FullName $dest $base }
           if (Test-Path -LiteralPath "$($it.f.FullName).safety.json") { Copy-Item -LiteralPath "$($it.f.FullName).safety.json" "$dest.safety.json" -Force }   # its safety-test result travels with it
+          $src0 = (Get-Sources $j.from)[$it.e.match]; if ($src0) { Save-Source $j.root $it.e.match $src0 }   # and the record of which edition it is
           Drop-Older $j.root $it.e $it.f.Name
           $base += $it.f.Length; $j.done = $base
         }
       } else {
-        $plan = @(); $skipped = @()
+        $plan = @(); $skipped = @(); $upd = $j.kind -eq 'update'
         foreach ($e in $p.files) {
+          if ($upd) {
+            # Updating: only the files that have a newer edition (or, when asked, the ones with no record of their edition).
+            $st = Get-Stale $j.root $e
+            if ($st.state -eq 'new' -or ($j.force -and $st.state -eq 'unknown')) { foreach ($it in $st.items) { $plan += @{ e = $e; it = $it; replace = $true } } }
+            elseif ($st.state -eq 'error') { $skipped += (Split-Path $e.path -Leaf) }
+            continue
+          }
           if ($e.src.type -ne 'parts' -and (Get-Matched $j.root $e.match).Count) { continue }   # this part is already here
           try { foreach ($it in (Resolve-Src $e)) { $plan += @{ e = $e; it = $it } } }
           catch { if ($e.optional) { $skipped += (Split-Path $e.path -Leaf) } else { throw } }
@@ -644,14 +795,20 @@ $script:pkWorker = [PowerShell]::Create()
             Expand-Pack $arc (Join-Path $j.root $e.path.TrimEnd('/')) $e $j.root
           } else {
             $dest = Get-Dest $j.root $e $it
-            if (-not (Test-Path -LiteralPath $dest)) { Get-Url $j $it.url $dest $it.sha $base }
+            if ($x.replace -and (Test-Path -LiteralPath $dest)) {
+              # A newer edition under the same name (an AI model, a program): stop what uses it just before the swap.
+              $d0 = $dest; Get-Url $j $it.url $dest $it.sha $base { Close-Users $d0 $false }
+              Remove-Item -LiteralPath "$dest.safety.json" -Force -ErrorAction SilentlyContinue   # a new model takes the safety test again
+            } elseif (-not (Test-Path -LiteralPath $dest)) { Get-Url $j $it.url $dest $it.sha $base }
             Drop-Older $j.root $e $it.name
           }
+          if (-not $it.special) { Save-Source $j.root $e.match $it }
           $base += $(if ($it.size -gt 0) { $it.size } elseif ($dest -and (Test-Path -LiteralPath $dest)) { (Get-Item -LiteralPath $dest).Length } else { 0 })
           $j.done = $base
         }
         if ($j.done -gt 0) { $j.total = [math]::Max($j.total, $j.done) }
-        if ($skipped) { $j.msg = "Not available yet, skipped: $($skipped -join ', ')" }
+        if ($skipped) { $j.msg = $(if ($upd) { "Could not check, skipped: $($skipped -join ', ')" } else { "Not available yet, skipped: $($skipped -join ', ')" }) }
+        if ($upd) { $pk.updates.Remove("$($p.id)@$($j.target)") }
       }
       $j.state = 'done'; $j.done = $j.total; $j.file = ''
     } catch {
@@ -696,6 +853,7 @@ function Get-MuxConfig {
   $starting = $script:llama -and -not $script:llama.HasExited -and -not $ready
   $rt = $script:rt
   [ordered]@{ platform = 'pc'; title = $cfg.title; emergency = $cfg.emergency; country = $cfg.country; lang = $cfg.lang; drive = [bool]$script:drive; installed = $installed; token = $token; packs = $true
+    version = $appVersion; checked = $(try { (Get-Content (Join-Path $data 'updates.json') -Raw | ConvertFrom-Json).checked } catch { $null })
     llama = $(if ($ready) { "http://127.0.0.1:$llamaPort" } else { $null }); llamaLoading = [bool](($up -and -not $ready) -or $starting); lowpower = $script:lowpower
     kiwix = $(if (Test-Port $kiwixPort) { "http://127.0.0.1:$kiwixPort" } else { $null }); docs = [bool]$script:docDirs
     share = @{ on = [bool]$script:share; url = $(if ($script:share) { $script:share.url } else { $null }) }
@@ -770,6 +928,24 @@ while ($listener.IsListening) {
           'packs/prepare' { $r = $q['root']; $d = Get-SpareDrives | Where-Object { $_.root -eq $r -and -not $_.system }
                             $x = @{}; if ($q['title']) { $x.title = $q['title'] }
                             if ($d) { Add-PackJob 'prepare' @{ id = 'drive'; size = 60MB } 'drive' $r $null $x } else { $res.StatusCode = 400; $out = 'not a usable drive' } }
+          'packs/check'   { Add-UpdateCheck }
+          'packs/update'  { $out = "$(Add-Updates $(if ($q['id']) { @($q['id'] -split ',') }) ($q['force'] -eq '1'))" }
+          'packs/catalog' {
+            # Use the newer pack list the check found: saved in Mux\data, the app's own file stays as shipped.
+            if ($script:pk.catText) { [IO.File]::WriteAllText((Join-Path $data 'catalog.json'), $script:pk.catText, (New-Object Text.UTF8Encoding $false)); $script:pk.reload = $true; $script:pk.changed = $true
+              $script:pk.updates.Remove('_catalog'); Sync-Packs } else { $res.StatusCode = 400; $out = 'nothing to apply' } }
+          'packs/app' {
+            # from: release (download the newest app), pc or drive (copy the newer app across). to: pc or drive.
+            $pc = Get-PcRoot; $dr = if ($script:drive -and $script:drive -ne $pc) { $script:drive }
+            $roots = @{ pc = $(if (Test-PcReady) { $pc }); drive = $dr }; $to = $roots[$q['to']]; $from = $q['from']
+            if (-not $to -or ($from -ne 'release' -and -not $roots[$from]) -or $from -eq $q['to']) { $res.StatusCode = 400; $out = 'not allowed' }
+            elseif ($from -eq 'release') { $u = $script:pk.updates['_app']; if ($u.state -eq 'new') { Add-PackJob 'appupdate' @{ id = 'app'; size = [double]$u.size } $q['to'] $to $null @{ url = $u.url; sha = $u.sha; ver = $u.to } } else { $res.StatusCode = 400; $out = 'no newer app' } }
+            else { Add-PackJob 'appcopy' @{ id = 'app'; size = 8MB } $q['to'] $to $roots[$from] }
+          }
+          'packs/restart' {
+            # Start this copy again (new app files are only read at start). The page reloads itself when it is back.
+            $a = "-NoProfile -ExecutionPolicy Bypass -Command `"Start-Sleep 4; & '$PSCommandPath' -NoWindow$(if ($NoAI) { ' -NoAI' })$(if ($Force) { " -Force '$Force'" })`""
+            Start-Process powershell -ArgumentList $a; $script:quit = $true }
           'packs/bootable' {
             # Erases the drive. Only a USB drive that is not Windows' own disk, and only when the page sends back the drive letter the person typed.
             $r = $q['root']; $d = Get-SpareDrives | Where-Object { $_.root -eq $r -and $_.usb -and -not $_.system }
@@ -779,6 +955,7 @@ while ($listener.IsListening) {
         Send-Bytes $res $utf8.GetBytes($out) 'text/plain'
       }
     }
+    elseif ($path -eq 'catalog.json') { Send-Bytes $res ([IO.File]::ReadAllBytes($script:catalogFile)) $types['.json'] }
     elseif ($path -eq 'docs/list') { Send-Bytes $res $utf8.GetBytes((Get-DocList)) $types['.json'] }
     elseif ($path -eq 'docs/file') {
       $f = Resolve-Doc $q['p']
@@ -792,4 +969,9 @@ while ($listener.IsListening) {
       else { $res.StatusCode = 404; Send-Bytes $res $utf8.GetBytes('not found') 'text/plain' }
     }
   } catch { try { $res.StatusCode = 500; Send-Bytes $res $utf8.GetBytes("error: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))") "text/plain" } catch {} } finally { $res.Close() }
+  if ($script:quit) {
+    Write-Host '   Restarting with the new version...' -ForegroundColor Cyan
+    Stop-Share; Stop-AI; if ($script:kiwix -and -not $script:kiwix.HasExited) { Stop-Process -Id $script:kiwix.Id -Force }
+    $listener.Stop(); break
+  }
 }

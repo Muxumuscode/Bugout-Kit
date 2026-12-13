@@ -182,6 +182,7 @@
 
   <section class="view" id="v-setup"><div id="setupBody"></div></section>
   <section class="view" id="v-makedrive"><div id="mkBody"></div></section>
+  <section class="view" id="v-updates"><div id="upBody"></div><div id="upJobs"></div></section>
 
   <section class="view" id="v-storage">
     <h2 id="stTitle"></h2>
@@ -251,7 +252,7 @@ function renderEmg() {
 }
 
 // ---------------- routing ----------------
-const titles = { setup: 'SETUP', storage: 'STORAGE', makedrive: 'BUGOUT DRIVE', home: 'BUGOUT MUX', cards: 'CARDS', card: 'CARD', ask: 'ASK BUGOUT', library: 'LIBRARY', tools: 'TOOLS', family: 'FAMILY', bag: 'GO-BAG', settings: 'SETTINGS', share: 'SHARE', eval: 'SAFETY TEST' };
+const titles = { setup: 'SETUP', storage: 'STORAGE', makedrive: 'BUGOUT DRIVE', updates: 'UPDATES', home: 'BUGOUT MUX', cards: 'CARDS', card: 'CARD', ask: 'ASK BUGOUT', library: 'LIBRARY', tools: 'TOOLS', family: 'FAMILY', bag: 'GO-BAG', settings: 'SETTINGS', share: 'SHARE', eval: 'SAFETY TEST' };
 function go(h) { location.hash = h; }
 function route() {
   const [v, a] = (location.hash.slice(1) || 'home').split('/');
@@ -268,6 +269,7 @@ function route() {
   if (v === 'storage') showStorage();
   if (v === 'setup') showSetup();
   if (v === 'makedrive') showMakeDrive();
+  if (v === 'updates') showUpdates();
   if (v === 'sos') { startSOS(); return; }
   if (v === 'ask') setTimeout(() => $('q').focus(), 50);
   document.querySelector('main').scrollTop = 0;
@@ -324,6 +326,7 @@ function renderTools() {
     ['_low', '&#x26A1;', t('low'), CFG.lowpower ? t('lowOn') : L('Turn the AI off to save battery (cards and books still work)', 'Apaga la IA para ahorrar batería (tarjetas y libros siguen)'), () => toggleLow()],
     ['_eval', '&#x1F9EA;', t('evalTitle'), L('Check the AI for wrong or dangerous answers', 'Revisa si la IA da respuestas malas o peligrosas'), () => go('eval')],
     ['_store', '&#x1F4BE;', L('Storage and downloads', 'Espacio y descargas'), L('Choose what is on this PC and on the Bugout drive; download the AI and library', 'Elija qué hay en esta PC y en el disco Bugout; descargue la IA y la biblioteca'), () => go('storage')],
+    ['_updates', '&#x1F504;', L('Updates', 'Actualizaciones'), (CFG.checked ? L('Last checked ', 'Revisado hace ') + Math.max(0, Math.floor((Date.now() - Date.parse(CFG.checked)) / 864e5)) + L(' days ago. ', ' días. ') : '') + L('Newer books, AI models, tools and the app (needs internet)', 'Libros, modelos de IA, herramientas y app más nuevos (necesita internet)'), () => go('updates')],
     ['_mkdrive', '&#x1F4BE;', L('Make a Bugout drive', 'Crear un disco Bugout'), L('Put Bugout on a USB drive to take anywhere, or make it bootable', 'Poner Bugout en un disco USB para llevar, o hacerlo arrancable'), () => go('makedrive')],
     ['_set', '&#x2699;', t('setTitle'), L('Country emergency numbers, language', 'Números de emergencia del país, idioma'), () => go('settings')],
     ['phone', '&#x1F4F1;', L('Prepare a phone', 'Preparar un teléfono'), L('Install Bugout Mux on an Android phone by USB', 'Instalar Bugout Mux en un Android por USB'), () => act('phone')],
@@ -334,7 +337,7 @@ function renderTools() {
     ['access', '&#x1F513;', L('Allow drive access', 'Permitir acceso al disco'), L('Needed once so Bugout Mux can read the USB drive', 'Necesario una vez para leer el disco USB'), () => act('access')]
   ];
   T2.forEach(([a, ic, n, s, fn]) => {
-    const show = a === '_set' || ((a === '_store' || a === '_mkdrive') && CFG.packs) || (a === '_low' && (CFG.llama || CFG.lowpower || CFG.llamaLoading)) || (a === '_eval' && CFG.llama && !CFG.lowpower) || has(a);
+    const show = a === '_set' || ((a === '_store' || a === '_mkdrive' || a === '_updates') && CFG.packs) || (a === '_low' && (CFG.llama || CFG.lowpower || CFG.llamaLoading)) || (a === '_eval' && CFG.llama && !CFG.lowpower) || has(a);
     if (show) tl.append(tile(ic, n, s, fn));
   });
 }
@@ -815,18 +818,22 @@ function pkJobName(j) {
   if (j.kind === 'prepare') return L('Prepare the Bugout drive', 'Preparar el disco Bugout');
   if (j.kind === 'bootable') return L('Make the drive bootable (erases it)', 'Hacer el disco arrancable (lo borra)');
   if (j.kind === 'extras') return L('Finish the drive: launchers, guide, boot menu', 'Terminar el disco: lanzadores, guía, menú de arranque');
+  if (j.kind === 'check') return L('Looking for updates', 'Buscando actualizaciones');
+  if (j.kind === 'appcopy') return L('Copy the newer app to ', 'Copiar la app más nueva a ') + pkWhereName(j.target);
+  if (j.kind === 'appupdate') return L('Bugout Mux app ', 'App Bugout Mux ') + (j.ver || '') + ' → ' + pkWhereName(j.target);
+  if (j.kind === 'update') { const p = pkGet(j.pack); return (p ? pkName(p) : j.pack) + L(' (update)', ' (actualización)'); }
   const p = pkGet(j.pack); return p ? pkName(p) : j.pack;
 }
 function pkWhereName(t) { return t === 'pc' ? L('this PC', 'esta PC') : L('the drive', 'el disco'); }
-function renderJobs() {
+function renderJobs(el = 'stJobs') {
   const jobs = PK.info ? PK.info.jobs : [];
-  if (!jobs.length) { $('stJobs').innerHTML = ''; return; }
+  if (!jobs.length) { $(el).innerHTML = ''; return; }
   const act = pkActive();
-  $('stJobs').innerHTML = `<h3>${L('Downloads and copies', 'Descargas y copias')}</h3>` + jobs.map(j => {
+  $(el).innerHTML = `<h3>${L('Downloads and copies', 'Descargas y copias')}</h3>` + jobs.map(j => {
     const pct = j.total > 0 ? Math.min(100, Math.round(100 * j.done / j.total)) : 0;
-    const verb = j.kind === 'copy' ? L('Copying to', 'Copiando a') : j.kind === 'download' ? L('Downloading to', 'Descargando a') : '';
+    const verb = j.kind === 'copy' ? L('Copying to', 'Copiando a') : ['download', 'update'].includes(j.kind) ? L('Downloading to', 'Descargando a') : '';
     const st = { queued: L('waiting', 'en espera'), running: pct + '%', checking: L('checking the file…', 'revisando el archivo…'), done: '✓ ' + L('done', 'listo'), error: L('failed', 'falló'), cancelled: L('stopped', 'detenido') }[j.state] || j.state;
-    return `<div class="job ${j.state}"><b>${esc(pkJobName(j))}</b> <small>${verb ? esc(verb + ' ' + pkWhereName(j.target)) + ' · ' : ''}${esc(st)}${j.state === 'running' && j.total ? ' · ' + fmt(j.done) + ' / ' + fmt(j.total) : ''}</small>` +
+    return `<div class="job ${j.state}"><b>${esc(pkJobName(j))}</b> <small>${verb ? esc(verb + ' ' + pkWhereName(j.target)) + ' · ' : ''}${esc(st)}${j.state === 'running' && j.total ? ' · ' + (j.kind === 'check' ? j.done + ' / ' + j.total : fmt(j.done) + ' / ' + fmt(j.total)) : ''}</small>` +
       (['running', 'checking'].includes(j.state) ? `<div class="bar"><div style="width:${pct}%"></div></div><small>${esc(j.file || '')}</small>` : '') +
       (j.msg ? `<div class="warnbox">${esc(j.msg)}</div>` : '') + '</div>';
   }).join('') + (act ? `<div class="row2" style="margin-bottom:10px"><button class="btn ghost" id="pkStop">${L('Stop downloads (they resume later)', 'Detener descargas (siguen después)')}</button></div>` : '');
@@ -905,12 +912,13 @@ function pkPoll() {
   clearInterval(PK.timer);
   PK.busy = pkActive();
   PK.timer = setInterval(async () => {
-    const onScreen = location.hash.startsWith('#storage') || location.hash.startsWith('#setup');
+    const onScreen = location.hash.startsWith('#storage') || location.hash.startsWith('#setup') || location.hash.startsWith('#updates');
     try { PK.info.jobs = await (await fetch('packs/jobs', { cache: 'no-store' })).json(); } catch (e) { return; }
     const busy = pkActive();
     if (PK.busy && !busy) { await pkLoad(); await muxReload(); if (!onScreen) muxToast(L('Downloads finished.', 'Descargas terminadas.')); }
     PK.busy = busy;
     if (location.hash.startsWith('#storage')) { if (!busy) { await pkLoad(); renderStorage(); } else renderJobs(); }
+    if (location.hash.startsWith('#updates')) { if (!busy) { await pkLoad(); renderUpdates(); } else renderJobs('upJobs'); }
     if (!busy) clearInterval(PK.timer);
   }, 1200);
 }
@@ -965,6 +973,61 @@ async function showMakeDrive() {
     };
   });
   clearTimeout(SET.mk); SET.mk = setTimeout(() => { if (location.hash === '#makedrive' && $('modal').style.display !== 'flex') showMakeDrive(); }, 5000);   // notice drives plugged in
+}
+
+// Updates: look up the newest edition of everything installed (needs internet), then update what you choose.
+function upNewer(a, b) { const x = String(a || '0').split('.').map(Number), y = String(b || '0').split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; }
+async function showUpdates() {
+  if (!CFG.packs) { $('upBody').innerHTML = `<p class="note">${L('Updates are managed from the Bugout Mux app on a PC for now.', 'Por ahora las actualizaciones se manejan desde la app Bugout Mux en una PC.')}</p>`; return; }
+  if (!await pkLoad()) { $('upBody').innerHTML = `<p class="note">${L('Looking…', 'Buscando…')}</p>`; setTimeout(() => { if (location.hash === '#updates') showUpdates(); }, 3000); return; }
+  renderUpdates(); pkPoll();
+}
+function renderUpdates() {
+  const I = PK.info, U = I.updates || {}, A = I.app || {}, jobs = I.jobs || [];
+  const checking = jobs.some(j => j.kind === 'check' && ['queued', 'running'].includes(j.state)), busy = pkActive();
+  const rows = Object.keys(U).filter(k => !k.startsWith('_')).map(k => { const [id, t] = k.split('@'); return { k, t, u: U[k], p: pkGet(id) }; }).filter(r => r.p);
+  const by = st => rows.filter(r => r.u.state === st);
+  const nw = by('new'), unk = by('unknown'), err = by('error'), cur = by('current');
+  const days = I.checked ? Math.floor((Date.now() - Date.parse(I.checked)) / 864e5) : null;
+  const where = t => t === 'pc' ? L('This PC', 'Esta PC') : L('Drive', 'Disco');
+  const row = (r, btn) => `<div class="pk"><div class="nm"><b>${esc(pkName(r.p))}</b> <span class="tag">${where(r.t)}</span><small>${r.u.from ? esc(r.u.from) + ' → ' : ''}${esc(r.u.to || '')}</small></div><span class="sz">${r.u.size ? fmt(r.u.size) : ''}</span>${btn}</div>`;
+  let h = `<h2>${L('Updates', 'Actualizaciones')}</h2>
+    <p class="note">${L('Needs internet. Looks up the newest edition of every book, AI model and tool you have, on this PC and on the drive, and the newest Bugout Mux. Nothing changes until you press Update. Your vault, family info, documents and Fedora save file are never touched.', 'Necesita internet. Busca la edición más nueva de cada libro, modelo de IA y herramienta que tiene, en esta PC y en el disco, y la versión más nueva de Bugout Mux. Nada cambia hasta que presione Actualizar. Su bóveda, datos de familia, documentos y el archivo de Fedora nunca se tocan.')}</p>
+    <div class="row2"><button class="btn" id="upCheck" ${checking || busy ? 'disabled' : ''}>${checking ? L('Checking…', 'Revisando…') : L('Check for updates', 'Buscar actualizaciones')}</button></div>
+    <p class="note">${days === null ? L('Never checked on this PC.', 'Nunca revisado en esta PC.') : (days ? L('Last checked ', 'Revisado hace ') + days + L(' days ago', ' días') : L('Checked today', 'Revisado hoy')) + '.'}${days !== null && days > 90 ? ' <b>' + L('Time to check again.', 'Hora de revisar de nuevo.') + '</b>' : ''}</p>`;
+  // The app itself: newer release, or a newer copy on the drive / this PC.
+  const app = U._app || {}, here = A.installed ? 'pc' : (I.drive ? 'drive' : null);
+  const appBtns = [];
+  if (A.self && upNewer(A.self, A.running)) appBtns.push(`<div class="warnbox">${L('A newer version of the app (', 'Hay una versión más nueva de la app (')}${esc(A.self)}${L(') is in place: restart to use it.', ') lista: reinicie para usarla.')} <button class="btn" id="upRestart">${L('Restart Bugout Mux', 'Reiniciar Bugout Mux')}</button></div>`);
+  if (app.state === 'new' && here) appBtns.push(`<button class="btn" data-app="release" data-to="${here}">${L('Get Bugout Mux ', 'Obtener Bugout Mux ')}${esc(app.to)} (${fmt(app.size)})</button>`);
+  if (A.pc && A.drive && A.pc !== A.drive) { const up = upNewer(A.pc, A.drive) ? ['pc', 'drive'] : ['drive', 'pc']; appBtns.push(`<button class="btn ghost" data-app="${up[0]}" data-to="${up[1]}">${L('Copy the newer app (', 'Copiar la app más nueva (')}${esc(A[up[0]])}${L(') to ', ') a ')}${pkWhereName(up[1])}</button>`); }
+  const appNote = app.state === 'new' ? L('A new version is out: ', 'Hay una versión nueva: ') + esc(app.to) : app.state === 'current' ? '✓ ' + L('You have the newest app.', 'Tiene la app más nueva.') : app.state === 'none' ? L('No app release published yet.', 'Aún no hay versiones publicadas de la app.') : app.state === 'error' ? L('Could not check the app: ', 'No se pudo revisar la app: ') + esc(app.msg || '') : '';
+  h += `<h3>Bugout Mux</h3><div class="card" style="margin-bottom:10px"><small class="note">${L('Running', 'Corriendo')} ${esc(A.running || '?')}${A.pc ? ' · ' + L('this PC', 'esta PC') + ' ' + esc(A.pc) : ''}${A.drive ? ' · ' + L('drive', 'disco') + ' ' + esc(A.drive === '0.0' ? L('older', 'anterior') : A.drive) : ''}${appNote ? '<br>' + appNote : ''}</small>${appBtns.length ? `<div class="row2" style="margin-top:8px">${appBtns.join('')}</div>` : ''}</div>`;
+  const cat = U._catalog || {};
+  if (cat.state === 'new') h += `<div class="card" style="margin-bottom:10px"><b>${L('Newer list of downloads', 'Lista de descargas más nueva')} (${esc(cat.to)})</b><br><small>${L('May add new books, models and tools, or fix download links. Check again after using it.', 'Puede agregar libros, modelos y herramientas nuevos, o arreglar enlaces. Revise de nuevo después de usarla.')}</small><div class="row2" style="margin-top:8px"><button class="btn" id="upCat">${L('Use it', 'Usarla')}</button></div></div>`;
+  if (cat.state === 'needsapp') h += `<p class="note">${L('A newer list of downloads needs a newer app first (', 'Una lista de descargas más nueva necesita primero una app más nueva (')}${esc(cat.app)}).</p>`;
+  if (rows.length || checking) {
+    const tot = nw.reduce((a, r) => a + (r.u.size || 0), 0);
+    h += `<h3>${L('Books, AI models and tools', 'Libros, modelos de IA y herramientas')}</h3>`;
+    h += nw.length ? nw.map(r => row(r, `<button class="btn" data-up="${r.k}">${L('Update', 'Actualizar')}</button>`)).join('') + `<div class="row2" style="margin:10px 0"><button class="btn" id="upAll" ${busy ? 'disabled' : ''}>${L('Update all', 'Actualizar todo')} (${fmt(tot)})</button></div>` : (checking ? '' : `<p class="note">✓ ${L('Everything here is the newest edition.', 'Todo está en su edición más nueva.')}</p>`);
+    if (unk.length) h += `<details><summary>${L('Edition not recorded', 'Edición sin registro')} (${unk.length})</summary><p class="note">${L('These were put here before the app kept a record of editions (for example by the drive builder), so it cannot tell if they are the newest. Getting the newest downloads them again.', 'Se pusieron antes de que la app registrara ediciones (por ejemplo con el creador del disco), así que no sabe si son las más nuevas. Obtener la más nueva las descarga de nuevo.')}</p>${unk.map(r => row(r, `<button class="btn ghost" data-upf="${r.k}">${L('Get the newest', 'Obtener la más nueva')}</button>`)).join('')}</details>`;
+    if (err.length) h += `<details><summary>${L('Could not check', 'No se pudo revisar')} (${err.length})</summary>${err.map(r => `<p class="note"><b>${esc(pkName(r.p))}</b> (${where(r.t)}): ${esc(r.u.msg || '')}</p>`).join('')}</details>`;
+    if (cur.length) h += `<p class="note">✓ ${cur.length} ${L('up to date', 'al día')}</p>`;
+  }
+  $('upBody').innerHTML = h; renderJobs('upJobs');
+  const post = async u => { const r = await fetch(u + (u.includes('?') ? '&' : '?') + 'token=' + CFG.token, { method: 'POST' }); await pkLoad(); renderUpdates(); pkPoll(); return r; };
+  $('upCheck').onclick = () => post('packs/check');
+  if ($('upAll')) $('upAll').onclick = () => post('packs/update');
+  if ($('upCat')) $('upCat').onclick = async () => { await post('packs/catalog'); PK.cat = []; await pkLoad(); renderUpdates(); muxToast(L('New list in use.', 'Lista nueva en uso.')); };
+  document.querySelectorAll('[data-up]').forEach(b => b.onclick = () => post('packs/update?id=' + encodeURIComponent(b.dataset.up)));
+  document.querySelectorAll('[data-upf]').forEach(b => b.onclick = () => post('packs/update?force=1&id=' + encodeURIComponent(b.dataset.upf)));
+  document.querySelectorAll('[data-app]').forEach(b => b.onclick = () => post(`packs/app?from=${b.dataset.app}&to=${b.dataset.to}`));
+  if ($('upRestart')) $('upRestart').onclick = async () => {
+    // The new copy starts in a few seconds; this page reloads when it answers.
+    await fetch('packs/restart?token=' + CFG.token, { method: 'POST' }).catch(() => {});
+    $('upBody').innerHTML = `<p class="note">${L('Restarting Bugout Mux…', 'Reiniciando Bugout Mux…')}</p>`;
+    const t0 = Date.now(), iv = setInterval(async () => { if (Date.now() - t0 < 6000) return; try { const r = await fetch('mux.json', { cache: 'no-store' }); if (r.ok) { clearInterval(iv); location.reload(); } } catch (e) {} }, 1500);
+  };
 }
 
 // First run: what this is, where it should live, how much.

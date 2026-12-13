@@ -82,6 +82,14 @@ Bugout Mux can also start as a small download (~3.4 MB): build it with `mux\pc\m
   - Then **Fill it** (Essentials, Standard, Everything) in Storage, or tick packs one by one. Drive-only packs are mesh firmware, portable tools for Windows and Linux, and phone apps and tools. Boot systems (Fedora with a save file, Hiren's, Rescuezilla, Memtest86+, SystemRescue, ShredOS, Bazzite) appear only for bootable drives, and the app names each one in the boot menu.
   - The app rewrites only files it wrote itself (recorded in `Mux\data\made-by-app.json`). Notes you or `build.ps1` wrote, your boot-menu settings and your guide PDFs are left alone.
 - **`mux\web\catalog.json`** lists every pack and where it comes from. The app always looks up the newest edition when it downloads.
+- **Tools > Updates** (needs internet) looks up the newest edition of every pack on this PC and on the drive. Nothing changes until you press **Update** or **Update all**.
+  - Books and ISOs are newer when a newer dated file is published. AI models and other fixed-name files are compared by the publisher's SHA-256, or by size when there is none. Each local file is hashed once, and the hash is remembered in `Mux\data\hashes.json`.
+  - Programs (the library engine, the tools) are compared with the archive the app installed, recorded in `Mux\data\sources.json` on each PC or drive. Files put there before that record existed, for example by `build.ps1`, show under **Edition not recorded**, where **Get the newest** downloads them again.
+  - If a file being replaced is in use (the AI model, the library server, a tool), the app stops the program just before the swap and starts the AI and library again afterwards. A replaced AI model takes the safety test again.
+  - Your vault, family info, documents and Fedora save file are never touched.
+  - **The download list:** `catalog.json` on this repository's `main` branch. A newer one is saved in `Mux\data\catalog.json` (the shipped one stays) and is used only if this app is at least its `app` version.
+  - **The app:** the newest GitHub release that has a `BugoutMux-Windows.zip` asset and a version tag such as `v2026.12.13`. The zip is checked against GitHub's SHA-256 and copied over the app, keeping your data and settings; then **Restart Bugout Mux**. When the PC and the drive have different app versions, Updates offers to copy the newer one across.
+  - **To publish an app update:** raise `$appVersion` in `mux\pc\bugout-mux.ps1` (and `app` in `catalog.json` if the list needs it), run `mux\pc\make-app-zip.ps1`, then make a GitHub release tagged `v<version>` with `dist\BugoutMux-Windows.zip` attached.
 
 ## Pick a size
 

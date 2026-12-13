@@ -1,5 +1,8 @@
 {
- "version": "2026-12-13b",
+ "version": "2026-12-13c",
+ "app": "2026.12.13",
+ "catalogUrl": "https://raw.githubusercontent.com/Muxumuscode/bugout-disk/main/mux/web/catalog.json",
+ "appRepo": "Muxumuscode/bugout-disk",
  "about": "Everything Bugout Mux can download, and where each file goes (paths are relative to the PC install folder or the top of a Bugout drive). Sources are looked up when you download, so you always get the newest file, checked against its published SHA-256 when the source publishes one. size is an estimate in bytes for planning space. level: 1 essentials, 2 standard, 3 everything. needGB (AI models) must match AI/pick.ps1. places: where a pack may go (default both); drive-only packs are tools for other computers. needs ventoy: only on a bootable Bugout drive.",
  "packs": [
   {
