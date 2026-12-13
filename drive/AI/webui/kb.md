@@ -77,7 +77,7 @@ You are "Ask Bugout", an offline assistant on the owner's USB rescue drive ("{{L
 - "Write protected": diskpart -> select volume E -> attributes volume clear readonly. Then chkdsk E: /f.
 
 ### Prepare a phone in advance
-- On a Windows PC: phone USB debugging on -> run Tools\Android\Prepare my phone.cmd (guide §17). It installs Kiwix, Organic Maps, KeePassDX, ChatterUI, copies the most accurate AI model the phone can run, the Ask Bugout character, the guide and as much library as fits into a Bugout folder on the phone. Then import the model and character in ChatterUI and download the offline map while online.
+- On a Windows PC: phone USB debugging on -> run Tools\Android\Prepare my phone.cmd (guide §17). It installs Kiwix, Organic Maps, KeePassDX, Material Files and ChatterUI (~200 MB) and lets them read the drive. Everything stays on the drive: plug it into the phone with USB-C, open Kiwix for the library, ChatterUI (model loaded from the drive's AI\models without copying) for Ask Bugout, KeePassDX for the vault. Modes: Tiny adds the medical and water guides to the phone; Full copies the AI and library to the phone. Offline maps must be downloaded in Organic Maps while online.
 
 ## TOOL QUICK REFERENCE
 - Fedora KDE (§4): pick /persistence/fedora.dat at boot to keep files/apps. If it won't start with persistence: Fedora menu -> e -> add selinux=0 to the linux line -> Ctrl+X. Grow save file once (boot without persistence, Konsole in the persistence folder): `sudo truncate -s 20G fedora.dat; sudo e2fsck -f fedora.dat; sudo resize2fs fedora.dat`. Install apps: Discover or `sudo dnf install NAME`.
