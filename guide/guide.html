@@ -483,7 +483,7 @@ fastboot reboot                      # leave fastboot</pre>
 <!-- 16 ASK BUGOUT -->
 <div class="section">
 <h2>16. Bugout Mux and Ask Bugout: one screen for everything</h2>
-<p><b>Bugout Mux</b> is one app, the same on a PC and a phone. It holds the <b>emergency cards</b> (18 verified first-aid, survival and fix-it cards), <b>Ask Bugout</b> (an offline AI that answers from this guide and the library, double-checks itself and shows its evidence), the <b>library</b>, and buttons for the vault, maps, guide and tools. No internet needed.</p>
+<p><b>Bugout Mux</b> is one app, the same on a PC and a phone. It holds the <b>emergency cards</b> (25 verified first-aid, survival, communication and fix-it cards, in English and Spanish), <b>Ask Bugout</b> (an offline AI that answers from this guide and the library, double-checks itself and shows its evidence), the <b>library</b>, and buttons for the vault, maps, guide and tools. No internet needed.</p>
 <h3>Start it</h3>
 <ul>
   <li><b>Windows:</b> double-click <code>Bugout Mux.cmd</code> at the top of the drive. A black window appears (keep it open) and the Mux screen opens. Cards and library work at once; the AI is ready after a minute or two.</li>
@@ -510,6 +510,18 @@ fastboot reboot                      # leave fastboot</pre>
   <li>Medical questions show a red <b>call {{EMERGENCY}}</b> banner and search the medical libraries first.</li>
 </ul>
 <div class="box warn">Even with double-checking, a small offline AI can be wrong. Use it to figure out <b>what to try and where to look</b>, then confirm with the evidence and this guide, especially before anything that erases data, and for anything medical.</div>
+<h3>Also in Bugout Mux</h3>
+<ul>
+  <li><b>ES / EN</b> button (top right): the whole screen and all cards in Spanish. Ask in Spanish and it answers in Spanish.</li>
+  <li><b>Family &amp; go-bag:</b> allergies, medicines, contacts, meeting points, the mesh channel QR, and a go-bag checklist. Print it. Ask Bugout uses the allergies and medicines when you ask medical questions. Not encrypted: IDs and passwords go in the vault.</li>
+  <li><b>SOS light:</b> flashes SOS in Morse with the screen (and the phone's flashlight).</li>
+  <li><b>Low power</b> (top bar): turns the AI off to save battery; cards and books keep working.</li>
+  <li><b>Tools &rarr; Share with nearby devices:</b> phones on the same Wi-Fi or your phone's hotspot open the cards and library in their browser (scan the QR). Read-only.</li>
+  <li><b>Tools &rarr; Check the drive:</b> compares every file with its checksum and lists damaged or missing ones.</li>
+  <li><b>Your documents:</b> PDFs, text and web pages in <code>Documents</code> and <code>Knowledge\Books</code> (including <i>Where There Is No Doctor</i>) are searched by Ask Bugout and cited as [D1].</li>
+  <li><b>Tools &rarr; Safety test:</b> 31 emergency and tech questions with automatic checks for missing facts and dangerous advice. Run it after changing models.</li>
+</ul>
+<div class="box warn"><b>"Not covered" and Last resort.</b> For a medical question that no verified card, library article or document covers, Ask Bugout says <b>"Not covered"</b> and does not guess. If you truly cannot reach any help, the red <b>Last resort</b> button asks the AI to answer from its general memory: you must tick three boxes first, it asks itself 3 times and keeps only what agrees, marks the rest UNCERTAIN, gives no doses unless a book states them, and ends with danger signs. It is only offered on models that passed the safety test (4B and up). Treat it as a guess, not advice.</div>
 </div>
 
 <!-- 17 PREPARE YOUR PHONE -->
@@ -518,7 +530,7 @@ fastboot reboot                      # leave fastboot</pre>
 <p>In an emergency your phone is the device you'll have. Set it up once, ahead of time. After that, <b>Bugout Mux works on its own</b>, with no drive and no signal, and becomes the <b>full Bugout</b> the moment you plug the drive in by USB-C.</p>
 <table>
   <tr><th></th><th>Phone alone (pocket mode)</th><th>Drive plugged in (full mode)</th></tr>
-  <tr><td>Emergency cards</td><td>All 18</td><td>All 18</td></tr>
+  <tr><td>Emergency cards</td><td>All 25</td><td>All 25</td></tr>
   <tr><td>Ask Bugout AI</td><td>Pocket AI: Qwen3.5-4B (2B on phones under 7 GB RAM)</td><td>The most accurate model the phone can run, read from the drive</td></tr>
   <tr><td>Library</td><td>First-aid (medical) and water field guides</td><td>Everything: WikiMed, Wikipedia, iFixit, post-disaster</td></tr>
   <tr><td>Vault, guide</td><td>Guide PDFs</td><td>+ your vault (KeePassDX)</td></tr>
@@ -528,7 +540,7 @@ fastboot reboot                      # leave fastboot</pre>
 <ol>
   <li>On the phone: <b>Settings &rarr; About phone &rarr; tap "Build number" 7 times</b> &rarr; back &rarr; <b>Developer options &rarr; USB debugging ON</b>.</li>
   <li>Plug the phone and this drive into the PC. On the phone, tap <b>Allow</b>.</li>
-  <li>Double-click <code>Bugout Mux.cmd</code> &rarr; <b>Tools &rarr; Prepare a phone</b> (or run <code>Tools\Android\Prepare my phone.cmd</code>). It installs Bugout Mux, KeePassDX, Organic Maps and Material Files, and copies the pocket pack.</li>
+  <li>Double-click <code>Bugout Mux.cmd</code> &rarr; <b>Tools &rarr; Prepare a phone</b> (or run <code>Tools\Android\Prepare my phone.cmd</code>). It installs Bugout Mux, KeePassDX, Organic Maps and Material Files, Meshtastic and Briar, and copies the pocket pack.</li>
   <li>Open <b>Bugout Mux</b> on the phone. If it asks for "All files access", allow it: it only <b>reads</b> the drive.</li>
   <li><b>Organic Maps &rarr; Download maps &rarr; {{MAP_REGION}}</b>, <b>while you have internet</b>.</li>
   <li><b>KeePassDX:</b> with the drive plugged in, open <code>Vault</code> &rarr; your <code>.kdbx</code> once so it remembers it.</li>
@@ -541,6 +553,52 @@ fastboot reboot                      # leave fastboot</pre>
   <li>Before unplugging: <b>Settings &rarr; Storage &rarr; USB drive &rarr; Eject</b>. Bugout Mux drops back to pocket mode on its own.</li>
 </ol>
 <div class="box">The drive draws power from the phone, so unplug it when you're done. With the drive plugged in, <b>Tools &rarr; Update pocket pack</b> refreshes the phone's copy. Same setup for the Thor (add <code>-Games</code> to also install RetroArch).</div>
+</div>
+<!-- 18 MESH RADIOS -->
+<div class="section">
+<h2>18. Mesh radios: text the family with no cell service</h2>
+<p>When towers are down, small <b>LoRa radios running Meshtastic</b> send text messages radio-to-radio. Each person's radio pairs with the <b>Meshtastic app</b> on their phone by Bluetooth; the phone is the keyboard and screen. Every radio also relays for the others, so the more radios (and the higher they are), the farther messages go.</p>
+<h3>Our setup</h3>
+<table>
+  <tr><th>What</th><th>Device</th><th>About</th><th>Why</th></tr>
+  <tr><td>One per person (go-bag)</td><td><b>SenseCAP T1000-E</b>, 915 MHz</td><td>US$40-49</td><td>Credit-card size, waterproof, battery and case included: turn on, pairs with the phone. Its GPS stays off (the phone has GPS). Lasts about 2-3 days per charge.</td></tr>
+  <tr><td>Rooftop relay (home)</td><td><b>SenseCAP Solar Node P1-Pro</b></td><td>about US$90 (P1 without batteries about US$70)</td><td>Solar powered, outdoor, mounts on a pole or wall. Set its role to <b>ROUTER</b>. Turns 1-3 km handheld range into many km.</td></tr>
+  <tr><td>Optional, cheapest per extra radio</td><td>Heltec Mesh Node T114 (no GPS)</td><td>about US$35-45 + battery + case</td><td>Same chip family; needs a small LiPo battery and a case.</td></tr>
+</table>
+<div class="box">Buy the band your country uses: <b>915 MHz</b> in the Americas, Australia and much of Asia, <b>868 MHz</b> in Europe. Set the matching <b>Region</b> in the app and check your country's rules: some allow only part of the band. Example: the Dominican Republic allows 915-928 MHz, so radios there use Region US + <b>LoRa &rarr; Frequency slot 60</b> (916.875 MHz) instead of the US default (906.875 MHz). <b>Every radio in a group must use the same region and slot.</b> All radios here use the nRF52840 chip, so the drive can restore them with no internet (Tools\Mesh).</div>
+<h3>Set up once (with the radios in hand)</h3>
+<ol>
+  <li>Charge each radio. Install the Meshtastic app (Prepare a phone does it).</li>
+  <li>App &rarr; <b>+</b> &rarr; pick the radio &rarr; type the PIN on its screen (<b>123456</b> if it has no screen). Set the <b>Region</b> (and frequency slot, if your country needs one) and a short name (e.g. MOM, DAD).</li>
+  <li>On one phone: <b>Channels</b> &rarr; add a private channel (e.g. "Familia") &rarr; <b>share / copy link</b>. Paste the link in <b>Bugout Mux &rarr; Family &amp; go-bag</b>: it shows a QR code. Everyone else scans it in their Meshtastic app.</li>
+  <li>Set up <b>canned messages</b>: "OK", "Need help", "At meeting point 1", "At meeting point 2".</li>
+  <li>Rooftop node: pair it the same way, join the family channel, set <b>Device role: ROUTER</b>, then mount it as high as you can, antenna vertical, clear of metal.</li>
+  <li><b>Test it:</b> walk or drive away and see how far messages reach, with and without the rooftop node. Write the results in the mesh plan.</li>
+</ol>
+<h3>In an emergency</h3>
+<ul>
+  <li>Turn the radio on; the phone reconnects by itself. Short messages: who, where, what.</li>
+  <li>Check in at the top of every hour if you need to save battery.</li>
+  <li>Need help: "SOS" + what + where, on the family <b>and</b> public (LongFast) channels. Remember it does <b>not</b> reach {{EMERGENCY}}.</li>
+  <li>On a PC: <b>Bugout Mux &rarr; Mesh radio</b> opens the Meshtastic web app from the drive; connect the radio by USB or Bluetooth.</li>
+  <li>Phones close together with no radios: <b>Briar</b> (Bluetooth/Wi-Fi, same building or street). Add each other in person beforehand.</li>
+</ul>
+<h3>Fix a radio (no internet needed)</h3>
+<p>Plug it into the PC or phone by USB. Update mode: press reset twice quickly (T1000-E: hold its button while plugging in). Copy the matching <code>.uf2</code> from <code>Tools\Mesh\Firmware</code> onto the drive that appears. It restarts by itself. Then re-scan the family channel QR.</p>
+</div>
+
+<!-- 19 MESH STARTER HANDOUT -->
+<div class="section">
+<h2>19. Handout: join our mesh (give a copy to friends and neighbors)</h2>
+<p><b>What it is:</b> Meshtastic radios send text messages with no cell service or internet, phone to radio by Bluetooth, radio to radio by LoRa. Each radio relays for the others: every neighbor who joins makes the network reach farther.</p>
+<ol>
+  <li><b>Buy one radio per person:</b> a SenseCAP T1000-E (about US$40-49, smallest, ready to use) or any Meshtastic radio with the nRF52840 chip. Get the band your country uses (915 MHz in the Americas).</li>
+  <li><b>Install the Meshtastic app</b> (Google Play, F-Droid or the App Store).</li>
+  <li>Pair: app &rarr; <b>+</b> &rarr; your radio &rarr; PIN <b>123456</b> (or the one on its screen). Set the <b>Region</b> and frequency slot we use: ________ (write it in). Add a short name.</li>
+  <li>You're on the public channel (<b>LongFast</b>): anyone nearby on the same slot can read it. For a private group, create a channel and share its QR code only with that group.</li>
+  <li>Keep it charged in your emergency bag with a small power bank. Test it with a neighbor once a month.</li>
+</ol>
+<div class="box">Tips: higher is farther (upper floor, roof). Antenna straight up. It does not call {{EMERGENCY}}: ask someone with signal to pass the message on.</div>
 </div>
 </body>
 </html>

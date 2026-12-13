@@ -6,6 +6,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraManager
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -30,12 +32,19 @@ class MainActivity : Activity() {
     private val apps = mapOf(
         "vault" to listOf("com.kunzisoft.keepass.free", "com.kunzisoft.keepass.libre"),
         "maps" to listOf("app.organicmaps"),
-        "files" to listOf("me.zhanghai.android.files"))
+        "files" to listOf("me.zhanghai.android.files"),
+        "mesh" to listOf("com.geeksville.mesh"),
+        "briar" to listOf("org.briarproject.briar.android"))
+    private var shareUrl: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         engines = Engines(this)
-        http = MuxHttp(this) { engines.drive?.let { File(it, "AI/webui/kb.md") }?.takeIf { it.isFile } }
+        http = MuxHttp(this, { engines.drive?.let { File(it, "AI/webui/kb.md") }?.takeIf { it.isFile } },
+            { engines.drive?.let { d -> listOf(File(d, "Documents"), File(d, "Knowledge/Books")) } ?: emptyList() })
+        http.guestConfig = { host -> JSONObject().put("platform", "guest").put("guest", true).put("drive", false).put("llama", JSONObject.NULL)
+            .put("title", prefs().getString("title", "Bugout Disk")).put("emergency", prefs().getString("emergency", "911"))
+            .put("kiwix", if (engines.shareKiwixOn) "http://$host:${Engines.SHARE_KIWIX_PORT}" else JSONObject.NULL).put("actions", org.json.JSONArray()).toString() }
         http.start()
         web = WebView(this).apply {
             settings.javaScriptEnabled = true
@@ -92,6 +101,31 @@ class MainActivity : Activity() {
         runCatching { startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(DocProvider.share(f), "application/pdf").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }
             .onFailure { toast("No PDF reader on this phone.") }
     }
+    private fun prefs() = getSharedPreferences("mux", MODE_PRIVATE)
+
+    // Flashlight for the SOS light (no permission needed for the torch).
+    private val torchId: String? by lazy { runCatching { (getSystemService(CAMERA_SERVICE) as CameraManager).let { cm ->
+        cm.cameraIdList.firstOrNull { cm.getCameraCharacteristics(it).get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true } } }.getOrNull() }
+    private fun torch(on: Boolean) { torchId?.let { id -> runCatching { (getSystemService(CAMERA_SERVICE) as CameraManager).setTorchMode(id, on) } } }
+
+    private fun share(on: Boolean) {
+        Thread {
+            if (on) { engines.startShareKiwix(); shareUrl = http.startShare()
+                toast(shareUrl?.let { "Sharing at $it" } ?: "Turn on Wi-Fi or this phone's hotspot first.") }
+            else { http.stopShare(); engines.stopShareKiwix(); shareUrl = null; toast("Sharing off") }
+        }.start()
+    }
+
+    private fun openDoc(p: String) {
+        val f = http.docFile(p) ?: return toast("Document not found.")
+        val mime = if (f.extension.equals("pdf", true)) "application/pdf" else if (f.extension.startsWith("htm", true)) "text/html" else "text/plain"
+        runCatching { startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(DocProvider.share(f), mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }
+            .onFailure { toast("No app on this phone can open ${f.extension} files.") }
+    }
+
+    // Small saved settings for the page (family info, checklist, safety-test results): files in the app's private storage.
+    private fun storeFile(key: String) = if (Regex("^[a-z]{1,16}$").matches(key)) File(filesDir, "store/$key.json").apply { parentFile?.mkdirs() } else null
+
     private fun toast(msg: String) { main.post { web.evaluateJavascript("window.muxToast && muxToast(${JSONObject.quote(msg)})", null) } }
 
     private fun actions(): List<String> {
@@ -101,6 +135,9 @@ class MainActivity : Activity() {
         if (engines.file("Cheat Sheet.pdf") != null) a += "cheatsheet"
         if (engines.drive != null) a += "pocket"
         if (!engines.canReadDrives()) a += "access"
+        if (torchId != null) a += "torch"
+        if (engines.model != null) a += "lowpower"
+        a += "share"; a += "openfile"
         return a
     }
 
@@ -145,12 +182,20 @@ class MainActivity : Activity() {
             engines.drive?.let { d -> File(d, "Mux/mux.config.json").takeIf { it.isFile }?.let { f -> runCatching {
                 val j = JSONObject(f.readText().trimStart('﻿'))
                 p.edit().putString("emergency", j.optString("emergency", "911")).putString("title", j.optString("title", "Bugout Disk")).apply() } } }
-            return engines.config(actions(), p.getString("emergency", "911")!!, p.getString("title", "Bugout Disk")!!)
+            val extra = JSONObject().put("docs", engines.drive != null)
+                .put("share", JSONObject().put("on", http.sharing).put("url", shareUrl ?: JSONObject.NULL))
+            return engines.config(actions(), p.getString("emergency", "911")!!, p.getString("title", "Bugout Disk")!!, extra)
         }
+        @JavascriptInterface fun load(key: String): String = storeFile(key)?.takeIf { it.isFile }?.readText() ?: ""
+        @JavascriptInterface fun save(key: String, value: String) { if (value.length < 1_000_000) storeFile(key)?.writeText(value) }
         @JavascriptInterface fun act(name: String, arg: String) {
             main.post {
                 when (name) {
-                    "vault", "maps", "files" -> launch(name)
+                    "vault", "maps", "files", "mesh", "briar" -> launch(name)
+                    "torch" -> torch(arg == "1")
+                    "lowpower" -> Thread { engines.lowpower = arg == "1"; if (engines.lowpower) engines.stopAI() else engines.startAI() }.start()
+                    "share" -> share(arg == "1")
+                    "openfile" -> openDoc(arg)
                     "guide" -> openPdf("Guide.pdf")
                     "cheatsheet" -> openPdf("Cheat Sheet.pdf")
                     "pocket" -> updatePocket()

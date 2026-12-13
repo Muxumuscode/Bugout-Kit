@@ -1,0 +1,29 @@
+﻿MESH RADIOS (MESHTASTIC) - READ ME
+==================================
+Firmware: the latest stable Meshtastic release, for radios with the nRF52840 chip.
+These update with no internet and no tools: you just copy one file.
+
+Which file:
+  SenseCAP T1000-E ............ firmware-tracker-t1000-e-...uf2
+  Heltec Mesh Node T114 ....... firmware-heltec-mesh-node-t114-...uf2
+  RAK WisBlock (RAK4631) ...... firmware-rak4631-...uf2 (also for most RAK solar kits)
+  LilyGO T-Echo ............... firmware-t-echo-...uf2
+  Seeed XIAO nRF52840 kit ..... firmware-seeed_xiao_nrf52840_kit-...uf2
+  Seeed Wio Tracker L1 ........ firmware-seeed_wio_tracker_L1-...uf2
+  Any other nRF52840 radio .... inside all-nrf52840-radios.zip
+
+How:
+  1. Put the radio in update mode:
+       most radios: plug in by USB, then press the reset button twice quickly
+       T1000-E: hold its button while you plug in the USB cable
+     A new drive appears on the PC (or phone, with a USB-C OTG cable).
+  2. Copy the .uf2 file onto that drive. The radio restarts by itself when done.
+  3. Open the Meshtastic app, set the region (915 MHz band, e.g. US) if asked,
+     (Dominican Republic: also LoRa > Frequency slot 60) and scan the family channel QR code from Bugout Mux > Family & go-bag.
+
+ESP32 radios (Heltec V3, T-Beam, T-Deck) need the web flasher (flasher.meshtastic.org)
+with internet: that is one reason this drive recommends nRF52840 radios.
+
+Talk to the mesh from this PC: open Bugout Mux > Mesh radio, then connect the
+radio by USB (Serial) or Bluetooth. Works in Edge or Chrome, no internet needed.
+

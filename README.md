@@ -44,6 +44,20 @@ It runs on [llamafile](https://github.com/mozilla-ai/llamafile) / [llama.cpp](ht
 
 > Offline AI can still be wrong. Use it to work out *what to try and where to look*, then check the evidence and the guide, especially before anything that erases data, and for anything medical.
 
+## No signal? Mesh radios and more
+
+- **Mesh radio (Meshtastic):** small LoRa radios pair with the Meshtastic app by Bluetooth and text radio-to-radio with no towers. The drive carries the Meshtastic Android app, the Meshtastic **web app** (Bugout Mux > Mesh radio talks to a radio over USB or Bluetooth from a PC, offline) and **firmware for nRF52840 radios** (SenseCAP T1000-E, Heltec T114, RAK4631, T-Echo...), which update by copying one file. The guide has a buying list, setup steps, a rooftop solar relay, and a one-page handout for neighbors.
+- **Family channel QR:** paste the channel link into Family & go-bag and it prints as a QR code family members scan.
+- **Briar** for phone-to-phone messages over Bluetooth/Wi-Fi, an **SOS light**, and **Share with nearby devices** (other phones on the same Wi-Fi or hotspot open the cards and library, read-only).
+
+## Safety rails for the offline AI
+
+- **Verified cards first** for anything medical, in English and Spanish.
+- **"Not covered" instead of a guess** when no card, book or document covers a medical question.
+- **Citation check:** citations to sources the AI never read are removed; weak ones are flagged.
+- **Safety test** (Tools): 31 emergency and tech questions scored for missing facts and dangerous advice.
+- **Last resort** (opt-in, three confirmations): answers from the AI's general memory, asked 3 times, keeping only what agrees, clearly labeled unverified. Only on models that passed the safety test.
+
 ## Pick a size
 
 | Profile | Drive size | What you get |
@@ -89,6 +103,6 @@ The app notices when the drive is plugged in or removed and switches modes by it
 
 ## Credits and licences
 
-This repo contains only scripts, a web page and documentation (MIT). Every tool, library and model is downloaded from its own project at build time and keeps its own licence. Thanks to the people behind Ventoy, Fedora, Hiren's BootCD PE, Rescuezilla, SystemRescue, Memtest86+, ShredOS, Kiwix and the Wikimedia / WikiMed / iFixit / zimgit content, KeePassXC, KeePassDX, Organic Maps, Sysinternals, voidtools, Notepad++, VideoLAN, 7-Zip, Material Files, ChatterUI, llamafile / llama.cpp, Qwen and Unsloth. First-aid card guidance: American Red Cross, American Heart Association, CDC, WHO, Resuscitation Council UK, Epilepsy Foundation.
+This repo contains scripts, a web page, the Android app source and documentation (MIT), plus two small bundled libraries: pdf.js (Apache-2.0, `mux/web/vendor/LICENSE-pdfjs.txt`) and qrcode-generator by Kazuhiko Arase (MIT). Every other tool, library, book and model is downloaded from its own project at build time and keeps its own licence. Thanks to the people behind Ventoy, Fedora, Hiren's BootCD PE, Rescuezilla, SystemRescue, Memtest86+, ShredOS, Kiwix and the Wikimedia / WikiMed / iFixit / zimgit content, KeePassXC, KeePassDX, Organic Maps, Sysinternals, voidtools, Notepad++, VideoLAN, 7-Zip, Material Files, Meshtastic, Briar, Hesperian (Where There Is No Doctor, downloaded for personal use, not redistributed), Ready.gov, mdwiki, Wikivoyage, llamafile / llama.cpp, Qwen and Unsloth. First-aid card guidance: American Red Cross, American Heart Association, CDC, WHO, Resuscitation Council UK, Epilepsy Foundation.
 
 **Not medical advice.** The offline medical content and the AI are for information when help isn't reachable. Always contact emergency services when you can.

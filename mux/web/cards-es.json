@@ -1,0 +1,827 @@
+{
+  "disclaimer": "Primeros auxilios básicos para cuando no se puede conseguir ayuda. Llame primero a su número de emergencias si hay CUALQUIER señal. Estas tarjetas no reemplazan un curso: tome un curso de primeros auxilios.",
+  "cards": {
+    "bleeding": {
+      "title": "Sangrado grave",
+      "keys": [
+        "sangra",
+        "sangrado",
+        "sangre",
+        "hemorragia",
+        "herida",
+        "cortada",
+        "cortadura",
+        "torniquete",
+        "amputacion",
+        "amputación"
+      ],
+      "steps": [
+        "Pida ayuda. Protéjase: guantes o una funda plástica en la mano si tiene.",
+        "Presione FUERTE directamente sobre la herida con un paño limpio, gasa o la mano. Siga presionando sin levantar para mirar.",
+        "Si la sangre traspasa, ponga más tela ENCIMA y siga presionando. No quite la primera capa.",
+        "En una herida profunda puede rellenarla: meta tela dentro de la herida y presione fuerte encima.",
+        "Si un brazo o pierna sigue sangrando mucho (a chorros o formando charco) a pesar de la presión firme: ponga un torniquete 5-8 cm por encima de la herida, no sobre una articulación. Apriete hasta que pare el sangrado. Anote la hora. No lo afloje.",
+        "Mantenga a la persona acostada y abrigada (manta debajo y encima) para combatir el shock.",
+        "Cuando el sangrado esté controlado, vende firme y siga revisando."
+      ],
+      "dont": [
+        "No levante el paño para mirar.",
+        "No saque un objeto clavado en la herida: acolchone alrededor y presione alrededor.",
+        "No use torniquete en el cuello, la cabeza o el torso."
+      ],
+      "help": [
+        "Sangrado que no para, sangre a chorros, si usó un torniquete, o señales de shock (pálido, frío, sudoroso, respiración rápida, confundido)."
+      ],
+      "library": [
+        "Hemorragia",
+        "Torniquete",
+        "Primeros auxilios"
+      ]
+    },
+    "cpr": {
+      "title": "No respira: RCP",
+      "keys": [
+        "rcp",
+        "no respira",
+        "inconsciente",
+        "no responde",
+        "paro cardiaco",
+        "paro cardíaco",
+        "sin pulso",
+        "se desplomó",
+        "ahogado",
+        "ahogamiento",
+        "reanimacion",
+        "reanimación"
+      ],
+      "steps": [
+        "Asegúrese de que el lugar es seguro. Toque a la persona y grite. ¿No responde y no respira normal (o solo jadea)? Empiece la RCP.",
+        "Llame a emergencias (en altavoz) o mande a alguien. Mande a alguien por un DEA (desfibrilador) si hay.",
+        "Adulto: arrodíllese al lado. Talón de una mano en el centro del pecho, la otra mano encima.",
+        "Empuje fuerte y rápido: al menos 5 cm de profundidad, 100-120 compresiones por minuto (el ritmo de 'Stayin' Alive'). Deje que el pecho suba del todo cada vez.",
+        "Si sabe y quiere: después de 30 compresiones, incline la cabeza hacia atrás, levante la barbilla, tape la nariz y dé 2 respiraciones (1 segundo cada una, mire que el pecho suba). Luego 30 compresiones otra vez. Si no, haga RCP solo con las manos: siga empujando sin parar.",
+        "Si llega un DEA: enciéndalo y siga sus instrucciones de voz. Siga con la RCP hasta que le diga que pare.",
+        "No pare hasta que la persona respire normal, llegue ayuda, o usted ya no pueda físicamente. Turnese con otra persona cada 2 minutos si puede.",
+        "Niño (1 año hasta la pubertad): igual, unos 5 cm; con una mano basta en un niño pequeño. Bebé: 2 dedos en el centro del pecho, unos 4 cm. En niños y ahogados las respiraciones importan más: déelas si puede."
+      ],
+      "dont": [
+        "No espere a 'buscar el pulso' si no está entrenado: si no respira normal, empiece la RCP.",
+        "No tenga miedo de hacer daño: puede romper costillas y se sobrevive; no hacer nada no."
+      ],
+      "help": [
+        "Siempre. La RCP mantiene viva a la persona hasta que llegue ayuda profesional o un DEA."
+      ],
+      "library": [
+        "Reanimación cardiopulmonar",
+        "Desfibrilador externo automático"
+      ]
+    },
+    "choking": {
+      "title": "Atragantamiento",
+      "keys": [
+        "atragantado",
+        "atragantamiento",
+        "se ahoga con comida",
+        "no puede respirar",
+        "comida atorada",
+        "algo en la garganta",
+        "heimlich",
+        "atorado"
+      ],
+      "steps": [
+        "Pregunte '¿Se está atragantando?'. Si puede toser fuerte o hablar, anímelo a seguir tosiendo.",
+        "Si no puede respirar, toser ni hablar: póngase detrás y inclínelo hacia adelante.",
+        "Dé 5 golpes firmes entre los omóplatos con el talón de la mano.",
+        "Luego 5 compresiones abdominales: puño justo encima del ombligo, la otra mano encima, jale fuerte hacia adentro y hacia arriba.",
+        "Repita 5 golpes y 5 compresiones hasta que salga el objeto o deje de responder.",
+        "Si deja de responder: bájelo al suelo, pida ayuda y empiece la RCP (mire en la boca antes de las respiraciones y saque el objeto solo si lo ve).",
+        "Embarazada o persona muy grande: compresiones en el pecho (manos en el centro del esternón) en vez de abdominales.",
+        "Bebé menor de 1 año: boca abajo sobre su antebrazo, cabeza más baja que el pecho; 5 golpes en la espalda, luego boca arriba y 5 compresiones en el pecho con 2 dedos. Nunca compresiones abdominales en bebés."
+      ],
+      "dont": [
+        "No meta los dedos a ciegas en la boca.",
+        "No le dé agua a alguien que se está atragantando."
+      ],
+      "help": [
+        "Siempre hágase revisar después de compresiones abdominales: pueden causar lesiones internas."
+      ],
+      "library": [
+        "Atragantamiento",
+        "Maniobra de Heimlich"
+      ]
+    },
+    "seizure": {
+      "title": "Convulsión",
+      "keys": [
+        "convulsion",
+        "convulsión",
+        "convulsiona",
+        "ataque",
+        "epilepsia",
+        "temblando",
+        "sacudidas"
+      ],
+      "steps": [
+        "Mantenga la calma y mida cuánto dura.",
+        "Aparte objetos duros o filosos. Ponga algo suave bajo la cabeza.",
+        "Afloje lo que apriete el cuello. Quítele los lentes.",
+        "Cuando paren las sacudidas, póngalo de lado (posición de recuperación) para mantener libre la vía aérea.",
+        "Quédese con la persona hasta que esté totalmente despierta. Hable con calma; puede estar confundida un rato."
+      ],
+      "dont": [
+        "No lo sujete ni trate de detener los movimientos.",
+        "NO le meta NADA en la boca: no se puede tragar la lengua.",
+        "No le dé comida ni agua hasta que esté totalmente alerta."
+      ],
+      "help": [
+        "Convulsión de más de 5 minutos, empieza otra, le cuesta respirar después, se lastimó, ocurrió en el agua, está embarazada, es diabético o es su primera convulsión."
+      ],
+      "library": [
+        "Convulsión",
+        "Epilepsia",
+        "Posición lateral de seguridad"
+      ]
+    },
+    "burns": {
+      "title": "Quemaduras",
+      "keys": [
+        "quemadura",
+        "quemado",
+        "quemó",
+        "escaldado",
+        "agua caliente",
+        "ampolla",
+        "fuego"
+      ],
+      "steps": [
+        "Detenga la quemadura: aléjese de la fuente; si la ropa arde, 'deténgase, tírese al suelo y ruede'.",
+        "Enfríe la quemadura lo antes posible con agua corriente fresca (10-25 °C, no helada) por al menos 10 minutos, idealmente 20. Agua limpia de botella también sirve. Pare de enfriar si la persona empieza a temblar: enfriar de más causa hipotermia, sobre todo en niños y quemaduras grandes.",
+        "Quite anillos, relojes y ropa cerca de la quemadura, salvo que esté pegada a la piel.",
+        "Cubra sin apretar con plástico de cocina limpio o un paño limpio que no suelte pelusa.",
+        "Mantenga abrigada a la persona (enfríe la quemadura, no a la persona)."
+      ],
+      "dont": [
+        "No use hielo, mantequilla, pasta de dientes ni aceites.",
+        "No reviente las ampollas.",
+        "No arranque ropa pegada a la quemadura."
+      ],
+      "help": [
+        "Quemaduras más grandes que la mano de la persona, en cara, manos, pies, genitales o articulaciones, profundas (blancas, como cuero o carbonizadas), eléctricas o químicas, cualquier quemadura en bebés o ancianos, o si inhaló humo."
+      ],
+      "library": [
+        "Quemadura",
+        "Primeros auxilios"
+      ]
+    },
+    "shock": {
+      "title": "Shock",
+      "keys": [
+        "shock",
+        "palido",
+        "pálido",
+        "sudor frio",
+        "sudor frío",
+        "desmayo",
+        "pulso debil",
+        "pulso débil",
+        "frío y húmedo"
+      ],
+      "steps": [
+        "Señales: pálido o grisáceo, piel fría y húmeda, respiración rápida y superficial, pulso rápido y débil, confusión, sed.",
+        "Pida ayuda y trate la causa (por ejemplo, pare el sangrado).",
+        "Acuéstelo. Manténgalo abrigado: manta debajo y encima.",
+        "Si no hay lesión en piernas, cadera, cabeza o columna, levante las piernas unos 30 cm.",
+        "Quédese con la persona, tranquilícela y vigile la respiración. Si deja de respirar normal, empiece la RCP."
+      ],
+      "dont": [
+        "No le dé comida ni bebida.",
+        "No lo deje caminar."
+      ],
+      "help": [
+        "Siempre: el shock pone en peligro la vida."
+      ],
+      "library": [
+        "Shock (medicina)"
+      ]
+    },
+    "heart": {
+      "title": "Infarto o derrame cerebral",
+      "keys": [
+        "infarto",
+        "ataque al corazon",
+        "ataque al corazón",
+        "dolor de pecho",
+        "derrame",
+        "ictus",
+        "acv",
+        "cara caida",
+        "cara caída",
+        "habla arrastrada",
+        "entumecido",
+        "brazo debil"
+      ],
+      "steps": [
+        "Señales de INFARTO: dolor o presión en el pecho (puede pasar al brazo, la mandíbula o la espalda), falta de aire, sudor frío, náuseas. Mujeres y diabéticos pueden tener señales más leves o raras.",
+        "Pida ayuda. Que descanse sentado, tranquilo.",
+        "Si no es alérgico y no tiene problemas de sangrado: que MASTIQUE una aspirina normal (300 mg, o 4 de dosis baja de 81 mg).",
+        "Señales de DERRAME, use RÁPIDO: Rostro caído, Ausencia de fuerza en un brazo, Problemas al hablar. Anote la hora en que empezó y busque ayuda de inmediato.",
+        "En un derrame: nada de aspirina, comida ni bebida. Póngalo de lado si está somnoliento o vomita.",
+        "Si se desploma y deja de respirar normal: empiece la RCP."
+      ],
+      "dont": [
+        "No dé aspirina si sospecha un derrame cerebral.",
+        "No lo deje manejar."
+      ],
+      "help": [
+        "Siempre, de inmediato. Cada minuto cuenta."
+      ],
+      "library": [
+        "Infarto agudo de miocardio",
+        "Accidente cerebrovascular"
+      ]
+    },
+    "allergy": {
+      "title": "Reacción alérgica grave",
+      "keys": [
+        "alergia",
+        "alergico",
+        "alérgico",
+        "anafilaxia",
+        "hinchazon",
+        "hinchazón",
+        "ronchas",
+        "picada de abeja",
+        "epipen",
+        "se le cierra la garganta"
+      ],
+      "steps": [
+        "Señales: hinchazón de labios, lengua o garganta, dificultad para respirar o tragar, silbidos al respirar, ronchas por todo el cuerpo, mareo o desmayo.",
+        "Si tiene un autoinyector de epinefrina (EpiPen): úselo ya, en la parte externa del muslo (por encima de la ropa está bien). Manténgalo como indica el aparato.",
+        "Pida ayuda. Que se siente si le cuesta respirar, o acostado con las piernas levantadas si se siente desmayar.",
+        "Se puede dar una segunda dosis a los 5-15 minutos si no mejora y hay otro autoinyector.",
+        "Si deja de respirar normal: empiece la RCP."
+      ],
+      "dont": [
+        "No espere a ver si mejora.",
+        "No lo haga pararse ni caminar."
+      ],
+      "help": [
+        "Siempre después de usar epinefrina: los síntomas pueden volver."
+      ],
+      "library": [
+        "Anafilaxia",
+        "Epinefrina"
+      ]
+    },
+    "bones": {
+      "title": "Hueso roto o torcedura",
+      "keys": [
+        "roto",
+        "fractura",
+        "hueso",
+        "torcedura",
+        "esguince",
+        "tobillo torcido",
+        "dislocado",
+        "zafado",
+        "entablillar",
+        "férula"
+      ],
+      "steps": [
+        "Primero controle cualquier sangrado (vea Sangrado grave).",
+        "Mantenga quieta la parte lesionada en la posición en que la encontró.",
+        "Entablíllela a algo rígido (tabla, revista enrollada, palo) que pase de las articulaciones de arriba y abajo, acolchonado con tela. Amarre por encima y por debajo de la fractura, no encima.",
+        "Revise que los dedos más allá de la férula sigan tibios y rosados; afloje si se duermen, se ponen pálidos o morados.",
+        "Compresa fría envuelta en tela, 20 minutos a la vez, para bajar la hinchazón. Eleve el miembro si puede."
+      ],
+      "dont": [
+        "No intente enderezar un hueso torcido ni meter un hueso en su lugar.",
+        "No mueva a alguien con posible lesión de cuello o espalda salvo que esté en peligro."
+      ],
+      "help": [
+        "Hueso que sale por la piel, miembro deformado, entumecimiento, sospecha de lesión de cuello, espalda, cadera o muslo."
+      ],
+      "library": [
+        "Fractura",
+        "Férula"
+      ]
+    },
+    "heat": {
+      "title": "Golpe de calor y deshidratación",
+      "keys": [
+        "calor",
+        "golpe de calor",
+        "insolacion",
+        "insolación",
+        "deshidratacion",
+        "deshidratación",
+        "deshidratado",
+        "diarrea",
+        "vomitos",
+        "vómitos",
+        "suero oral",
+        "suero casero"
+      ],
+      "steps": [
+        "GOLPE DE CALOR (piel caliente, confusión, desmayo, puede dejar de sudar): es una emergencia. Busque ayuda.",
+        "Llévelo a la sombra. Enfríelo RÁPIDO: mójelo con agua y abaníquelo, compresas frías o paños mojados en cuello, axilas e ingle. Sumergirlo en agua fría es lo mejor si se puede.",
+        "Si está despierto y puede tragar: sorbos de agua fresca.",
+        "DESHIDRATACIÓN (sed, orina oscura, mareo, diarrea o vómitos): dé suero oral en sorbos pequeños y frecuentes.",
+        "Suero oral casero: 1 litro de agua limpia + 6 cucharaditas rasas de azúcar + media cucharadita rasa de sal. Revuelva hasta disolver."
+      ],
+      "dont": [
+        "No dé bebidas a alguien confundido o inconsciente.",
+        "No ponga más sal que la receta."
+      ],
+      "help": [
+        "Golpe de calor, confusión, sin orinar 8 horas o más, diarrea con sangre, un bebé o anciano deshidratado."
+      ],
+      "library": [
+        "Golpe de calor",
+        "Rehidratación oral",
+        "Deshidratación"
+      ]
+    },
+    "cold": {
+      "title": "Hipotermia",
+      "keys": [
+        "hipotermia",
+        "frio",
+        "frío",
+        "congelado",
+        "temblando de frio",
+        "mojado y frío"
+      ],
+      "steps": [
+        "Señales: temblores, habla arrastrada, torpeza, confusión, somnolencia. Grave: deja de temblar.",
+        "Sáquelo del viento y la humedad. Quítele la ropa mojada con cuidado.",
+        "Caliente primero el centro del cuerpo: mantas, saco de dormir, contacto piel con piel, compresas tibias (no calientes) en pecho, cuello, axilas e ingle.",
+        "Si está despierto: bebidas tibias y dulces (sin alcohol).",
+        "Trátelo con suavidad. Si deja de respirar normal, empiece la RCP."
+      ],
+      "dont": [
+        "No le frote brazos y piernas ni use agua caliente o calor directo en las extremidades.",
+        "No le dé alcohol."
+      ],
+      "help": [
+        "Confusión, somnolencia, dejó de temblar, o inconsciente."
+      ],
+      "library": [
+        "Hipotermia"
+      ]
+    },
+    "co": {
+      "title": "Humo de planta eléctrica (monóxido de carbono)",
+      "keys": [
+        "monoxido",
+        "monóxido",
+        "planta electrica",
+        "planta eléctrica",
+        "planta",
+        "generador",
+        "humo",
+        "gases",
+        "inversor",
+        "carbon dentro",
+        "carbón dentro",
+        "dolor de cabeza y mareo"
+      ],
+      "steps": [
+        "Señales: dolor de cabeza, mareo, debilidad, náuseas, confusión; varias personas o mascotas enfermas a la vez en el mismo lugar.",
+        "Saque a TODOS al aire libre de inmediato. Apague la fuente solo si es seguro.",
+        "Pida ayuda. Si alguien está inconsciente y no respira normal, empiece la RCP al aire libre.",
+        "Prevención: plantas eléctricas SOLO afuera, al menos a 6 m de puertas y ventanas. Nunca use plantas, carbón ni parrillas de gas dentro de la casa, en garajes ni bajo techos de marquesina."
+      ],
+      "dont": [
+        "No vuelva a entrar hasta que el lugar esté ventilado.",
+        "No confíe en que una ventana o puerta abierta hace seguro usar una planta adentro."
+      ],
+      "help": [
+        "Siempre: el monóxido de carbono puede dañar el cerebro y el corazón aunque la persona se sienta mejor."
+      ],
+      "library": [
+        "Intoxicación por monóxido de carbono"
+      ]
+    },
+    "water": {
+      "title": "Potabilizar el agua",
+      "keys": [
+        "agua",
+        "beber",
+        "tomar agua",
+        "rio",
+        "río",
+        "purificar",
+        "potabilizar",
+        "hervir",
+        "cloro",
+        "clorox",
+        "filtro",
+        "desinfectar"
+      ],
+      "steps": [
+        "Si está turbia: déjela reposar y luego sirva o filtre el agua clara con un paño limpio o filtro de café.",
+        "LO MEJOR: hiérvala a borbotones 1 minuto (3 minutos a más de 2,000 m de altura). Déjela enfriar tapada.",
+        "Sin poder hervir: cloro de uso doméstico sin olor (5-9% hipoclorito de sodio, sin perfume ni aditivos). Al 6%: 2 gotas por litro, u 8 gotas por galón. El doble si el agua está turbia o muy fría.",
+        "Revuelva y espere al menos 30 minutos. Debe oler un poco a cloro; si no, repita la dosis y espere 15 minutos más.",
+        "O use pastillas potabilizadoras exactamente como dice el paquete.",
+        "Último recurso, luz solar (SODIS): botellas plásticas PET transparentes con agua clara, en un techo a pleno sol 6 horas (2 días si está nublado).",
+        "Guarde el agua tratada en recipientes limpios y tapados."
+      ],
+      "dont": [
+        "No use cloro perfumado, 'sin salpicaduras' o para ropa de color.",
+        "No beba agua contaminada con combustible o químicos: hervir y el cloro no arreglan eso."
+      ],
+      "help": [
+        "Diarrea con sangre, fiebre alta o señales de deshidratación después de beber agua sin tratar."
+      ],
+      "library": [
+        "Potabilización",
+        "Desinfección solar del agua"
+      ]
+    },
+    "hurricane": {
+      "title": "Huracán o inundación",
+      "keys": [
+        "huracan",
+        "huracán",
+        "tormenta",
+        "tormenta tropical",
+        "inundacion",
+        "inundación",
+        "ciclon",
+        "ciclón",
+        "evacuar",
+        "crecida"
+      ],
+      "steps": [
+        "ANTES: agua para 3+ días (4 litros por persona por día), comida, medicinas, linterna, pilas, baterías portátiles, efectivo, documentos en bolsa impermeable (y en su bóveda).",
+        "Cargue todo. Llene envases limpios y la bañera con agua. Asegure o entre objetos sueltos.",
+        "Conozca su ruta de evacuación y su refugio. Váyase si las autoridades lo indican, o si está en zona baja o inundable.",
+        "DURANTE: quédese adentro lejos de ventanas, en un cuarto interior. La calma del 'ojo' no es el final: el viento vuelve del otro lado.",
+        "INUNDACIÓN: nunca camine ni maneje por agua de inundación (15 cm pueden tumbarlo, 30 cm pueden arrastrar un carro). Suba a terreno alto.",
+        "DESPUÉS: aléjese de cables caídos y agua de inundación (aguas negras, electrocución). Trate el agua para beber (vea la tarjeta del agua). Plantas eléctricas solo afuera."
+      ],
+      "dont": [
+        "No salga durante el ojo del huracán.",
+        "No use una planta eléctrica adentro."
+      ],
+      "help": [
+        "Heridos, personas atrapadas, señales de intoxicación por monóxido de carbono."
+      ],
+      "library": [
+        "Ciclón tropical",
+        "Inundación"
+      ]
+    },
+    "earthquake": {
+      "title": "Terremoto",
+      "keys": [
+        "terremoto",
+        "sismo",
+        "temblor",
+        "réplica",
+        "replica",
+        "tsunami",
+        "maremoto"
+      ],
+      "steps": [
+        "AGÁCHESE en manos y rodillas, CÚBRASE la cabeza y el cuello bajo una mesa firme (o junto a una pared interior), SUJÉTESE hasta que pare el movimiento.",
+        "En la cama: quédese ahí y cúbrase la cabeza con una almohada. Afuera: aléjese de edificios, postes y cables, luego agáchese.",
+        "Después: revise si hay heridos y fugas de gas (olor). Si huele a gas, abra ventanas y salga; no use interruptores ni llamas.",
+        "Espere réplicas. No entre a edificios dañados.",
+        "En la costa: un temblor fuerte o largo, o el mar retirándose, significa que puede venir un tsunami. Vaya a terreno alto o tierra adentro de inmediato, a pie."
+      ],
+      "dont": [
+        "No salga corriendo durante el temblor.",
+        "No se pare en el marco de una puerta: hoy no es más seguro."
+      ],
+      "help": [
+        "Personas atrapadas, heridos, fugas de gas, incendios."
+      ],
+      "library": [
+        "Terremoto",
+        "Tsunami"
+      ]
+    },
+    "boot": {
+      "title": "Arrancar una PC desde el Bugout Disk",
+      "keys": [
+        "arrancar desde",
+        "menu de arranque",
+        "menú de arranque",
+        "iniciar desde usb",
+        "ventoy",
+        "tecla de arranque",
+        "secure boot",
+        "bios"
+      ],
+      "steps": [
+        "Conecte el disco a un puerto USB de la PC (en una de escritorio, uno de atrás).",
+        "Encienda la PC y toque enseguida la tecla del menú de arranque unas dos veces por segundo: MSI F11, ASUS F8 (escritorio) o Esc (laptop), Gigabyte F12, ASRock F11, Dell F12, HP Esc y luego F9, Lenovo F12, Acer F12, Samsung F10 o Esc.",
+        "Elija la opción con USB o UEFI y el nombre del disco. Elija la UEFI si hay dos.",
+        "En el menú de Ventoy elija una herramienta: Fedora (escritorio completo que guarda sus archivos), Hiren's (rescate de Windows), instalador de Windows (reparar o reinstalar), Rescuezilla (respaldar o clonar un disco), SystemRescue (recuperar archivos borrados), Memtest86+ (probar la RAM), ShredOS (borrar un disco: permanente).",
+        "Elija 'Boot in normal mode'. Si se congela, reinicie y elija 'grub2 mode' (Linux) o 'wimboot mode' (Windows).",
+        "Error de Secure Boot la primera vez: elija 'Enroll key from disk', abra VTOYEFI, elija ENROLL_THIS_KEY_IN_MOKMANAGER.cer, Continue, Yes, Reboot. Solo una vez por PC."
+      ],
+      "dont": [
+        "No elija ShredOS a menos que quiera borrar un disco para siempre."
+      ],
+      "help": [],
+      "library": []
+    },
+    "pc-wont-boot": {
+      "title": "La PC no enciende o Windows no arranca",
+      "keys": [
+        "pc",
+        "computadora",
+        "no arranca",
+        "no enciende",
+        "pantalla negra",
+        "windows",
+        "pantalla azul",
+        "reparacion automatica",
+        "reparación automática"
+      ],
+      "steps": [
+        "Sin corriente: revise el tomacorriente y el interruptor de la regleta, reconecte el cable. Laptop: otro cargador; mantenga el botón de encendido 30 segundos con el cargador desconectado.",
+        "Ventiladores giran, pantalla negra: monitor encendido y en la entrada correcta; cable a la TARJETA DE VIDEO, no a la tarjeta madre; reacomode la RAM.",
+        "Windows atascado en Reparación automática o pantallas azules: arranque el instalador de Windows desde el disco -> Reparar el equipo -> Reparación de inicio, o Desinstalar actualizaciones.",
+        "Necesita sus archivos primero: arranque Fedora o Hiren's desde el disco y copie los archivos a otra memoria USB.",
+        "Se cuelga al azar: corra Memtest86+ desde el disco (errores = RAM dañada)."
+      ],
+      "dont": [
+        "No formatee ni reinstale antes de copiar sus archivos."
+      ],
+      "help": [
+        "Olor a quemado, batería de laptop hinchada, líquido derramado adentro: desconecte y no la encienda."
+      ],
+      "library": []
+    },
+    "phone": {
+      "title": "Problemas del teléfono",
+      "keys": [
+        "telefono",
+        "teléfono",
+        "celular",
+        "android",
+        "no prende",
+        "se reinicia solo",
+        "bateria",
+        "batería",
+        "congelado",
+        "perdí el teléfono",
+        "respaldar fotos"
+      ],
+      "steps": [
+        "Congelado o no responde: mantenga encendido + bajar volumen 10-20 segundos para forzar el reinicio.",
+        "No prende: cárguelo 30 minutos con otro cable y cargador, luego fuerce el reinicio.",
+        "Se reinicia en bucle: pruebe modo seguro o modo recuperación (combinación de encendido + volumen de su modelo) -> borrar caché. 'Restablecer datos de fábrica' BORRA todo.",
+        "Respaldar fotos de un teléfono que funciona: depuración USB activada y luego 'adb pull /sdcard/DCIM' desde la carpeta Tools\\Android del disco.",
+        "Teléfono perdido: contraseñas, códigos de recuperación y fotos de documentos están en su bóveda (KeePassXC / KeePassDX)."
+      ],
+      "dont": [
+        "No restablezca de fábrica sin respaldar si hay otra opción.",
+        "No cargue una batería hinchada."
+      ],
+      "help": [],
+      "library": []
+    },
+    "poison": {
+      "title": "Envenenamiento o sobredosis",
+      "keys": [
+        "veneno",
+        "envenenado",
+        "envenenamiento",
+        "sobredosis",
+        "se tragó",
+        "trago cloro",
+        "tomó cloro",
+        "químico",
+        "pastillas",
+        "se tomó muchas",
+        "detergente",
+        "kerosene",
+        "gas",
+        "raticida"
+      ],
+      "steps": [
+        "Aleje a la persona del veneno. Quite lo que quede en la boca. Si está en la piel o los ojos, enjuague con mucha agua limpia corriente 15-20 minutos.",
+        "Pida ayuda o llame a un centro de toxicología si hay señal. Guarde el envase: el nombre, la cantidad y la hora importan.",
+        "Si está despierto: manténgalo tranquilo y sentado. Solo dé agua si un profesional lo indica.",
+        "Si está somnoliento o vomitando: póngalo de lado (posición de recuperación) para que no se ahogue.",
+        "Si deja de respirar normal: empiece la RCP (use una barrera o tela si hay veneno en los labios).",
+        "Gases o humo: saque a todos al aire libre primero (vea la tarjeta de la planta eléctrica)."
+      ],
+      "dont": [
+        "No lo haga vomitar a menos que un centro de toxicología o un profesional lo indique: los corrosivos y combustibles hacen más daño al regresar.",
+        "No dé leche, agua con sal ni 'antídotos' de internet.",
+        "No espere síntomas: algunos venenos (como el acetaminofén/paracetamol) parecen no hacer nada por horas."
+      ],
+      "help": [
+        "Siempre, sobre todo niños, pastillas, corrosivos (cloro, destapacaños), combustibles, o cualquier somnolencia, convulsión o dificultad para respirar."
+      ],
+      "library": [
+        "Intoxicación",
+        "Sobredosis"
+      ]
+    },
+    "bites": {
+      "title": "Mordida de serpiente, perro u otro animal",
+      "keys": [
+        "mordida",
+        "mordió",
+        "mordedura",
+        "culebra",
+        "serpiente",
+        "perro",
+        "gato",
+        "rabia",
+        "murciélago",
+        "murcielago",
+        "arañazo",
+        "veneno de serpiente"
+      ],
+      "steps": [
+        "Aléjese del animal. No intente atrapar ni matar una serpiente.",
+        "CUALQUIER mordida o arañazo de animal: lave la herida 15 minutos con agua corriente y jabón. Esto baja el riesgo de rabia e infección.",
+        "Controle el sangrado con presión firme y cubra con un apósito limpio.",
+        "MORDIDA DE SERPIENTE: mantenga a la persona quieta y tranquila, acostada. Mantenga quieto el miembro mordido, como un hueso roto (entablíllelo), a la altura del corazón más o menos. Quite anillos, relojes y ropa apretada antes de que se hinche.",
+        "Anote la hora y cómo era la serpiente (una foto desde lejos ayuda). Vaya a un centro médico: el antiveneno es el tratamiento real.",
+        "Perro, gato, murciélago, mono o animal salvaje: vea a un médico dentro de un día para las vacunas contra la rabia. La rabia casi siempre es mortal una vez que aparecen síntomas, y las vacunas después de la mordida la previenen."
+      ],
+      "dont": [
+        "No corte la mordida, no chupe el veneno, no use torniquete ni ponga hielo en una mordida de serpiente.",
+        "No dé alcohol ni cafeína.",
+        "No se salte las vacunas de la rabia porque la herida se ve pequeña."
+      ],
+      "help": [
+        "Cualquier mordida de serpiente, de murciélago o animal salvaje, mordidas profundas o en cara o manos, o señales de infección (enrojecimiento que se extiende, fiebre)."
+      ],
+      "library": [
+        "Mordedura de serpiente",
+        "Rabia"
+      ]
+    },
+    "head": {
+      "title": "Golpe en la cabeza",
+      "keys": [
+        "golpe en la cabeza",
+        "se golpeó la cabeza",
+        "conmocion",
+        "conmoción",
+        "perdió el conocimiento",
+        "cayó de cabeza",
+        "craneo",
+        "cráneo"
+      ],
+      "steps": [
+        "Si está inconsciente o la caída fue grande, suponga también lesión de cuello: mantenga cabeza y cuello quietos, alineados con el cuerpo.",
+        "Controle el sangrado del cuero cabelludo con presión suave (sangra mucho).",
+        "Compresa fría envuelta en tela sobre los chichones, 20 minutos a la vez.",
+        "Vigílelo de cerca 24 horas: despiértelo cada pocas horas la primera noche y verifique que sabe quién es y dónde está.",
+        "Reposo: nada de deportes, manejar ni alcohol hasta que esté totalmente bien."
+      ],
+      "dont": [
+        "No mueva a alguien con posible lesión de cuello salvo que esté en peligro.",
+        "No dé aspirina (puede aumentar el sangrado)."
+      ],
+      "help": [
+        "Perdió el conocimiento aunque sea un momento, vomita varias veces, dolor de cabeza que empeora, confusión, pupilas desiguales, líquido por nariz u oídos, convulsión, debilidad o habla arrastrada, mucha somnolencia, o es un bebé o anciano."
+      ],
+      "library": [
+        "Traumatismo craneoencefálico",
+        "Conmoción cerebral"
+      ]
+    },
+    "comms": {
+      "title": "Sin señal: cómo comunicarse",
+      "keys": [
+        "sin señal",
+        "sin servicio",
+        "no hay señal",
+        "comunicarse",
+        "contactar familia",
+        "malla",
+        "briar",
+        "meshtastic",
+        "radio",
+        "walkie",
+        "mensajes sin internet"
+      ],
+      "steps": [
+        "Pruebe un mensaje de texto (SMS) antes de llamar: los textos suelen pasar cuando las llamadas fallan. Mensajes cortos.",
+        "Pruebe los números de emergencia aunque no haya barras: el teléfono puede usar cualquier red que funcione.",
+        "Teléfonos cerca (misma calle o edificio): use Briar. Envía mensajes de teléfono a teléfono por Bluetooth y Wi-Fi, sin internet. Instálelo y agregue a su familia ANTES de un desastre (escaneen sus códigos).",
+        "Más alcance (kilómetros): radios mesh Meshtastic. Un radio LoRa pequeño (unos $25-50) se conecta por Bluetooth a la app Meshtastic del teléfono y envía mensajes por un barrio o pueblo sin torres. Configúrelos y pruébelos antes de necesitarlos: vea la tarjeta Radio mesh.",
+        "Walkie-talkies: acuerden un canal con la familia de antemano (escríbalo en la hoja resumen).",
+        "Un radio de pilas o de manivela lo mantiene informado: las instrucciones oficiales salen por AM/FM.",
+        "Acuerden un punto de encuentro y un contacto fuera de la zona al que todos reporten (vea Datos de la familia)."
+      ],
+      "dont": [
+        "No gaste la batería llamando una y otra vez: baje el brillo y use modo avión entre intentos."
+      ],
+      "help": [],
+      "library": []
+    },
+    "signals": {
+      "title": "Señales de rescate (SOS)",
+      "keys": [
+        "sos",
+        "señal",
+        "senal",
+        "rescate",
+        "perdido",
+        "atrapado",
+        "varado",
+        "silbato",
+        "espejo",
+        "helicóptero",
+        "llamar la atención",
+        "morse"
+      ],
+      "steps": [
+        "Use tres: 3 pitazos, 3 destellos, 3 fogatas o 3 montones de piedras significan 'ayuda' casi en todo el mundo. Repita tras una pausa.",
+        "SOS en código Morse: 3 cortos, 3 largos, 3 cortos ( · · · — — — · · · ). Bugout Mux tiene una luz SOS: Herramientas -> Luz SOS.",
+        "Un silbato se oye mucho más lejos que un grito y le ahorra la voz.",
+        "Espejo o pantalla del teléfono al sol: apunte el reflejo a aviones o personas lejanas.",
+        "En el suelo: formas grandes de colores que contrasten. 'SOS', 'V' (necesito ayuda) o 'X' (necesito ayuda médica), de al menos 3 m.",
+        "Atrapado en escombros: golpee tuberías o paredes de tres en tres, cúbrase la boca del polvo, grite solo cuando oiga a los rescatistas.",
+        "Si está perdido, quédese con su vehículo o refugio: es más fácil de ver que una persona."
+      ],
+      "dont": [
+        "No camine de noche sin rumbo.",
+        "No gaste bengalas ni batería si no hay nadie a la vista o al alcance del oído."
+      ],
+      "help": [],
+      "library": []
+    },
+    "power": {
+      "title": "Mantener cargados teléfonos y aparatos",
+      "keys": [
+        "bateria",
+        "batería",
+        "cargar",
+        "carga",
+        "apagon",
+        "apagón",
+        "se fue la luz",
+        "sin luz",
+        "sin electricidad",
+        "solar",
+        "power bank",
+        "batería portátil",
+        "cargador de carro",
+        "inversor"
+      ],
+      "steps": [
+        "Primero ahorre: modo avión cuando no lo necesite, brillo al mínimo, ahorro de batería, cierre apps. En Bugout Mux active Bajo consumo (tarjetas y libros, IA apagada).",
+        "Baterías portátiles: tenga 1-2 siempre cargadas; una de 10,000 mAh carga un teléfono unas 2 veces.",
+        "Carro: cargue con un adaptador USB con el MOTOR ENCENDIDO, al aire libre o con la puerta del garaje totalmente abierta. Encender el carro solo para cargar en un garaje cerrado puede matar (monóxido de carbono).",
+        "Solar: paneles plegables pequeños (20 W o más) cargan un teléfono en unas horas de sol directo; cargue una batería portátil de día y el teléfono de noche.",
+        "Inversor o planta eléctrica: solo afuera, a 6 m de las ventanas (vea la tarjeta de la planta eléctrica).",
+        "Las laptops pueden cargar teléfonos por USB incluso cerradas (muchas veces) y guardan bastante energía."
+      ],
+      "dont": [
+        "No encienda una planta ni un carro adentro o en un garaje.",
+        "No cargue baterías hinchadas o dañadas."
+      ],
+      "help": [],
+      "library": [
+        "Apagón"
+      ]
+    },
+    "mesh": {
+      "title": "Radio mesh (Meshtastic): mensajes sin señal de celular",
+      "keys": [
+        "malla",
+        "radio mesh",
+        "radio meshtastic",
+        "sin señal",
+        "sin cobertura",
+        "radio de la familia",
+        "antena",
+        "repetidor",
+        "alcance",
+        "nodo"
+      ],
+      "steps": [
+        "Encienda el radio (mantenga el botón unos 3 segundos hasta que suene o parpadee). Abra la app Meshtastic: si el radio ya estaba emparejado, se conecta solo por Bluetooth. La primera vez: toque +, elija el radio y escriba el PIN de su pantalla (123456 si no tiene pantalla).",
+        "Use el canal de la familia que configuraron antes (su código QR está en Datos de la familia). Está cifrado. El canal público (LongFast) lo puede leer cualquiera cerca: úselo solo para pedir ayuda a desconocidos.",
+        "Mensajes cortos que digan quién, dónde y qué: 'Ana bien en el punto de encuentro 1, 3 pm, necesito agua'.",
+        "Más alcance: suba (piso alto, techo, loma), sostenga el radio en alto con la antena hacia arriba, lejos del cuerpo, carros y paredes de metal. Cada radio repite para los demás, así que un radio dejado en alto (el nodo del techo) une a personas que están lejos.",
+        "Ahorre batería con un horario: si hay que apagar radios o teléfonos, todos los encienden y leen mensajes a cada hora en punto.",
+        "Si necesita ayuda: envíe 'SOS', qué pasa y dónde está, en el canal de la familia Y en el canal público. La app puede adjuntar la ubicación GPS del teléfono (toque el pin de ubicación).",
+        "El teléfono es el punto débil: baje el brillo y use modo avión con el Bluetooth vuelto a encender. El radio dura días.",
+        "Si el radio no funciona tras una actualización o reinicio: el disco tiene el firmware en Tools\\Mesh (copie el archivo .uf2 de su radio en él, vea READ ME)."
+      ],
+      "dont": [
+        "No cuente con él para llamar al 911: solo llega a otros radios mesh. Alguien con teléfono funcionando tiene que pasar el mensaje.",
+        "No comparta ni publique el QR del canal de la familia: quien lo tenga puede leer sus mensajes.",
+        "No encienda un radio sin la antena puesta: transmitir sin ella lo puede dañar."
+      ],
+      "help": [],
+      "library": []
+    }
+  }
+}

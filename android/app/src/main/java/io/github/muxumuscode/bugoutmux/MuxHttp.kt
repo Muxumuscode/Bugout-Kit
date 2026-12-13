@@ -1,47 +1,94 @@
 package io.github.muxumuscode.bugoutmux
 
 import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
+import java.net.Inet4Address
 import java.net.InetAddress
+import java.net.NetworkInterface
 import java.net.ServerSocket
 import java.net.Socket
 import java.net.URLDecoder
 
-/** Serves the Mux screen (assets/web) on 127.0.0.1 so the page can talk to the local engines. */
-class MuxHttp(private val ctx: Context, private val kbOverride: () -> File?) {
+/**
+ * Serves the Mux screen (assets/web) on 127.0.0.1 so the page can talk to the local engines.
+ * When sharing is on, a second, read-only server on the Wi-Fi/hotspot address serves only the cards and the page.
+ */
+class MuxHttp(private val ctx: Context, private val kbOverride: () -> File?, private val docRoots: () -> List<File>) {
+    companion object { const val SHARE_PORT = 8085 }
     var port = 8090; private set
     private var server: ServerSocket? = null
+    private var shareServer: ServerSocket? = null
+    @Volatile var guestConfig: (String) -> String = { "{}" }
 
     fun start() {
         for (p in 8090..8099) {
             try { server = ServerSocket(p, 16, InetAddress.getByName("127.0.0.1")); port = p; break } catch (e: Exception) {}
         }
-        val s = server ?: return
-        Thread {
-            while (!s.isClosed) {
-                val c = try { s.accept() } catch (e: Exception) { break }
-                Thread { handle(c) }.apply { isDaemon = true }.start()
-            }
-        }.apply { isDaemon = true }.start()
+        server?.let { serve(it, guest = false) }
     }
-    fun stop() { runCatching { server?.close() } }
+    fun stop() { runCatching { server?.close() }; stopShare() }
 
-    private val types = mapOf("html" to "text/html; charset=utf-8", "json" to "application/json; charset=utf-8",
-        "md" to "text/plain; charset=utf-8", "js" to "text/javascript", "css" to "text/css", "png" to "image/png", "svg" to "image/svg+xml")
+    /** Returns the address other devices should open, or null if no Wi-Fi/hotspot address was found. */
+    fun startShare(): String? {
+        if (shareServer == null) shareServer = runCatching { ServerSocket(SHARE_PORT, 32) }.getOrNull()?.also { serve(it, guest = true) }
+        return lanIp()?.let { "http://$it:$SHARE_PORT/" }
+    }
+    fun stopShare() { runCatching { shareServer?.close() }; shareServer = null }
+    val sharing get() = shareServer?.isClosed == false
 
-    private fun handle(c: Socket) = c.use { sock ->
-        val line = sock.getInputStream().bufferedReader().readLine() ?: return
-        var path = URLDecoder.decode(line.split(" ").getOrElse(1) { "/" }.substringBefore('?'), "UTF-8").trimStart('/')
+    private fun serve(s: ServerSocket, guest: Boolean) = Thread {
+        while (!s.isClosed) {
+            val c = try { s.accept() } catch (e: Exception) { break }
+            Thread { runCatching { handle(c, guest) } }.apply { isDaemon = true }.start()
+        }
+    }.apply { isDaemon = true }.start()
+
+    private val types = mapOf("html" to "text/html; charset=utf-8", "htm" to "text/html; charset=utf-8", "json" to "application/json; charset=utf-8",
+        "md" to "text/plain; charset=utf-8", "txt" to "text/plain; charset=utf-8", "js" to "text/javascript", "mjs" to "text/javascript",
+        "css" to "text/css", "png" to "image/png", "svg" to "image/svg+xml", "pdf" to "application/pdf")
+    private val guestFiles = Regex("^(index\\.html|cards\\.json|cards-es\\.json|emergency\\.json|vendor/qrcode\\.js)$")
+    private val docExt = Regex("(?i).*\\.(pdf|txt|md|html?)$")
+
+    /** Documents\ and Knowledge\Books\ on the drive: the files Ask Bugout may search. */
+    private fun docs(): List<Pair<File, File>> = docRoots().filter { it.isDirectory }.flatMap { r ->
+        r.walkTopDown().filter { it.isFile && docExt.matches(it.name) }.map { r to it }.toList() }
+
+    private fun handle(c: Socket, guest: Boolean) = c.use { sock ->
+        sock.soTimeout = 5000
+        val rd = sock.getInputStream().bufferedReader()
+        val line = rd.readLine() ?: return
+        var host = ""
+        while (true) { val h = rd.readLine() ?: break; if (h.isEmpty()) break; if (h.startsWith("Host:", true)) host = h.substring(5).trim().substringBefore(':') }
+        val target = line.split(" ").getOrElse(1) { "/" }
+        val query = target.substringAfter('?', "").split('&').mapNotNull { kv -> kv.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0] to URLDecoder.decode(it[1], "UTF-8") } }.toMap()
+        var path = URLDecoder.decode(target.substringBefore('?'), "UTF-8").trimStart('/')
         if (path.isEmpty()) path = "index.html"
+        var type: String? = null
         val body: ByteArray? = when {
             path.contains("..") -> null
+            guest && path == "mux.json" -> { type = types["json"]; guestConfig(host).toByteArray() }
+            guest && !guestFiles.matches(path) -> null
             path == "kb.md" && kbOverride() != null -> kbOverride()!!.readBytes()   // the drive's own guide knowledge, if plugged in
+            path == "docs/list" -> { type = types["json"]
+                JSONArray(docs().map { (r, f) -> JSONObject().put("name", f.name).put("path", r.name + "/" + f.relativeTo(r).path).put("size", f.length()) }).toString().toByteArray() }
+            path == "docs/file" -> docFile(query["p"])?.let { type = types[it.extension.lowercase()]; it.readBytes() }
             else -> runCatching { ctx.assets.open("web/$path").use { it.readBytes() } }.getOrNull()
         }
         val out = sock.getOutputStream()
         if (body == null) { out.write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray()); return }
-        val type = types[path.substringAfterLast('.', "")] ?: "application/octet-stream"
-        out.write("HTTP/1.1 200 OK\r\nContent-Type: $type\r\nContent-Length: ${body.size}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n".toByteArray())
+        val t = type ?: types[path.substringAfterLast('.', "")] ?: "application/octet-stream"
+        out.write("HTTP/1.1 200 OK\r\nContent-Type: $t\r\nContent-Length: ${body.size}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n".toByteArray())
         out.write(body); out.flush()
     }
+
+    /** A document path from the page must be one of the listed documents. */
+    fun docFile(p: String?): File? = p?.let { want -> docs().firstOrNull { (r, f) -> r.name + "/" + f.relativeTo(r).path == want }?.second }
+
+    private fun lanIp(): String? = runCatching {
+        NetworkInterface.getNetworkInterfaces().toList().filter { it.isUp && !it.isLoopback }
+            .sortedBy { n -> if (Regex("^(ap|swlan|wlan|softap)").containsMatchIn(n.name)) 0 else 1 }
+            .flatMap { it.inetAddresses.toList() }.firstOrNull { it is Inet4Address && it.isSiteLocalAddress }?.hostAddress
+    }.getOrNull()
 }

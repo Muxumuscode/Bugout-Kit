@@ -129,8 +129,11 @@ if (-not $SkipDownloads) {
   Log '===== Offline libraries (Kiwix) =====' White
   $zims = @(
     @('lite', 'wikipedia', 'wikipedia_en_medicine_maxi_'), @('lite', 'ifixit', 'ifixit_en_all_'), @('lite', 'other', 'zimgit-post-disaster_en_'),
-    @('lite', 'other', 'zimgit-water_en_'), @('lite', 'other', 'zimgit-medicine_en_'),
-    @('standard', 'wikipedia', 'wikipedia_en_top_maxi_'),
+    @('lite', 'other', 'zimgit-water_en_'), @('lite', 'other', 'zimgit-medicine_en_'), @('lite', 'other', 'zimgit-knots_en_'),
+    @('lite', 'other', 'mdwiki_en_all_maxi_'), @('lite', 'zimit', 'irp.fas.org_en_military-medicine_'), @('lite', 'other', 'zimgit-food-preparation_en_'),
+    @('lite', 'wikipedia', 'wikipedia_es_medicine_nopic_'),
+    @('standard', 'wikipedia', 'wikipedia_en_top_maxi_'), @('standard', 'zimit', 'ready.gov_en_all_'), @('standard', 'wikivoyage', 'wikivoyage_en_all_maxi_'),
+    @('standard', 'wikipedia', 'wikipedia_es_medicine_maxi_'), @('standard', 'wikivoyage', 'wikivoyage_es_all_nopic_'), @('standard', 'wikipedia', 'wikipedia_es_all_mini_'),
     @('full', 'wikipedia', 'wikipedia_en_all_nopic_'))
   foreach ($z in $zims) {
     if ($inP -notcontains $z[0]) { continue }
@@ -157,7 +160,29 @@ if (-not $SkipDownloads) {
   Log '===== Android =====' White
   Try-Step 'platform-tools' { foreach ($os in 'windows', 'linux') { if (Fetch "https://dl.google.com/android/repository/platform-tools-latest-$os.zip" "$dl\platform-tools-$os.zip" $null) { if (-not (Test-Path "$TA\platform-tools-$os")) { Unzip "$dl\platform-tools-$os.zip" "$TA\platform-tools-$os" } } } }
   Try-Step 'Google USB driver' { if (Fetch 'https://dl.google.com/android/repository/usb_driver_r13-windows.zip' "$dl\usb_driver.zip" $null) { if (-not (Test-Path "$TA\Google-USB-Driver")) { Unzip "$dl\usb_driver.zip" "$TA\Google-USB-Driver" } } }
-  $apks = @(@('Kunzisoft/KeePassDX', 'libre\.apk$', 'KeePassDX.apk'), @('organicmaps/organicmaps', '\.apk$', 'OrganicMaps.apk'), @('zhanghai/MaterialFiles', 'universal\.apk$', 'MaterialFiles.apk'))
+  $apks = @(@('Kunzisoft/KeePassDX', 'libre\.apk$', 'KeePassDX.apk'), @('organicmaps/organicmaps', '\.apk$', 'OrganicMaps.apk'), @('zhanghai/MaterialFiles', 'universal\.apk$', 'MaterialFiles.apk'),
+            @('meshtastic/Meshtastic-Android', '^androidApp-fdroid-arm64-v8a-release\.apk$', 'Meshtastic.apk'))
+  foreach ($p in $apks) { Try-Step $p[2] { $a = GH $p[0] $p[1]; $s = if ($a.digest -match 'sha256:(\w+)') { $Matches[1] }; Fetch $a.browser_download_url "$TA\APKs\$($p[2])" $s | Out-Null } }
+  # Briar (phone-to-phone messages over Bluetooth/Wi-Fi): from the project's own site, it publishes no checksum.
+  Try-Step 'Briar.apk' { Fetch 'https://briarproject.org/apk/briar.apk' "$TA\APKs\Briar.apk" $null | Out-Null }
+
+  Log '===== Mesh radios (Meshtastic) =====' White
+  # The web app lets this PC talk to a radio over USB or Bluetooth with no internet (Bugout Mux > Mesh radio).
+  Try-Step 'Meshtastic web app' { $a = GH 'meshtastic/web' '^build\.tar$'; $s = if ($a.digest -match 'sha256:(\w+)') { $Matches[1] }
+    if (Fetch $a.browser_download_url "$dl\meshtastic-web.tar" $s) { Remove-Item "$root\Mux\mesh" -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force "$root\Mux\mesh" | Out-Null; tar -xf "$dl\meshtastic-web.tar" -C "$root\Mux\mesh"; Log '        extracted to \Mux\mesh' } }
+  # Firmware for nRF52840 radios: they update by copying one .uf2 file, no internet or tools needed.
+  Try-Step 'Meshtastic firmware' { $a = GH 'meshtastic/firmware' '^firmware-nrf52840-[\d\.]+\w*\.zip$'; $s = if ($a.digest -match 'sha256:(\w+)') { $Matches[1] }
+    $fw = "$root\Tools\Mesh\Firmware"
+    if (Fetch $a.browser_download_url "$fwll-nrf52840-radios.zip" $s) {
+      $tmpF = Join-Path $env:TEMP 'bugout-fw'; Remove-Item $tmpF -Recurse -Force -ErrorAction SilentlyContinue; Expand-Archive "$fwll-nrf52840-radios.zip" $tmpF -Force
+      Get-ChildItem $fw -Filter *.uf2 | Remove-Item -Force
+      Get-ChildItem $tmpF -Recurse -Filter *.uf2 | Where-Object Name -match '^firmware-(tracker-t1000-e|heltec-mesh-node-t114|rak4631|t-echo|seeed_xiao_nrf52840_kit|seeed_wio_tracker_L1)-\d' | Copy-Item -Destination $fw -Force
+      Remove-Item $tmpF -Recurse -Force; Log '        .uf2 files for T1000-E, T114, RAK4631, T-Echo, XIAO, Wio L1 in Tools\Mesh\Firmware' } }
+
+  Log '===== Books (PDF) =====' White
+  # Where There Is No Doctor (Hesperian, 2024 edition): free to download for personal use; fetched from Hesperian, never redistributed.
+  Try-Step 'Where There Is No Doctor' { $H = "$root\Knowledge\Books\Where There Is No Doctor (Hesperian 2024)"
+    foreach ($pt in @('fm') + (1..23 | ForEach-Object { '{0:D2}' -f $_ }) + @('bm')) { Fetch "https://hesperian.org/wp-content/uploads/pdf/en_wtnd_2024/en_wtnd_2024_$pt.pdf" "$H\wtnd_$pt.pdf" $null | Out-Null } }
   # Bugout Mux for Android: your own build (android\build-apk.ps1) if present, else the published release.
   Try-Step 'BugoutMux.apk' { $own = "$PSScriptRoot\android\app\build\outputs\apk\release\app-release.apk"
     if ($ListOnly) { Log "list    BugoutMux.apk ($(if (Test-Path $own) { 'your own build' } else { 'latest release' }))" }
@@ -202,7 +227,7 @@ Get-ChildItem $tpl -Recurse -File | ForEach-Object {
 Copy-Item "$root\AI\webui\kb.md" "$root\AI\phone\Ask-Bugout-knowledge.txt" -Force
 # Bugout Mux for Windows: the one-screen launcher at the top of the drive
 New-Item -ItemType Directory -Force "$root\Mux\web" | Out-Null
-Copy-Item "$PSScriptRoot\mux\web\*" "$root\Mux\web" -Force
+Copy-Item "$PSScriptRoot\mux\web\*" "$root\Mux\web" -Recurse -Force
 Copy-Item "$PSScriptRoot\mux\pc\*.ps1", "$PSScriptRoot\backup-drivers.ps1" "$root\Mux" -Force
 Copy-Item "$PSScriptRoot\mux\pc\Bugout Mux.cmd" "$root\Bugout Mux.cmd" -Force
 [IO.File]::WriteAllText("$root\Mux\mux.config.json", (@{ title = $title; emergency = $cfg.emergencyNumber } | ConvertTo-Json), (New-Object Text.UTF8Encoding $false))
@@ -240,4 +265,7 @@ Get-ChildItem $root -Directory | Where-Object Name -notin '_downloads', 'System 
   Log ('        {0,-12} {1,7:N1} GB' -f $_.Name, ((Get-ChildItem -LiteralPath $_.FullName -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum / 1GB)) }
 Log ('        Free: {0:N1} GB' -f ((Get-Volume -DriveLetter $letter).SizeRemaining / 1GB))
 if ($script:fails) { Log "$($script:fails) item(s) failed. Run build.ps1 again to retry; finished files are skipped." Yellow } else { Log 'All done.' Green }
+# Checksum list for "Check the drive" (Bugout Mux > Tools): reads every file once, about 10-20 minutes.
+Log 'Making the checksum list for Check the drive (reads every file once)...' Cyan
+& "$root\Muxerify-drive.ps1" -Make | ForEach-Object { Log "        $_" }
 Log 'Still to do by hand: Windows 11 ISO, your KeePassXC vault, drivers (backup-drivers.ps1), offline map on your phone, and a test boot.' Yellow

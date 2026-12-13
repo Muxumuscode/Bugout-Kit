@@ -13,6 +13,9 @@
   Either way, plugging the Bugout Disk in by USB-C switches Bugout Mux to full mode:
   the strongest AI your phone can run, the whole library, the vault.
 
+  Also installed: Meshtastic (text family over LoRa mesh radios, paired by Bluetooth) and
+  Briar (messages phone-to-phone over Bluetooth/Wi-Fi when there is no signal).
+
   On the phone first: Settings -> About phone -> tap "Build number" 7 times -> Developer options
   -> USB debugging ON. Plug it into the PC and tap "Allow". Then run "Prepare my phone.cmd"
   (or "Prepare my phone.cmd Drive" for the smallest setup). Turn USB debugging off afterwards.
@@ -42,7 +45,7 @@ if ($sdk -lt 30) { Say '  Bugout Mux needs Android 11 or newer.' Red; exit 1 }
 
 # ---- 1. apps ----
 Say "`n  1/3 Installing apps" Cyan
-$apps = 'BugoutMux', 'KeePassDX', 'OrganicMaps', 'MaterialFiles'; if ($Games) { $apps += 'RetroArch-aarch64' }
+$apps = 'BugoutMux', 'KeePassDX', 'OrganicMaps', 'MaterialFiles', 'Meshtastic', 'Briar'; if ($Games) { $apps += 'RetroArch-aarch64' }
 foreach ($a in $apps) {
   $apk = "$PSScriptRoot\APKs\$a.apk"; if (-not (Test-Path $apk)) { Say "      missing $a.apk" Yellow; continue }
   $r = (& $adb install -r -g $apk 2>&1) -join ' '
@@ -60,7 +63,7 @@ else {
   $ai = if ($ramGB -ge 7) { 'Qwen3.5-4B-Q4_K_M.gguf' } elseif ($ramGB -ge 4) { 'Qwen3.5-2B-Q4_K_M.gguf' } else { $null }
   $files = @()
   if ($ai -and (Test-Path "$root\AI\models\$ai")) { $files += Get-Item "$root\AI\models\$ai" } elseif (-not $ai) { Say '      This phone has under 4 GB of RAM: no pocket AI (cards and books still work).' Yellow }
-  foreach ($o in 'zimgit-medicine', 'zimgit-water') { $files += Get-ChildItem "$root\Knowledge\$o*.zim" -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -Last 1 }
+  foreach ($o in 'zimgit-medicine', 'zimgit-water', 'zimgit-knots', 'wikipedia_es_medicine_nopic') { $files += Get-ChildItem "$root\Knowledge\$o*.zim" -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -Last 1 }
   $files += Get-ChildItem $root -Filter '*.pdf'
   $files = $files | Where-Object { $_ }
   $needGB = ($files | Measure-Object Length -Sum).Sum / 1GB

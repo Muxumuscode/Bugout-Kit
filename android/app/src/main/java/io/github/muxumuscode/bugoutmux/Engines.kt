@@ -31,7 +31,8 @@ class Engines(private val ctx: Context) {
             Tier("Qwen3.5-2B-Q4_K_M.gguf", "Qwen3.5-2B (basic)", 4.0, 4096)
         )
         // The pocket pack: small enough to live on the phone, useful without the drive.
-        val POCKET_ZIMS = listOf("zimgit-medicine", "zimgit-water")
+        val POCKET_ZIMS = listOf("zimgit-medicine", "zimgit-water", "zimgit-knots", "wikipedia_es_medicine_nopic")
+        const val SHARE_KIWIX_PORT = 8082
     }
 
     private val libDir = File(ctx.applicationInfo.nativeLibraryDir)
@@ -41,6 +42,9 @@ class Engines(private val ctx: Context) {
     var zims: List<File> = emptyList(); private set
     private var llama: Process? = null
     private var kiwix: Process? = null
+    private var shareKiwix: Process? = null
+    /** Low power: the AI is stopped to save battery; cards and the library keep working. */
+    @Volatile var lowpower = false
 
     /** Where the pocket pack lives: the app's own folder (no permission needed), or /sdcard/Bugout/pocket. */
     fun pocketDirs(): List<File> = listOfNotNull(ctx.getExternalFilesDir("pocket"),
@@ -85,6 +89,11 @@ class Engines(private val ctx: Context) {
     @Synchronized fun start() {
         stop()
         if (zims.isNotEmpty()) kiwix = run("libkiwixserve.so", listOf("--address=127.0.0.1", "--port=$KIWIX_PORT") + zims.map { it.absolutePath })
+        startAI()
+    }
+
+    @Synchronized fun startAI() {
+        if (lowpower || llama?.isAlive == true) return
         val m = model; val t = tier
         if (m != null && t != null) {
             val threads = Runtime.getRuntime().availableProcessors().coerceIn(2, 8).let { if (it > 4) it - 2 else it }
@@ -100,11 +109,23 @@ class Engines(private val ctx: Context) {
         pb.start().also { p -> Thread { p.inputStream.bufferedReader().forEachLine { Log.d(TAG, "[$exe] $it") } }.apply { isDaemon = true }.start() }
     } catch (e: Exception) { Log.e(TAG, "cannot start $exe", e); null }
 
-    @Synchronized fun stop() {
-        listOfNotNull(llama, kiwix).forEach { it.destroy() }
-        listOfNotNull(llama, kiwix).forEach { runCatching { it.waitFor() } }
-        llama = null; kiwix = null
+    @Synchronized fun stopAI() { llama?.let { it.destroy(); runCatching { it.waitFor() } }; llama = null }
+
+    /** A second library server on all addresses, only while sharing with nearby devices. */
+    @Synchronized fun startShareKiwix(): Boolean {
+        if (shareKiwix?.isAlive == true) return true
+        if (zims.isEmpty()) return false
+        shareKiwix = run("libkiwixserve.so", listOf("--address=0.0.0.0", "--port=$SHARE_KIWIX_PORT") + zims.map { it.absolutePath })
+        return shareKiwix != null
     }
+    @Synchronized fun stopShareKiwix() { shareKiwix?.destroy(); shareKiwix = null }
+
+    @Synchronized fun stop() {
+        listOfNotNull(llama, kiwix, shareKiwix).forEach { it.destroy() }
+        listOfNotNull(llama, kiwix, shareKiwix).forEach { runCatching { it.waitFor() } }
+        llama = null; kiwix = null; shareKiwix = null
+    }
+    val shareKiwixOn get() = shareKiwix?.isAlive == true
 
     private fun portOpen(port: Int) = try { Socket().use { it.connect(InetSocketAddress("127.0.0.1", port), 250); true } } catch (e: Exception) { false }
     private fun llamaReady() = try {
@@ -117,19 +138,20 @@ class Engines(private val ctx: Context) {
     }
 
     /** The config the shared Mux screen reads (same fields as the PC launcher's mux.json). */
-    fun config(actions: List<String>, emergency: String, title: String): String {
+    fun config(actions: List<String>, emergency: String, title: String, extra: JSONObject = JSONObject()): String {
         val ready = llama?.isAlive == true && llamaReady()
         return JSONObject().apply {
             put("platform", "android"); put("title", title); put("emergency", emergency)
             put("drive", drive != null)
             put("llama", if (ready) "http://127.0.0.1:$LLAMA_PORT" else JSONObject.NULL)
-            put("llamaLoading", llama?.isAlive == true && !ready)
+            put("llamaLoading", !lowpower && llama?.isAlive == true && !ready)
             put("kiwix", if (kiwix?.isAlive == true && portOpen(KIWIX_PORT)) "http://127.0.0.1:$KIWIX_PORT" else JSONObject.NULL)
             put("model", tier?.name ?: JSONObject.NULL)
             put("speed", if (drive != null && model?.startsWith(drive!!) == true) "from the drive" else "on this phone")
             put("ctx", tier?.ctx ?: 4096); put("excerpts", 2)
             put("ram", "%.1f".format(ramGB)); put("canReadDrives", canReadDrives())
-            put("actions", JSONArray(actions))
+            put("actions", JSONArray(actions)); put("lowpower", lowpower)
+            extra.keys().forEach { k -> put(k, extra.get(k)) }
         }.toString()
     }
 }
