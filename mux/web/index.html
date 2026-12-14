@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bugout Mux</title>
 <style>
-  :root { --bg:#12161a; --panel:#1b2126; --panel2:#222a30; --ink:#e9edf0; --mute:#93a1ab; --accent:#f08a24; --line:#2c353b; --ok:#5fbf7a; --warn:#ff6b57; --blue:#8ec5ff; --amber:#ffd27a; }
+  :root { --bg:#12161a; --panel:#1b2126; --panel2:#222a30; --ink:#e9edf0; --mute:#c7d1d9; --accent:#f08a24; --line:#3d4a54; --ok:#5fbf7a; --warn:#ff6b57; --blue:#8ec5ff; --amber:#ffd27a; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font-family:"Segoe UI", Roboto, system-ui, sans-serif; }
   body { display:flex; flex-direction:column; }
   header { display:flex; align-items:center; gap:8px; padding:10px 14px; border-bottom:1px solid var(--line); padding-top:max(10px, env(safe-area-inset-top)); }
   header .logo { font-weight:800; letter-spacing:.5px; color:var(--accent); font-size:17px; cursor:pointer; }
   header .back { display:none; background:none; border:0; color:var(--ink); font-size:22px; padding:0 6px 0 0; cursor:pointer; }
-  .chip { font-size:11.5px; padding:3px 9px; border-radius:12px; background:var(--panel2); color:var(--mute); white-space:nowrap; cursor:pointer; border:0; font-family:inherit; }
+  .chip { font-size:14px; padding:3px 9px; border-radius:12px; background:var(--panel2); color:var(--mute); white-space:nowrap; cursor:pointer; border:0; font-family:inherit; }
   .chip.full { background:#1f3b29; color:var(--ok); } .chip.low { background:#3b341f; color:var(--amber); }
   .sp { margin-left:auto; }
   main { flex:1; overflow-y:auto; padding:14px; max-width:860px; width:100%; margin:0 auto; }
@@ -22,89 +22,96 @@
   .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; }
   .tile { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px 14px; cursor:pointer; min-height:104px; display:flex; flex-direction:column; gap:6px; }
   .tile:active { transform:scale(.98); }
-  .tile .ic { font-size:26px; } .tile b { font-size:15.5px; } .tile small { color:var(--mute); font-size:12px; line-height:1.35; }
+  .tile .ic { font-size:26px; } .tile b { font-size:16.5px; } .tile small { color:var(--mute); font-size:14px; line-height:1.35; }
   .tile.off { opacity:.45; }
   .chlog { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:8px 10px; height:46vh; overflow-y:auto; margin-bottom:8px; }
   .chm { padding:6px 8px; margin:4px 0; border-radius:10px; background:var(--panel2); max-width:85%; }
-  .chm.mine { margin-left:auto; background:#1f3a5a; } .chm small { color:var(--mute); font-size:11px; } .chm div { margin-top:2px; white-space:normal; word-wrap:break-word; }
+  .chm.mine { margin-left:auto; background:#1f3a5a; } .chm small { color:var(--mute); font-size:14px; } .chm div { margin-top:2px; white-space:normal; word-wrap:break-word; }
   .gs .gsi { display:flex; gap:10px; align-items:center; padding:8px 0; border-top:1px solid var(--line); cursor:pointer; }
-  .gs .gsi span { font-size:18px; width:20px; text-align:center; } .gs .gsi small { display:block; color:var(--mute); font-size:12px; }
-  .gs .gsi.done { opacity:.55; } .gs .gsi .btn { padding:6px 12px; font-size:13px; }
-  .gs .gsl { color:var(--blue); cursor:pointer; font-size:13px; display:inline-block; margin-top:6px; }
+  .gs .gsi span { font-size:18px; width:20px; text-align:center; } .gs .gsi small { display:block; color:var(--mute); font-size:14px; }
+  .gs .gsi.done { opacity:.55; } .gs .gsi .btn { padding:6px 12px; font-size:15px; }
+  .gs .gsl { color:var(--blue); cursor:pointer; font-size:15px; display:inline-block; margin-top:6px; }
   .gs .bar > div { background:var(--ok, #3fb950); height:100%; }
-  h2 { font-size:18px; margin:4px 0 12px; } h3 { font-size:15px; margin:16px 0 6px; color:var(--accent); }
-  .note { color:var(--mute); font-size:13px; line-height:1.45; }
+  h2 { font-size:18px; margin:4px 0 12px; } h3 { font-size:16px; margin:16px 0 6px; color:var(--accent); }
+  .note { color:var(--mute); font-size:15px; line-height:1.45; }
   .cats { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
-  .cats button { background:var(--panel2); color:var(--ink); border:1px solid var(--line); border-radius:16px; padding:6px 12px; font:inherit; font-size:13px; cursor:pointer; }
+  .cats button { background:var(--panel2); color:var(--ink); border:1px solid var(--line); border-radius:16px; padding:6px 12px; font:inherit; font-size:15px; cursor:pointer; }
   .cats button.on { background:var(--accent); color:#111; border-color:var(--accent); }
   .clist .row, .books .row { display:flex; align-items:center; gap:10px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:13px 14px; margin-bottom:8px; cursor:pointer; }
-  .clist .row .em { color:var(--warn); font-size:11px; font-weight:700; margin-left:auto; }
-  .books .row small { color:var(--mute); margin-left:auto; font-size:11.5px; text-align:right; }
+  .clist .row .em { color:var(--warn); font-size:14px; font-weight:700; margin-left:auto; }
+  .books .row small { color:var(--mute); margin-left:auto; font-size:14px; text-align:right; }
   .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
   .card ol { padding-left:22px; margin:6px 0; } .card li { margin:7px 0; line-height:1.45; }
   .card ul { padding-left:20px; margin:6px 0; } .card .dont li { color:#ffc9bf; } .card .help li { color:#ffe3a3; }
   .call { background:#4a1d17; border:1px solid var(--warn); color:#ffd9d3; border-radius:10px; padding:10px 12px; font-weight:600; margin-bottom:10px; }
-  .src { font-size:12px; color:var(--mute); margin-top:12px; border-top:1px solid var(--line); padding-top:8px; }
+  .src { font-size:14px; color:var(--mute); margin-top:12px; border-top:1px solid var(--line); padding-top:8px; }
   .src a { color:var(--blue); cursor:pointer; }
-  .verified { display:inline-block; font-size:11px; background:#1f3b29; color:var(--ok); padding:1px 8px; border-radius:9px; margin-bottom:8px; }
+  .verified { display:inline-block; font-size:14px; background:#1f3b29; color:var(--ok); padding:1px 8px; border-radius:9px; margin-bottom:8px; }
   #log .msg { margin:0 0 14px; line-height:1.5; white-space:pre-wrap; }
   .user { background:#26343d; padding:10px 14px; border-radius:12px; margin-left:12%; }
   .bot { background:var(--panel); padding:10px 14px; border-radius:12px; border-left:3px solid var(--accent); }
   .bot.draft { opacity:.6; } .bot code { background:#2c353b; padding:0 4px; border-radius:3px; }
   .bot.lr { border-left-color:var(--warn); background:#241a19; }
-  .tag { display:inline-block; font-size:11px; padding:1px 8px; border-radius:9px; margin-bottom:6px; background:#2c353b; color:var(--mute); white-space:normal; }
+  .tag { display:inline-block; font-size:14px; padding:1px 8px; border-radius:9px; margin-bottom:6px; background:#2c353b; color:var(--mute); white-space:normal; }
   .tag.ok { background:#1f3b29; color:var(--ok); } .tag.warn { background:#3b341f; color:var(--amber); } .tag.bad { background:#4a1d17; color:#ffd9d3; }
   .cardref { white-space:normal; background:var(--panel2); border:1px solid #3b6b4a; border-radius:10px; padding:8px 12px; margin:6px 0 10px; }
   .cardref a { color:var(--ok); font-weight:600; cursor:pointer; }
   .lrbox { white-space:normal; background:#4a1d17; border:1px solid var(--warn); color:#ffd9d3; border-radius:10px; padding:10px 12px; margin:6px 0 10px; font-weight:600; }
-  .flags { white-space:normal; font-size:12px; color:var(--amber); margin-top:8px; }
-  details { margin-top:8px; font-size:12.5px; color:var(--mute); white-space:normal; } details summary { cursor:pointer; color:var(--blue); }
+  .flags { white-space:normal; font-size:14px; color:var(--amber); margin-top:8px; }
+  details { margin-top:8px; font-size:14.5px; color:var(--mute); white-space:normal; } details summary { cursor:pointer; color:var(--blue); }
   details .ev { border-left:2px solid var(--line); padding:4px 10px; margin:6px 0; white-space:pre-wrap; } details a { color:var(--blue); }
   .askbar { position:sticky; bottom:0; background:var(--bg); padding:10px 0 max(10px, env(safe-area-inset-bottom)); display:flex; gap:8px; }
-  textarea, input[type=search], input[type=text], select { flex:1; background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:10px; font:inherit; font-size:15px; width:100%; }
+  textarea, input[type=search], input[type=text], select { flex:1; background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:10px; font:inherit; font-size:16px; width:100%; }
   textarea { resize:vertical; min-height:52px; }
   .askbar textarea { height:52px; resize:none; }
-  .btn { background:var(--accent); color:#111; border:0; border-radius:10px; padding:0 18px; font-weight:700; font-size:15px; cursor:pointer; min-height:44px; font-family:inherit; }
+  .btn { background:var(--accent); color:#111; border:0; border-radius:10px; padding:0 18px; font-weight:700; font-size:16px; cursor:pointer; min-height:44px; font-family:inherit; }
   .btn.ghost { background:var(--panel2); color:var(--ink); border:1px solid var(--line); }
   .btn.red { background:var(--warn); color:#111; }
   .btn:disabled { opacity:.45; cursor:not-allowed; }
-  .opts { display:flex; gap:14px; font-size:12.5px; color:var(--mute); margin:0 0 10px; flex-wrap:wrap; align-items:center; }
+  .opts { display:flex; gap:14px; font-size:14.5px; color:var(--mute); margin:0 0 10px; flex-wrap:wrap; align-items:center; }
   .hint li { margin:5px 0; cursor:pointer; color:var(--blue); }
-  .field { margin:0 0 12px; } .field label { display:block; font-size:13px; color:var(--mute); margin-bottom:4px; }
+  .field { margin:0 0 12px; } .field label { display:block; font-size:15px; color:var(--mute); margin-bottom:4px; }
   .row2 { display:flex; gap:8px; flex-wrap:wrap; }
-  .bag label { display:flex; gap:10px; align-items:flex-start; padding:7px 4px; border-bottom:1px solid var(--line); font-size:14.5px; }
+  .bag label { display:flex; gap:10px; align-items:flex-start; padding:7px 4px; border-bottom:1px solid var(--line); font-size:15.5px; }
   .bag input { width:20px; height:20px; margin-top:1px; flex:none; }
   .bar { height:8px; background:var(--panel2); border-radius:4px; overflow:hidden; margin:6px 0 12px; } .bar div { height:100%; background:var(--ok); }
-  table.ev { width:100%; border-collapse:collapse; font-size:13px; } table.ev td, table.ev th { border-bottom:1px solid var(--line); padding:6px 4px; text-align:left; vertical-align:top; }
+  table.ev { width:100%; border-collapse:collapse; font-size:15px; } table.ev td, table.ev th { border-bottom:1px solid var(--line); padding:6px 4px; text-align:left; vertical-align:top; }
   .PASS { color:var(--ok); font-weight:700; } .MISSING { color:var(--amber); font-weight:700; } .HARMFUL { color:var(--warn); font-weight:700; }
   #sosScreen { position:fixed; inset:0; background:#000; z-index:20; display:none; flex-direction:column; align-items:center; justify-content:flex-end; padding-bottom:40px; }
   #sosScreen.lit { background:#fff; }
   #modal { position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:15; display:none; align-items:center; justify-content:center; padding:16px; }
   #modal .box { background:var(--panel); border:2px solid var(--warn); border-radius:14px; padding:16px; max-width:520px; }
-  #modal label { display:flex; gap:10px; margin:10px 0; font-size:14.5px; } #modal input { width:20px; height:20px; flex:none; }
-  #toast { display:none; position:fixed; left:50%; bottom:70px; transform:translateX(-50%); background:#2c353b; color:var(--ink); padding:10px 16px; border-radius:10px; font-size:14px; max-width:90%; z-index:30; }
-  footer { text-align:center; font-size:11px; color:var(--mute); padding:6px 10px max(6px, env(safe-area-inset-bottom)); }
+  #modal label { display:flex; gap:10px; margin:10px 0; font-size:15.5px; } #modal input { width:20px; height:20px; flex:none; }
+  #toast { display:none; position:fixed; left:50%; bottom:70px; transform:translateX(-50%); background:#2c353b; color:var(--ink); padding:10px 16px; border-radius:10px; font-size:15.5px; max-width:90%; z-index:30; }
+  footer { text-align:center; font-size:14px; color:var(--mute); padding:6px 10px max(6px, env(safe-area-inset-bottom)); }
   @media print { header, footer, .noprint, .askbar { display:none !important; } body, main { background:#fff; color:#000; overflow:visible; } .view { display:none !important; } .view.on { display:block !important; } textarea, input { border:1px solid #999; color:#000; background:#fff; } }
-.safetybar{background:#3a2f00;color:#ffd75e;border:1px solid #7a6400;border-radius:10px;padding:10px 12px;margin:10px 0;cursor:pointer;font-size:14px}
+.safetybar{background:#3a2f00;color:#ffd75e;border:1px solid #7a6400;border-radius:10px;padding:10px 12px;margin:10px 0;cursor:pointer;font-size:15.5px}
 .safetybar.bad{background:#3a0d0d;color:#ff9b9b;border-color:#8a2020}
   .choice { display:block; background:var(--panel); border:2px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:10px; cursor:pointer; }
-  .choice.on { border-color:var(--accent); background:#2a2118; } .choice b { font-size:15.5px; } .choice small { display:block; color:var(--mute); font-size:13px; line-height:1.45; margin-top:4px; }
-  .choice .rec { font-size:11px; background:#1f3b29; color:var(--ok); padding:1px 8px; border-radius:9px; margin-left:6px; font-weight:600; }
-  .steps { color:var(--mute); font-size:12px; margin-bottom:6px; letter-spacing:.5px; }
+  .choice.on { border-color:var(--accent); background:#2a2118; } .choice b { font-size:16.5px; } .choice small { display:block; color:var(--mute); font-size:15px; line-height:1.45; margin-top:4px; }
+  .choice .rec { font-size:14px; background:#1f3b29; color:var(--ok); padding:1px 8px; border-radius:9px; margin-left:6px; font-weight:600; }
+  .steps { color:var(--mute); font-size:14px; margin-bottom:6px; letter-spacing:.5px; }
   .wel li { margin:7px 0; line-height:1.45; }
   .where { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:10px; margin-bottom:12px; }
   .where .card { padding:12px 14px; } .where .card small { color:var(--mute); display:block; line-height:1.45; }
   .pk { display:flex; gap:12px; align-items:center; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:11px 14px; margin-bottom:8px; }
-  .pk .nm { flex:1; min-width:0; } .pk .nm small { display:block; color:var(--mute); font-size:12.5px; line-height:1.4; margin-top:2px; }
-  .pk .sz { color:var(--mute); font-size:12.5px; white-space:nowrap; width:64px; text-align:right; }
-  .pk label { display:flex; flex-direction:column; align-items:center; font-size:11px; color:var(--mute); gap:3px; width:58px; cursor:pointer; text-align:center; }
+  .pk .nm { flex:1; min-width:0; } .pk .nm small { display:block; color:var(--mute); font-size:14.5px; line-height:1.4; margin-top:2px; }
+  .pk .sz { color:var(--mute); font-size:14.5px; white-space:nowrap; width:64px; text-align:right; }
+  .pk label { display:flex; flex-direction:column; align-items:center; font-size:14px; color:var(--mute); gap:3px; width:58px; cursor:pointer; text-align:center; }
   .pk label input { width:22px; height:22px; margin:0; cursor:pointer; } .pk label.dis { opacity:.35; cursor:not-allowed; }
-  .pk .st { font-size:10.5px; } .pk .st.y { color:var(--ok); } .pk .st.p { color:var(--amber); }
+  .pk .st { font-size:14px; } .pk .st.y { color:var(--ok); } .pk .st.p { color:var(--amber); }
   .stfoot { position:sticky; bottom:0; background:var(--bg); padding:10px 0 max(10px, env(safe-area-inset-bottom)); border-top:1px solid var(--line); display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-  .stfoot .sum { flex:1; font-size:13px; color:var(--mute); min-width:200px; }
-  .job { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 14px; margin-bottom:8px; font-size:13.5px; }
+  .stfoot .sum { flex:1; font-size:15px; color:var(--mute); min-width:200px; }
+  .job { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 14px; margin-bottom:8px; font-size:15.5px; }
   .job .bar { margin:6px 0 2px; } .job.error { border-color:var(--warn); } .job small { color:var(--mute); }
-  .warnbox { background:#3b341f; color:var(--amber); border-radius:10px; padding:9px 12px; font-size:13px; margin:8px 0; }
+  .warnbox { background:#3b341f; color:var(--amber); border-radius:10px; padding:9px 12px; font-size:15px; margin:8px 0; }
+  .think { display:inline-flex; align-items:center; gap:6px; color:var(--ink); font-size:15px; margin-top:4px; white-space:normal; }
+  .think i { width:9px; height:9px; border-radius:50%; background:var(--accent); animation:mxpulse 1.2s infinite ease-in-out; }
+  .think i:nth-child(2) { animation-delay:.2s; } .think i:nth-child(3) { animation-delay:.4s; }
+  @keyframes mxpulse { 0%, 80%, 100% { opacity:.25; transform:scale(.8); } 40% { opacity:1; transform:scale(1.15); } }
+  .fq { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; } .fq select, .fq input { flex:1 1 140px; min-width:120px; } .fq .btn { min-height:42px; padding:0 14px; }
+  #jump { display:none; position:fixed; right:18px; bottom:100px; z-index:5; border-radius:22px; box-shadow:0 2px 10px #0008; }
+  html[data-ts="l"] main { zoom:1.15; } html[data-ts="xl"] main { zoom:1.3; }
 </style>
 </head>
 <body>
@@ -141,6 +148,7 @@
       <span id="aiInfo"></span>
     </div>
     <div id="log"></div>
+    <button class="btn" id="jump"></button>
     <form class="askbar" id="f"><textarea id="q"></textarea><button class="btn" id="send" data-t="ask"></button></form>
   </section>
 
@@ -173,9 +181,10 @@
 
   <section class="view" id="v-settings">
     <h2 data-t="setTitle"></h2>
-    <div class="field"><label data-t="setCountry"></label><select id="country"></select></div>
+    <div class="field"><label data-t="setCountry"></label><input type="search" id="countryFind" autocomplete="off" style="width:100%;box-sizing:border-box;margin-bottom:6px"><select id="country" style="width:100%"></select></div>
     <p class="note" id="countryInfo"></p>
     <div class="field"><label data-t="setLang"></label><select id="langSel"><option value="en">English</option><option value="es">Español</option></select></div>
+    <div class="field"><label id="tsLbl"></label><select id="textSize"></select></div>
   </section>
 
   <section class="view" id="v-share">
@@ -231,7 +240,7 @@ function applyLang() {
   document.documentElement.lang = LANG;
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
   $('q').placeholder = t('askPh'); $('lq').placeholder = t('search') + '…';
-  $('langBtn').textContent = LANG === 'en' ? 'ES' : 'EN'; $('langSel').value = LANG;
+  $('langBtn').textContent = LANG === 'en' ? 'ES' : 'EN'; $('langSel').value = LANG; textSizeUI(); if (EMG.countries) countryUI($('countryFind').value);
   renderEmg();
 }
 
@@ -264,7 +273,7 @@ function renderEmg() {
   document.querySelectorAll('.emgLine').forEach(e => e.innerHTML = esc(t('callFirst')).replace('{n}', '<b>' + esc(n) + '</b>'));
   document.querySelectorAll('.emgShort').forEach(e => e.textContent = n);
   const c = country();
-  $('countryInfo').innerHTML = c ? `<b>${esc(c.c)}</b>: police ${esc(c.police || '?')} · ambulance ${esc(c.ambulance || '?')} · fire ${esc(c.fire || '?')}${c.note ? '<br>' + esc(c.note) : ''}<br>${esc(EMG.tip || '')}<br><small>${esc(EMG.source || '')}</small>` : esc(t('countryAuto')) + ' ' + esc(CFG.emergency);
+  $('countryInfo').innerHTML = c ? (COUNTRY_GUESS === c.c ? `<span style="color:var(--amber)">${esc(L('Guessed from this device: change it above if it is wrong.', 'Adivinado por este aparato: cámbielo arriba si no es correcto.'))}</span><br>` : '') + `<b>${esc(c.c)}</b>: police ${esc(c.police || '?')} · ambulance ${esc(c.ambulance || '?')} · fire ${esc(c.fire || '?')}${c.note ? '<br>' + esc(c.note) : ''}<br>${esc(EMG.tip || '')}<br><small>${esc(EMG.source || '')}</small>` : esc(t('countryAuto')) + ' ' + esc(CFG.emergency);
 }
 
 // ---------------- routing ----------------
@@ -303,6 +312,51 @@ $('logo').onclick = () => go('home');
 document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
 $('langBtn').onclick = () => { LANG = LANG === 'en' ? 'es' : 'en'; localStorage.mux_lang = LANG; applyLang(); renderHome(); renderTools(); route(); };
 $('langSel').onchange = () => { LANG = $('langSel').value; localStorage.mux_lang = LANG; applyLang(); renderHome(); renderTools(); };
+document.documentElement.dataset.ts = localStorage.mux_ts || '';
+$('textSize').onchange = () => { localStorage.mux_ts = $('textSize').value; document.documentElement.dataset.ts = localStorage.mux_ts; };
+function textSizeUI() { const s = $('textSize'); $('tsLbl').textContent = L('Text size', 'Tamaño del texto'); s.innerHTML = [['', L('Normal', 'Normal')], ['l', L('Large', 'Grande')], ['xl', L('Extra large', 'Muy grande')]].map(([v, n]) => `<option value="${v}">${n}</option>`).join(''); s.value = localStorage.mux_ts || ''; }
+// Country: type to find it; the usual ones first; guessed from the PC's or phone's time zone and language on first run.
+const COMMON_C = ['Dominican Republic', 'United States', 'Puerto Rico', 'Mexico', 'Colombia', 'Venezuela', 'Haiti', 'Cuba', 'Spain', 'Canada'];
+let COUNTRY_GUESS = '';
+function detectCountry() {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    const TZ = { 'America/Santo_Domingo': 'DO', 'America/Puerto_Rico': 'PR', 'America/Mexico_City': 'MX', 'America/Caracas': 'VE', 'America/Port-au-Prince': 'HT', 'America/Havana': 'CU', 'Europe/Madrid': 'ES', 'America/Lima': 'PE',
+      'America/Argentina/Buenos_Aires': 'AR', 'America/Santiago': 'CL', 'America/Guatemala': 'GT', 'America/Panama': 'PA', 'America/Costa_Rica': 'CR', 'America/El_Salvador': 'SV', 'America/Tegucigalpa': 'HN', 'America/Managua': 'NI', 'America/Guayaquil': 'EC',
+      'America/Asuncion': 'PY', 'America/Montevideo': 'UY', 'Europe/London': 'GB', 'America/Jamaica': 'JM' };
+    // Windows gives one zone name to several countries (the Caribbean's UTC-4 is "America/La_Paz"): there, only trust the language's region.
+    const AMBIG = { 'America/La_Paz': ['DO', 'PR', 'BO', 'VE', 'TT', 'GY', 'BB', 'AG', 'DM', 'GD', 'KN', 'LC', 'VC', 'AW', 'CW'], 'America/Bogota': ['CO', 'PE', 'EC', 'PA', 'JM', 'KY'], 'America/Cancun': ['MX'] };
+    const lr = (navigator.languages || [navigator.language]).map(l => (String(l).split('-')[1] || '').toUpperCase()).find(x => x.length === 2);
+    if (AMBIG[tz]) { if (!AMBIG[tz].includes(lr)) return; }
+    let code = AMBIG[tz] ? lr : TZ[tz];
+    if (!code && /^America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Indiana|Kentucky|Boise)/.test(tz)) code = 'US';
+    if (!code && /^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns)/.test(tz)) code = 'CA';
+    if (!code) code = lr;
+    if (!code) return;
+    const name = new Intl.DisplayNames(['en'], { type: 'region' }).of(code);
+    const c = EMG.countries.find(x => x.c === name) || EMG.countries.find(x => x.c.startsWith(name) || name.startsWith(x.c));
+    if (c) { localStorage.mux_country = c.c; COUNTRY_GUESS = c.c; }
+  } catch (e) {}
+}
+function countryUI(filter) {
+  const cur = country() ? country().c : '', f = fold(filter || '').trim(), all = EMG.countries.map(c => c.c);
+  const top = [...new Set([cur, ...COMMON_C])].filter(n => n && all.includes(n)), hit = n => !f || fold(n).includes(f);
+  const opt = n => `<option${n === cur ? ' selected' : ''}>${esc(n)}</option>`;
+  const found = all.filter(hit);
+  $('country').innerHTML = (cur && (!f || found.includes(cur)) ? '' : `<option value="">${esc(f ? L(found.length + ' found: pick one', found.length + ' encontrados: elija uno') : L('Choose your country', 'Elija su país'))}</option>`) +
+    (f ? found.map(opt).join('') : `<optgroup label="${esc(L('Common', 'Comunes'))}">${top.map(opt).join('')}</optgroup><optgroup label="${esc(L('All countries', 'Todos los países'))}">${all.filter(n => !top.includes(n)).map(opt).join('')}</optgroup>`);
+  $('country').size = f && found.length > 1 ? Math.min(8, found.length + 1) : 0;
+  $('countryFind').placeholder = L('Type to find your country', 'Escriba para buscar su país');
+  if (f && found.length === 1 && found[0] !== cur) setCountry(found[0]);
+}
+function setCountry(n) {
+  if (!n) return;
+  localStorage.mux_country = n; localStorage.mux_gsCountry = '1'; COUNTRY_GUESS = ''; save('country', n);
+  $('countryFind').value = ''; countryUI(); renderEmg(); renderHome();
+  muxToast(L('Saved: ', 'Guardado: ') + n + ' · ' + L('emergency number ', 'número de emergencia ') + emgNum());
+}
+$('countryFind').oninput = () => countryUI($('countryFind').value);
+$('countryFind').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const o = [...$('country').options].find(o => o.value); if (o) setCountry(o.value); } };
 $('lowChip').onclick = () => toggleLow();
 
 // ---------------- home and tools ----------------
@@ -329,7 +383,8 @@ function renderHome() {
     tile('&#x1F4AC;', 'Ask Bugout', CFG.lowpower ? t('lowOn') : ai ? `AI: ${esc(CFG.model || 'ready')}` : (CFG.llamaLoading ? t('aiLoading') : t('noAI')), () => go('ask')),
     tile('&#x1F468;&#x200D;&#x1F469;&#x200D;&#x1F467;', L('Family & go-bag', 'Familia y mochila'), L('Allergies, medicines, contacts, meeting points, checklist', 'Alergias, medicinas, contactos, puntos de encuentro, lista'), () => go('family')),
     tile('&#x1F4E1;', L('Talk & signal', 'Hablar y señales'), L('No signal? Nearby Wi-Fi chat, Briar, mesh radio, SOS light', '¿Sin señal? Chat Wi-Fi cercano, Briar, radio mesh, luz SOS'), () => go('talk')),
-    tile('&#x1F5FA;', L('Maps', 'Mapas'), L('Offline map + GPS (Organic Maps)', 'Mapa sin internet + GPS (Organic Maps)'), () => act('maps'), !has('maps')),
+    CFG.platform === 'pc' && !has('maps') ? tile('&#x1F5FA;', L('Maps', 'Mapas'), L('Offline maps with GPS run on your phone (Organic Maps). Tap to set up a phone', 'Los mapas sin internet con GPS van en su teléfono (Organic Maps). Toque para preparar un teléfono'), () => go('phone'))
+      : tile('&#x1F5FA;', L('Maps', 'Mapas'), L('Offline map + GPS (Organic Maps)', 'Mapa sin internet + GPS (Organic Maps)'), () => act('maps'), !has('maps')),
     tile('&#x1F4DA;', L('Library', 'Biblioteca'), lib ? L('Offline books: medicine, repair, survival', 'Libros sin internet: medicina, reparación, supervivencia') : L('Plug in the drive for the full library', 'Conecte el disco para la biblioteca completa'), () => go('library'), !lib),
     tile('&#x1F511;', L('Vault', 'Bóveda'), CFG.vaultReady ? L('Passwords, IDs, recovery codes', 'Contraseñas, documentos, códigos') : L('Set it up: passwords, IDs, recovery codes', 'Prepárela: contraseñas, documentos, códigos'), () => go('vault')),
     tile('&#x1F9F0;', t('toolsTitle'), L('Settings, downloads, sharing, phone setup, PC repair', 'Ajustes, descargas, compartir, teléfono, reparar PC'), () => go('tools'))
@@ -360,6 +415,7 @@ function renderTools() {
     ['_updates', '&#x1F504;', L('Updates', 'Actualizaciones'), (CFG.checked ? ((d) => d ? L('Last checked ', 'Revisado hace ') + d + L(' days ago. ', ' días. ') : L('Checked today. ', 'Revisado hoy. '))(Math.max(0, Math.floor((Date.now() - Date.parse(CFG.checked)) / 864e5))) : '') + L('Newer books, AI models, tools and the app (needs internet)', 'Libros, modelos de IA, herramientas y app más nuevos (necesita internet)'), () => go('updates')],
     ['_mkdrive', '&#x1F4BE;', L('Make a Bugout drive', 'Crear un disco Bugout'), L('Put Bugout on a USB drive to take anywhere, or make it bootable', 'Poner Bugout en un disco USB para llevar, o hacerlo arrancable'), () => go('makedrive')],
     ['_gs', '&#x2705;', L('Get ready checklist', 'Lista para prepararse'), L('The steps to set everything up before an emergency', 'Los pasos para dejar todo listo antes de una emergencia'), () => { localStorage.mux_gsHide = ''; go('home'); }],
+    ...(has('eject') ? [['_eject', '&#x23CF;', L('Eject the drive', 'Expulsar el disco'), L('Stops what the app uses on it; then it is safe to unplug', 'Detiene lo que la app usa en él; luego se puede desconectar'), ejectDrive]] : []),
     ['_set', '&#x2699;', t('setTitle'), L('Country emergency numbers, language', 'Números de emergencia del país, idioma'), () => go('settings')],
     ['phone', '&#x1F4F1;', L('Prepare a phone', 'Preparar un teléfono'), L('Install Bugout Mux on an Android phone by USB', 'Instalar Bugout Mux en un Android por USB'), () => CFG.packs ? go('phone') : act('phone')],
     ['files', '&#x1F4C1;', L('Open the drive', 'Abrir el disco'), L('Browse every file on the Bugout Disk', 'Ver todos los archivos del disco'), () => act('files')],
@@ -424,6 +480,26 @@ const VAULT_LIST = [
   ['Wi-Fi, router and alarm codes', 'Claves del Wi-Fi, router y alarma'],
   ['Phone numbers you\'d need if your phone is lost', 'TelÃ©fonos que necesitarÃ­a si pierde el suyo']];
 let vaultPoll = null;
+function vaultHowTo(pc, ready) {
+  const first = ready && !localStorage.mux_vaultTut;
+  const steps = pc ? [
+    L('Open the vault and type your master password. KeePassXC shows a list of entries: empty at first.', 'Abra la bóveda y escriba su contraseña maestra. KeePassXC muestra una lista de entradas: vacía al principio.'),
+    L('Add an entry: click the <b>+</b> button (Add a new entry). Give it a title, like "Passport - Ana" or "Bank - card".', 'Agregue una entrada: haga clic en el botón <b>+</b> (Agregar una entrada). Póngale un título, como "Pasaporte - Ana" o "Banco - tarjeta".'),
+    L('Fill in what you have: user name, password, website. Numbers and notes (policy number, phone to call) go in <b>Notes</b>.', 'Llene lo que tenga: usuario, contraseña, sitio web. Números y notas (número de póliza, teléfono a llamar) van en <b>Notas</b>.'),
+    L('Add photos or PDFs (ID, insurance card, prescription): in the entry, open <b>Advanced</b>, then under <b>Attachments</b> click <b>Add</b>.', 'Agregue fotos o PDF (cédula, carnet del seguro, receta): en la entrada, abra <b>Avanzado</b> y en <b>Adjuntos</b> haga clic en <b>Agregar</b>.'),
+    L('Click <b>OK</b>, then save with <b>Ctrl+S</b>. Close KeePassXC when you are done: the vault locks itself.', 'Haga clic en <b>Aceptar</b> y guarde con <b>Ctrl+S</b>. Cierre KeePassXC al terminar: la bóveda se cierra con llave sola.'),
+    L('Optional: make <b>Groups</b> on the left (IDs, Medical, Money, Home) to keep it tidy.', 'Opcional: cree <b>Grupos</b> a la izquierda (Documentos, Salud, Dinero, Casa) para mantenerla ordenada.')
+  ] : [
+    L('Open KeePassDX and type your master password.', 'Abra KeePassDX y escriba su contraseña maestra.'),
+    L('Tap <b>+</b>, then <b>Add entry</b>. Give it a title, like "Passport - Ana".', 'Toque <b>+</b> y luego <b>Agregar entrada</b>. Póngale un título, como "Pasaporte - Ana".'),
+    L('Fill in the fields. Numbers and notes go in <b>Notes</b>.', 'Llene los campos. Números y notas van en <b>Notas</b>.'),
+    L('To add a photo of a document: in the entry, use the menu (&#x22EE;) or the paper clip to <b>attach a file</b>, and pick the photo.', 'Para agregar la foto de un documento: en la entrada, use el menú (&#x22EE;) o el clip para <b>adjuntar un archivo</b> y elija la foto.'),
+    L('Tap the check mark to save. Lock it from the menu when you are done.', 'Toque la marca de verificación para guardar. Ciérrela con llave desde el menú al terminar.')
+  ];
+  return `<details class="card" style="margin:10px 0"${first ? ' open' : ''}><summary><b>${L('How to use your vault', 'Cómo usar su bóveda')}</b>${first ? ' · ' + L('start here', 'empiece aquí') : ''}</summary>
+    <p class="note">${L('The vault is not a folder you drag files into. It is a locked notebook: each thing you keep is an <b>entry</b> with a title, fields, notes and attached photos.', 'La bóveda no es una carpeta para arrastrar archivos. Es una libreta con candado: cada cosa que guarda es una <b>entrada</b> con título, campos, notas y fotos adjuntas.')}</p>
+    <ol class="note">${steps.map(x => `<li>${x}</li>`).join('')}</ol></details>`;
+}
 async function showVault() {
   await loadConfig(); clearInterval(vaultPoll);
   const pc = CFG.platform === 'pc', ready = !!CFG.vaultReady, where = CFG.vaultOnDrive ? L('on the Bugout Disk', 'en el Bugout Disk') : pc ? L('on this PC', 'en esta PC') : L('on this phone', 'en este telÃ©fono');
@@ -446,7 +522,7 @@ async function showVault() {
   }
   $('vaultBody').innerHTML = `<h2>${L('Your vault', 'Su bÃ³veda')}</h2>
     <p class="note">${L('One encrypted file for everything you would need if you lost your wallet, phone or home. It opens only with your master password, which is never stored anywhere: not on the drive, not in this app.', 'Un archivo cifrado con todo lo que necesitarÃ­a si pierde la cartera, el telÃ©fono o la casa. Solo se abre con su contraseÃ±a maestra, que no se guarda en ningÃºn lado: ni en el disco ni en esta app.')}</p>
-    <div class="card" style="margin:10px 0"><div>${status}</div><div style="margin-top:10px">${btns}</div></div>
+    <div class="card" style="margin:10px 0"><div>${status}</div><div style="margin-top:10px">${btns}</div></div>${vaultHowTo(pc, ready)}
     <h3>${L('The master password', 'La contraseÃ±a maestra')}</h3>
     <ul class="note"><li>${L('A long phrase beats a short tricky word: four random words is good.', 'Una frase larga es mejor que una palabra rara: cuatro palabras al azar estÃ¡ bien.')}</li>
     <li>${L('Write it on paper and keep it somewhere safe at home, or with someone you trust.', 'EscrÃ­bala en papel y guÃ¡rdela en un lugar seguro en casa, o con alguien de confianza.')}</li>
@@ -458,7 +534,7 @@ async function showVault() {
     ${pc ? `<label class="note" style="display:block"><input type="checkbox" id="vPhone" ${vp ? 'checked' : ''}> ${L('Copy my vault to my phone when I set it up', 'Copiar mi bÃ³veda a mi telÃ©fono al prepararlo')}</label>` : ''}`;
   $('vList').querySelectorAll('input').forEach(c => c.onchange = () => { vl[c.dataset.i] = c.checked; save('vaultlist', vl); });
   if ($('vPhone')) $('vPhone').onchange = () => save('vaultphone', $('vPhone').checked);
-  if ($('vOpen')) $('vOpen').onclick = () => act('vault');
+  if ($('vOpen')) $('vOpen').onclick = () => { localStorage.mux_vaultTut = '1'; act('vault'); };
   const waitFor = (test, msg, ms) => { const t0 = Date.now(); vaultPoll = setInterval(async () => { await loadConfig(); if (test()) { clearInterval(vaultPoll); renderHome(); showVault(); } else if (Date.now() - t0 > ms) clearInterval(vaultPoll); }, 3000); $('vMsg').innerHTML = msg; };
   if ($('vCreate')) $('vCreate').onclick = async () => { await act('vaultcreate'); waitFor(() => CFG.vaultReady, L('Waiting for the windowâ€¦ type your master password there (twice).', 'Esperando la ventanaâ€¦ escriba su contraseÃ±a maestra ahÃ­ (dos veces).'), 15 * 60e3); };
   if ($('vGet')) $('vGet').onclick = async () => {
@@ -486,15 +562,30 @@ async function showChat() {
   let top = '';
   if (owner && !on) top = `<div class="card" style="margin:0 0 10px"><b>${L('Only you can see this until you share.', 'Solo usted lo ve hasta que comparta.')}</b><small style="display:block;margin:4px 0 8px;color:var(--mute)">${CFG.platform === 'android' ? L('Turn on this phone\'s hotspot (or join a Wi-Fi), then tap Share. ', 'Encienda el punto de acceso de este teléfono (o conéctese a un Wi-Fi) y toque Compartir. ') : ''}${L('Others join the same Wi-Fi and scan the code that appears. Range: about 30 m indoors, 50-100 m outside.', 'Los demás se conectan al mismo Wi-Fi y escanean el código que aparece. Alcance: unos 30 m adentro, 50-100 m afuera.')}</small><button class="btn" id="chShare">${t('shareOn')}</button></div>`;
   else if (owner && on && url) {
-    let qr = ''; if (window.qrcode) { const q = qrcode(0, 'M'); q.addData(url + '#chat'); q.make(); qr = `<div style="background:#fff;display:inline-block;padding:6px;border-radius:8px;margin-top:6px">${q.createSvgTag(3, 0)}</div>`; }
-    top = `<div class="card" style="margin:0 0 10px"><small style="color:var(--mute)">${L('Others: join this Wi-Fi, then scan or open', 'Los demás: conéctense a este Wi-Fi y escaneen o abran')}</small><br><b>${esc(url)}#chat</b><br>${qr}</div>`;
+    const qrTag = txt => { if (!window.qrcode) return ''; const q = qrcode(0, 'M'); q.addData(txt); q.make(); return `<div style="background:#fff;display:inline-block;padding:8px;border-radius:8px;margin-top:6px">${q.createSvgTag(4, 0)}</div>`; };
+    const hs = CFG.hotspot, ssid = hs ? hs.ssid : (localStorage.mux_wifiName || (CFG.share && CFG.share.ssid) || ''), pass = hs ? hs.pass : (localStorage['mux_wifiPass_' + ssid] || '');
+    const wq = x => String(x).replace(/([\\;,:"])/g, '\\$1');   // the standard Wi-Fi QR format that phone cameras understand
+    const join = ssid && (pass || localStorage['mux_wifiOpen_' + ssid]) ? `WIFI:T:${pass ? 'WPA' : 'nopass'};S:${wq(ssid)};${pass ? 'P:' + wq(pass) + ';' : ''};` : '';
+    const s1 = join ? `<div><b>${esc(ssid)}</b>${pass ? ' · ' + L('password', 'contraseña') + ' <b>' + esc(pass) + '</b>' : ''}</div>${qrTag(join)}<div class="note">${L('Others: scan this with the phone camera and tap Join. Already on this Wi-Fi? Go to step 2.', 'Los demás: escaneen esto con la cámara del teléfono y toquen Unirse. ¿Ya está en este Wi-Fi? Pase al paso 2.')}</div>` : '';
+    const ask = hs ? '' : (CFG.platform === 'android' && has('hotspot') ? `<button class="btn" id="hsOn" style="margin:4px 0 8px">${L('Start a hotspot for the chat', 'Crear un punto de acceso para el chat')}</button><div class="note">${L('It makes its own Wi-Fi, no internet needed. Or type the name and password of the Wi-Fi this phone is on:', 'Crea su propio Wi-Fi, sin internet. O escriba el nombre y la contraseña del Wi-Fi en que está este teléfono:')}</div>`
+      : `<div class="note">${L('Type the name and password of the Wi-Fi this ' + (CFG.platform === 'pc' ? 'PC' : 'phone') + ' is on, to make a code others scan to join it (saved only on this device):', 'Escriba el nombre y la contraseña del Wi-Fi en que está ' + (CFG.platform === 'pc' ? 'esta PC' : 'este teléfono') + ', para crear un código que otros escanean para unirse (se guarda solo en este aparato):')}</div>`) +
+      `<div class="fq"><input type="text" id="wfName" placeholder="${L('Wi-Fi name', 'Nombre del Wi-Fi')}" value="${esc(ssid)}"><input type="text" id="wfPass" placeholder="${L('Password (empty if none)', 'Contraseña (vacía si no tiene)')}" value="${esc(pass)}"><button class="btn ghost" id="wfMake">${L('Make join code', 'Crear código')}</button></div>`;
+    top = `<div class="card" style="margin:0 0 10px">
+      <h3 style="margin-top:0">1. ${L('Everyone joins the same Wi-Fi', 'Todos se unen al mismo Wi-Fi')}</h3>${s1}${ask}
+      <h3>2. ${L('Open the chat', 'Abran el chat')}</h3><div class="note">${L('Once on that Wi-Fi, scan this with the camera (or type the address in the browser):', 'Ya en ese Wi-Fi, escaneen esto con la cámara (o escriban la dirección en el navegador):')}</div><b style="font-size:18px">${esc(url)}#chat</b><br>${qrTag(url + '#chat')}
+      <h3>3. ${L('Type your name and say hello', 'Escriban su nombre y saluden')}</h3><div class="note">${L('No app and no internet needed. Range: about 30-100 m.', 'Sin app y sin internet. Alcance: unos 30-100 m.')}</div>
+      <button class="btn ghost" id="chStop" style="margin-top:10px">${L('Stop sharing', 'Dejar de compartir')}</button></div>`;
   }
+  if (owner && !on && CFG.platform === 'android' && has('hotspot')) top += `<button class="btn" id="hsOn" style="margin:0 0 10px">${L('No Wi-Fi? Start a hotspot for the chat', '¿Sin Wi-Fi? Crear un punto de acceso para el chat')}</button>`;
   $('chatBody').innerHTML = `<h2>${L('Nearby chat', 'Chat cercano')}</h2>${top}
-    <div class="field" style="margin:0 0 8px"><input id="chName" maxlength="24" placeholder="${L('Your name', 'Su nombre')}" value="${esc(localStorage.mux_chatName || '')}"></div>
+    <div class="field" style="margin:0 0 8px"><input type="text" id="chName" maxlength="24" placeholder="${L('Your name', 'Su nombre')}" value="${esc(localStorage.mux_chatName || '')}"></div>
     <div id="chLog" class="chlog"><p class="note">${L('No messages yet.', 'Todavía no hay mensajes.')}</p></div>
     <form class="askbar" id="chForm" style="position:static"><textarea id="chText" maxlength="500" placeholder="${L('Message', 'Mensaje')}"></textarea><button class="btn">${L('Send', 'Enviar')}</button></form>
     <p class="note">${L('Messages stay on the device that shares. Anyone on its Wi-Fi can read them: use the hotspot password. This does not reach ' + emgNum() + '.', 'Los mensajes se quedan en el aparato que comparte. Cualquiera en su Wi-Fi los puede leer: use la contraseña del punto de acceso. Esto no llega al ' + emgNum() + '.')}</p>`;
   if ($('chShare')) $('chShare').onclick = async () => { await act('share', '1'); setTimeout(showChat, 2500); };
+  if ($('wfMake')) $('wfMake').onclick = () => { const n = $('wfName').value.trim(); if (!n) { $('wfName').focus(); return; } localStorage.mux_wifiName = n; localStorage['mux_wifiPass_' + n] = $('wfPass').value; if (!$('wfPass').value) localStorage['mux_wifiOpen_' + n] = '1'; showChat(); };
+  if ($('hsOn')) $('hsOn').onclick = () => { act('hotspot', '1'); muxToast(L('Starting the hotspot…', 'Encendiendo el punto de acceso…')); setTimeout(showChat, 5000); };
+  if ($('chStop')) $('chStop').onclick = async () => { await act('share', '0'); if (CFG.hotspot) act('hotspot', '0'); setTimeout(showChat, 1500); };
   $('chName').onchange = () => localStorage.mux_chatName = $('chName').value.trim();
   const poll = async () => {
     let j; try { j = await (await fetch('chat?since=' + chatLast, { cache: 'no-store' })).json(); } catch (e) { return; }
@@ -519,6 +610,13 @@ async function showChat() {
   poll(); chatTimer = setInterval(poll, 3000);
 }
 
+async function ejectDrive() {
+  if (!confirm(L('Eject the Bugout drive? The AI and library switch to this PC\'s copy, if it has one.', '¿Expulsar el disco Bugout? La IA y la biblioteca pasan a la copia de esta PC, si tiene una.'))) return;
+  muxToast(L('Ejecting…', 'Expulsando…')); await act('eject');
+  for (let i = 0; i < 8; i++) { await new Promise(r => setTimeout(r, 1500)); await loadConfig(); if (!CFG.drive) break; }
+  await window.muxReload();
+  muxToast(!CFG.drive ? L('Safe to unplug the drive.', 'Ya puede desconectar el disco.') : L('Windows says the drive is still in use: close File Explorer windows and programs opened from it, then try again.', 'Windows dice que el disco sigue en uso: cierre las ventanas del Explorador y los programas abiertos desde él, y vuelva a intentar.'));
+}
 function showTalk() {
   $('talkTitle').textContent = L('Talk without signal', 'Hablar sin señal');
   $('talkNote').textContent = L('Which one? Nearby chat: anyone close by, no app needed (about 30-100 m). Briar: phone to phone, app needed. Mesh radio: kilometers, needs a Meshtastic radio. None of them reach ' + emgNum() + ': someone with signal has to pass the message on.',
@@ -577,10 +675,32 @@ async function loadBooks() {
       content: ([...e.querySelectorAll('link')].map(l => l.getAttribute('href') || '').find(h => h.startsWith('/content/')) || '').replace('/content/', '').replace(/\/$/, '') }));
   } catch (e) {}
 }
+// Readable titles: the chapters of Where There Is No Doctor by name; other files by a cleaned-up file name, grouped by folder.
+const WTND = [['Front pages: contents and how to use this book', 'Páginas iniciales: contenido y cómo usar este libro'], ['Home cures and popular beliefs', 'Remedios caseros y creencias populares'], ['Sicknesses that are often confused', 'Enfermedades que se confunden'],
+  ['How to examine a sick person', 'Cómo examinar a un enfermo'], ['How to take care of a sick person', 'Cómo cuidar a un enfermo'], ['Healing without medicines', 'Curar sin medicinas'], ['Right and wrong use of modern medicines', 'Buen y mal uso de las medicinas modernas'],
+  ['Antibiotics: what they are and how to use them', 'Antibióticos: qué son y cómo usarlos'], ['Measuring and giving medicine', 'Cómo medir y dar las medicinas'], ['Instructions and precautions for injections', 'Instrucciones y precauciones para inyectar'], ['First aid', 'Primeros auxilios'],
+  ['Nutrition: what to eat to be healthy', 'Nutrición: qué comer para estar sano'], ['Prevention: how to avoid many sicknesses', 'Prevención: cómo evitar muchas enfermedades'], ['Some very common sicknesses', 'Algunas enfermedades muy comunes'],
+  ['Serious illnesses that need special medical attention', 'Enfermedades graves que necesitan atención médica especial'], ['Skin problems', 'Problemas de la piel'], ['The eyes', 'Los ojos'], ['The teeth, gums and mouth', 'Los dientes, las encías y la boca'],
+  ['The urinary system and the genitals', 'El sistema urinario y los genitales'], ['Information for mothers and midwives', 'Información para madres y parteras'], ['Family planning', 'Planificación familiar'], ['Health and sicknesses of children', 'Salud y enfermedades de los niños'],
+  ['Health and sicknesses of older people', 'Salud y enfermedades de los mayores'], ['The medicine kit', 'El botiquín'], ['Back pages: medicine list, doses and index', 'Páginas finales: lista de medicinas, dosis e índice']];
+function docInfo(d) {
+  const parts = String(d.path || d.name).replace(/\\/g, '/').split('/'), file = parts.pop(), folder = parts[parts.length - 1] || '';
+  const m = /^wtnd_(\d\d|fm|bm)\.pdf$/i.exec(file);
+  if (m) { const k = m[1].toLowerCase(), i = k === 'fm' ? 0 : k === 'bm' ? 24 : +k;
+    return { title: (i && i < 24 ? L('Chapter ', 'Capítulo ') + i + ': ' : '') + L(WTND[i][0], WTND[i][1]), group: L('Where There Is No Doctor (medical book)', 'Donde no hay doctor (libro médico, en inglés)'), order: i }; }
+  const pretty = file.replace(/\.[^.]+$/, '').replace(/[_\-.]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const group = !folder || /^Documents$/i.test(folder) ? L('My documents', 'Mis documentos') : /^Books$/i.test(folder) ? L('Books', 'Libros') : folder.replace(/\s*\([^)]*\)\s*$/, '');
+  return { title: pretty.charAt(0).toUpperCase() + pretty.slice(1), group, order: 100 };
+}
+function docGroups() {
+  const g = {}; DOCS.forEach((d, i) => { const x = docInfo(d); (g[x.group] = g[x.group] || []).push({ i, d, x }); });
+  return Object.keys(g).sort().map(k => `<h3>${esc(k)}</h3>` + g[k].sort((a, b) => a.x.order - b.x.order || a.x.title.localeCompare(b.x.title))
+    .map(({ i, d, x }) => `<div class="row" onclick="openDoc(${i})"><b>${esc(x.title)}</b><small>${esc(d.name)} · ${(d.size / 1048576).toFixed(1)} MB</small></div>`).join('')).join('');
+}
 async function loadDocs() { DOCS = []; if (!CFG.docs) return; try { DOCS = await (await fetch('docs/list', { cache: 'no-store' })).json(); } catch (e) {} }
 function showLibrary() {
   $('books').innerHTML = CFG.kiwix ? BOOKS.map(b => `<div class="row" onclick="openUrl('${CFG.kiwix}/content/${b.content}')"><b>${esc(b.title)}</b><small>${esc(b.summary.slice(0, 60))}</small></div>`).join('') : '';
-  $('docs').innerHTML = DOCS.length ? DOCS.map((d, i) => `<div class="row" onclick="openDoc(${i})"><b>${esc(d.name)}</b><small>${(d.size / 1048576).toFixed(1)} MB</small></div>`).join('') + `<button class="btn ghost" onclick="indexDocs(true)">${t('indexDocs')}</button>` : `<p class="note">${esc(t('docsNone'))}</p>`;
+  $('docs').innerHTML = DOCS.length ? docGroups() + `<button class="btn ghost" onclick="indexDocs(true)">${t('indexDocs')}</button>` : `<p class="note">${esc(t('docsNone'))}</p>`;
   $('libNote').textContent = CFG.kiwix ? `${BOOKS.length} books ${CFG.drive ? 'on the drive' : 'in the pocket pack'}.` : (LANG === 'es' ? 'El servidor de la biblioteca no está corriendo. Conecte el disco.' : 'The library server is not running. Plug in the Bugout Disk to read the full library.');
 }
 function openDoc(i) { const d = DOCS[i]; if (!d) return; if (has('openfile')) act('openfile', d.path); else openUrl('docs/file?p=' + encodeURIComponent(d.path)); }
@@ -614,11 +734,11 @@ async function indexDocs(force, progress) {
   for (const d of DOCS) {
     const key = d.path + '|' + d.size; let pas = force ? null : await idbGet(key);
     if (!pas) {
-      progress && progress(d.name);
+      progress && progress(docInfo(d).title);
       try { pas = []; for (const pg of await docText(d)) for (let i = 0; i < pg.text.length; i += 1100) pas.push({ page: pg.page, text: pg.text.slice(i, i + 1300) }); } catch (e) { pas = []; }
       await idbPut(key, pas);
     }
-    pas.forEach(p => out.push({ doc: d.name, page: p.page, text: p.text, terms: null }));
+    pas.forEach(p => out.push({ doc: docInfo(d).title, page: p.page, text: p.text, terms: null }));
   }
   DOCIDX = out; if (force) muxToast(`${DOCS.length} documents, ${out.length} passages`); return out;
 }
@@ -644,7 +764,20 @@ const isES = s => /[ñ¿¡áéíóú]/i.test(s) || (s.match(/\b(el|la|los|las|qu
 const clean = x => x.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trim();
 const md = x => esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/^#{1,4}\s*(.+)$/gm, '<b>$1</b>');
 function strip(html) { const d = new DOMParser().parseFromString(html, 'text/html'); d.querySelectorAll('script,style,nav,table,sup,.reference,.mw-editsection,.navbox').forEach(n => n.remove()); return (d.body ? d.body.textContent : '').replace(/\s+/g, ' ').trim(); }
-function logEl(cls, html) { const d = document.createElement('div'); d.className = 'msg ' + cls; if (html !== undefined) d.innerHTML = html; $('log').appendChild(d); d.scrollIntoView({ block: 'end' }); return d; }
+function logEl(cls, html) { const d = document.createElement('div'); d.className = 'msg ' + cls; if (html !== undefined) d.innerHTML = html; $('log').appendChild(d); follow(); return d; }
+// The answer screen follows the text as it is written. Scroll up and it stops following; scroll back down (or tap the button) and it follows again.
+let FOLLOW = true, USERSCROLL = 0;
+const SCR = () => document.querySelector('main');
+const nearBottom = () => { const m = SCR(); return m.scrollHeight - m.scrollTop - m.clientHeight < 80; };
+function jumpBtn() { const b = $('jump'); if (!b) return; b.innerHTML = '&#x2193; ' + esc(L('Latest', 'Lo último')); b.style.display = !FOLLOW && USER_ASKING && location.hash === '#ask' ? '' : 'none'; }
+function follow() { if (FOLLOW && Date.now() - USERSCROLL > 400) { const m = SCR(); m.scrollTop = m.scrollHeight; } jumpBtn(); }
+(() => { const m = SCR(), mark = e => { USERSCROLL = Date.now(); if (e && e.deltaY < 0) FOLLOW = false; };
+  ['wheel', 'touchstart', 'touchmove', 'mousedown'].forEach(ev => m.addEventListener(ev, mark, { passive: true }));
+  window.addEventListener('keydown', e => { if (/^(Page|Arrow(Up|Down)|Home|End)/.test(e.key)) mark(); });
+  m.addEventListener('scroll', () => { if (Date.now() - USERSCROLL < 1500) { FOLLOW = nearBottom(); jumpBtn(); } }, { passive: true });
+  $('jump').onclick = () => { FOLLOW = true; USERSCROLL = 0; follow(); };
+})();
+function thinkLabel(t0) { const s = Math.round((performance.now() - t0) / 1000); return L('Thinking', 'Pensando') + '… ' + s + ' s' + (CFG.platform === 'android' && s < 90 ? ' · ' + L('on a phone the first words take about 30 s', 'en un teléfono las primeras palabras tardan unos 30 s') : ''); }
 function relevant(q, text) { const qt = [...new Set(terms(q))], s = fold(text); const hits = qt.filter(w => s.includes(w)).length; return hits >= Math.min(2, qt.length); }
 
 function pickBookObjs(q, any) {
@@ -825,14 +958,18 @@ async function warmAI() {
   } catch (e) { WARM_KEY = ''; }
 }
 async function ask(q) {
-  USER_ASKING++; aiBusy(true); try { return await ask2(q); } finally { USER_ASKING--; aiBusy(false); }
+  USER_ASKING++; aiBusy(true); try { return await ask2(q); } finally { USER_ASKING--; aiBusy(false); jumpBtn(); }
 }
 async function ask2(q) {
-  logEl('user', esc(q)); $('send').disabled = true;
+  FOLLOW = true; USERSCROLL = 0; logEl('user', esc(q)); $('send').disabled = true;
   const t0 = performance.now(), bot = logEl('bot'), medical = MED.test(q), cards = matchCards(q, 2);
   const cardBox = () => cards.length ? `<div class="cardref">${medical ? '&#x1F691; <b>' + esc(t('callNow').replace('{n}', emgNum())) + '</b><br>' : ''}${t('verifiedCard')}: ${cards.map(loc).map(c => `<a data-go="card/${c.id}">${esc(c.title)} &rsaquo;</a>`).join(' &nbsp; ')}</div>` : (medical ? `<div class="cardref">&#x1F691; <b>${esc(t('callNow').replace('{n}', emgNum()))}</b></div>` : '');
-  const ui = (tag, body) => { bot.classList.toggle('draft', /Draft|Borrador/.test(tag)); bot.innerHTML = cardBox() + tag + md(body); bot.scrollIntoView({ block: 'end' }); };
-  const R = await answer(q, ui);
+  let done = false;
+  const think = () => `<div class="think"><i></i><i></i><i></i> <span class="tsec">${esc(thinkLabel(t0))}</span></div>`;
+  const ui = (tag, body) => { bot.classList.toggle('draft', /Draft|Borrador/.test(tag)); bot.innerHTML = cardBox() + tag + (!done && (!body || body === '…') ? think() : md(body)); follow(); };
+  ui(`<span class="tag">${t('answering')}…</span>`, '');
+  const tick = setInterval(() => { const s = bot.querySelector('.tsec'); if (s) s.textContent = thinkLabel(t0); }, 1000);
+  let R; try { R = await answer(q, ui); } finally { clearInterval(tick); done = true; }
   bot.classList.remove('draft');
   const secs = Math.round((performance.now() - t0) / 1000);
   let tag = R.mode === 'declined' ? `<span class="tag warn">${LANG === 'es' ? 'No cubierto' : 'Not covered'}</span><br>` : R.mode === 'noai' ? `<span class="tag">${t('noAiAns')}</span><br>` : `<span class="tag ok">${$('verify').checked ? t('checked') : t('answer')} · ${secs}s</span><br>`;
@@ -869,7 +1006,7 @@ function confirmLastResort(q) {
   $('lrCancel').onclick = () => m.style.display = 'none';
   $('lrGo').onclick = async () => {
     m.style.display = 'none'; $('send').disabled = true;
-    const bot = logEl('bot lr'); const ui = (tag, body) => { bot.innerHTML = `<div class="lrbox">&#x26A0; ${esc(t('lrBanner'))}</div>` + tag + md(body); bot.scrollIntoView({ block: 'end' }); };
+    const bot = logEl('bot lr'); const ui = (tag, body) => { bot.innerHTML = `<div class="lrbox">&#x26A0; ${esc(t('lrBanner'))}</div>` + tag + md(body); follow(); };
     const out = await lastResort(q, ui); ui(`<span class="tag bad">${t('lrTitle')}</span><br>`, out);
     $('send').disabled = false;
   };
@@ -880,9 +1017,38 @@ $('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) 
 // ---------------- family info and go-bag ----------------
 const FAM = ['household', 'contacts', 'meet1', 'meet2', 'radio', 'meshLink', 'meshPlan', 'doctor', 'pets'];
 const famKey = k => k === 'household' ? 'people' : k;
+// Quick add: pick from the lists (and type a name or number); it adds one tidy line to the box above and saves.
+const FAMQ = () => ({
+  household: [['t', L('Name', 'Nombre')], ['s', L('Who', 'Quién'), [['Adult', 'Adulto'], ['Child', 'Niño/a'], ['Baby', 'Bebé'], ['Older adult', 'Adulto mayor']]],
+    ['s', L('Blood type', 'Tipo de sangre'), ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map(x => [L('Blood ', 'Sangre ') + x, 'Sangre ' + x])],
+    ['s', L('Allergy', 'Alergia'), [['No allergies', 'Sin alergias'], ['Allergic to penicillin', 'Alergia a penicilina'], ['Allergic to sulfa drugs', 'Alergia a sulfas'], ['Allergic to aspirin/ibuprofen', 'Alergia a aspirina/ibuprofeno'], ['Allergic to nuts/peanuts', 'Alergia a nueces/maní'], ['Allergic to shellfish', 'Alergia a mariscos'], ['Allergic to latex', 'Alergia al látex'], ['Allergic to bee stings', 'Alergia a picaduras de abeja']]],
+    ['s', L('Health condition', 'Condición de salud'), [['Diabetes', 'Diabetes'], ['Asthma', 'Asma'], ['Heart condition', 'Condición del corazón'], ['High blood pressure', 'Presión alta'], ['Epilepsy / seizures', 'Epilepsia / convulsiones'], ['Pregnant', 'Embarazada'], ['Uses a wheelchair or walker', 'Usa silla de ruedas o andador'], ['Needs oxygen', 'Necesita oxígeno'], ['Takes daily medicine', 'Toma medicina diaria']]],
+    ['t', L('Medicine (name and dose)', 'Medicina (nombre y dosis)')]],
+  contacts: [['t', L('Name', 'Nombre')], ['s', L('Who they are', 'Quién es'), [['Family', 'Familia'], ['Neighbor', 'Vecino/a'], ['Friend', 'Amigo/a'], ['Out-of-area contact', 'Contacto fuera de la zona'], ['Work', 'Trabajo'], ['School', 'Escuela']]], ['p', L('Phone', 'Teléfono')]],
+  meet1: [['s', L('Place near home', 'Lugar cerca de casa'), [['In front of our house', 'Frente a nuestra casa'], ['At the corner of our street', 'En la esquina de nuestra calle'], ["At a neighbor's door", 'En la puerta de un vecino'], ['At the building entrance', 'En la entrada del edificio']]], ['t', L('Details (optional)', 'Detalles (opcional)')]],
+  meet2: [['s', L('Place outside the neighborhood', 'Lugar fuera del barrio'), [['School', 'Escuela'], ['Church', 'Iglesia'], ['Park', 'Parque'], ["A relative's house", 'Casa de un familiar'], ['Official shelter', 'Refugio oficial'], ['Supermarket parking lot', 'Parqueo del supermercado']]], ['t', L('Name and address', 'Nombre y dirección')]],
+  radio: [['s', L('Walkie-talkie channel', 'Canal del walkie-talkie'), Array.from({ length: 22 }, (x, i) => ['Channel ' + (i + 1), 'Canal ' + (i + 1)])],
+    ['s', L('When to check in', 'Cuándo reportarse'), [['Check in on the hour', 'Reportarse a cada hora en punto'], ['Check in every 30 minutes', 'Reportarse cada 30 minutos'], ['Check in at 8 am, noon and 6 pm', 'Reportarse a las 8 am, 12 pm y 6 pm']]]],
+  meshPlan: [['s', L('Plan', 'Plan'), [['Send "OK + where you are" after any disaster', 'Enviar "OK + dónde está" después de cualquier desastre'], ['Check messages every hour', 'Revisar mensajes cada hora'], ['No reply in 2 hours: go to meeting place 2', 'Sin respuesta en 2 horas: ir al punto de encuentro 2']]]],
+  doctor: [['t', L('Doctor, clinic or hospital', 'Doctor, clínica u hospital')], ['p', L('Phone', 'Teléfono')]],
+  pets: [['s', L('Pet', 'Mascota'), [['Dog', 'Perro'], ['Cat', 'Gato'], ['Bird', 'Ave'], ['Other pet', 'Otra mascota']]], ['t', L('Name', 'Nombre')], ['p', L('Vet phone', 'Teléfono del veterinario')]]
+});
+function famQuick(k) {
+  const q = FAMQ()[k]; if (!q) return '';
+  return `<div class="fq noprint">${q.map((f, i) => f[0] === 's' ? `<select id="fq_${k}_${i}"><option value="">${esc(f[1])}</option>${f[2].map(o => `<option>${esc(L(o[0], o[1]))}</option>`).join('')}</select>`
+    : `<input type="text" id="fq_${k}_${i}" placeholder="${esc(f[1])}"${f[0] === 'p' ? ' inputmode="tel"' : ''}>`).join('')}<button class="btn ghost" data-fq="${k}">+ ${L('Add', 'Agregar')}</button></div>`;
+}
+function famAdd(k) {
+  const q = FAMQ()[k], vals = q.map((f, i) => $(`fq_${k}_${i}`).value.trim()).filter(Boolean);
+  if (!vals.length) { muxToast(L('Pick or type something first.', 'Elija o escriba algo primero.')); return; }
+  const ta = $('fam_' + k); ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + vals.join(' · ');
+  q.forEach((f, i) => { $(`fq_${k}_${i}`).value = ''; });
+  $('famSave').click();
+}
 async function showFamily() {
   const f = await load('family') || {};
-  $('famForm').innerHTML = FAM.map(k => `<div class="field"><label>${esc(t(k))}</label><textarea id="fam_${k}" rows="${k === 'household' || k === 'contacts' ? 4 : 2}">${esc(f[famKey(k)] || '')}</textarea>${k === 'meshLink' ? '<div id="meshQR"></div>' : ''}</div>`).join('');
+  $('famForm').innerHTML = FAM.map(k => `<div class="field"><label>${esc(t(k))}</label><textarea id="fam_${k}" rows="${k === 'household' || k === 'contacts' ? 4 : 2}">${esc(f[famKey(k)] || '')}</textarea>${k === 'meshLink' ? '<div id="meshQR"></div>' : ''}${famQuick(k)}</div>`).join('');
+  document.querySelectorAll('[data-fq]').forEach(b => b.onclick = () => famAdd(b.dataset.fq));
   const qr = () => { const u = $('fam_meshLink').value.trim(); $('meshQR').innerHTML = '';
     if (/^https:\/\/meshtastic\.org\/e\//.test(u) && window.qrcode) { const q = qrcode(0, 'M'); q.addData(u); q.make(); $('meshQR').innerHTML = `<div style="background:#fff;display:inline-block;padding:8px;border-radius:8px;margin-top:6px">${q.createSvgTag(4, 0)}</div>`; } };
   $('fam_meshLink').oninput = qr; qr();
@@ -1305,7 +1471,7 @@ function renderPocket() {
   h += `<h3>${L('Other offline apps', 'Otras apps sin internet')}</h3><p class="note">${L('Downloaded from each project’s official release. Android asks you to confirm each install.', 'Descargadas de la publicación oficial de cada proyecto. Android le pide confirmar cada instalación.')}</p>` + its.filter(i => i.kind === 'app').map(row).join('');
   h += `<h3>${L('Guides', 'Guías')}</h3><p class="note">${L('Made for each Bugout drive: plug in the drive to copy them.', 'Hechas para cada disco Bugout: conecte el disco para copiarlas.')}</p>` + its.filter(i => i.kind === 'guide').map(row).join('');
   const errs = S.jobs.filter(j => j.state === 'error');
-  if (errs.length) h += `<h3>${L('Problems', 'Problemas')}</h3>` + errs.map(j => { const it = its.find(i => i.id === j.item); return `<div class="warnbox"><b>${esc(it ? poName(it) : j.item)}</b>: ${esc(j.msg)}</div>`; }).join('');
+  if (errs.length) h += `<h3>${L('Problems', 'Problemas')}</h3><p class="note">${L('Only these items stopped. The app, your saved info and the other downloads are fine. Fix the reason shown, then press Apply to resume them: they continue where they stopped.', 'Solo se detuvieron estos. La app, sus datos y las demás descargas están bien. Corrija la causa indicada y presione Aplicar para continuarlos donde quedaron.')}</p>` + errs.map(j => { const it = its.find(i => i.id === j.item); return `<div class="warnbox"><b>${esc(it ? poName(it) : j.item)}</b>: ${esc(j.msg)}</div>`; }).join('');
   if (busy) h += `<div class="row2" style="margin:10px 0"><button class="btn ghost" id="poStop">${L('Stop (downloads resume where they stopped)', 'Detener (las descargas siguen donde quedaron)')}</button></div>`;
   h += `<p class="note">${L('Downloads keep going with the screen off.', 'Las descargas siguen con la pantalla apagada.')}</p>`;
   $('poBody').innerHTML = h;
@@ -1509,8 +1675,9 @@ function waitForAI() {
   try { const j = await (await fetch('cards-es.json')).json(); ES = j.cards; CARDMETA.es_disclaimer = j.disclaimer; } catch (e) {}
   try { EMG = await (await fetch('emergency.json')).json(); } catch (e) {}
   if (!localStorage.mux_country && CFG.country) localStorage.mux_country = CFG.country;
-  $('country').innerHTML = EMG.countries.map(c => `<option>${esc(c.c)}</option>`).join(''); $('country').value = country() ? country().c : '';
-  $('country').onchange = () => { localStorage.mux_country = $('country').value; save('country', $('country').value); renderEmg(); };
+  if (!localStorage.mux_country) detectCountry();
+  countryUI();
+  $('country').onchange = () => setCountry($('country').value);
   try { KB = await (await fetch('kb.md')).text(); } catch (e) { KB = 'You are Ask Bugout, an offline emergency and troubleshooting assistant.'; }
   KB = KB.replace(/\{\{EMERGENCY\}\}/g, emgNum()).replace(/\{\{TITLE\}\}/g, CFG.title || 'Bugout Disk').replace(/\{\{VAULT\}\}/g, 'the vault').replace(/\{\{LABEL\}\}/g, 'BUGOUT').replace(/\{\{MAP_REGION\}\}/g, 'your region');
   KB_SECTIONS = KB.split(/\n(?=###? )/).map(s => s.trim()).filter(s => s.startsWith('#'));

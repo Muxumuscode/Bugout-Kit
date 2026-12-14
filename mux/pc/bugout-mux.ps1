@@ -14,7 +14,7 @@ $data = Join-Path $here 'data'                                # family info, che
 $installed = Test-Path (Join-Path $here 'install.json')       # running from a PC install, not the drive
 $port = 8090; $llamaPort = 8080; $kiwixPort = 8081; $meshPort = 8092; $shareKiwixPort = 8082; $sharePort = 8085
 $host.UI.RawUI.WindowTitle = 'Bugout Mux - keep this window open'
-$appVersion = '2026.12.13'   # Updates compares this with other copies (PC, drive) and the newest release
+$appVersion = '2026.12.14'   # Updates compares this with other copies (PC, drive) and the newest release
 
 # Short timeout: while the AI loads its model it stops accepting connections, and a plain Connect() would block the screen for ~20 s.
 function Test-Port($p) { $c = New-Object Net.Sockets.TcpClient; try { $ok = $c.BeginConnect('127.0.0.1', $p, $null, $null).AsyncWaitHandle.WaitOne(400) -and $c.Connected; $ok } catch { $false } finally { $c.Close() } }
@@ -173,7 +173,7 @@ function Update-Actions {
   $script:guide = Find-First '*Guide.pdf'; $script:cheat = Find-First '*Cheat Sheet.pdf'
   $script:keepass = $null; foreach ($r in Get-Roots) { $k = Get-ChildItem "$r\Tools\Windows\KeePassXC" -Recurse -Filter 'KeePassXC.exe' -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName; if ($k) { $script:keepass = $k; break } }
   $script:vaultDb = Get-VaultDb
-  $script:maps = Find-First 'Maps\*.mwm'; if (-not $script:maps -and $d) { $script:maps = Get-ChildItem "$d\Maps" -File | Where-Object Name -notmatch 'READ ME' | Select-Object -First 1 -ExpandProperty FullName }
+  $script:maps = Find-First 'Maps\*.mwm'   # only real offline map files count
   $script:phone = if ($d) { "$d\Tools\Android\Prepare my phone.cmd" }
   $script:docDirs = @(foreach ($r in Get-Roots) { foreach ($s in 'Documents', 'Knowledge\Books') { $p = Join-Path $r $s; if (Test-Path $p) { $p } } })
   $a = @('boot', 'fixpc', 'share', 'openfile')
@@ -181,6 +181,7 @@ function Update-Actions {
   if ($script:keepass -or $script:vaultDb) { $a += 'vault' }; if ($script:keepass) { $a += 'vaultcreate' }
   if ($script:guide) { $a += 'guide' }; if ($script:cheat) { $a += 'cheatsheet' }; if ($script:maps) { $a += 'maps' }
   if ($script:phone -and (Test-Path $script:phone)) { $a += 'phone' }
+  if ($d -and -not $selfIsDrive) { $a += 'eject' }
   if (Test-Path (Join-Path $mesh 'index.html.gz')) { $a += 'mesh' }
   if ($d -and (Test-Path "$d\Mux\verify-drive.ps1")) { $a += 'verify' }
   if ($script:rt -or $script:lowpower) { $a += 'lowpower' }
@@ -247,6 +248,27 @@ $script:chat = @{ msgs = [Collections.ArrayList]::new(); next = 1; last = @{}; f
 try { foreach ($m in @(Get-Content $script:chat.file -Raw -ErrorAction Stop | ConvertFrom-Json)) { [void]$script:chat.msgs.Add([ordered]@{ id = [int]$m.id; name = "$($m.name)"; text = "$($m.text)"; t = [long]$m.t }) }
   if ($script:chat.msgs.Count) { $script:chat.next = [int]$script:chat.msgs[-1].id + 1 } } catch {}
 
+# The Wi-Fi this PC is on, for the nearby chat's join code (the password is typed by the user in the page).
+function Get-Ssid { try { $m = netsh wlan show interfaces | Select-String '^\s*SSID\s*:\s*(.+)$' | Select-Object -First 1; if ($m) { return $m.Matches[0].Groups[1].Value.Trim() } } catch { }; $null }
+# Eject the drive: stop what this app runs from it (library, AI, sharing), let Windows eject it, and carry on with this PC's copy.
+# Other programs are never closed: if Windows still finds the drive in use, it stays and the library and AI come back.
+function Eject-Drive {
+  $d = $script:drive; if (-not $d -or $selfIsDrive) { return }
+  $letter = $d.Substring(0, 2)
+  Stop-Share
+  if ($script:kiwix -and -not $script:kiwix.HasExited) { Stop-Process -Id $script:kiwix.Id -Force -ErrorAction SilentlyContinue }; $script:kiwix = $null
+  if ($script:aiRoot -eq $d) { Stop-AI; $script:rt = $null }
+  Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessId -ne $PID -and $_.Name -match '^(kiwix-serve|llamafile|llama-server|adb)\.exe$' -and ($_.ExecutablePath -like "$letter\*" -or ($_.CommandLine -and $_.CommandLine -like "*$letter\*")) } |
+    ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+  Set-Location $env:TEMP; [Environment]::CurrentDirectory = $env:TEMP
+  Start-Sleep -Milliseconds 800
+  try { (New-Object -ComObject Shell.Application).Namespace(17).ParseName($letter).InvokeVerb('Eject') } catch { }
+  for ($i = 0; $i -lt 10 -and (Test-Path "$letter\"); $i++) { Start-Sleep -Milliseconds 500 }
+  $script:lastCheck = [datetime]0; Update-Drive
+  Write-Host ("   Drive   : {0}" -f $(if (Test-Path "$letter\") { "$letter still in use, not ejected" } else { "$letter ejected, safe to unplug" })) -ForegroundColor Cyan
+  if (-not $script:kiwix) { Start-Library }
+  if (-not $script:llama -and -not $NoAI -and -not $script:lowpower) { Start-AI }
+}
 function Start-Share {
   if ($script:share) { return }
   $kw = $null; $exe = Find-First 'AI\kiwix-tools-win\kiwix-serve.exe'
@@ -284,7 +306,7 @@ function Start-Share {
     }
   }).AddArgument($web).AddArgument($sharePort).AddArgument($guest).AddArgument($sync).AddArgument($script:chat).AddArgument($chatCode)
   $h = $ps.BeginInvoke()
-  $script:share = @{ ps = $ps; sync = $sync; kiwix = $kw; url = "http://$(Get-LanIP):$sharePort/" }
+  $script:share = @{ ps = $ps; sync = $sync; kiwix = $kw; url = "http://$(Get-LanIP):$sharePort/"; ssid = (Get-Ssid) }
   Write-Host ("   Sharing : ON at {0}  (Windows may ask to allow access: choose Private networks)" -f $script:share.url) -ForegroundColor Green
 }
 function Stop-Share {
@@ -1040,6 +1062,7 @@ function Invoke-MuxAction($name, $arg) {
     'openfile'   { $f = Resolve-Doc $arg; if ($f) { Start-Process $f } }
     'lowpower'   { if ($arg -eq '1') { Stop-AI; $script:lowpower = $true; Write-Host '   AI      : off (low power)' } else { $script:lowpower = $false; if (-not (Test-Port $llamaPort)) { Start-AI } } }
     'share'      { if ($arg -eq '1') { Start-Share } else { Stop-Share } }
+    'eject'      { Eject-Drive }
   }
 }
 
@@ -1059,7 +1082,7 @@ function Get-MuxConfig {
     llama = $(if ($ready) { "http://127.0.0.1:$llamaPort" } else { $null }); llamaLoading = [bool](($up -and -not $ready) -or $starting); lowpower = $script:lowpower
     kiwix = $(if (Test-Port $kiwixPort) { "http://127.0.0.1:$kiwixPort" } else { $null }); docs = [bool]$script:docDirs
     vaultReady = [bool]($v = Get-VaultDb); vaultName = $(if ($v) { Split-Path $v -Leaf } else { $null }); vaultOnDrive = [bool]($v -and $script:drive -and $v.StartsWith("$($script:drive)")); keepass = [bool]$script:keepass
-    share = @{ on = [bool]$script:share; url = $(if ($script:share) { $script:share.url } else { $null }) }
+    share = @{ on = [bool]$script:share; url = $(if ($script:share) { $script:share.url } else { $null }); ssid = $(if ($script:share) { $script:share.ssid } else { $null }) }
     model = $rt.model; modelId = $(if ($rt.file -and $script:aiRoot) { $m = Get-Item (Join-Path $script:aiRoot "AI\models\$($rt.file)"); "$($m.Name):$($m.Length)" }); speed = $rt.speed; ctx = $rt.ctx; excerpts = $rt.excerpts; actions = $script:actions } | ConvertTo-Json -Compress
 }
 

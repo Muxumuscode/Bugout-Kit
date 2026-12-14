@@ -104,7 +104,7 @@ class MuxHttp(private val ctx: Context, private val kbOverride: () -> File?, pri
 
     private fun lanIp(): String? = runCatching {
         NetworkInterface.getNetworkInterfaces().toList().filter { it.isUp && !it.isLoopback }
-            .sortedBy { n -> if (Regex("^(ap|swlan|wlan|softap)").containsMatchIn(n.name)) 0 else 1 }
+            .sortedBy { n -> if (Regex("^(ap|swlan|softap)").containsMatchIn(n.name)) 0 else if (n.name.startsWith("wlan")) 1 else 2 }   // a hotspot first
             .flatMap { it.inetAddresses.toList() }.firstOrNull { it is Inet4Address && it.isSiteLocalAddress }?.hostAddress
     }.getOrNull()
 }

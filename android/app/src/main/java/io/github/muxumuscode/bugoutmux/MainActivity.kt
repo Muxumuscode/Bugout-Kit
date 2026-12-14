@@ -9,6 +9,8 @@ import android.content.IntentFilter
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.net.Uri
+import android.net.wifi.WifiManager
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -35,6 +37,9 @@ class MainActivity : Activity() {
         "mesh" to listOf("com.geeksville.mesh"),
         "briar" to listOf("org.briarproject.briar.android"))
     private var shareUrl: String? = null
+    // Nearby chat: a hotspot only for this app (no internet), started with one tap. Its name and password become a Wi-Fi join code.
+    private var hotspot: WifiManager.LocalOnlyHotspotReservation? = null
+    private var hotspotInfo: JSONObject? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -145,6 +150,33 @@ class MainActivity : Activity() {
         }.start()
     }
 
+    private fun hotspotPerm() = if (Build.VERSION.SDK_INT >= 33) android.Manifest.permission.NEARBY_WIFI_DEVICES else android.Manifest.permission.ACCESS_FINE_LOCATION
+    private fun startHotspot() {
+        if (hotspot != null) return
+        if (checkSelfPermission(hotspotPerm()) != android.content.pm.PackageManager.PERMISSION_GRANTED) { requestPermissions(arrayOf(hotspotPerm()), 41); return }
+        val wm = applicationContext.getSystemService(WIFI_SERVICE) as WifiManager
+        runCatching {
+            wm.startLocalOnlyHotspot(object : WifiManager.LocalOnlyHotspotCallback() {
+                override fun onStarted(r: WifiManager.LocalOnlyHotspotReservation) {
+                    hotspot = r
+                    val c = r.softApConfiguration
+                    @Suppress("DEPRECATION") val ssid = if (Build.VERSION.SDK_INT >= 33) c.wifiSsid?.toString()?.removeSurrounding("\"") else c.ssid
+                    hotspotInfo = JSONObject().put("ssid", ssid ?: "").put("pass", c.passphrase ?: "")
+                    Thread { if (http.sharing) http.stopShare(); engines.startShareKiwix(); shareUrl = http.startShare()
+                        toast(if (shareUrl != null) "Hotspot on: others can join it now" else "Hotspot on, but sharing did not start") }.start()
+                }
+                override fun onStopped() { hotspot = null; hotspotInfo = null }
+                override fun onFailed(reason: Int) { hotspot = null; hotspotInfo = null
+                    toast("Could not start the hotspot (turn Wi-Fi on, and the regular hotspot off). Or use the hotspot in Settings and type its name and password.") }
+            }, main)
+        }.onFailure { toast("Could not start the hotspot: ${it.message}") }
+    }
+    private fun stopHotspot() { runCatching { hotspot?.close() }; hotspot = null; hotspotInfo = null }
+    override fun onRequestPermissionsResult(code: Int, perms: Array<out String>, res: IntArray) {
+        super.onRequestPermissionsResult(code, perms, res)
+        if (code == 41) { if (res.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) startHotspot() else toast("Without the nearby-devices permission the app cannot make a hotspot. Use the hotspot in Settings instead.") }
+    }
+
     private fun openDoc(p: String) {
         val f = http.docFile(p) ?: return toast("Document not found.")
         val mime = if (f.extension.equals("pdf", true)) "application/pdf" else if (f.extension.startsWith("htm", true)) "text/html" else "text/plain"
@@ -166,7 +198,7 @@ class MainActivity : Activity() {
         if (!engines.canReadDrives()) a += "access"
         if (torchId != null) a += "torch"
         if (engines.model != null) a += "lowpower"
-        a += "share"; a += "openfile"
+        a += "share"; a += "openfile"; a += "hotspot"
         return a
     }
 
@@ -179,6 +211,7 @@ class MainActivity : Activity() {
             val extra = JSONObject().put("docs", engines.drive != null).put("token", http.token).put("pocketApi", true)
                 .put("pocketEmpty", engines.model == null && engines.zims.isEmpty())
                 .put("share", JSONObject().put("on", http.sharing).put("url", shareUrl ?: JSONObject.NULL))
+                .put("hotspot", hotspotInfo ?: JSONObject.NULL)
             return engines.config(actions(), p.getString("emergency", "911")!!, p.getString("title", "Bugout Disk")!!, extra)
         }
         @JavascriptInterface fun aiBusy(on: Boolean) = Pocket.aiWorking(on)
@@ -191,6 +224,7 @@ class MainActivity : Activity() {
                     "torch" -> torch(arg == "1")
                     "lowpower" -> Thread { engines.lowpower = arg == "1"; if (engines.lowpower) engines.stopAI() else engines.startAI() }.start()
                     "share" -> share(arg == "1")
+                    "hotspot" -> if (arg == "1") startHotspot() else stopHotspot()
                     "openfile" -> openDoc(arg)
                     "guide" -> openPdf("Guide.pdf")
                     "cheatsheet" -> openPdf("Cheat Sheet.pdf")
@@ -205,6 +239,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         runCatching { unregisterReceiver(mediaReceiver) }
+        stopHotspot()
         engines.stop(); http.stop(); web.destroy()
         super.onDestroy()
     }

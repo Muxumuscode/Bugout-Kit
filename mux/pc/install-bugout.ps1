@@ -11,6 +11,15 @@
 # Run it again any time to update the installed copy from the drive (only changed files are copied).
 param([ValidateSet('', 'Companion', 'Pocket')][string]$Mode = '', [switch]$Uninstall, [string]$Path = (Join-Path $env:LOCALAPPDATA 'BugoutMux'), [switch]$Yes, [switch]$Launch)
 $ErrorActionPreference = 'Stop'
+# Anything that stops the install says so plainly: what stopped, that nothing was deleted, and how to finish.
+trap {
+  Write-Host "`n  INSTALL STOPPED: $($_.Exception.Message)" -ForegroundColor Red
+  Write-Host '  Nothing on this PC was deleted, and your saved info is safe. Fix the reason above (usually: not enough' -ForegroundColor Yellow
+  Write-Host '  space, or the drive was unplugged), then run Install on this PC again: it continues where it stopped.' -ForegroundColor Yellow
+  try { $_ | Out-String | Set-Content (Join-Path $env:TEMP 'bugout-install-error.txt'); Write-Host "  Details: $env:TEMP\bugout-install-error.txt" } catch { }
+  if (-not $Yes) { Read-Host '  Press Enter to close' | Out-Null }
+  exit 1
+}
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path      # <drive>\Mux (or <install>\Mux when uninstalling)
 $src = Split-Path -Parent $here
 $Path = $Path.TrimEnd('\')
@@ -78,7 +87,9 @@ New-Item -ItemType Directory -Force "$Path\Mux" | Out-Null
 function Copy-Dir($from, $to, [string[]]$extra = @()) { if (Test-Path $from) { robocopy $from $to /E /R:1 /W:1 /NJH /NJS /NDL /NFL @extra | Out-Null } }
 function Copy-One($file, $toDir) { New-Item -ItemType Directory -Force $toDir | Out-Null; robocopy (Split-Path $file) $toDir (Split-Path $file -Leaf) /J /R:1 /W:1 /NJH /NJS /NDL /NC /NS | Where-Object { $_ -match '%' } | Select-Object -Last 1 | Out-Null }
 
-Say "`n  Copying the Mux screen and cards..." Cyan
+$script:stepN = 0; $stepT = if ($Mode -eq 'Pocket') { 5 } else { 2 }
+function Step($m) { $script:stepN++; Say ("`n  [{0}/{1}] {2}" -f $script:stepN, $stepT, $m) Cyan }
+Step 'Copying the Mux screen and cards...'
 Copy-Dir "$src\Mux" "$Path\Mux" @('/XD', 'data', '/XF', 'manifest.sha256', 'install.json', 'mux.config.json')
 if (Test-Path "$src\Mux\mux.config.json") { Copy-Item "$src\Mux\mux.config.json" "$Path\Mux" -Force }   # title, emergency number
 Get-ChildItem $src -Filter *.pdf | ForEach-Object { Copy-Item $_.FullName $Path -Force }                    # guide + cheat sheet
@@ -87,17 +98,18 @@ Copy-Item "$src\AI\webui\kb.md" "$Path\AI\webui" -Force -ErrorAction SilentlyCon
 Copy-Item "$src\AI\pick.ps1" "$Path\AI" -Force -ErrorAction SilentlyContinue                              # picks the AI (for models added later from Storage)
 
 if ($Mode -eq 'Pocket') {
-  Say '  Copying the AI engine and library server...' Cyan
+  Step 'Copying the AI engine and library server...'
   Copy-Item "$src\AI\llamafile.exe", "$src\AI\pick.ps1" "$Path\AI" -Force
   Copy-Dir "$src\AI\kiwix-tools-win" "$Path\AI\kiwix-tools-win"
   if ($model) {
-    Say ("  Copying the AI model {0} ({1:N1} GB): a few minutes from USB 3..." -f $rt.model, ($model.Length / 1GB)) Cyan
+    Step ("Copying the AI model {0} ({1:N1} GB): a few minutes from USB 3. The percentage below shows progress." -f $rt.model, ($model.Length / 1GB))
     Get-ChildItem "$Path\AI\models\*.gguf" -ErrorAction SilentlyContinue | Where-Object Name -ne $model.Name | ForEach-Object { Remove-Item $_.FullName, "$($_.FullName).safety.json" -Force -ErrorAction SilentlyContinue }   # older/other model
     Copy-One $model.FullName "$Path\AI\models"
     if (Test-Path "$($model.FullName).safety.json") { Copy-Item "$($model.FullName).safety.json" "$Path\AI\models" -Force }   # its safety-test result
 
   }
-  Say '  Copying the first-aid library and books...' Cyan
+  if (-not $model) { $script:stepN++ }
+  Step 'Copying the first-aid library and books...'
   New-Item -ItemType Directory -Force "$Path\Knowledge" | Out-Null
   foreach ($z in $zims) {
     Get-ChildItem "$Path\Knowledge\*.zim" | Where-Object { ($_.Name -replace '_\d{4}-\d\d\.zim$', '') -eq ($z.Name -replace '_\d{4}-\d\d\.zim$', '') -and $_.Name -ne $z.Name } | Remove-Item -Force
@@ -113,6 +125,7 @@ if ($Mode -eq 'Pocket') {
 $ver = (Get-Content "$src\Mux\web\cards.json" -Raw | ConvertFrom-Json).version
 @{ mode = $Mode; installed = (Get-Date -Format 'yyyy-MM-dd HH:mm'); version = $ver; model = $(if ($Mode -eq 'Pocket' -and $model) { $rt.model } else { $null }) } | ConvertTo-Json | Set-Content "$Path\Mux\install.json" -Encoding UTF8
 
+Step 'Adding the Start menu and desktop shortcuts...'
 # Start menu + desktop shortcuts, and an entry in Settings > Apps so it can be removed like any app.
 $ws = New-Object -ComObject WScript.Shell
 foreach ($l in $shortcuts) {
