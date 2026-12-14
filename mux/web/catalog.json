@@ -1,5 +1,5 @@
 {
- "version": "2026-12-13i",
+ "version": "2026-12-14a",
  "app": "2026.12.13",
  "catalogUrl": "https://raw.githubusercontent.com/Muxumuscode/bugout-disk/main/mux/web/catalog.json",
  "appRepo": "Muxumuscode/bugout-disk",
@@ -648,6 +648,36 @@
    ]
   },
   {
+   "id": "meshcore-web",
+   "cat": "mesh",
+   "level": 1,
+   "places": [
+    "pc",
+    "drive"
+   ],
+   "size": 83494573,
+   "name": {
+    "en": "Mesh radio app (MeshCore Open web)",
+    "es": "App de radio mesh (MeshCore Open web)"
+   },
+   "desc": {
+    "en": "Lets this PC text through a MeshCore radio over USB or Bluetooth, with no internet. Open source (MIT), by the MeshCore Open project.",
+    "es": "Permite que esta PC mande mensajes por un radio MeshCore por USB o Bluetooth, sin internet. Código abierto (MIT), del proyecto MeshCore Open."
+   },
+   "files": [
+    {
+     "path": "Mux/meshcore/",
+     "match": "Mux/meshcore/index.html",
+     "unzip": true,
+     "src": {
+      "type": "github",
+      "repo": "zjs81/meshcore-open",
+      "asset": "-web\\.zip$"
+     }
+    }
+   ]
+  },
+  {
    "id": "mesh-firmware",
    "cat": "mesh",
    "level": 1,
@@ -660,8 +690,8 @@
     "es": "Firmware de radios (Meshtastic)"
    },
    "desc": {
-    "en": "Update T1000-E, T114, RAK4631, T-Echo, XIAO and Wio L1 radios by copying one file, no internet needed.",
-    "es": "Actualice radios T1000-E, T114, RAK4631, T-Echo, XIAO y Wio L1 copiando un archivo, sin internet."
+    "en": "Update T1000-E, T114, RAK4631, T-Echo, XIAO and Wio L1 radios running Meshtastic by copying one file, no internet needed.",
+    "es": "Actualice radios T1000-E, T114, RAK4631, T-Echo, XIAO y Wio L1 con Meshtastic copiando un archivo, sin internet."
    },
    "files": [
     {
@@ -1015,6 +1045,31 @@
       "type": "github",
       "repo": "Muxumuscode/bugout-disk",
       "asset": "BugoutMux\\.apk$"
+     }
+    }
+   ]
+  },
+  {
+   "id": "phone-meshcore",
+   "cat": "phone",
+   "level": 2,
+   "size": 266522606,
+   "name": {
+    "en": "MeshCore app for phones (MeshCore Open)",
+    "es": "App MeshCore para teléfonos (MeshCore Open)"
+   },
+   "desc": {
+    "en": "Texts through a MeshCore radio (the network Santo Domingo uses). Open source (MIT). Large: about 270 MB.",
+    "es": "Mensajes por un radio MeshCore (la red que usa Santo Domingo). Código abierto (MIT). Grande: unos 270 MB."
+   },
+   "files": [
+    {
+     "path": "Tools/Android/APKs/MeshCoreOpen.apk",
+     "match": "Tools/Android/APKs/MeshCoreOpen.apk",
+     "src": {
+      "type": "github",
+      "repo": "zjs81/meshcore-open",
+      "asset": "-android.*\\.apk$"
      }
     }
    ]

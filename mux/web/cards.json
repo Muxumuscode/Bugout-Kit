@@ -827,6 +827,7 @@
         "mesh",
         "briar",
         "meshtastic",
+        "meshcore",
         "radio",
         "walkie talkie",
         "text without internet",
@@ -836,7 +837,7 @@
         "Try a text (SMS) before a call: texts often get through when calls fail. Keep messages short.",
         "Try emergency numbers even with no bars: phones may use any network that is up.",
         "Phones nearby (same street or building): use Briar. It sends messages phone-to-phone over Bluetooth and Wi-Fi, no internet. Install it and add family as contacts BEFORE a disaster (scan each other's codes).",
-        "Longer range (kilometers): Meshtastic mesh radios. A small LoRa radio (about $25-50) pairs with the Meshtastic app on your phone by Bluetooth and sends texts across a neighborhood or town with no towers. Set them up and test before you need them: see the Mesh radio card.",
+        "Longer range (kilometers): mesh radios. A small LoRa radio (about $25-50) pairs with an app on your phone by Bluetooth and sends texts across a neighborhood or town with no towers. There are two networks that cannot talk to each other: Meshtastic (every radio relays) and MeshCore (repeaters relay; Santo Domingo uses it). Use the one people near you use, and set up and test before you need it: see the Meshtastic and MeshCore cards.",
         "Walkie-talkies (FRS/PMR): agree on a channel with family in advance (write it on the cheat sheet).",
         "A battery or crank radio keeps you informed: official instructions are broadcast on AM/FM.",
         "Agree on a meeting point and an out-of-area contact everyone checks in with (see Family info)."
@@ -846,7 +847,7 @@
       ],
       "help": [],
       "sources": [
-        "Ready.gov communications; Briar Project; Meshtastic project"
+        "Ready.gov communications; Briar Project; Meshtastic project; MeshCore project"
       ],
       "library": []
     },
@@ -889,6 +890,41 @@
       "help": [],
       "sources": [
         "Meshtastic documentation (meshtastic.org)"
+      ],
+      "library": []
+    },
+    {
+      "id": "meshcore",
+      "cat": "survival",
+      "title": "Mesh radio (MeshCore): text across a city with no cell service",
+      "emergency": false,
+      "keys": [
+        "meshcore",
+        "mesh core",
+        "companion radio",
+        "room server",
+        "advert",
+        "repeater network",
+        "santo domingo mesh"
+      ],
+      "steps": [
+        "MeshCore needs two things: a LoRa radio flashed with MeshCore Companion firmware (the Bluetooth version for a phone, the USB version for a PC), and a MeshCore app: MeshCore Open (free, open source; Bugout can put it on your phone and has it on the PC under Talk) or the official MeshCore app.",
+        "First time, while you have internet: flash the radio at flasher.meshcore.io (Chrome or Edge, USB cable) and pick Companion. Then pair it in the app over Bluetooth: the PIN is on the radio's screen, or 123456.",
+        "Set the same radio settings as the network near you, in the app's radio settings. Dominican Republic, Santo Domingo network (Dec 2026): 917.375 MHz, bandwidth 62.5 kHz, SF 7, CR 5. Wrong settings = you hear nothing.",
+        "Send an advert (announce yourself) so others can add you. Others show up in Contacts when your radio hears their adverts; repeaters send one at least every 12 hours, so leave the radio on. If nobody ever shows up, you are out of reach: get higher.",
+        "Family: make a private channel and share it as a QR code (a meshcore://channel link). Save the link in Family info. The public channel can be read by anyone: use it only to ask strangers for help.",
+        "Your handheld radio does not relay for others: only repeaters do (fixed radios, usually solar on a roof). Messages to a contact show when they were delivered.",
+        "Keep messages short and say who, where, what: 'Ana OK at meeting point 1, 3 pm, need water'."
+      ],
+      "dont": [
+        "Don't count on it to reach 911: it only reaches other MeshCore radios. Someone with a working phone has to pass the message on.",
+        "Don't expect a Meshtastic radio to hear MeshCore, or the other way round: everyone in the family needs the same network.",
+        "Don't share or post your private channel link or QR code: anyone who has it can read your messages.",
+        "Don't turn a radio on without its antenna attached: transmitting without one can damage it."
+      ],
+      "help": [],
+      "sources": [
+        "MeshCore documentation (docs.meshcore.io); MeshCore node map (map.meshcore.io), Dec 2026"
       ],
       "library": []
     },

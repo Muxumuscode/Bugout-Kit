@@ -10,9 +10,11 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path      # <root>\Mux
 $self = Split-Path -Parent $here                              # the drive, or the install folder
 $web  = Join-Path $here 'web'
 $mesh = Join-Path $here 'mesh'                                # Meshtastic web client (offline copy)
+# MeshCore Open web client (offline copy, plain files): MeshCore radios, the other LoRa mesh network
+$meshcore = Join-Path $here 'meshcore'
 $data = Join-Path $here 'data'                                # family info, checklist, test results
 $installed = Test-Path (Join-Path $here 'install.json')       # running from a PC install, not the drive
-$port = 8090; $llamaPort = 8080; $kiwixPort = 8081; $meshPort = 8092; $shareKiwixPort = 8082; $sharePort = 8085
+$port = 8090; $llamaPort = 8080; $kiwixPort = 8081; $meshPort = 8092; $meshcorePort = 8093; $shareKiwixPort = 8082; $sharePort = 8085
 $host.UI.RawUI.WindowTitle = 'Bugout Mux - keep this window open'
 $appVersion = '2026.12.14'   # Updates compares this with other copies (PC, drive) and the newest release
 
@@ -183,6 +185,7 @@ function Update-Actions {
   if ($script:phone -and (Test-Path $script:phone)) { $a += 'phone' }
   if ($d -and -not $selfIsDrive) { $a += 'eject' }
   if (Test-Path (Join-Path $mesh 'index.html.gz')) { $a += 'mesh' }
+  if (Test-Path (Join-Path $meshcore 'index.html')) { $a += 'meshcore' }
   if ($d -and (Test-Path "$d\Mux\verify-drive.ps1")) { $a += 'verify' }
   if ($script:rt -or $script:lowpower) { $a += 'lowpower' }
   $script:actions = $a
@@ -483,7 +486,10 @@ function Add-Updates($ids, $force) {
 # --- phone: set up an Android phone over USB from this PC (the Set up a phone screen) ---
 # Everything comes from this PC or the drive (the phone tools, the apps, the pocket AI and books); Storage downloads what is missing.
 $script:phoneApps = [ordered]@{ BugoutMux = 'io.github.muxumuscode.bugoutmux'; KeePassDX = 'com.kunzisoft.keepass.libre|com.kunzisoft.keepass.free'; OrganicMaps = 'app.organicmaps|app.organicmaps.web'
-  MaterialFiles = 'me.zhanghai.android.files'; Meshtastic = 'com.geeksville.mesh'; Briar = 'org.briarproject.briar.android' }
+  MaterialFiles = 'me.zhanghai.android.files'; Meshtastic = 'com.geeksville.mesh'; Briar = 'org.briarproject.briar.android'
+  MeshCoreOpen = 'com.meshcore.meshcore_open|com.liamcottle.meshcore.android' }
+# Optional phone apps: a missing APK does not count as an incomplete phone-apps pack (MeshCore Open is its own, large pack).
+$script:phoneAppsOptional = @('MeshCoreOpen')
 $script:pocketZims = 'zimgit-medicine', 'zimgit-water', 'zimgit-knots', 'wikipedia_es_medicine_nopic'   # same list as the phone app
 $script:pocketDst = '/sdcard/Bugout/pocket'
 function Get-PhoneRoots { $pc = Get-PcRoot; @($(if (Test-PcReady) { $pc }), $(if ($script:drive -and $script:drive -ne $pc) { $script:drive })) | Where-Object { $_ } }
@@ -556,7 +562,7 @@ function Get-PhoneInfo {
     $vf = Get-Item -LiteralPath $vdb; $out.pocket += [ordered]@{ name = $vf.Name; size = $vf.Length; src = $vf.FullName; onPhone = $(if ($on) { $on[$vf.Name] -eq $vf.Length } else { $null }) } }
   foreach ($r in Get-PhoneRoots) { Get-ChildItem $r -Filter '*.pdf' -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -match ' - (Guide|Cheat Sheet)\.pdf$' -and -not ($out.pocket.name -contains $_.Name) } | ForEach-Object { $out.pocket += [ordered]@{ name = $_.Name; size = $_.Length; src = $_.FullName; onPhone = $(if ($on) { $on[$_.Name] -eq $_.Length } else { $null }) } } }
   if (-not $adb) { $out.missing += 'phone-tools' }
-  if (-not $apkSrc['BugoutMux'] -or @($apkSrc.Values | Where-Object { -not $_ }).Count -gt 1) { $out.missing += 'phone-apps' }
+  if (-not $apkSrc['BugoutMux'] -or @($apkSrc.Keys | Where-Object { -not $apkSrc[$_] -and $script:phoneAppsOptional -notcontains $_ }).Count -gt 1) { $out.missing += 'phone-apps' }
   $out.missing = @($out.missing | Select-Object -Unique)
   $out
 }
@@ -1059,6 +1065,7 @@ function Invoke-MuxAction($name, $arg) {
     'fixpc'      { Start-Process powershell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $here 'fix-this-pc.ps1')`"" }
     'verify'     { Start-Process powershell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$($script:drive)\Mux\verify-drive.ps1`"" }
     'mesh'       { Open-AppWindow "http://localhost:$meshPort/" '1200,860' }
+    'meshcore'   { Open-AppWindow "http://localhost:$meshcorePort/" '1200,860' }
     'openfile'   { $f = Resolve-Doc $arg; if ($f) { Start-Process $f } }
     'lowpower'   { if ($arg -eq '1') { Stop-AI; $script:lowpower = $true; Write-Host '   AI      : off (low power)' } else { $script:lowpower = $false; if (-not (Test-Port $llamaPort)) { Start-AI } } }
     'share'      { if ($arg -eq '1') { Start-Share } else { Stop-Share } }
@@ -1093,13 +1100,16 @@ Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile -Command 
 
 # --- 4. serve the Mux screen (and the mesh radio client on its own port) ---
 $types = @{ '.html' = 'text/html; charset=utf-8'; '.json' = 'application/json; charset=utf-8'; '.md' = 'text/plain; charset=utf-8'; '.js' = 'text/javascript'; '.mjs' = 'text/javascript'; '.css' = 'text/css'
-  '.png' = 'image/png'; '.svg' = 'image/svg+xml'; '.ico' = 'image/x-icon'; '.webmanifest' = 'application/manifest+json'; '.wasm' = 'application/wasm'; '.pdf' = 'application/pdf'; '.txt' = 'text/plain; charset=utf-8'; '.htm' = 'text/html; charset=utf-8'; '.woff2' = 'font/woff2'; '.json.gz' = 'application/json' }
+  '.png' = 'image/png'; '.svg' = 'image/svg+xml'; '.ico' = 'image/x-icon'; '.webmanifest' = 'application/manifest+json'; '.wasm' = 'application/wasm'; '.pdf' = 'application/pdf'; '.txt' = 'text/plain; charset=utf-8'; '.htm' = 'text/html; charset=utf-8'; '.woff2' = 'font/woff2'; '.json.gz' = 'application/json'
+  '.ttf' = 'font/ttf'; '.otf' = 'font/otf'; '.jxl' = 'image/jxl' }
 # A listener that failed to start can't be reused: make a new one for each port tried (8090, then 8091... if another copy runs).
 while ($true) { $listener = New-Object Net.HttpListener; $listener.Prefixes.Add("http://localhost:$port/"); try { $listener.Start(); break } catch { $listener.Close(); $port++; if ($port -gt 8089 + 9) { Write-Host 'No free port.' -ForegroundColor Red; exit 1 } } }
 if ($script:actions -contains 'mesh') { try { $listener.Stop(); $listener.Prefixes.Add("http://localhost:$meshPort/"); $listener.Start() } catch { $listener = New-Object Net.HttpListener; $listener.Prefixes.Add("http://localhost:$port/"); $listener.Start(); $script:actions = $script:actions | Where-Object { $_ -ne 'mesh' } } }
+if ($script:actions -contains 'meshcore') { try { $listener.Stop(); $listener.Prefixes.Add("http://localhost:$meshcorePort/"); $listener.Start() } catch { $listener = New-Object Net.HttpListener; $listener.Prefixes.Add("http://localhost:$port/"); if ($script:actions -contains 'mesh') { $listener.Prefixes.Add("http://localhost:$meshPort/") }; $listener.Start(); $script:actions = $script:actions | Where-Object { $_ -ne 'meshcore' } } }
 $url = "http://localhost:$port/"
 Write-Host ("   Screen  : {0}" -f $url)
 if ($script:actions -contains 'mesh') { Write-Host ("   Mesh    : http://localhost:{0}/  (plug a Meshtastic radio in by USB, or pair by Bluetooth)" -f $meshPort) }
+if ($script:actions -contains 'meshcore') { Write-Host ("   MeshCore: http://localhost:{0}/  (plug a MeshCore radio in by USB, or pair by Bluetooth)" -f $meshcorePort) }
 Write-Host '   Keep this window open while you use Bugout Mux. Close it to stop.' -ForegroundColor Gray
 Write-Host '  ============================================================' -ForegroundColor DarkYellow
 if (-not $NoWindow) { Open-AppWindow $url '1100,860' }
@@ -1117,6 +1127,13 @@ while ($listener.IsListening) {
       $f = [IO.Path]::GetFullPath((Join-Path $mesh ($path + '.gz')))
       if (-not ($f.StartsWith($mesh + '\', 'OrdinalIgnoreCase') -and (Test-Path $f -PathType Leaf))) { $f = Join-Path $mesh 'index.html.gz'; $path = 'index.html' }
       $res.Headers.Add('Content-Encoding', 'gzip'); $ext = [IO.Path]::GetExtension($path); $t = $types[$ext]; if (-not $t) { $t = 'application/octet-stream' }
+      Send-Bytes $res ([IO.File]::ReadAllBytes($f)) $t
+    }
+    elseif ($req.Url.Port -eq $meshcorePort) {
+      # MeshCore Open web client: plain files; single-page app, so unknown paths get index.html.
+      $f = [IO.Path]::GetFullPath((Join-Path $meshcore $path))
+      if (-not ($f.StartsWith($meshcore + '\', 'OrdinalIgnoreCase') -and (Test-Path -LiteralPath $f -PathType Leaf))) { $f = Join-Path $meshcore 'index.html'; $path = 'index.html' }
+      $t = $types[[IO.Path]::GetExtension($path).ToLower()]; if (-not $t) { $t = 'application/octet-stream' }
       Send-Bytes $res ([IO.File]::ReadAllBytes($f)) $t
     }
     elseif ($path -eq 'mux.json') { Send-Bytes $res $utf8.GetBytes((Get-MuxConfig)) $types['.json'] }

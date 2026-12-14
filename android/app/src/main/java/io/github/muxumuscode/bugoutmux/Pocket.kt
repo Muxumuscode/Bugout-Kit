@@ -36,6 +36,7 @@ object Pocket {
     // Which phone app each APK is (to show "installed").
     val pkgs = mapOf("KeePassDX" to listOf("com.kunzisoft.keepass.libre", "com.kunzisoft.keepass.free"), "OrganicMaps" to listOf("app.organicmaps", "app.organicmaps.web"),
         "MaterialFiles" to listOf("me.zhanghai.android.files"), "Meshtastic" to listOf("com.geeksville.mesh"),
+        "MeshCoreOpen" to listOf("com.meshcore.meshcore_open", "com.liamcottle.meshcore.android"),
         "Briar" to listOf("org.briarproject.briar.android"), "BugoutMux" to listOf("io.github.muxumuscode.bugoutmux"))
     private val bookNames = mapOf("zimgit-medicine_en_" to ("First aid and medicine" to "Primeros auxilios y medicina"),
         "zimgit-water_en_" to ("Safe water" to "Agua segura"), "zimgit-knots_en_" to ("Knots" to "Nudos"),
@@ -44,6 +45,7 @@ object Pocket {
     private val appNames = mapOf("KeePassDX" to ("Password vault (KeePassDX)" to "Bóveda de contraseñas (KeePassDX)"),
         "OrganicMaps" to ("Offline maps (Organic Maps)" to "Mapas sin internet (Organic Maps)"), "MaterialFiles" to ("File manager (Material Files)" to "Archivos (Material Files)"),
         "Meshtastic" to ("Mesh radio texting (Meshtastic)" to "Mensajes por radio mesh (Meshtastic)"),
+        "MeshCoreOpen" to ("Mesh radio texting (MeshCore)" to "Mensajes por radio mesh (MeshCore)"),
         "Briar" to ("Messages with no signal (Briar)" to "Mensajes sin señal (Briar)"), "BugoutMux" to ("Bugout Mux (this app)" to "Bugout Mux (esta app)"))
 
     /** One thing that can live on the phone. */
@@ -94,10 +96,10 @@ object Pocket {
                     out += Item("book:" + pre.trimEnd('_'), "book", id, n.first, n.second, Regex("^" + Regex.escape(pre) + "\\d{4}-\\d\\d\\.zim$"), s,
                         f.optLong("size", p.optLong("size") / files.length()))   // each book's own size when the list has it
                 }
-                id == "phone-apps" -> for (k in 0 until files.length()) {
+                id == "phone-apps" || id == "phone-meshcore" -> for (k in 0 until files.length()) {
                     val f = files.getJSONObject(k); val base = File(f.getString("path")).nameWithoutExtension
                     val n = appNames[base] ?: (base to base)
-                    out += Item("app:$base", "app", id, n.first, n.second, Regex("^" + Regex.escape(base) + "\\.apk$"), f.getJSONObject("src"), p.optLong("size") / files.length(), apk = base)
+                    out += Item("app:$base", "app", id, n.first, n.second, Regex("^" + Regex.escape(base) + "\\.apk$"), f.getJSONObject("src"), f.optLong("size", p.optLong("size") / files.length()), apk = base)
                 }
             }
         }

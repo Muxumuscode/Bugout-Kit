@@ -705,6 +705,7 @@
         "malla",
         "briar",
         "meshtastic",
+        "meshcore",
         "radio",
         "walkie",
         "mensajes sin internet"
@@ -713,7 +714,7 @@
         "Pruebe un mensaje de texto (SMS) antes de llamar: los textos suelen pasar cuando las llamadas fallan. Mensajes cortos.",
         "Pruebe los números de emergencia aunque no haya barras: el teléfono puede usar cualquier red que funcione.",
         "Teléfonos cerca (misma calle o edificio): use Briar. Envía mensajes de teléfono a teléfono por Bluetooth y Wi-Fi, sin internet. Instálelo y agregue a su familia ANTES de un desastre (escaneen sus códigos).",
-        "Más alcance (kilómetros): radios mesh Meshtastic. Un radio LoRa pequeño (unos $25-50) se conecta por Bluetooth a la app Meshtastic del teléfono y envía mensajes por un barrio o pueblo sin torres. Configúrelos y pruébelos antes de necesitarlos: vea la tarjeta Radio mesh.",
+        "Más alcance (kilómetros): radios mesh. Un radio LoRa pequeño (unos $25-50) se conecta por Bluetooth a una app del teléfono y envía mensajes por un barrio o pueblo sin torres. Hay dos redes que no se comunican entre sí: Meshtastic (cada radio retransmite) y MeshCore (retransmiten los repetidores; Santo Domingo la usa). Use la que usa la gente cerca de usted, y configúrela y pruébela antes de necesitarla: vea las tarjetas Meshtastic y MeshCore.",
         "Walkie-talkies: acuerden un canal con la familia de antemano (escríbalo en la hoja resumen).",
         "Un radio de pilas o de manivela lo mantiene informado: las instrucciones oficiales salen por AM/FM.",
         "Acuerden un punto de encuentro y un contacto fuera de la zona al que todos reporten (vea Datos de la familia)."
@@ -819,6 +820,34 @@
         "No cuente con él para llamar al 911: solo llega a otros radios mesh. Alguien con teléfono funcionando tiene que pasar el mensaje.",
         "No comparta ni publique el QR del canal de la familia: quien lo tenga puede leer sus mensajes.",
         "No encienda un radio sin la antena puesta: transmitir sin ella lo puede dañar."
+      ],
+      "help": [],
+      "library": []
+    },
+    "meshcore": {
+      "title": "Radio mesh (MeshCore): mensajes por toda la ciudad sin señal de celular",
+      "keys": [
+        "meshcore",
+        "mesh core",
+        "radio companion",
+        "repetidores",
+        "red de santo domingo",
+        "red mesh"
+      ],
+      "steps": [
+        "MeshCore necesita dos cosas: un radio LoRa con el firmware MeshCore Companion (la versión Bluetooth para el teléfono, la USB para una PC) y una app MeshCore: MeshCore Open (gratis, de código abierto; Bugout la pone en su teléfono y la tiene en la PC en Hablar) o la app oficial MeshCore.",
+        "La primera vez, con internet: programe el radio en flasher.meshcore.io (Chrome o Edge, cable USB) y elija Companion. Luego emparéjelo por Bluetooth en la app: el PIN sale en la pantalla del radio, o es 123456.",
+        "Ponga los mismos ajustes de radio que la red cercana, en los ajustes de radio de la app. República Dominicana, red de Santo Domingo (dic. 2026): 917.375 MHz, ancho de banda 62.5 kHz, SF 7, CR 5. Con ajustes equivocados no escucha nada.",
+        "Envíe un advert (anunciarse) para que los demás lo agreguen. Los demás aparecen en Contactos cuando su radio escucha sus adverts; los repetidores mandan uno al menos cada 12 horas, así que deje el radio encendido. Si nunca aparece nadie, está fuera de alcance: suba más alto.",
+        "Familia: cree un canal privado y compártalo como código QR (un enlace meshcore://channel). Guarde el enlace en Datos de la familia. El canal público lo lee cualquiera: úselo solo para pedir ayuda a desconocidos.",
+        "Su radio de mano no retransmite para otros: solo los repetidores (radios fijos, casi siempre solares en un techo). Los mensajes a un contacto indican cuándo llegaron.",
+        "Mensajes cortos que digan quién, dónde, qué: 'Ana bien en el punto 1, 3 pm, necesita agua'."
+      ],
+      "dont": [
+        "No cuente con llegar al 911: solo llega a otros radios MeshCore. Alguien con teléfono que funcione tiene que pasar el mensaje.",
+        "No espere que un radio Meshtastic escuche MeshCore, ni al revés: toda la familia necesita la misma red.",
+        "No comparta ni publique el enlace o QR de su canal privado: quien lo tenga puede leer sus mensajes.",
+        "No encienda un radio sin la antena puesta: transmitir sin ella puede dañarlo."
       ],
       "help": [],
       "library": []

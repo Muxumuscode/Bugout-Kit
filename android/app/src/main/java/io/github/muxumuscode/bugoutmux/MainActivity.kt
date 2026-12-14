@@ -35,6 +35,7 @@ class MainActivity : Activity() {
         "maps" to listOf("app.organicmaps", "app.organicmaps.web"),   // the GitHub release is the "web" build
         "files" to listOf("me.zhanghai.android.files"),
         "mesh" to listOf("com.geeksville.mesh"),
+        "meshcore" to listOf("com.meshcore.meshcore_open", "com.liamcottle.meshcore.android"),   // MeshCore Open, or the official MeshCore app
         "briar" to listOf("org.briarproject.briar.android"))
     private var shareUrl: String? = null
     // Nearby chat: a hotspot only for this app (no internet), started with one tap. Its name and password become a Wi-Fi join code.
@@ -220,7 +221,7 @@ class MainActivity : Activity() {
         @JavascriptInterface fun act(name: String, arg: String) {
             main.post {
                 when (name) {
-                    "vault", "maps", "files", "mesh", "briar" -> launch(name)
+                    "vault", "maps", "files", "mesh", "meshcore", "briar" -> launch(name)
                     "torch" -> torch(arg == "1")
                     "lowpower" -> Thread { engines.lowpower = arg == "1"; if (engines.lowpower) engines.stopAI() else engines.startAI() }.start()
                     "share" -> share(arg == "1")

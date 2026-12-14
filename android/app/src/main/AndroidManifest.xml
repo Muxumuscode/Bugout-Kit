@@ -23,6 +23,8 @@
         <package android:name="app.organicmaps.web" />
         <package android:name="me.zhanghai.android.files" />
         <package android:name="com.geeksville.mesh" />
+        <package android:name="com.meshcore.meshcore_open" />
+        <package android:name="com.liamcottle.meshcore.android" />
         <package android:name="org.briarproject.briar.android" />
         <intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="application/pdf" /></intent>
     </queries>
