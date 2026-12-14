@@ -185,6 +185,8 @@
     <p class="note" id="countryInfo"></p>
     <div class="field"><label data-t="setLang"></label><select id="langSel"><option value="en">English</option><option value="es">Español</option></select></div>
     <div class="field"><label id="tsLbl"></label><select id="textSize"></select></div>
+    <div class="card" id="setSaved" style="margin:14px 0;border:2px solid var(--line);transition:border-color .3s"></div>
+    <button class="btn" id="setDone"></button>
   </section>
 
   <section class="view" id="v-share">
@@ -266,7 +268,9 @@ async function save(key, obj) {
 window.muxToast = m => { const d = $('toast'); d.textContent = m; d.style.display = 'block'; clearTimeout(d._t); d._t = setTimeout(() => d.style.display = 'none', 5000); };
 
 // ---------------- emergency number for the chosen country ----------------
-function country() { const c = localStorage.mux_country || CFG.country; return EMG.countries.find(x => x.c === c); }
+// The saved country. save() stores it as JSON (with quotes), older code stored it plain: read both.
+function savedCountry() { let v = localStorage.mux_country || ''; if (v.startsWith('"')) { try { v = JSON.parse(v); } catch (e) {} } return v || CFG.country || ''; }
+function country() { const c = savedCountry(); return EMG.countries.find(x => x.c === c); }
 function emgNum() { const c = country(); return c ? (c.ambulance || c.police || '').split(' / ')[0] || CFG.emergency : (CFG.emergency || '911'); }
 function renderEmg() {
   const n = emgNum();
@@ -291,7 +295,7 @@ function route() {
   if (v === 'bag') showBag();
   if (v === 'share') showShare();
   if (v === 'talk') showTalk();
-  if (v === 'settings') localStorage.mux_gsCountry = '1';
+  if (v === 'settings') showSaved();
   if (v === 'vault') showVault();
   if (v === 'chat') showChat();
   if (v !== 'chat') stopChat();
@@ -311,9 +315,9 @@ $('back').onclick = () => (location.hash.startsWith('#card/') ? window.history.b
 $('logo').onclick = () => go('home');
 document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
 $('langBtn').onclick = () => { LANG = LANG === 'en' ? 'es' : 'en'; localStorage.mux_lang = LANG; applyLang(); renderHome(); renderTools(); route(); };
-$('langSel').onchange = () => { LANG = $('langSel').value; localStorage.mux_lang = LANG; applyLang(); renderHome(); renderTools(); };
+$('langSel').onchange = () => { LANG = $('langSel').value; localStorage.mux_lang = LANG; applyLang(); renderHome(); renderTools(); showSaved(true); };
 document.documentElement.dataset.ts = localStorage.mux_ts || '';
-$('textSize').onchange = () => { localStorage.mux_ts = $('textSize').value; document.documentElement.dataset.ts = localStorage.mux_ts; };
+$('textSize').onchange = () => { localStorage.mux_ts = $('textSize').value; document.documentElement.dataset.ts = localStorage.mux_ts; showSaved(true); };
 function textSizeUI() { const s = $('textSize'); $('tsLbl').textContent = L('Text size', 'Tamaño del texto'); s.innerHTML = [['', L('Normal', 'Normal')], ['l', L('Large', 'Grande')], ['xl', L('Extra large', 'Muy grande')]].map(([v, n]) => `<option value="${v}">${n}</option>`).join(''); s.value = localStorage.mux_ts || ''; }
 // Country: type to find it; the usual ones first; guessed from the PC's or phone's time zone and language on first run.
 const COMMON_C = ['Dominican Republic', 'United States', 'Puerto Rico', 'Mexico', 'Colombia', 'Venezuela', 'Haiti', 'Cuba', 'Spain', 'Canada'];
@@ -349,10 +353,23 @@ function countryUI(filter) {
   $('countryFind').placeholder = L('Type to find your country', 'Escriba para buscar su país');
   if (f && found.length === 1 && found[0] !== cur) setCountry(found[0]);
 }
+// Settings save the moment you pick them: this box says so, and Done goes back to the home screen.
+function showSaved(flash) {
+  const el = $('setSaved'); if (!el) return;
+  const c = country(), lang = LANG === 'es' ? 'Español' : 'English';
+  if (c && localStorage.mux_gsCountry === '1') el.innerHTML = `<b style="color:var(--ok);font-size:17px">&#x2714; ${L('Saved', 'Guardado')}</b><br>${L('Country', 'País')}: <b>${esc(c.c)}</b> · ${L('emergency number', 'número de emergencia')} <b>${esc(emgNum())}</b><br>${L('Language', 'Idioma')}: <b>${lang}</b>
+    <br><small style="color:var(--mute)">${L('Changes save by themselves as soon as you pick them.', 'Los cambios se guardan solos en cuanto los elige.')}</small>`;
+  else if (c) el.innerHTML = `<b style="color:var(--amber)">${L('Is this your country?', '¿Es este su país?')}</b> <b>${esc(c.c)}</b> (${L('emergency number', 'número de emergencia')} ${esc(emgNum())})<br><button class="btn" id="setYes" style="margin-top:8px">${L('Yes, save it', 'Sí, guardarlo')}</button> <small style="color:var(--mute)">${L('or pick another above', 'o elija otro arriba')}</small>`;
+  else el.innerHTML = `<b style="color:var(--amber)">${L('Pick your country above. It saves as soon as you pick it.', 'Elija su país arriba. Se guarda en cuanto lo elige.')}</b>`;
+  if ($('setYes')) $('setYes').onclick = () => setCountry(c.c);
+  $('setDone').textContent = L('Done', 'Listo');
+  if (flash) { el.style.borderColor = 'var(--ok)'; setTimeout(() => { el.style.borderColor = 'var(--line)'; }, 1800); }
+}
+$('setDone').onclick = () => go('home');
 function setCountry(n) {
   if (!n) return;
   localStorage.mux_country = n; localStorage.mux_gsCountry = '1'; COUNTRY_GUESS = ''; save('country', n);
-  $('countryFind').value = ''; countryUI(); renderEmg(); renderHome();
+  $('countryFind').value = ''; countryUI(); renderEmg(); renderHome(); showSaved(true);
   muxToast(L('Saved: ', 'Guardado: ') + n + ' · ' + L('emergency number ', 'número de emergencia ') + emgNum());
 }
 $('countryFind').oninput = () => countryUI($('countryFind').value);
