@@ -643,18 +643,19 @@ async function ejectDrive() {
   muxToast(!CFG.drive ? L('Safe to unplug the drive.', 'Ya puede desconectar el disco.') : L('Windows says the drive is still in use: close File Explorer windows and programs opened from it, then try again.', 'Windows dice que el disco sigue en uso: cierre las ventanas del Explorador y los programas abiertos desde él, y vuelva a intentar.'));
 }
 async function showTalk() {
-  const fam = await load('family') || {}, net = String(fam.meshNet || ''), dr = savedCountry() === 'Dominican Republic';
+  const fam = await load('family') || {}, net = String(fam.meshNet || ''), cn = savedCountry(), mi = (await meshTable()).countries?.[cn] || {};
+  const mcAct = mi.mc ? mi.mc.rep || 0 : 0, mtAct = mi.mt ? mi.mt.n || 0 : 0, mcBig = mcAct > mtAct;
   $('talkTitle').textContent = L('Talk without signal', 'Hablar sin señal');
   $('talkNote').textContent = L('Which one? Nearby chat: anyone close by, no app needed (about 30-100 m). Briar: phone to phone, app needed. Mesh radio: kilometers, needs a LoRa radio running Meshtastic or MeshCore (the two cannot talk to each other). None of them reach ' + emgNum() + ': someone with signal has to pass the message on.',
     '¿Cuál usar? Chat cercano: cualquiera cerca, sin app (unos 30-100 m). Briar: de teléfono a teléfono, necesita la app. Radio mesh: kilómetros, necesita un radio LoRa con Meshtastic o MeshCore (no se comunican entre sí). Ninguno llega al ' + emgNum() + ': alguien con señal tiene que pasar el mensaje.');
   const tl = $('talkTiles'); tl.innerHTML = '';
   const mine = L(' · your family\'s network', ' · la red de su familia');
   const mt = tile('&#x1F4E1;', t('meshTile'), t('meshSub') + (net === 'meshtastic' || net === 'both' ? mine : '') + (has('mesh') ? '' : L(' (how to use it)', ' (cómo usarlo)')), () => has('mesh') ? act('mesh') : go('card/mesh'));
-  const mc = tile('&#x1F4F6;', L('MeshCore radio', 'Radio MeshCore'), L('Repeaters relay across a city', 'Los repetidores retransmiten por toda la ciudad') + (dr ? L(': Santo Domingo\'s network', ': la red de Santo Domingo') : '') + (net === 'meshcore' || net === 'both' ? mine : '') + (has('meshcore') ? '' : L(' (how to use it)', ' (cómo usarlo)')), () => has('meshcore') ? act('meshcore') : go('card/meshcore'));
+  const mc = tile('&#x1F4F6;', L('MeshCore radio', 'Radio MeshCore'), L('Repeaters relay across a city', 'Los repetidores retransmiten por toda la ciudad') + (mcBig ? L(': the most used here', ': la más usada aquí') : '') + (net === 'meshcore' || net === 'both' ? mine : '') + (has('meshcore') ? '' : L(' (how to use it)', ' (cómo usarlo)')), () => has('meshcore') ? act('meshcore') : go('card/meshcore'));
   tl.append(tile('&#x1F4AC;', L('Nearby chat', 'Chat cercano'), L('Text people on the same Wi-Fi or this phone\'s hotspot, no app needed', 'Mensajes con quien esté en el mismo Wi-Fi o el punto de acceso, sin app'), () => go('chat')),
     tile('&#x1F526;', t('sosLight'), L('Flash SOS with the screen' + (has('torch') ? ' and flashlight' : ''), 'SOS con la pantalla' + (has('torch') ? ' y la linterna' : '')), () => go('sos')));
-  // The family's network first; with no choice yet, MeshCore first where the local network runs it (Santo Domingo).
-  if (net === 'meshcore' || (!net && dr)) tl.append(mc, mt); else tl.append(mt, mc);
+  // The family's network first; with no choice yet, the one with more active radios in your country (from the map table).
+  if (net === 'meshcore' || (!net && mcBig)) tl.append(mc, mt); else tl.append(mt, mc);
   if (CFG.platform === 'android') tl.append(tile('&#x1F510;', 'Briar', has('briar') ? L('Phone-to-phone messages over Bluetooth and Wi-Fi', 'Mensajes de teléfono a teléfono por Bluetooth y Wi-Fi') : L('Not installed: set up this phone from a PC to add it', 'No instalada: prepare este teléfono desde una PC'), () => has('briar') ? act('briar') : go('card/comms'), !has('briar')));
   tl.append(tile('&#x1F4D8;', L('No-signal card', 'Tarjeta sin señal'), L('Step by step: how to reach people with no signal', 'Paso a paso: cómo comunicarse sin señal'), () => go('card/comms')));
   let mx = $('talkMesh'); if (!mx) { mx = document.createElement('div'); mx.id = 'talkMesh'; $('v-talk').append(mx); }
@@ -668,8 +669,64 @@ async function showTalk() {
       L('Ask local groups: radio amateur clubs, mesh groups on Facebook, WhatsApp or Discord. Ask which network, which radio settings, and where the repeaters are.', 'Pregunte en grupos locales: clubes de radioaficionados, grupos mesh en Facebook, WhatsApp o Discord. Pregunte qué red, qué ajustes de radio y dónde están los repetidores.'),
       L('Nobody nearby? Meshtastic works radio to radio with no repeaters, so it suits a family on its own.', '¿Nadie cerca? Meshtastic funciona de radio a radio sin repetidores: sirve para una familia sola.'),
       L('Write your choice in Family info so everyone buys and sets up the same.', 'Anote su elección en Datos de la familia para que todos compren y configuren lo mismo.')])}</ol>
-    ${dr ? `<p class="note"><b>${L('Dominican Republic', 'República Dominicana')}:</b> ${L('Santo Domingo\'s local mesh runs MeshCore, with repeaters active in December 2026. Its radio settings: 917.375 MHz, bandwidth 62.5 kHz, SF 7, CR 5 (MeshCore app: Settings, Radio). Buy 915 MHz radios. Settings can change: confirm them with the local group.', 'La red mesh local de Santo Domingo usa MeshCore, con repetidores activos en diciembre de 2026. Sus ajustes de radio: 917.375 MHz, ancho de banda 62.5 kHz, SF 7, CR 5 (app MeshCore: Ajustes, Radio). Compre radios de 915 MHz. Los ajustes pueden cambiar: confírmelos con el grupo local.')}</p>` : ''}
+    <div id="meshHere">${meshHereHtml(cn, mi)}</div>
     <button class="btn ghost" data-go="family">${L('Record your family\'s choice', 'Anotar la elección de la familia')}</button></details>`;
+  const tw = localStorage.mux_meshTown || '';
+  if (tw && [...(mi.mc?.cells || []), ...(mi.mt?.cells || [])].some(c => c[4] === tw)) $('meshHere').innerHTML = meshHereHtml(cn, mi, tw);
+  meshHereWire(cn, mi);
+}
+// ---- mesh settings by country: the "mesh" section of catalog.json, made monthly from the public maps (tools/make-mesh-table.py) ----
+let MESHT = null;
+async function meshTable() {
+  if (!MESHT) { try { MESHT = (await (await fetch('catalog.json', { cache: 'no-store' })).json()).mesh || {}; } catch (e) { MESHT = {}; } }
+  return MESHT;
+}
+const MT_REGION = { US: 'US (902-928 MHz)', EU_868: 'EU_868 (869.5 MHz)', EU_433: 'EU_433', ANZ: 'ANZ (915-928 MHz)', BR_902: 'BR_902', RU: 'RU', IN: 'IN', JP: 'JP', KR: 'KR', TW: 'TW', CN: 'CN', TH: 'TH',
+  MY_919: 'MY_919', SG_923: 'SG_923', PH_915: 'PH_915', NZ_865: 'NZ_865', UA_868: 'UA_868', KZ_863: 'KZ_863', NP_865: 'NP_865' };
+function mtPreset(p) { return String(p || '').toLowerCase().replace(/_(.)/g, (m, c) => c.toUpperCase()).replace(/^./, c => c.toUpperCase()); }
+function mcSet(x) { return `${x.f} MHz · ${L('bandwidth', 'ancho de banda')} ${x.bw} kHz · SF ${x.sf} · CR ${x.cr}` + (x.preset ? ` <span class="mute">(${L('same as the preset', 'igual que el preajuste')} "${esc(x.preset)}")</span>` : ''); }
+function monthName(d) { try { return new Date(d + 'T12:00:00Z').toLocaleDateString(LANG === 'es' ? 'es' : 'en', { month: 'long', year: 'numeric' }); } catch (e) { return d; } }
+function meshHereHtml(cn, mi, town) {
+  const T = MESHT || {}, when = T.date ? monthName(T.date) : '';
+  if (!cn) return `<p class="note">${L('Pick your country in Settings to see the radio settings people use there.', 'Elija su país en Ajustes para ver los ajustes de radio que usa la gente allí.')}</p>`;
+  const areaOf = (cells, k) => [...new Set((cells || []).filter(c => k === undefined || c[2] === k).map(c => c[4]).filter(Boolean))];
+  const towns = [...new Set([...areaOf(mi.mc && mi.mc.cells), ...areaOf(mi.mt && mi.mt.cells)])];
+  const near = town ? c => c[4] === town : () => true;
+  let h = `<div class="card" style="margin-top:10px"><b>${L('Radio settings in', 'Ajustes de radio en')} ${esc(cn)}${town ? ' · ' + esc(town) : ''}</b>`;
+  if (towns.length > 1) h += `<div class="field" style="margin-top:8px"><label>${L('Your area', 'Su zona')}</label><select id="meshTown"><option value="">${L('The whole country', 'Todo el país')}</option>${towns.sort().map(x => `<option${x === town ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></div>`;
+  // MeshCore: the settings must match the repeaters near you exactly
+  if (mi.mc) {
+    const cells = (mi.mc.cells || []).filter(near), cnt = {};
+    cells.forEach(c => { cnt[c[2]] = (cnt[c[2]] || 0) + c[3]; });
+    const order = town ? Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).map(Number) : mi.mc.sets.map((_, i) => i);
+    const n = town ? cells.reduce((a, c) => a + c[3], 0) : mi.mc.n;
+    if (order.length) {
+      const top = mi.mc.sets[order[0]];
+      h += `<p><b>MeshCore</b>: ${n} ${L('radios on the map', 'radios en el mapa')}${town ? '' : ` (${mi.mc.rep} ${L('repeaters', 'repetidores')})`}. ${L('Most use', 'La mayoría usa')}:<br><b>${mcSet(top)}</b>
+        <br><span class="mute">${L('MeshCore app: Settings, Radio. Last heard', 'App MeshCore: Ajustes, Radio. Último visto')} ${esc(top.last)}.</span></p>`;
+      const rest = order.slice(1).map(i => mi.mc.sets[i]).filter(x => x.n >= 2);
+      if (rest.length) h += `<p class="mute">${L('Also on the map', 'También en el mapa')}: ${rest.map(x => `${mcSet(x)} (${town ? cnt[mi.mc.sets.indexOf(x)] : x.n})`).join('; ')}. ${L('Ask locally which one your area uses.', 'Pregunte localmente cuál usa su zona.')}</p>`;
+      if (!town && mi.mc.cells && areaOf(mi.mc.cells, order[0]).length) h += `<p class="mute">${L('Where', 'Dónde')}: ${areaOf(mi.mc.cells, order[0]).slice(0, 8).map(esc).join(', ')}.</p>`;
+    } else h += `<p><b>MeshCore</b>: ${L('no radios on the map near', 'no hay radios en el mapa cerca de')} ${esc(town)}.</p>`;
+  } else h += `<p><b>MeshCore</b>: ${L('no radios on the map in this country. A MeshCore radio needs a repeater nearby, so it only helps if someone sets one up.', 'no hay radios en el mapa en este país. Un radio MeshCore necesita un repetidor cerca, así que solo sirve si alguien instala uno.')}</p>`;
+  // Meshtastic: the region is the country's legal band; the preset is usually the default
+  if (mi.mt && mi.mt.region) {
+    const cells = (mi.mt.cells || []).filter(near), pre = {};
+    if (town) cells.forEach(c => { if (c[2] !== '?') pre[c[2]] = (pre[c[2]] || 0) + c[3]; });
+    const presets = town ? Object.entries(pre).sort((a, b) => b[1] - a[1]) : (mi.mt.presets || []);
+    const n = town ? cells.reduce((a, c) => a + c[3], 0) : mi.mt.n;
+    h += `<p><b>Meshtastic</b>: ${L('region', 'región')} <b>${esc(MT_REGION[mi.mt.region] || mi.mt.region)}</b>` +
+      (mi.mt.src === 'rule' ? ` <span class="mute">(${L('from the country\'s radio band: no radios on the map here to confirm it', 'según la banda de radio del país: no hay radios en el mapa aquí para confirmarlo')})</span>` : '') +
+      (n ? `. ${n} ${L('radios on the map', 'radios en el mapa')}` + (presets.length ? `; ${L('most use the preset', 'la mayoría usa el preajuste')} <b>${esc(mtPreset(presets[0][0]))}</b>` + (presets[1] && presets[1][1] * 4 >= presets[0][1] ? `, ${L('some', 'algunos')} ${esc(mtPreset(presets[1][0]))}` : '') : '') : `. ${L('Use the default preset, LongFast', 'Use el preajuste por defecto, LongFast')}`) +
+      `.<br><span class="mute">${L('Meshtastic app: Settings, LoRa. Two radios work together with no repeaters.', 'App Meshtastic: Ajustes, LoRa. Dos radios funcionan juntos sin repetidores.')}</span></p>`;
+  } else h += `<p><b>Meshtastic</b>: ${L('no data for this country. Check which radio frequencies are legal there before buying.', 'no hay datos para este país. Averigüe qué frecuencias de radio son legales allí antes de comprar.')}</p>`;
+  const buy = mi.mt && mi.mt.region ? ({ EU_868: '868 MHz', EU_433: '433 MHz', RU: '868 MHz', UA_868: '868 MHz', IN: '865 MHz', NZ_865: '865 MHz', KZ_863: '868 MHz', NP_865: '865 MHz', CN: '470 MHz' }[mi.mt.region] || '915 MHz') : '';
+  h += `<p class="mute">${buy ? L('Buy ' + buy + ' radios. ', 'Compre radios de ' + buy + '. ') : ''}${L('From the public maps', 'De los mapas públicos')} (map.meshcore.dev, meshmap.net)${when ? ', ' + esc(when) : ''}. ${L('They only show radios whose owners shared them, and groups change settings: confirm with the local group. With internet, see today\'s radios at map.meshcore.io and meshmap.net.', 'Solo muestran los radios que sus dueños compartieron, y los grupos cambian de ajustes: confírmelo con el grupo local. Con internet, vea los radios de hoy en map.meshcore.io y meshmap.net.')}</p></div>`;
+  return h;
+}
+function meshHereWire(cn, mi) {
+  const s = $('meshTown'); if (!s) return;
+  s.onchange = () => { localStorage.mux_meshTown = s.value; $('meshHere').innerHTML = meshHereHtml(cn, mi, s.value); meshHereWire(cn, mi); };
 }
 function meshNetName(v) { return { meshtastic: 'Meshtastic', meshcore: 'MeshCore', both: L('Both', 'Las dos'), none: L('No mesh radios', 'Sin radios mesh') }[v] || ''; }
 async function toggleLow() {

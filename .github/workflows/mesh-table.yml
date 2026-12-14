@@ -1,0 +1,31 @@
+# Once a month: refresh the mesh-radio settings for every country (the "mesh" section of mux/web/catalog.json) from the
+# public MeshCore and Meshtastic maps. Installed apps pick it up with their next download-list update (Tools > Updates).
+name: Mesh settings table
+
+on:
+  schedule:
+    - cron: '17 6 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build the table
+        run: python -I tools/make-mesh-table.py --cache "$RUNNER_TEMP/mesh"
+      - name: Commit it if it changed
+        run: |
+          if git diff --quiet mux/web/catalog.json; then echo "No change"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mux/web/catalog.json
+          git commit -m "Mesh settings table: monthly refresh from the public maps"
+          git pull --rebase
+          git push

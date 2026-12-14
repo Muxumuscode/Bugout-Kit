@@ -86,6 +86,7 @@ class MuxHttp(private val ctx: Context, private val kbOverride: () -> File?, pri
             !guest && path == "pocket" -> { type = types["json"]; pocketApi(path, query).toByteArray() }
             !guest && path.startsWith("pocket/") -> { type = types["txt"]
                 if (method != "POST" || query["token"] != token) "no".toByteArray() else pocketApi(path, query).toByteArray() }
+            path == "catalog.json" -> newerCatalog() ?: runCatching { ctx.assets.open("web/catalog.json").use { it.readBytes() } }.getOrNull()
             path == "kb.md" && kbOverride() != null -> kbOverride()!!.readBytes()   // the drive's own guide knowledge, if plugged in
             path == "docs/list" -> { type = types["json"]
                 JSONArray(docs().map { (r, f) -> JSONObject().put("name", f.name).put("path", r.name + "/" + f.relativeTo(r).path).put("size", f.length()) }).toString().toByteArray() }
@@ -106,5 +107,12 @@ class MuxHttp(private val ctx: Context, private val kbOverride: () -> File?, pri
         NetworkInterface.getNetworkInterfaces().toList().filter { it.isUp && !it.isLoopback }
             .sortedBy { n -> if (Regex("^(ap|swlan|softap)").containsMatchIn(n.name)) 0 else if (n.name.startsWith("wlan")) 1 else 2 }   // a hotspot first
             .flatMap { it.inetAddresses.toList() }.firstOrNull { it is Inet4Address && it.isSiteLocalAddress }?.hostAddress
+    }.getOrNull()
+
+    /** The download list Updates saved (it also carries the mesh-settings table), when it is newer than the one inside the app. */
+    private fun newerCatalog(): ByteArray? = runCatching {
+        val f = java.io.File(ctx.filesDir, "catalog.json"); if (!f.isFile) return null
+        val shipped = org.json.JSONObject(ctx.assets.open("web/catalog.json").bufferedReader().readText()).optString("version")
+        val b = f.readBytes(); if (org.json.JSONObject(String(b)).optString("version") > shipped) b else null
     }.getOrNull()
 }
