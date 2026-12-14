@@ -16,11 +16,11 @@ class PocketService : Service() {
     private var loop: Thread? = null
     override fun onBind(i: Intent?): IBinder? = null
 
-    private fun note(text: String): Notification {
+    private fun note(text: String, title: String = "Bugout Mux: getting the pocket pack"): Notification {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel("pocket", "Downloads", NotificationManager.IMPORTANCE_LOW))
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE)
-        return Notification.Builder(this, "pocket").setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("Bugout Mux: getting the pocket pack")
+        return Notification.Builder(this, "pocket").setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle(title)
             .setContentText(text).setOngoing(true).setContentIntent(open).build()
     }
 
@@ -33,7 +33,7 @@ class PocketService : Service() {
             try {
                 Thread.sleep(1500)   // the worker starts right after this service
                 val nm = getSystemService(NotificationManager::class.java)
-                while (Pocket.busy) { nm.notify(1, note(Pocket.summary())); Thread.sleep(2000) }
+                while (Pocket.busy || Pocket.aiBusy) { nm.notify(1, if (Pocket.busy) note(Pocket.summary()) else note("Ask Bugout is answering…", "Bugout Mux")); Thread.sleep(2000) }
             } finally { runCatching { wifi.release() }; runCatching { wake.release() }; stopForeground(STOP_FOREGROUND_REMOVE); stopSelf() }
         }.apply { isDaemon = true; start() }
         return START_NOT_STICKY

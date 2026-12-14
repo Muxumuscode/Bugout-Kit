@@ -181,6 +181,7 @@ class MainActivity : Activity() {
                 .put("share", JSONObject().put("on", http.sharing).put("url", shareUrl ?: JSONObject.NULL))
             return engines.config(actions(), p.getString("emergency", "911")!!, p.getString("title", "Bugout Disk")!!, extra)
         }
+        @JavascriptInterface fun aiBusy(on: Boolean) = Pocket.aiWorking(on)
         @JavascriptInterface fun load(key: String): String = storeFile(key)?.takeIf { it.isFile }?.readText() ?: ""
         @JavascriptInterface fun save(key: String, value: String) { if (value.length < 1_000_000) storeFile(key)?.writeText(value) }
         @JavascriptInterface fun act(name: String, arg: String) {

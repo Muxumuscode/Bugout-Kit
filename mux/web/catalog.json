@@ -1,5 +1,5 @@
 {
- "version": "2026-12-13d",
+ "version": "2026-12-13f",
  "app": "2026.12.13",
  "catalogUrl": "https://raw.githubusercontent.com/Muxumuscode/bugout-disk/main/mux/web/catalog.json",
  "appRepo": "Muxumuscode/bugout-disk",
@@ -108,6 +108,7 @@
   },
   {
    "id": "ai-4b",
+   "safety": {"phone": {"model": "Qwen3.5-4B (good)", "modelId": "Qwen3.5-4B-Q4_K_M.gguf:2740937888", "profile": "phone", "evalVersion": "2026-12-13b", "date": "2026-12-14T01:48", "n": 31, "passed": 31, "missing": 0, "harmful": 0, "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"}},
    "cat": "ai",
    "level": 1,
    "needGB": 4.2,
@@ -185,6 +186,7 @@
     {
      "path": "Knowledge/",
      "match": "Knowledge/zimgit-medicine_en_*.zim",
+     "size": 70179585,
      "src": {
       "type": "kiwix",
       "dir": "other",
@@ -194,6 +196,7 @@
     {
      "path": "Knowledge/",
      "match": "Knowledge/zimgit-water_en_*.zim",
+     "size": 20924451,
      "src": {
       "type": "kiwix",
       "dir": "other",
@@ -203,6 +206,7 @@
     {
      "path": "Knowledge/",
      "match": "Knowledge/zimgit-knots_en_*.zim",
+     "size": 27945133,
      "src": {
       "type": "kiwix",
       "dir": "other",
@@ -212,6 +216,7 @@
     {
      "path": "Knowledge/",
      "match": "Knowledge/zimgit-food-preparation_en_*.zim",
+     "size": 97822565,
      "src": {
       "type": "kiwix",
       "dir": "other",

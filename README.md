@@ -55,7 +55,7 @@ It runs on [llamafile](https://github.com/mozilla-ai/llamafile) / [llama.cpp](ht
 - **Verified cards first** for anything medical, in English and Spanish.
 - **"Not covered" instead of a guess** when no card, book or document covers a medical question.
 - **Citation check:** citations to sources the AI never read are removed; weak ones are flagged.
-- **Safety test**: 31 emergency and tech questions scored for missing facts and dangerous advice. It runs automatically the first time a new or updated model starts (the user's questions go first), and the result is stored next to the model file. Untested models get a warning on every answer.
+- **Safety test**: 31 emergency and tech questions scored for missing facts and dangerous advice. On a PC it runs automatically the first time a new or updated model starts (the user's questions go first). Phone models are tested on the PC with phone settings (see below), and the result is stored next to the model file. Untested models get a warning on every answer.
 - **Last resort** (opt-in, three confirmations): answers from the AI's general memory, asked 3 times, keeping only what agrees, clearly labeled unverified. Only on models with a perfect safety-test score (31/31, nothing unsafe).
 
 ## Install on a PC too (optional)
@@ -132,6 +132,10 @@ In an emergency your phone is the device you'll have. Bugout Mux runs on Android
 | Ask Bugout | Pocket AI: Qwen3.5-4B (2B on phones under 7 GB RAM) | The most accurate model the phone can run, read straight from the drive |
 | Library | First aid, water, knots, food; medicine in Spanish | Everything on the drive |
 | Space used | ~3 GB (or ~25 MB with just the apps) | nothing extra |
+
+**Speed on a phone.** A phone reads and writes several times slower than a PC, so the phone app is tuned for it. The verified card for an emergency still shows at once, with no AI needed. Ask Bugout reads its knowledge base once, saves that to a file, and reloads it in about a second each time the app opens. Each question then only reads the question, the card and short library excerpts. The AI runs on the phone's fast cores, and adding a book restarts only the library. The second "double-check" writing pass is off by default and can be ticked. While an answer is being written, the app keeps going even if you switch apps. Tested on a Pixel 6 (Android 17, 7.4 GB RAM).
+
+**Safety test for phones.** A phone never runs the 31-question safety test itself, because on a phone it would take hours. **Tools → Safety test → Test for phones** on the PC runs the same questions with the phone's AI model and the phone's settings. The result is saved beside the model file as `<model>.safety-phone.json`. It goes to the phone with the model, through Set up a phone or a copy from the drive. For models downloaded from the internet, the result is in the download list, matched by the model's SHA-256. A model without a result gets a warning on every answer.
 
 The app notices when the drive is plugged in or removed and switches modes by itself. **Tools → This phone → Check for updates** finds newer books, a newer pocket AI, newer app releases and a newer download list. With "All files access" allowed, the pocket pack lives in `Bugout/pocket` on the phone, where it survives reinstalling the app and where the PC's Set up a phone puts it too. Build the app yourself with [android/](android) (`get-engines.ps1`, then `gradle assembleRelease`).
 

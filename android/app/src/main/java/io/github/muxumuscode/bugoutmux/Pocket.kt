@@ -58,6 +58,13 @@ object Pocket {
     @Volatile private var cancel = false
     private var worker: Thread? = null
     val busy get() = jobs.any { it.state == "queued" || it.state == "running" || it.state == "checking" }
+    /** The AI is answering (set by the page). Android freezes apps that are not on screen, so the same service keeps it going. */
+    @Volatile var aiBusyUntil = 0L
+    val aiBusy get() = System.currentTimeMillis() < aiBusyUntil
+    fun aiWorking(on: Boolean) {
+        aiBusyUntil = if (on) System.currentTimeMillis() + 20 * 60_000L else 0L   // at most 20 minutes per answer, in case the page goes away
+        if (on) runCatching { app.startForegroundService(Intent(app, PocketService::class.java)) }.onFailure { Log.w(TAG, "no background service", it) }
+    }
     fun summary(): String = jobs.firstOrNull { it.state == "running" || it.state == "checking" }?.let { j ->
         val pct = if (j.total > 0) " ${j.done * 100 / j.total}%" else ""; "${j.file}$pct" } ?: "Waiting…"
 
@@ -85,7 +92,7 @@ object Pocket {
                     val f = files.getJSONObject(k); val s = f.getJSONObject("src"); val pre = s.getString("prefix")
                     val n = bookNames[pre] ?: (pre to pre)
                     out += Item("book:" + pre.trimEnd('_'), "book", id, n.first, n.second, Regex("^" + Regex.escape(pre) + "\\d{4}-\\d\\d\\.zim$"), s,
-                        p.optLong("size") / files.length())
+                        f.optLong("size", p.optLong("size") / files.length()))   // each book's own size when the list has it
                 }
                 id == "phone-apps" -> for (k in 0 until files.length()) {
                     val f = files.getJSONObject(k); val base = File(f.getString("path")).nameWithoutExtension
@@ -172,7 +179,7 @@ object Pocket {
         if (jobs.any { j -> j.item == id && j.state in listOf("queued", "running", "checking") }) return "It is downloading: stop it first."
         var n = 0
         val dirs = if (it.kind == "app") listOf(apkDir()) else dirs()
-        dirs.forEach { d -> d.listFiles()?.filter { f -> f.isFile && (it.match.matches(f.name) || it.match.matches(f.name.removeSuffix(".part"))) }?.forEach { f -> if (f.delete()) n++ } }
+        dirs.forEach { d -> d.listFiles()?.filter { f -> f.isFile && (it.match.matches(f.name) || it.match.matches(f.name.removeSuffix(".part")) || it.match.matches(f.name.removeSuffix(".safety-phone.json"))) }?.forEach { f -> if (f.delete()) n++ } }
         jwrite("pocket-sources.json", jread("pocket-sources.json").apply { remove(id) })
         if (it.kind != "app") onChanged?.invoke()
         return if (n > 0) "ok" else "nothing to remove"
@@ -246,6 +253,8 @@ object Pocket {
             val final = File(dest, if (it.kind == "app") "${it.apk}.apk" else src.name)
             copy(j, src, final, sha)
             record(it.id, src.name, sha, src.length())
+            // The PC's phone safety-test result travels with the AI model file.
+            if (it.kind == "ai") File(src.parentFile, src.name + ".safety-phone.json").takeIf { it.isFile }?.copyTo(File(dest, final.name + ".safety-phone.json"), true)
         } else {
             j.file = "Looking up the newest edition…"
             val s = resolve(it) ?: throw Exception("Not published yet.")
@@ -253,12 +262,23 @@ object Pocket {
             download(j, s, final)
             record(it.id, s.name, s.sha ?: sha256(final), final.length())
             if (it.kind == "app" && s.tag != null) jwrite("pocket-sources.json", jread("pocket-sources.json").apply { optJSONObject(it.id)?.put("tag", s.tag) })
+            if (it.kind == "ai") catalogSafety(it, s.sha ?: sha256(final), final)
         }
         // An older edition of the same book is replaced (only in our own folder).
         if (it.kind == "book") dest.listFiles()?.filter { f -> it.match.matches(f.name) }?.sortedBy { it.name }?.dropLast(1)?.forEach { it.delete() }
         // The update screen's notice for this item is answered now.
         jwrite("pocket-updates.json", jread("pocket-updates.json").apply { optJSONObject("items")?.remove(it.id) })
         if (it.kind != "app") onChanged?.invoke()
+    }
+
+    /** A model downloaded from the internet: the catalog lists the phone safety-test result the PC made for that exact file
+     *  (matched by its SHA-256). It is written beside the model, the same way Set up a phone delivers it. */
+    private fun catalogSafety(it: Item, sha: String, model: File) {
+        val sidecar = File(model.parentFile, model.name + ".safety-phone.json"); sidecar.delete()
+        val packs = catalog().getJSONArray("packs")
+        val p = (0 until packs.length()).map { i -> packs.getJSONObject(i) }.firstOrNull { p -> p.optString("id") == it.pack } ?: return
+        val s = p.optJSONObject("safety")?.optJSONObject("phone") ?: return
+        if (s.optString("sha256").equals(sha, true)) sidecar.writeText(s.toString())
     }
 
     /** The drive's own record of a file's checksum (written by the PC app), else hash the drive's copy. */

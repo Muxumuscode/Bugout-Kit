@@ -86,20 +86,52 @@ class Engines(private val ctx: Context) {
         Log.i(TAG, "drive=$drive ram=${"%.1f".format(ram)} model=$model zims=${zims.size}")
     }
 
+    private var kiwixKey: String? = null
+    private var llamaKey: String? = null
+    /** When the AI last started: the page reads the knowledge base into the AI's memory once per start. */
+    @Volatile var aiStarted = 0L; private set
+
+    /** Start what is not running, and restart only what changed: a new book restarts the library, not the AI
+     *  (restarting the AI reloads 2-3 GB and forgets the knowledge base it had already read). */
     @Synchronized fun start() {
-        stop()
-        if (zims.isNotEmpty()) kiwix = run("libkiwixserve.so", listOf("--address=127.0.0.1", "--port=$KIWIX_PORT") + zims.map { it.absolutePath })
-        startAI()
+        val zk = zims.joinToString("|") { "${it.absolutePath}:${it.length()}" }
+        if (zk != kiwixKey || kiwix?.isAlive != true) {
+            kiwix?.let { it.destroy(); runCatching { it.waitFor() } }; kiwix = null
+            if (zims.isNotEmpty()) kiwix = run("libkiwixserve.so", listOf("--address=127.0.0.1", "--port=$KIWIX_PORT") + zims.map { it.absolutePath })
+            if (shareKiwix?.isAlive == true) { stopShareKiwix(); startShareKiwix() }
+            kiwixKey = zk
+        }
+        val ak = model?.let { "${it.absolutePath}:${it.length()}:${tier?.ctx}" }
+        if (ak != llamaKey || (llama?.isAlive != true && !lowpower)) { stopAI(); llamaKey = ak; startAI() }
     }
+
+    /** The phone's fast cores: the AI runs best on those alone (slow "little" cores hold the fast ones back). */
+    private fun fastCores(): Int = runCatching {
+        val f = (0 until Runtime.getRuntime().availableProcessors()).mapNotNull { File("/sys/devices/system/cpu/cpu$it/cpufreq/cpuinfo_max_freq").takeIf { it.canRead() }?.readText()?.trim()?.toLongOrNull() }
+        if (f.size < 2 || f.min() == f.max()) null else f.count { it > f.min() }
+    }.getOrNull()?.coerceIn(2, 6) ?: 4
 
     @Synchronized fun startAI() {
         if (lowpower || llama?.isAlive == true) return
         val m = model; val t = tier
         if (m != null && t != null) {
-            val threads = Runtime.getRuntime().availableProcessors().coerceIn(2, 8).let { if (it > 4) it - 2 else it }
+            val threads = fastCores()
+            Log.i(TAG, "AI ${m.name} ctx=${t.ctx} threads=$threads")
+            // The page saves the AI's memory of the knowledge base here (~340 MB) and reloads it in about a second at the next start,
+            // instead of the AI reading it again for minutes. Only the newest one is kept (a changed model or knowledge base makes a new one).
+            val slots = File(ctx.filesDir, "slots").apply { mkdirs() }
+            slots.listFiles()?.sortedByDescending { it.lastModified() }?.drop(1)?.forEach { it.delete() }
             llama = run("libllamaserver.so", listOf("-m", m.absolutePath, "--host", "127.0.0.1", "--port", "$LLAMA_PORT",
-                "-c", "${t.ctx}", "-np", "1", "-t", "$threads"))   // one slot: requests queue, full context each
+                "-c", "${t.ctx}", "-np", "1", "-t", "$threads", "--slot-save-path", slots.absolutePath))   // one slot: requests queue, full context each
+            aiStarted = System.currentTimeMillis()
         }
+    }
+
+    /** The phone safety-test result that came with this model file (made on a PC: by Set up a phone, or with the online catalog). */
+    fun safety(): JSONObject? {
+        val m = model ?: return null
+        val f = File(m.parentFile, m.name + ".safety-phone.json").takeIf { it.isFile } ?: return null
+        return runCatching { JSONObject(f.readText()).put("modelId", "${m.name}:${m.length()}") }.getOrNull()
     }
 
     private fun run(exe: String, args: List<String>): Process? = try {
@@ -123,7 +155,7 @@ class Engines(private val ctx: Context) {
     @Synchronized fun stop() {
         listOfNotNull(llama, kiwix, shareKiwix).forEach { it.destroy() }
         listOfNotNull(llama, kiwix, shareKiwix).forEach { runCatching { it.waitFor() } }
-        llama = null; kiwix = null; shareKiwix = null
+        llama = null; kiwix = null; shareKiwix = null; kiwixKey = null; llamaKey = null
     }
     val shareKiwixOn get() = shareKiwix?.isAlive == true
 
@@ -149,7 +181,8 @@ class Engines(private val ctx: Context) {
             put("model", tier?.name ?: JSONObject.NULL)
             put("modelId", model?.let { "${it.name}:${it.length()}" } ?: JSONObject.NULL)   // a new or updated model file gets its own safety test
             put("speed", if (drive != null && model?.startsWith(drive!!) == true) "from the drive" else "on this phone")
-            put("ctx", tier?.ctx ?: 4096); put("excerpts", 2)
+            put("ctx", tier?.ctx ?: 4096); put("excerpts", 2); put("aiStarted", aiStarted)
+            put("safety", safety() ?: JSONObject.NULL)
             put("ram", "%.1f".format(ramGB)); put("canReadDrives", canReadDrives())
             put("actions", JSONArray(actions)); put("lowpower", lowpower)
             extra.keys().forEach { k -> put(k, extra.get(k)) }

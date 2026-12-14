@@ -323,7 +323,7 @@ function Remove-PackFiles($p, $root) {
   $files = @(Get-PackMatches $p $root | ForEach-Object { $_ })
   if ($files | Where-Object { $script:zims -contains $_.FullName }) { if ($script:kiwix -and -not $script:kiwix.HasExited) { Stop-Process -Id $script:kiwix.Id -Force; Start-Sleep -Milliseconds 400 } }
   if ($script:rt.file -and $script:aiRoot -eq $root -and ($files | Where-Object Name -eq $script:rt.file)) { Stop-AI; $script:rt = $null }
-  foreach ($f in $files) { Remove-Item -LiteralPath $f.FullName -Force; Remove-Item -LiteralPath "$($f.FullName).safety.json" -Force }
+  foreach ($f in $files) { Remove-Item -LiteralPath $f.FullName -Force; Remove-Item -LiteralPath "$($f.FullName).safety.json", "$($f.FullName).safety-phone.json" -Force -ErrorAction SilentlyContinue }
   foreach ($e in $p.files) { if (Test-WholeDir $e) { Remove-Item (Join-Path $root $e.path) -Recurse -Force } }
   $script:pk.changed = $true
 }
@@ -391,6 +391,30 @@ function Get-PhoneRoots { $pc = Get-PcRoot; @($(if (Test-PcReady) { $pc }), $(if
 function Find-PhoneFile($pattern) { foreach ($r in Get-PhoneRoots) { $f = Get-ChildItem (Join-Path $r $pattern) -File -ErrorAction SilentlyContinue | Where-Object Name -notmatch '\.part$' | Sort-Object Name | Select-Object -Last 1; if ($f) { return $f } }; $null }
 function Find-Adb { $f = Find-PhoneFile 'Tools\Android\platform-tools-windows\*\adb.exe'; if (-not $f) { $f = Find-PhoneFile 'Tools\Android\platform-tools-windows\adb.exe' }; if ($f) { $f.FullName } }
 function Invoke-Adb($adb, [string[]]$a) { $o = & $adb @a 2>&1; ($o | ForEach-Object { "$_" }) -join "`n" }
+# --- Test for phones: run a phone AI model here with the phone's settings (the page runs the questions) ---
+# The result is saved beside the model as <model>.safety-phone.json and goes to the phone with the model.
+$script:phoneModels = [ordered]@{ 'Qwen3.5-4B-Q4_K_M.gguf' = 'Qwen3.5-4B (good)'; 'Qwen3.5-2B-Q4_K_M.gguf' = 'Qwen3.5-2B (basic)' }
+$script:phoneTest = $null; $phoneTestPort = 8079
+function Get-PhoneTests {
+  @(foreach ($k in $script:phoneModels.Keys) {
+    $f = Find-PhoneFile "AI\models\$k"; if (-not $f) { continue }
+    $sc = "$($f.FullName).safety-phone.json"; $r0 = $null
+    if (Test-Path -LiteralPath $sc) { try { $r0 = Get-Content -LiteralPath $sc -Raw | ConvertFrom-Json } catch {} }
+    [ordered]@{ file = $k; model = $script:phoneModels[$k]; modelId = "$($f.Name):$($f.Length)"; result = $r0 }
+  })
+}
+function Stop-PhoneTest { if ($script:phoneTest -and -not $script:phoneTest.HasExited) { Stop-Process -Id $script:phoneTest.Id -Force -ErrorAction SilentlyContinue }; $script:phoneTest = $null }
+function Start-PhoneTest($file) {
+  Stop-PhoneTest
+  if (-not $script:phoneModels.Contains("$file")) { return @{ msg = 'not a phone model' } }
+  $f = Find-PhoneFile "AI\models\$file"; $lf = Find-PhoneFile 'AI\llamafile.exe'
+  if (-not $f -or -not $lf) { return @{ msg = 'The model or the AI program is not on this PC or the drive.' } }
+  # Same settings as the phone app: context 6144 for the 4B, 4096 for the 2B, one slot.
+  $ctx = if ($file -match '4B') { 6144 } else { 4096 }
+  $script:phoneTest = Start-Process $lf.FullName -WorkingDirectory $lf.DirectoryName -WindowStyle Hidden -PassThru `
+    -ArgumentList @('-m', "`"$($f.FullName)`"", '--server', '--host', '127.0.0.1', '--port', "$phoneTestPort", '-c', "$ctx", '-np', '1')
+  @{ url = "http://127.0.0.1:$phoneTestPort"; modelId = "$($f.Name):$($f.Length)"; model = $script:phoneModels[$file] }
+}
 function Get-PhoneInfo {
   # What is plugged in, what it can hold, what is already on it, and what this PC/drive can give it.
   $adb = Find-Adb
@@ -425,6 +449,8 @@ function Get-PhoneInfo {
   foreach ($w in $want) {
     $f = Find-PhoneFile $w.pat
     if ($f) { $out.pocket += [ordered]@{ name = $f.Name; size = $f.Length; src = $f.FullName; onPhone = $(if ($on) { $on[$f.Name] -eq $f.Length } else { $null }) } } else { $out.missing += $w.pack }
+    $sc = if ($f) { Get-Item -LiteralPath "$($f.FullName).safety-phone.json" -ErrorAction SilentlyContinue }   # the AI's phone safety-test result goes with it
+    if ($sc) { $out.pocket += [ordered]@{ name = $sc.Name; size = $sc.Length; src = $sc.FullName; onPhone = $(if ($on) { $on[$sc.Name] -eq $sc.Length } else { $null }) } }
   }
   foreach ($r in Get-PhoneRoots) { Get-ChildItem $r -Filter '*.pdf' -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -match ' - (Guide|Cheat Sheet)\.pdf$' -and -not ($out.pocket.name -contains $_.Name) } | ForEach-Object { $out.pocket += [ordered]@{ name = $_.Name; size = $_.Length; src = $_.FullName; onPhone = $(if ($on) { $on[$_.Name] -eq $_.Length } else { $null }) } } }
   if (-not $adb) { $out.missing += 'phone-tools' }
@@ -858,7 +884,7 @@ $script:pkWorker = [PowerShell]::Create()
         foreach ($it in $items) {
           $rel = $it.f.FullName.Substring($j.from.TrimEnd('\').Length + 1); $dest = Join-Path $j.root $rel; $j.file = $it.f.Name
           if (-not ((Test-Path -LiteralPath $dest) -and (Get-Item -LiteralPath $dest).Length -eq $it.f.Length)) { Copy-Big $j $it.f.FullName $dest $base }
-          if (Test-Path -LiteralPath "$($it.f.FullName).safety.json") { Copy-Item -LiteralPath "$($it.f.FullName).safety.json" "$dest.safety.json" -Force }   # its safety-test result travels with it
+          foreach ($sx in '.safety.json', '.safety-phone.json') { if (Test-Path -LiteralPath "$($it.f.FullName)$sx") { Copy-Item -LiteralPath "$($it.f.FullName)$sx" "$dest$sx" -Force } }   # its safety-test results travel with it
           $src0 = (Get-Sources $j.from)[$it.e.match]; if ($src0) { Save-Source $j.root $it.e.match $src0 }   # and the record of which edition it is
           Drop-Older $j.root $it.e $it.f.Name
           $base += $it.f.Length; $j.done = $base
@@ -892,7 +918,7 @@ $script:pkWorker = [PowerShell]::Create()
             if ($x.replace -and (Test-Path -LiteralPath $dest)) {
               # A newer edition under the same name (an AI model, a program): stop what uses it just before the swap.
               $d0 = $dest; Get-Url $j $it.url $dest $it.sha $base { Close-Users $d0 $false }
-              Remove-Item -LiteralPath "$dest.safety.json" -Force -ErrorAction SilentlyContinue   # a new model takes the safety test again
+              Remove-Item -LiteralPath "$dest.safety.json", "$dest.safety-phone.json" -Force -ErrorAction SilentlyContinue   # a new model takes the safety test again
             } elseif (-not (Test-Path -LiteralPath $dest)) { Get-Url $j $it.url $dest $it.sha $base }
             Drop-Older $j.root $e $it.name
           }
@@ -1004,7 +1030,9 @@ while ($listener.IsListening) {
     }
     elseif ($path -eq 'safety') {
       # The safety-test result for the running AI model, kept beside the model file so it travels with it (drive <-> PC install).
-      $sf = if ($script:rt.file -and $script:aiRoot) { Join-Path $script:aiRoot "AI\models\$($script:rt.file).safety.json" }
+      $sf = if ($q['profile'] -eq 'phone') {   # a phone model tested here with the phone's settings (Test for phones)
+        $pf = if ($script:phoneModels.Contains("$($q['file'])")) { Find-PhoneFile "AI\models\$($q['file'])" }; if ($pf) { "$($pf.FullName).safety-phone.json" }
+      } elseif ($script:rt.file -and $script:aiRoot) { Join-Path $script:aiRoot "AI\models\$($script:rt.file).safety.json" }
       if ($req.HttpMethod -eq 'POST') {
         if ($authed -and $sf) { $sr = New-Object IO.StreamReader($req.InputStream, $utf8); $txt = $sr.ReadToEnd(); if ($txt.Length -lt 1MB) { [IO.File]::WriteAllText($sf, $txt, $utf8) } }
         Send-Bytes $res $utf8.GetBytes('ok') 'text/plain'
@@ -1012,6 +1040,12 @@ while ($listener.IsListening) {
     }
     elseif ($path -eq 'packs') { Send-Bytes $res $utf8.GetBytes((Get-PacksJson)) $types['.json'] }
     elseif ($path -eq 'phone') { Send-Bytes $res $utf8.GetBytes((Get-PhoneInfo | ConvertTo-Json -Depth 5 -Compress)) $types['.json'] }
+    elseif ($path -eq 'phonetest') { Send-Bytes $res $utf8.GetBytes((ConvertTo-Json @(Get-PhoneTests) -Depth 4 -Compress)) $types['.json'] }
+    elseif ($path -like 'phonetest/*') {
+      if (-not $authed -or $req.HttpMethod -ne 'POST') { $res.StatusCode = 403; Send-Bytes $res $utf8.GetBytes('no') 'text/plain' }
+      elseif ($path -eq 'phonetest/start') { Send-Bytes $res $utf8.GetBytes((Start-PhoneTest $q['file'] | ConvertTo-Json -Compress)) $types['.json'] }
+      else { Stop-PhoneTest; Send-Bytes $res $utf8.GetBytes('ok') 'text/plain' }
+    }
     elseif ($path -eq 'packs/jobs') { Sync-Packs; Send-Bytes $res $utf8.GetBytes((ConvertTo-Json @(Get-JobsJson) -Compress)) $types['.json'] }
     elseif ($path -like 'packs/*') {
       if (-not $authed -or $req.HttpMethod -ne 'POST') { $res.StatusCode = 403; Send-Bytes $res $utf8.GetBytes('no') 'text/plain' }
@@ -1067,7 +1101,7 @@ while ($listener.IsListening) {
   } catch { try { $res.StatusCode = 500; Send-Bytes $res $utf8.GetBytes("error: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))") "text/plain" } catch {} } finally { $res.Close() }
   if ($script:quit) {
     Write-Host '   Restarting with the new version...' -ForegroundColor Cyan
-    Stop-Share; Stop-AI; if ($script:kiwix -and -not $script:kiwix.HasExited) { Stop-Process -Id $script:kiwix.Id -Force }
+    Stop-Share; Stop-AI; Stop-PhoneTest; if ($script:kiwix -and -not $script:kiwix.HasExited) { Stop-Process -Id $script:kiwix.Id -Force }
     $listener.Stop(); break
   }
 }
