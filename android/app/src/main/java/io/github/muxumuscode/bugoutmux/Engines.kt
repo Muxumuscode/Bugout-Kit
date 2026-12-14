@@ -170,6 +170,10 @@ class Engines(private val ctx: Context) {
     }
 
     /** The config the shared Mux screen reads (same fields as the PC launcher's mux.json). */
+    /** The encrypted vault: the plugged-in drive's copy first, then the one the PC copied to this phone. */
+    fun vaultFile(): File? = (listOfNotNull(drive?.let { File(it, "Vault") }) + pocketDirs())
+        .firstNotNullOfOrNull { d -> d.listFiles { f -> f.isFile && f.name.endsWith(".kdbx", true) }?.firstOrNull() }
+
     fun config(actions: List<String>, emergency: String, title: String, extra: JSONObject = JSONObject()): String {
         val ready = llama?.isAlive == true && llamaReady()
         return JSONObject().apply {
@@ -183,6 +187,7 @@ class Engines(private val ctx: Context) {
             put("speed", if (drive != null && model?.startsWith(drive!!) == true) "from the drive" else "on this phone")
             put("ctx", tier?.ctx ?: 4096); put("excerpts", 2); put("aiStarted", aiStarted)
             put("safety", safety() ?: JSONObject.NULL)
+            vaultFile().let { put("vaultReady", it != null); put("vaultName", it?.name ?: JSONObject.NULL); put("vaultOnDrive", it != null && drive != null && it.startsWith(drive!!)) }
             put("ram", "%.1f".format(ramGB)); put("canReadDrives", canReadDrives())
             put("actions", JSONArray(actions)); put("lowpower", lowpower)
             extra.keys().forEach { k -> put(k, extra.get(k)) }

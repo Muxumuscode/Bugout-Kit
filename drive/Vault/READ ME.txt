@@ -1,4 +1,6 @@
 VAULT: your encrypted emergency file
+Easiest: open Bugout Mux on a PC -> Vault -> Create my vault. It makes {{VAULT}}.kdbx here for you.
+Or by hand:
 Create it with KeePassXC (Tools\Windows\KeePassXC or the Linux AppImage):
   Database -> New database -> name it {{VAULT}} -> keep the default encryption -> choose a strong
   master password you will NOT forget (write it down somewhere safe at home, never on this drive)

@@ -128,17 +128,57 @@ function Update-Drive {
 }
 
 # --- 3. what the buttons can do on this PC ---
+# The vault: the Bugout Disk's copy first (it travels), then the one on this PC.
+function Get-VaultDb {
+  $dirs = @(if ($script:drive) { "$($script:drive)\Vault" }) + @(foreach ($r in Get-Roots) { Join-Path $r 'Vault' })
+  foreach ($v in $dirs | Select-Object -Unique) { $f = Get-ChildItem $v -Filter *.kdbx -File -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName; if ($f) { return $f } }
+  $null
+}
+# Create a new vault in its own window: the master password is typed into KeePassXC's command-line tool there,
+# so it never passes through Bugout Mux. Never overwrites a vault that exists.
+function New-Vault {
+  if (-not $script:keepass) { return 'no keepassxc' }
+  $db = Get-VaultDb; if ($db) { Start-Process $script:keepass "`"$db`""; return 'exists' }
+  $dir = if ($script:drive) { "$($script:drive)\Vault" } else { Join-Path $self 'Vault' }
+  New-Item -ItemType Directory -Force $dir | Out-Null
+  $vn = (("$($cfg.title)" -replace "'s Bugout Disk$", '' -replace '[^\w\-]', '') + '-Vault').TrimStart('-')   # same name the drive's Vault note uses
+  if ($vn -eq 'Vault' -or $vn -eq 'BugoutDisk-Vault' -or -not $cfg.title) { $vn = 'Bugout-Vault' }
+  $target = Join-Path $dir "$vn.kdbx"; $cli = Join-Path (Split-Path $script:keepass) 'keepassxc-cli.exe'
+  $es = $cfg.lang -eq 'es'
+  $t = if ($es) { @('Crear su boveda Bugout', 'Elija una contrasena maestra: una frase larga que recuerde (por ejemplo cuatro palabras al azar).', 'Escribala dos veces abajo. No se ve nada mientras escribe: es normal.', 'Escribala tambien en un papel y guardelo en casa: si la pierde, la boveda NO se puede abrir.', 'Boveda creada. KeePassXC se abre ahora: abrala con la misma contrasena y agregue sus datos.', 'No se creo. Cierre esta ventana e intente otra vez.', 'Presione Enter para cerrar', 'Contrasena maestra', 'Otra vez', 'No coinciden. Intente otra vez.', 'Muy corta: use al menos 8 caracteres (mejor una frase).') }
+       else { @('Create your Bugout vault', 'Choose a master password: a long phrase you will remember (for example four random words).', 'Type it twice below. Nothing shows while you type: that is normal.', 'Also write it on paper and keep it at home: if it is lost, the vault can NOT be opened.', 'Vault created. KeePassXC opens now: unlock it with the same password and add your things.', 'Not created. Close this window and try again.', 'Press Enter to close', 'Master password', 'Again', 'They do not match. Try again.', 'Too short: use at least 8 characters (a phrase is best).') }
+  $ps = @"
+`$Host.UI.RawUI.WindowTitle = '$($t[0])'
+Write-Host ''; Write-Host '  $($t[0])' -ForegroundColor Yellow; Write-Host ''
+Write-Host '  $($t[1])'; Write-Host '  $($t[2])'; Write-Host '  $($t[3])' -ForegroundColor Yellow; Write-Host ''
+`$B = { param(`$x) [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR(`$x)) }
+while (`$true) {
+  `$a = & `$B (Read-Host '  $($t[7])' -AsSecureString); `$b = & `$B (Read-Host '  $($t[8])' -AsSecureString)
+  if (`$a -cne `$b) { Write-Host '  $($t[9])' -ForegroundColor Red; continue }
+  if (`$a.Length -lt 8) { Write-Host '  $($t[10])' -ForegroundColor Red; continue }
+  break
+}
+"`$a``n`$a``n" | & '$cli' db-create --set-password '$target' 2>&1 | Out-Null
+`$a = `$null; `$b = `$null
+if ((Test-Path -LiteralPath '$target') -and (Get-Item -LiteralPath '$target').Length -gt 0) { Write-Host ''; Write-Host '  $($t[4])' -ForegroundColor Green; Start-Process '$($script:keepass)' '"$target"'; Start-Sleep 5 }
+else { Write-Host ''; Write-Host '  $($t[5])' -ForegroundColor Red; Read-Host '  $($t[6])' }
+"@
+  $f = Join-Path $data 'make-vault.ps1'; [IO.File]::WriteAllText($f, $ps, (New-Object Text.UTF8Encoding($true)))
+  Start-Process powershell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$f`""
+  'started'
+}
 $edge = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe').'(default)'
 function Update-Actions {
   $d = $script:drive
   $script:guide = Find-First '*Guide.pdf'; $script:cheat = Find-First '*Cheat Sheet.pdf'
-  $script:keepass = if ($d) { Get-ChildItem "$d\Tools\Windows\KeePassXC" -Recurse -Filter 'KeePassXC.exe' | Select-Object -First 1 -ExpandProperty FullName }
-  $script:vaultDb = if ($d) { Get-ChildItem "$d\Vault" -Filter *.kdbx | Select-Object -First 1 -ExpandProperty FullName }
+  $script:keepass = $null; foreach ($r in Get-Roots) { $k = Get-ChildItem "$r\Tools\Windows\KeePassXC" -Recurse -Filter 'KeePassXC.exe' -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName; if ($k) { $script:keepass = $k; break } }
+  $script:vaultDb = Get-VaultDb
   $script:maps = Find-First 'Maps\*.mwm'; if (-not $script:maps -and $d) { $script:maps = Get-ChildItem "$d\Maps" -File | Where-Object Name -notmatch 'READ ME' | Select-Object -First 1 -ExpandProperty FullName }
   $script:phone = if ($d) { "$d\Tools\Android\Prepare my phone.cmd" }
   $script:docDirs = @(foreach ($r in Get-Roots) { foreach ($s in 'Documents', 'Knowledge\Books') { $p = Join-Path $r $s; if (Test-Path $p) { $p } } })
   $a = @('boot', 'fixpc', 'share', 'openfile')
-  if ($d) { $a += 'files', 'vault' }
+  if ($d) { $a += 'files' }
+  if ($script:keepass -or $script:vaultDb) { $a += 'vault' }; if ($script:keepass) { $a += 'vaultcreate' }
   if ($script:guide) { $a += 'guide' }; if ($script:cheat) { $a += 'cheatsheet' }; if ($script:maps) { $a += 'maps' }
   if ($script:phone -and (Test-Path $script:phone)) { $a += 'phone' }
   if (Test-Path (Join-Path $mesh 'index.html.gz')) { $a += 'mesh' }
@@ -176,6 +216,37 @@ function Get-LanIP {
   if ($c) { return $c.IPv4Address[0].IPAddress }
   (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notmatch '^(127\.|169\.254\.)' } | Select-Object -First 1).IPAddress
 }
+# --- Nearby chat: short text messages for everyone on this PC's Wi-Fi while sharing is on ---
+# Kept in memory and in data\chat.json (last 300). Bodies arrive as ASCII-only JSON (the page escapes the rest),
+# so the share server can read exactly Content-Length characters.
+$chatCode = @'
+function Invoke-Chat($store, $method, $since, $bodyText, $who) {
+  if ($method -eq 'POST') {
+    try { $m = $bodyText | ConvertFrom-Json } catch { return '{"ok":false}' }
+    $text = ("$($m.text)" -replace "`r", '').Trim(); if (-not $text) { return '{"ok":false}' }
+    if ($text.Length -gt 500) { $text = $text.Substring(0, 500) }
+    $name = ("$($m.name)" -replace "[`r`n`t]", ' ').Trim(); if (-not $name) { $name = '?' }; if ($name.Length -gt 24) { $name = $name.Substring(0, 24) }
+    [Threading.Monitor]::Enter($store)
+    try {
+      $now = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+      if ($store.last.ContainsKey($who) -and $now - $store.last[$who] -lt 800) { return '{"ok":false,"slow":true}' }
+      $store.last[$who] = $now
+      [void]$store.msgs.Add([ordered]@{ id = $store.next; name = $name; text = $text; t = $now }); $store.next++
+      while ($store.msgs.Count -gt 300) { $store.msgs.RemoveAt(0) }
+      try { [IO.File]::WriteAllText($store.file, (ConvertTo-Json @($store.msgs) -Compress), [Text.Encoding]::UTF8) } catch {}
+    } finally { [Threading.Monitor]::Exit($store) }
+    return '{"ok":true}'
+  }
+  $n = 0; [void][int]::TryParse("$since", [ref]$n)
+  [Threading.Monitor]::Enter($store); try { $list = @($store.msgs | Where-Object { $_.id -gt $n }); $nx = $store.next } finally { [Threading.Monitor]::Exit($store) }
+  '{"msgs":' + $(if ($list.Count) { ConvertTo-Json @($list) -Compress } else { '[]' }) + ',"next":' + $nx + '}'
+}
+'@
+. ([ScriptBlock]::Create($chatCode))
+$script:chat = @{ msgs = [Collections.ArrayList]::new(); next = 1; last = @{}; file = (Join-Path $data 'chat.json') }
+try { foreach ($m in @(Get-Content $script:chat.file -Raw -ErrorAction Stop | ConvertFrom-Json)) { [void]$script:chat.msgs.Add([ordered]@{ id = [int]$m.id; name = "$($m.name)"; text = "$($m.text)"; t = [long]$m.t }) }
+  if ($script:chat.msgs.Count) { $script:chat.next = [int]$script:chat.msgs[-1].id + 1 } } catch {}
+
 function Start-Share {
   if ($script:share) { return }
   $kw = $null; $exe = Find-First 'AI\kiwix-tools-win\kiwix-serve.exe'
@@ -184,7 +255,8 @@ function Start-Share {
   $guest = @{ platform = 'guest'; guest = $true; title = $cfg.title; emergency = $cfg.emergency; country = $cfg.country; lang = $cfg.lang; drive = $false; llama = $null; actions = @(); kiwixPort = $(if ($kw) { $shareKiwixPort } else { 0 }) }
   $ps = [PowerShell]::Create()
   [void]$ps.AddScript({
-    param($web, $port, $guest, $sync)
+    param($web, $port, $guest, $sync, $chat, $chatCode)
+    . ([ScriptBlock]::Create($chatCode))
     $types = @{ '.html' = 'text/html; charset=utf-8'; '.json' = 'application/json; charset=utf-8'; '.js' = 'text/javascript' }
     $ok = '^(index\.html|cards\.json|cards-es\.json|emergency\.json|vendor/qrcode\.js)$'
     $l = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Any, $port); $l.Start(); $sync.l = $l
@@ -193,10 +265,15 @@ function Start-Share {
       try {
         $s = $c.GetStream(); $s.ReadTimeout = 5000; $r = [IO.StreamReader]::new($s)
         $line = $r.ReadLine(); $hostHdr = ''
-        while ($h = $r.ReadLine()) { if ($h -match '^Host:\s*([^:\s]+)') { $hostHdr = $Matches[1] } }
+        $len = 0; while ($h = $r.ReadLine()) { if ($h -match '^Host:\s*([^:\s]+)') { $hostHdr = $Matches[1] }; if ($h -match '^Content-Length:\s*(\d+)') { $len = [Math]::Min([int]$Matches[1], 4096) } }
         $p = [Uri]::UnescapeDataString((($line -split ' ')[1] -split '\?')[0]).TrimStart('/'); if (-not $p) { $p = 'index.html' }
         $code = '200 OK'; $type = 'text/plain'
-        if ($p -eq 'mux.json') {
+        $meth = ($line -split ' ')[0]
+        if ($p -eq 'chat') {
+          $bt = ''; if ($meth -eq 'POST' -and $len) { $buf = New-Object char[] $len; $got = 0; while ($got -lt $len) { $k = $r.Read($buf, $got, $len - $got); if ($k -le 0) { break }; $got += $k }; $bt = -join $buf[0..($got - 1)] }
+          $sq = ''; if ($line -match '[?&]since=(\d+)') { $sq = $Matches[1] }
+          $body = [Text.Encoding]::UTF8.GetBytes((Invoke-Chat $chat $meth $sq $bt "$($c.Client.RemoteEndPoint.Address)")); $type = $types['.json']
+        } elseif ($p -eq 'mux.json') {
           $g = $guest.Clone(); $g.kiwix = $(if ($guest.kiwixPort) { "http://${hostHdr}:$($guest.kiwixPort)" } else { $null })
           $body = [Text.Encoding]::UTF8.GetBytes(($g | ConvertTo-Json -Compress)); $type = $types['.json']
         } elseif ($p -match $ok) { $body = [IO.File]::ReadAllBytes((Join-Path $web $p)); $type = $types[[IO.Path]::GetExtension($p)] }
@@ -205,7 +282,7 @@ function Start-Share {
         $s.Write($hd, 0, $hd.Length); $s.Write($body, 0, $body.Length); $s.Flush()
       } catch {} finally { $c.Close() }
     }
-  }).AddArgument($web).AddArgument($sharePort).AddArgument($guest).AddArgument($sync)
+  }).AddArgument($web).AddArgument($sharePort).AddArgument($guest).AddArgument($sync).AddArgument($script:chat).AddArgument($chatCode)
   $h = $ps.BeginInvoke()
   $script:share = @{ ps = $ps; sync = $sync; kiwix = $kw; url = "http://$(Get-LanIP):$sharePort/" }
   Write-Host ("   Sharing : ON at {0}  (Windows may ask to allow access: choose Private networks)" -f $script:share.url) -ForegroundColor Green
@@ -452,6 +529,9 @@ function Get-PhoneInfo {
     $sc = if ($f) { Get-Item -LiteralPath "$($f.FullName).safety-phone.json" -ErrorAction SilentlyContinue }   # the AI's phone safety-test result goes with it
     if ($sc) { $out.pocket += [ordered]@{ name = $sc.Name; size = $sc.Length; src = $sc.FullName; onPhone = $(if ($on) { $on[$sc.Name] -eq $sc.Length } else { $null }) } }
   }
+  $vdb = Get-VaultDb; $out.vault = $(if ($vdb) { Split-Path $vdb -Leaf })
+  if ($vdb -and (Test-Path (Join-Path $data 'vaultphone.json')) -and ((Get-Content (Join-Path $data 'vaultphone.json') -Raw) -match 'true')) {
+    $vf = Get-Item -LiteralPath $vdb; $out.pocket += [ordered]@{ name = $vf.Name; size = $vf.Length; src = $vf.FullName; onPhone = $(if ($on) { $on[$vf.Name] -eq $vf.Length } else { $null }) } }
   foreach ($r in Get-PhoneRoots) { Get-ChildItem $r -Filter '*.pdf' -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -match ' - (Guide|Cheat Sheet)\.pdf$' -and -not ($out.pocket.name -contains $_.Name) } | ForEach-Object { $out.pocket += [ordered]@{ name = $_.Name; size = $_.Length; src = $_.FullName; onPhone = $(if ($on) { $on[$_.Name] -eq $_.Length } else { $null }) } } }
   if (-not $adb) { $out.missing += 'phone-tools' }
   if (-not $apkSrc['BugoutMux'] -or @($apkSrc.Values | Where-Object { -not $_ }).Count -gt 1) { $out.missing += 'phone-apps' }
@@ -950,7 +1030,9 @@ function Invoke-MuxAction($name, $arg) {
     'cheatsheet' { Start-Process $script:cheat }
     'files'      { Start-Process explorer.exe $script:drive }
     'maps'       { Start-Process explorer.exe (Split-Path $script:maps) }
-    'vault'      { if ($script:keepass -and $script:vaultDb) { Start-Process $script:keepass "`"$($script:vaultDb)`"" } elseif ($script:keepass) { Start-Process $script:keepass } else { Start-Process explorer.exe "$($script:drive)\Vault" } }
+    'vault'      { $script:vaultDb = Get-VaultDb; if ($script:keepass -and $script:vaultDb) { Start-Process $script:keepass "`"$($script:vaultDb)`"" } elseif ($script:keepass) { Start-Process $script:keepass } elseif ($script:vaultDb) { Start-Process explorer.exe "/select,`"$($script:vaultDb)`"" } }
+    'vaultcreate' { Update-Actions; New-Vault | Out-Null }
+    'vaultcheck' { Update-Actions }
     'phone'      { Start-Process $script:phone -WorkingDirectory (Split-Path $script:phone) }
     'fixpc'      { Start-Process powershell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $here 'fix-this-pc.ps1')`"" }
     'verify'     { Start-Process powershell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$($script:drive)\Mux\verify-drive.ps1`"" }
@@ -976,6 +1058,7 @@ function Get-MuxConfig {
     version = $appVersion; checked = $(try { (Get-Content (Join-Path $data 'updates.json') -Raw | ConvertFrom-Json).checked } catch { $null })
     llama = $(if ($ready) { "http://127.0.0.1:$llamaPort" } else { $null }); llamaLoading = [bool](($up -and -not $ready) -or $starting); lowpower = $script:lowpower
     kiwix = $(if (Test-Port $kiwixPort) { "http://127.0.0.1:$kiwixPort" } else { $null }); docs = [bool]$script:docDirs
+    vaultReady = [bool]($v = Get-VaultDb); vaultName = $(if ($v) { Split-Path $v -Leaf } else { $null }); vaultOnDrive = [bool]($v -and $script:drive -and $v.StartsWith("$($script:drive)")); keepass = [bool]$script:keepass
     share = @{ on = [bool]$script:share; url = $(if ($script:share) { $script:share.url } else { $null }) }
     model = $rt.model; modelId = $(if ($rt.file -and $script:aiRoot) { $m = Get-Item (Join-Path $script:aiRoot "AI\models\$($rt.file)"); "$($m.Name):$($m.Length)" }); speed = $rt.speed; ctx = $rt.ctx; excerpts = $rt.excerpts; actions = $script:actions } | ConvertTo-Json -Compress
 }
@@ -1034,10 +1117,13 @@ while ($listener.IsListening) {
         $pf = if ($script:phoneModels.Contains("$($q['file'])")) { Find-PhoneFile "AI\models\$($q['file'])" }; if ($pf) { "$($pf.FullName).safety-phone.json" }
       } elseif ($script:rt.file -and $script:aiRoot) { Join-Path $script:aiRoot "AI\models\$($script:rt.file).safety.json" }
       if ($req.HttpMethod -eq 'POST') {
-        if ($authed -and $sf) { $sr = New-Object IO.StreamReader($req.InputStream, $utf8); $txt = $sr.ReadToEnd(); if ($txt.Length -lt 1MB) { [IO.File]::WriteAllText($sf, $txt, (New-Object Text.UTF8Encoding($false))) }   # no BOM: the phone reads this file }
+        if ($authed -and $sf) { $sr = New-Object IO.StreamReader($req.InputStream, $utf8); $txt = $sr.ReadToEnd(); if ($txt.Length -lt 1MB) { [IO.File]::WriteAllText($sf, $txt, (New-Object Text.UTF8Encoding($false))) } }
         Send-Bytes $res $utf8.GetBytes('ok') 'text/plain'
       } else { Send-Bytes $res $(if ($sf -and (Test-Path $sf)) { [IO.File]::ReadAllBytes($sf) } else { $utf8.GetBytes('{}') }) $types['.json'] }
     }
+    elseif ($path -eq 'chat') {
+      $bt = if ($req.HttpMethod -eq 'POST') { (New-Object IO.StreamReader($req.InputStream, $utf8)).ReadToEnd() } else { '' }
+      Send-Bytes $res $utf8.GetBytes((Invoke-Chat $script:chat $req.HttpMethod $q['since'] $bt 'this-pc')) $types['.json'] }
     elseif ($path -eq 'packs') { Send-Bytes $res $utf8.GetBytes((Get-PacksJson)) $types['.json'] }
     elseif ($path -eq 'phone') { Send-Bytes $res $utf8.GetBytes((Get-PhoneInfo | ConvertTo-Json -Depth 5 -Compress)) $types['.json'] }
     elseif ($path -eq 'phonetest') { Send-Bytes $res $utf8.GetBytes((ConvertTo-Json @(Get-PhoneTests) -Depth 4 -Compress)) $types['.json'] }

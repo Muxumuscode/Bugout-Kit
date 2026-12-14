@@ -27,6 +27,7 @@ class MuxHttp(private val ctx: Context, private val kbOverride: () -> File?, pri
     @Volatile var pocketApi: (String, Map<String, String>) -> String = { _, _ -> "{}" }
 
     fun start() {
+        Chat.init(File(ctx.filesDir, "chat.json"))
         for (p in 8090..8099) {
             try { server = ServerSocket(p, 16, InetAddress.getByName("127.0.0.1")); port = p; break } catch (e: Exception) {}
         }
@@ -63,8 +64,10 @@ class MuxHttp(private val ctx: Context, private val kbOverride: () -> File?, pri
         sock.soTimeout = 5000
         val rd = sock.getInputStream().bufferedReader()
         val line = rd.readLine() ?: return
-        var host = ""
-        while (true) { val h = rd.readLine() ?: break; if (h.isEmpty()) break; if (h.startsWith("Host:", true)) host = h.substring(5).trim().substringBefore(':') }
+        var host = ""; var len = 0
+        while (true) { val h = rd.readLine() ?: break; if (h.isEmpty()) break
+            if (h.startsWith("Host:", true)) host = h.substring(5).trim().substringBefore(':')
+            if (h.startsWith("Content-Length:", true)) len = (h.substring(15).trim().toIntOrNull() ?: 0).coerceIn(0, 4096) }
         val method = line.substringBefore(' ')
         val target = line.split(" ").getOrElse(1) { "/" }
         val query = target.substringAfter('?', "").split('&').mapNotNull { kv -> kv.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0] to URLDecoder.decode(it[1], "UTF-8") } }.toMap()
@@ -73,6 +76,11 @@ class MuxHttp(private val ctx: Context, private val kbOverride: () -> File?, pri
         var type: String? = null
         val body: ByteArray? = when {
             path.contains("..") -> null
+            path == "chat" -> { type = types["json"]   // Nearby chat: this phone's screen and the guests share one conversation
+                if (method == "POST") { val buf = CharArray(len); var got = 0
+                    while (got < len) { val k = rd.read(buf, got, len - got); if (k <= 0) break; got += k }
+                    Chat.post(String(buf, 0, got), if (guest) sock.inetAddress?.hostAddress ?: "guest" else "this-phone").toByteArray()
+                } else Chat.get(query["since"]?.toLongOrNull() ?: 0L).toByteArray() }
             guest && path == "mux.json" -> { type = types["json"]; guestConfig(host).toByteArray() }
             guest && !guestFiles.matches(path) -> null
             !guest && path == "pocket" -> { type = types["json"]; pocketApi(path, query).toByteArray() }
