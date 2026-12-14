@@ -17,6 +17,10 @@
   .sp { margin-left:auto; }
   main { flex:1; overflow-y:auto; padding:14px; max-width:860px; width:100%; margin:0 auto; }
   .view { display:none; } .view.on { display:block; }
+  .mapbox { height:calc(100vh - 330px); min-height:340px; border-radius:12px; overflow:hidden; border:1px solid var(--line); margin-top:10px; }
+  .mapbox .maplibregl-popup-content { color:#111; } .mapbox .maplibregl-ctrl-attrib { color:#333; }
+  .mstat { display:flex; gap:10px; align-items:center; padding:8px 0; border-top:1px solid var(--line); flex-wrap:wrap; } .mstat > b { min-width:150px; } .mstat > span { flex:1; color:var(--mute); min-width:200px; } .mstat .btn { min-height:38px; }
+  .mres .row { display:flex; gap:10px; align-items:baseline; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:9px 12px; margin-top:6px; cursor:pointer; } .mres small { color:var(--mute); }
   .sosbar { display:flex; align-items:center; gap:10px; background:#4a1d17; border:1px solid var(--warn); color:#ffd9d3; border-radius:12px; padding:12px 14px; font-weight:600; cursor:pointer; margin-bottom:14px; }
   .sosbar span { font-size:26px; }
   .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; }
@@ -208,6 +212,7 @@
   <section class="view" id="v-setup"><div id="setupBody"></div></section>
   <section class="view" id="v-makedrive"><div id="mkBody"></div></section>
   <section class="view" id="v-pocket"><div id="poBody"></div></section>
+  <section class="view" id="v-maps"><div id="mapsBody"></div></section>
   <section class="view" id="v-phone"><div id="phBody"></div><div id="phJobs"></div></section>
   <section class="view" id="v-updates"><div id="upBody"></div><div id="upJobs"></div></section>
 
@@ -281,7 +286,7 @@ function renderEmg() {
 }
 
 // ---------------- routing ----------------
-const titles = { setup: 'SETUP', storage: 'STORAGE', makedrive: 'BUGOUT DRIVE', updates: 'UPDATES', phone: 'SET UP A PHONE', pocket: 'THIS PHONE', home: 'BUGOUT MUX', cards: 'CARDS', card: 'CARD', ask: 'ASK BUGOUT', library: 'LIBRARY', tools: 'TOOLS', talk: 'TALK & SIGNAL', vault: 'VAULT', chat: 'NEARBY CHAT', family: 'FAMILY', bag: 'GO-BAG', settings: 'SETTINGS', share: 'SHARE', eval: 'SAFETY TEST' };
+const titles = { setup: 'SETUP', storage: 'STORAGE', makedrive: 'BUGOUT DRIVE', updates: 'UPDATES', phone: 'SET UP A PHONE', maps: 'MAPS', pocket: 'THIS PHONE', home: 'BUGOUT MUX', cards: 'CARDS', card: 'CARD', ask: 'ASK BUGOUT', library: 'LIBRARY', tools: 'TOOLS', talk: 'TALK & SIGNAL', vault: 'VAULT', chat: 'NEARBY CHAT', family: 'FAMILY', bag: 'GO-BAG', settings: 'SETTINGS', share: 'SHARE', eval: 'SAFETY TEST' };
 function go(h) { location.hash = h; }
 function route() {
   const [v, a] = (location.hash.slice(1) || 'home').split('/');
@@ -305,6 +310,7 @@ function route() {
   if (v === 'makedrive') showMakeDrive();
   if (v === 'updates') showUpdates();
   if (v === 'phone') showPhone();
+  if (v === 'maps') showMaps();
   if (v === 'pocket') showPocket();
   if (v === 'sos') { startSOS(); return; }
   if (v === 'ask') setTimeout(() => $('q').focus(), 50);
@@ -400,7 +406,7 @@ function renderHome() {
     tile('&#x1F4AC;', 'Ask Bugout', CFG.lowpower ? t('lowOn') : ai ? `AI: ${esc(CFG.model || 'ready')}` : (CFG.llamaLoading ? t('aiLoading') : t('noAI')), () => go('ask')),
     tile('&#x1F468;&#x200D;&#x1F469;&#x200D;&#x1F467;', L('Family & go-bag', 'Familia y mochila'), L('Allergies, medicines, contacts, meeting points, checklist', 'Alergias, medicinas, contactos, puntos de encuentro, lista'), () => go('family')),
     tile('&#x1F4E1;', L('Talk & signal', 'Hablar y señales'), L('No signal? Nearby Wi-Fi chat, Briar, mesh radio, SOS light', '¿Sin señal? Chat Wi-Fi cercano, Briar, radio mesh, luz SOS'), () => go('talk')),
-    CFG.platform === 'pc' && !has('maps') ? tile('&#x1F5FA;', L('Maps', 'Mapas'), L('Offline maps with GPS run on your phone (Organic Maps). Tap to set up a phone', 'Los mapas sin internet con GPS van en su teléfono (Organic Maps). Toque para preparar un teléfono'), () => go('phone'))
+    CFG.platform === 'pc' ? tile('&#x1F5FA;', L('Maps', 'Mapas'), has('mapview') ? L('Offline street map: move, zoom, find a place', 'Mapa de calles sin internet: mover, acercar, buscar un lugar') : L('Download your country\'s street map, then use it with no internet', 'Descargue el mapa de su país y úselo sin internet'), () => go('maps'))
       : tile('&#x1F5FA;', L('Maps', 'Mapas'), L('Offline map + GPS (Organic Maps)', 'Mapa sin internet + GPS (Organic Maps)'), () => act('maps'), !has('maps')),
     tile('&#x1F4DA;', L('Library', 'Biblioteca'), lib ? L('Offline books: medicine, repair, survival', 'Libros sin internet: medicina, reparación, supervivencia') : L('Plug in the drive for the full library', 'Conecte el disco para la biblioteca completa'), () => go('library'), !lib),
     tile('&#x1F511;', L('Vault', 'Bóveda'), CFG.vaultReady ? L('Passwords, IDs, recovery codes', 'Contraseñas, documentos, códigos') : L('Set it up: passwords, IDs, recovery codes', 'Prepárela: contraseñas, documentos, códigos'), () => go('vault')),
@@ -465,7 +471,8 @@ async function gsItems() {
     ['vault', L('Set up the vault', 'Preparar la bóveda'), L('Passwords, ID and insurance copies, encrypted', 'Contraseñas, copias de documentos y seguros, cifrados'), !!CFG.vaultReady, () => go('vault')]];
   if (phone) it.push(['ai', L('Offline AI and books on this phone', 'IA y libros sin internet en este teléfono'), L('Download them now while you have internet, or copy them from a PC', 'Descárguelos ahora que tiene internet, o cópielos desde una PC'), !!(CFG.model || CFG.drive), () => go('pocket')]);
   if (pc && has('phone')) it.push(['phone', L('Set up your phone', 'Preparar su teléfono'), L('Puts this whole kit in your pocket, no internet needed', 'Pone todo este kit en su bolsillo, sin internet'), man('phone'), () => CFG.packs ? go('phone') : act('phone'), true]);
-  it.push(['maps', L('Download your area\'s map', 'Descargar el mapa de su zona'), L('In Organic Maps, while you have internet. GPS works without signal.', 'En Organic Maps, mientras tenga internet. El GPS funciona sin señal.'), man('maps'), () => has('maps') && act('maps'), true]);
+  if (pc && CFG.packs) it.push(['maps', L('Download your area\'s map', 'Descargar el mapa de su zona'), L('In Maps, while you have internet. Then it works with no signal.', 'En Mapas, mientras tenga internet. Después funciona sin señal.'), has('mapview'), () => go('maps')]);
+  else it.push(['maps', L('Download your area\'s map', 'Descargar el mapa de su zona'), L('In Organic Maps, while you have internet. GPS works without signal.', 'En Organic Maps, mientras tenga internet. El GPS funciona sin señal.'), man('maps'), () => has('maps') && act('maps'), true]);
   if (pc && (CFG.llama || CFG.model)) it.push(['safety', L('AI safety test', 'Prueba de seguridad de la IA'), L('Runs by itself in the background the first time', 'Se hace sola en segundo plano la primera vez'), st === 'pass' || st === 'partial', () => go('eval')]);
   return it.map(([id, name, sub, done, fn, manual]) => ({ id, name, sub, done, fn, manual }));
 }
@@ -1321,6 +1328,7 @@ function renderStorage() {
   });
   const groups = [['ai', L('Offline AI (Ask Bugout)', 'IA sin internet (Ask Bugout)'), L('The AI answers from the cards and books. Bigger is more accurate but needs more memory. Keep several on the drive so it works on small and big computers.', 'La IA responde con las tarjetas y libros. Más grande es más precisa pero necesita más memoria. Guarde varias en el disco para que funcione en computadoras pequeñas y grandes.')],
                   ['library', L('Offline library', 'Biblioteca sin internet'), ''],
+                  ['maps', L('Offline maps', 'Mapas sin internet'), L('Street maps for the Maps screen on any PC, with place search. Phones use Organic Maps instead.', 'Mapas de calles para la pantalla Mapas en cualquier PC, con búsqueda de lugares. Los teléfonos usan Organic Maps.')],
                   ['mesh', L('Mesh radios', 'Radios mesh'), L('Text family and neighbors over LoRa radios when phones are down.', 'Mensajes a la familia y vecinos por radios LoRa cuando no hay celular.')],
                   ['tools', L('Tools for any computer (drive)', 'Herramientas para cualquier computadora (disco)'), L('Portable programs that run straight from the drive, on Windows and Linux.', 'Programas portátiles que corren desde el disco, en Windows y Linux.')],
                   ['phone', L('For phones', 'Para teléfonos'), L('Set up an Android phone with no internet: Bugout Mux, maps, vault, mesh, messages. On the drive they set up any phone anywhere; on this PC they are used by Tools > Set up a phone.', 'Prepare un Android sin internet: Bugout Mux, mapas, bóveda, mesh, mensajes. En el disco preparan cualquier teléfono; en esta PC los usa Herramientas > Preparar un teléfono.')],
@@ -1373,16 +1381,158 @@ function pkPoll() {
   clearInterval(PK.timer);
   PK.busy = pkActive();
   PK.timer = setInterval(async () => {
-    const onScreen = location.hash.startsWith('#storage') || location.hash.startsWith('#setup') || location.hash.startsWith('#updates') || location.hash.startsWith('#phone');
+    const onScreen = location.hash.startsWith('#maps') || location.hash.startsWith('#storage') || location.hash.startsWith('#setup') || location.hash.startsWith('#updates') || location.hash.startsWith('#phone');
     try { PK.info.jobs = await (await fetch('packs/jobs', { cache: 'no-store' })).json(); } catch (e) { return; }
-    const busy = pkActive();
+    const busy = pkActive(), was = PK.busy;
     if (PK.busy && !busy) { await pkLoad(); await muxReload(); if (!onScreen) muxToast(L('Downloads finished.', 'Descargas terminadas.')); }
+    if (location.hash.startsWith('#maps')) { if (busy) renderMapStatus(); else if (was) mapsRefresh(); }
     PK.busy = busy;
     if (location.hash.startsWith('#storage')) { if (!busy) { await pkLoad(); renderStorage(); } else renderJobs(); }
     if (location.hash.startsWith('#updates')) { if (!busy) { await pkLoad(); renderUpdates(); } else renderJobs('upJobs'); }
     if (location.hash.startsWith('#phone')) renderJobs('phJobs');
     if (!busy) clearInterval(PK.timer);
   }, 1200);
+}
+// ---------------- offline maps on a PC: a region cut from OpenStreetMap, drawn by MapLibre, places found with GeoNames ----------------
+// Everything comes from this PC or the drive: the viewer and its fonts are in vendor/maps, the map file is read in parts from maps/<file>.
+const MAP = { lib: null, libP: null, map: null, file: '', list: null, sel: '', marker: null, phone: null, t: 0, gen: 0 };
+const mapPacks = () => PK.cat.filter(p => p.cat === 'maps');
+const mapFile = p => p.files[0].path.split('/').pop();
+const mapPackOf = f => mapPacks().find(p => mapFile(p) === f);
+function mapAsset(tag, attrs) { return new Promise((ok, no) => { const e = document.createElement(tag); Object.assign(e, attrs); e.onload = ok; e.onerror = () => no(new Error(attrs.src || attrs.href)); document.head.append(e); }); }
+function mapLib() { return MAP.libP || (MAP.libP = mapLoadLib().catch(e => { MAP.libP = null; throw e; })); }
+async function mapLoadLib() {
+  await mapAsset('link', { rel: 'stylesheet', href: 'vendor/maps/maplibre-gl.css' });
+  if (!window.pmtiles) await mapAsset('script', { src: 'vendor/maps/pmtiles.js' });
+  if (!window.basemaps) await mapAsset('script', { src: 'vendor/maps/basemaps.js' });
+  const ml = await import('./vendor/maps/maplibre-gl.mjs');
+  ml.addProtocol('pmtiles', new pmtiles.Protocol().tile);
+  return (MAP.lib = ml);
+}
+// The map to show first: your country's (Settings) if it is here, else any map that is here, else your country's to download.
+function mapDefault() {
+  const ps = mapPacks(), here = f => MAP.list.maps.some(m => m.file === f), mine = ps.find(p => p.country === savedCountry());
+  if (mine && here(mapFile(mine))) return mapFile(mine);
+  if (MAP.list.maps.length) return MAP.list.maps[0].file;
+  return mine ? mapFile(mine) : ps.length ? mapFile(ps[0]) : '';
+}
+async function mapsLoad() {
+  await pkLoad();
+  try { MAP.list = await (await fetch('maps/list', { cache: 'no-store' })).json(); } catch (e) { MAP.list = { maps: [], places: [] }; }
+  MAP.list.maps = MAP.list.maps || []; MAP.list.places = MAP.list.places || [];
+}
+async function showMaps() {
+  const b = $('mapsBody');
+  if (CFG.platform !== 'pc' || !CFG.packs) {
+    b.innerHTML = `<h2>${L('Maps', 'Mapas')}</h2><p class="note">${L('On phones, offline maps with GPS run in Organic Maps. Download your country inside Organic Maps while you have internet; GPS works with no signal.', 'En teléfonos, los mapas sin internet con GPS van en Organic Maps. Descargue su país dentro de Organic Maps mientras tenga internet; el GPS funciona sin señal.')}</p>` +
+      (has('maps') ? `<button class="btn" id="mapOM">${L('Open Organic Maps', 'Abrir Organic Maps')}</button>` : '');
+    if ($('mapOM')) $('mapOM').onclick = () => act('maps');
+    return;
+  }
+  if (!MAP.list) b.innerHTML = `<p class="note">${L('Loading…', 'Cargando…')}</p>`;
+  await mapsLoad();
+  if (!MAP.sel || !(mapPackOf(MAP.sel) || MAP.list.maps.some(m => m.file === MAP.sel))) MAP.sel = mapDefault();
+  renderMaps();
+  if (pkActive()) pkPoll();
+}
+async function mapsRefresh() { await mapsLoad(); renderMapStatus(); if (!MAP.map || MAP.file !== MAP.sel) mapOpen(); }
+function renderMaps() {
+  const b = $('mapsBody'), files = MAP.list.maps, here = f => files.some(m => m.file === f);
+  const opts = mapPacks().map(p => [mapFile(p), pkName(p).replace(/^(Map|Mapa): /, '')]).sort((x, y) => (here(y[0]) - here(x[0])) || x[1].localeCompare(y[1]));
+  files.forEach(m => { if (!opts.some(o => o[0] === m.file)) opts.push([m.file, m.file.replace(/\.pmtiles$/, '')]); });
+  b.innerHTML = `<div class="row2" style="align-items:center"><select id="mapSel" title="${L('Region', 'Región')}">${opts.map(([f, n]) => `<option value="${esc(f)}" ${f === MAP.sel ? 'selected' : ''}>${esc(n)}${here(f) ? ' ✓' : ''}</option>`).join('')}</select>
+      <input type="search" id="mapQ" autocomplete="off" placeholder="${L('Find a place: town, hospital, river…', 'Buscar un lugar: pueblo, hospital, río…')}" style="flex:1;min-width:200px"></div>
+    <div id="mapRes"></div><div id="mapStatus" style="margin-top:8px"></div><div id="mapBox" class="mapbox"></div><p class="note" id="mapNote"></p>`;
+  $('mapSel').onchange = () => { MAP.sel = $('mapSel').value; $('mapQ').value = ''; $('mapRes').innerHTML = ''; renderMapStatus(); mapOpen(); };
+  $('mapQ').oninput = () => { clearTimeout(MAP.t); MAP.t = setTimeout(mapFind, 300); };
+  $('mapQ').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(MAP.t); mapFind(true); } };
+  renderMapStatus(); MAP.file = ''; mapOpen();
+}
+// Where the selected map is: this PC, the drive, the phone (Organic Maps), with a download button and progress for each.
+function renderMapStatus() {
+  const el = $('mapStatus'); if (!el || !MAP.list) return;
+  const p = mapPackOf(MAP.sel), I = PK.info, jobs = I ? I.jobs : [];
+  const row = (ic, name, w) => {
+    const h = MAP.list.maps.find(m => m.file === MAP.sel && m.where === w), o = MAP.list.maps.find(m => m.file === MAP.sel && m.where !== w);
+    const j = p && jobs.find(j => j.pack === p.id && j.target === w && ['queued', 'running', 'checking'].includes(j.state));
+    const err = p && jobs.find(j => j.pack === p.id && j.target === w && j.state === 'error');
+    let st, btn = '';
+    if (j) { const pct = j.total > 0 ? Math.min(100, Math.round(100 * j.done / j.total)) : 0;
+      st = (j.state === 'queued' ? L('waiting to start…', 'esperando para empezar…') : (j.kind === 'copy' ? L('copying', 'copiando') : L('downloading', 'descargando')) + ` ${pct}% · ${fmt(j.done)} / ${fmt(j.total)}`) + `<div class="bar" style="margin:4px 0 0"><div style="width:${pct}%"></div></div>`; }
+    else if (h) st = '✓ ' + L('here', 'aquí') + ' · ' + fmt(h.size);
+    else if (w === 'drive' && !(I && I.drive)) st = L('No Bugout drive plugged in.', 'No hay un disco Bugout conectado.');
+    else if (!p) st = L('not here', 'no está');
+    else { st = L('not here yet', 'todavía no está'); btn = `<button class="btn" data-mapdl="${w}">${o ? L('Copy here', 'Copiar aquí') : L('Download', 'Descargar')} (${fmt(p.size)})</button>`; }
+    if (err && !j && !h) st += `<div class="warnbox">${esc(err.msg || L('failed', 'falló'))}</div>`;
+    return `<div class="mstat"><b>${ic} ${name}</b><span>${st}</span>${btn}</div>`;
+  };
+  el.innerHTML = row('&#x1F5A5;', L('This PC', 'Esta PC'), 'pc') + row('&#x1F4BE;', L('Bugout drive', 'Disco Bugout'), 'drive') +
+    `<div class="mstat"><b>&#x1F4F1; ${L('Phone', 'Teléfono')}</b><span>${mapPhoneText(p)}</span><button class="btn ghost" id="mapPh">${MAP.phone === 'loading' ? L('Checking…', 'Revisando…') : L('Check the phone', 'Revisar el teléfono')}</button></div>`;
+  el.querySelectorAll('[data-mapdl]').forEach(x => x.onclick = () => mapGet(p, x.dataset.mapdl));
+  $('mapPh').onclick = async () => { if (MAP.phone === 'loading') return; MAP.phone = 'loading'; renderMapStatus(); try { MAP.phone = await (await fetch('phone', { cache: 'no-store' })).json(); } catch (e) { MAP.phone = { state: 'error' }; } renderMapStatus(); };
+}
+function mapPhoneText(p) {
+  const where = p ? pkName(p).replace(/^(Map|Mapa): /, '') : L('your area', 'su zona');
+  const how = L(`Phones use Organic Maps (GPS works with no signal): download ${where} inside it while you have internet.`, `Los teléfonos usan Organic Maps (el GPS funciona sin señal): descargue ${where} dentro de la app mientras tenga internet.`);
+  const P = MAP.phone;
+  if (!P) return how;
+  if (P === 'loading') return L('Looking for a phone on USB…', 'Buscando un teléfono por USB…');
+  if (!P.adb) return how + ' ' + L('(This PC does not have the phone tools yet: Storage, For phones.)', '(Esta PC todavía no tiene las herramientas de teléfono: Espacio, Para teléfonos.)');
+  if (P.state === 'device') { const a = (P.apps || []).find(a => a.name === 'OrganicMaps');
+    return a && a.onPhone ? '✓ ' + L(`Organic Maps is on the phone. Open it and download ${where} while you have internet.`, `Organic Maps está en el teléfono. Ábralo y descargue ${where} mientras tenga internet.`)
+      : L('Organic Maps is not on this phone yet: ', 'Organic Maps aún no está en este teléfono: ') + `<a style="color:var(--blue);cursor:pointer" data-go="phone">${L('set up the phone', 'preparar el teléfono')}</a>.`; }
+  if (P.state === 'unauthorized') return L('Unlock the phone and allow USB debugging, then check again.', 'Desbloquee el teléfono y permita la depuración USB, luego revise de nuevo.');
+  return L('No phone plugged in by USB. ', 'No hay un teléfono conectado por USB. ') + how;
+}
+async function mapGet(p, where) {
+  try { await fetch('packs/apply?token=' + CFG.token, { method: 'POST', body: JSON.stringify({ [p.id]: { [where]: true } }) }); } catch (e) { muxToast(t('aiDown')); }
+  await pkLoad(); renderMapStatus(); pkPoll();
+}
+async function mapOpen() {
+  const box = $('mapBox'), note = $('mapNote'); if (!box) return;
+  const f = MAP.sel, here = MAP.list.maps.some(m => m.file === f), gen = ++MAP.gen;
+  if (MAP.map) { MAP.map.remove(); MAP.map = null; MAP.marker = null; }
+  MAP.file = f;
+  $('mapQ').style.display = here ? '' : 'none';
+  if (!here) { box.style.display = 'none'; note.innerHTML = f ? L('Download the map above while you have internet. After that it works with no connection, on this PC or from the drive on any PC.', 'Descargue el mapa arriba mientras tenga internet. Después funciona sin conexión, en esta PC o desde el disco en cualquier PC.') : ''; return; }
+  box.style.display = ''; note.textContent = L('Loading the map…', 'Cargando el mapa…');
+  try {
+    const ml = await mapLib(), base = new URL('.', location.href).href, url = base + 'maps/' + encodeURIComponent(f);
+    const h = await new pmtiles.PMTiles(url).getHeader();
+    if (gen !== MAP.gen || !document.body.contains(box)) return;   // a newer screen replaced this one
+    MAP.map = new ml.Map({ container: box, maxZoom: 19, attributionControl: { compact: true }, bounds: [[h.minLon, h.minLat], [h.maxLon, h.maxLat]],
+      style: { version: 8, glyphs: base + 'vendor/maps/fonts/{fontstack}/{range}.pbf', sprite: base + 'vendor/maps/sprites/light',
+        sources: { protomaps: { type: 'vector', url: 'pmtiles://' + url, attribution: '© OpenStreetMap contributors · GeoNames' } },
+        layers: basemaps.layers('protomaps', basemaps.namedFlavor('light'), { lang: LANG }) } });
+    MAP.map.addControl(new ml.NavigationControl(), 'top-right'); MAP.map.addControl(new ml.ScaleControl({ unit: 'metric' }));
+    note.innerHTML = L('Drag to move, scroll or pinch to zoom, right-drag to turn. Works with no internet. Map data: OpenStreetMap contributors (ODbL), tiles by Protomaps; places: GeoNames.', 'Arrastre para mover, use la rueda o los dedos para acercar, arrastre con el botón derecho para girar. Funciona sin internet. Datos: colaboradores de OpenStreetMap (ODbL), mosaicos de Protomaps; lugares: GeoNames.');
+  } catch (e) { note.textContent = L('Could not open the map: ', 'No se pudo abrir el mapa: ') + e.message; }
+}
+const MAP_KIND = { PPLC: ['capital', 'capital'], PPLA: ['city', 'ciudad'], PPLA2: ['town', 'pueblo'], PPL: ['town', 'pueblo'], PPLX: ['neighborhood', 'barrio'], PPLL: ['village', 'aldea'], HSP: ['hospital', 'hospital'], HSPC: ['clinic', 'clínica'], CLIN: ['clinic', 'clínica'],
+  SCH: ['school', 'escuela'], UNIV: ['university', 'universidad'], CH: ['church', 'iglesia'], AIRP: ['airport', 'aeropuerto'], AIRF: ['airfield', 'aeródromo'], PK: ['peak', 'pico'], MT: ['mountain', 'montaña'], MTS: ['mountains', 'montañas'], STM: ['river', 'río'],
+  BCH: ['beach', 'playa'], HTL: ['hotel', 'hotel'], PRT: ['port', 'puerto'], ADM1: ['province', 'provincia'], ADM2: ['municipality', 'municipio'], ADM3: ['district', 'distrito'], BAY: ['bay', 'bahía'], LK: ['lake', 'lago'], RSV: ['reservoir', 'embalse'], ISL: ['island', 'isla'],
+  CAPE: ['cape', 'cabo'], PT: ['point', 'punta'], PRK: ['park', 'parque'], RESN: ['reserve', 'reserva'], DAM: ['dam', 'presa'], CAVE: ['cave', 'cueva'], SPNG: ['spring', 'manantial'], FT: ['fort', 'fuerte'], LTHSE: ['lighthouse', 'faro'], MKT: ['market', 'mercado'], PO: ['post office', 'correos'],
+  PP: ['police', 'policía'], FIRE: ['fire station', 'bomberos'], STNB: ['station', 'estación'], RD: ['road', 'carretera'], BDG: ['bridge', 'puente'] };
+const MAP_CLS = { P: ['place', 'lugar'], A: ['area', 'zona'], H: ['water', 'agua'], T: ['land', 'terreno'], S: ['building', 'edificio'], L: ['area', 'zona'], R: ['road', 'camino'], V: ['forest', 'bosque'], U: ['undersea', 'submarino'] };
+const mapKind = x => { const k = MAP_KIND[x.code] || MAP_CLS[x.cls] || ['', '']; return L(k[0], k[1]) + (x.pop >= 1000 ? ' · ' + L('pop. ', 'pobl. ') + Math.round(x.pop).toLocaleString() : ''); };
+async function mapFind(go1) {
+  const q = $('mapQ').value.trim(), el = $('mapRes'), cc = MAP.sel.replace(/\.pmtiles$/, '');
+  if (q.length < 2) { el.innerHTML = ''; return; }
+  if (!MAP.list.places.includes(cc)) { el.innerHTML = `<p class="note">${L('This map has no place list for searching. Download it again from here to add one.', 'Este mapa no tiene lista de lugares para buscar. Descárguelo de nuevo aquí para agregarla.')}</p>`; return; }
+  let r = []; try { r = await (await fetch('maps/find?cc=' + cc + '&q=' + encodeURIComponent(q), { cache: 'no-store' })).json(); } catch (e) {}
+  if ($('mapQ').value.trim() !== q) return;
+  const seen = new Set(); r = (r || []).filter(x => { const k = x.name + '|' + x.lat.toFixed(2) + '|' + x.lon.toFixed(2); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 12);
+  if (go1 && r.length) { mapGo(r[0]); return; }
+  el.innerHTML = r.length ? `<div class="mres">${r.map((x, i) => `<div class="row" data-mi="${i}"><b>${esc(x.name)}</b><small>${esc(mapKind(x))}</small></div>`).join('')}</div>` : `<p class="note">${L('Nothing found by that name.', 'No se encontró nada con ese nombre.')}</p>`;
+  el.querySelectorAll('[data-mi]').forEach(d => d.onclick = () => mapGo(r[+d.dataset.mi]));
+}
+function mapGo(x) {
+  if (!MAP.map) return;
+  MAP.map.flyTo({ center: [x.lon, x.lat], zoom: x.cls === 'A' ? 10 : x.cls === 'P' ? (x.pop > 200000 ? 12 : 14) : 15 });
+  if (MAP.marker) MAP.marker.remove();
+  MAP.marker = new MAP.lib.Marker({ color: '#f08a24' }).setLngLat([x.lon, x.lat]).setPopup(new MAP.lib.Popup({ offset: 25 }).setText(x.name + (mapKind(x) ? ' (' + mapKind(x) + ')' : ''))).addTo(MAP.map);
+  MAP.marker.togglePopup();
+  $('mapRes').innerHTML = '';
 }
 // Turn a plugged-in USB drive into a Bugout drive (adds folders and the app; erases nothing).
 function pkSpareHtml() {
@@ -1647,6 +1797,7 @@ function pkPreset(where, level) {
     if (where !== 'drive') pc = p.cat === 'ai' ? !!bestPc && p.id === bestPc.id : lvl <= pcLevel && p.cat !== 'phone';   // phone kits: only when you set up a phone from this PC
     if (where !== 'pc' && I.drive) dr = lvl <= level && pkOk(p, 'drive');
     if (pc && !pkOk(p, 'pc')) pc = false;
+    if (p.cat === 'maps') { const mine = p.country === savedCountry(); pc = pc && mine; dr = dr && mine; }   // only the map of your country (Settings)
     want[p.id] = { pc: pc || pkSt(p.id, 'pc').have !== 'no', drive: I.drive ? (dr || pkSt(p.id, 'drive').have !== 'no') : null };
   }
   return want;

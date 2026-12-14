@@ -1,9 +1,9 @@
 {
- "version": "2026-12-14a",
- "app": "2026.12.13",
+ "version": "2026-12-14m",
+ "app": "2026.12.15",
  "catalogUrl": "https://raw.githubusercontent.com/Muxumuscode/bugout-disk/main/mux/web/catalog.json",
  "appRepo": "Muxumuscode/bugout-disk",
- "about": "Everything Bugout Mux can download, and where each file goes (paths are relative to the PC install folder or the top of a Bugout drive). Sources are looked up when you download, so you always get the newest file, checked against its published SHA-256 when the source publishes one. size is an estimate in bytes for planning space. level: 1 essentials, 2 standard, 3 everything. needGB (AI models) must match AI/pick.ps1. places: where a pack may go (default both); drive-only packs are tools for other computers. needs ventoy: only on a bootable Bugout drive.",
+ "about": "Everything Bugout Mux can download (maps: a region cut from the Protomaps daily OpenStreetMap build, src.size = the map file), and where each file goes (paths are relative to the PC install folder or the top of a Bugout drive). Sources are looked up when you download, so you always get the newest file, checked against its published SHA-256 when the source publishes one. size is an estimate in bytes for planning space. level: 1 essentials, 2 standard, 3 everything. needGB (AI models) must match AI/pick.ps1. places: where a pack may go (default both); drive-only packs are tools for other computers. needs ventoy: only on a bootable Bugout drive.",
  "packs": [
   {
    "id": "engine-ai-win",
@@ -1281,6 +1281,436 @@
     }
    ],
    "needs": "ventoy"
+  },
+  {
+   "id": "map-do",
+   "cat": "maps",
+   "level": 1,
+   "country": "Dominican Republic",
+   "size": 62544687,
+   "name": {
+    "en": "Map: Dominican Republic",
+    "es": "Mapa: República Dominicana"
+   },
+   "desc": {
+    "en": "Street map of Dominican Republic for the Maps screen, down to each street and building, with a list of places to search by name. Works with no internet. OpenStreetMap data.",
+    "es": "Mapa de República Dominicana para la pantalla Mapas, con cada calle y edificio, y una lista de lugares para buscar por nombre. Funciona sin internet. Datos de OpenStreetMap."
+   },
+   "files": [
+    {
+     "path": "Maps/DO.pmtiles",
+     "match": "Maps/DO.pmtiles",
+     "src": {
+      "type": "pmtiles",
+      "bbox": [
+       -72.01,
+       17.47,
+       -68.32,
+       19.93
+      ],
+      "maxzoom": 15,
+      "size": 57586000
+     }
+    },
+    {
+     "path": "Maps/places/",
+     "match": "Maps/places/DO.txt",
+     "unzip": true,
+     "keep": "^DO\\.txt$",
+     "optional": true,
+     "src": {
+      "type": "url",
+      "url": "https://download.geonames.org/export/dump/DO.zip"
+     }
+    }
+   ]
+  },
+  {
+   "id": "map-ht",
+   "cat": "maps",
+   "level": 1,
+   "country": "Haiti",
+   "size": 65543091,
+   "name": {
+    "en": "Map: Haiti",
+    "es": "Mapa: Haití"
+   },
+   "desc": {
+    "en": "Street map of Haiti for the Maps screen, down to each street and building, with a list of places to search by name. Works with no internet. OpenStreetMap data.",
+    "es": "Mapa de Haití para la pantalla Mapas, con cada calle y edificio, y una lista de lugares para buscar por nombre. Funciona sin internet. Datos de OpenStreetMap."
+   },
+   "files": [
+    {
+     "path": "Maps/HT.pmtiles",
+     "match": "Maps/HT.pmtiles",
+     "src": {
+      "type": "pmtiles",
+      "bbox": [
+       -74.48,
+       18.02,
+       -71.62,
+       20.09
+      ],
+      "maxzoom": 15,
+      "size": 63439000
+     }
+    },
+    {
+     "path": "Maps/places/",
+     "match": "Maps/places/HT.txt",
+     "unzip": true,
+     "keep": "^HT\\.txt$",
+     "optional": true,
+     "src": {
+      "type": "url",
+      "url": "https://download.geonames.org/export/dump/HT.zip"
+     }
+    }
+   ]
+  },
+  {
+   "id": "map-pr",
+   "cat": "maps",
+   "level": 1,
+   "country": "Puerto Rico",
+   "size": 71716321,
+   "name": {
+    "en": "Map: Puerto Rico",
+    "es": "Mapa: Puerto Rico"
+   },
+   "desc": {
+    "en": "Street map of Puerto Rico for the Maps screen, down to each street and building, with a list of places to search by name. Works with no internet. OpenStreetMap data.",
+    "es": "Mapa de Puerto Rico para la pantalla Mapas, con cada calle y edificio, y una lista de lugares para buscar por nombre. Funciona sin internet. Datos de OpenStreetMap."
+   },
+   "files": [
+    {
+     "path": "Maps/PR.pmtiles",
+     "match": "Maps/PR.pmtiles",
+     "src": {
+      "type": "pmtiles",
+      "bbox": [
+       -67.95,
+       17.88,
+       -65.22,
+       18.52
+      ],
+      "maxzoom": 15,
+      "size": 70569000
+     }
+    },
+    {
+     "path": "Maps/places/",
+     "match": "Maps/places/PR.txt",
+     "unzip": true,
+     "keep": "^PR\\.txt$",
+     "optional": true,
+     "src": {
+      "type": "url",
+      "url": "https://download.geonames.org/export/dump/PR.zip"
+     }
+    }
+   ]
+  },
+  {
+   "id": "map-cu",
+   "cat": "maps",
+   "level": 1,
+   "country": "Cuba",
+   "size": 142031744,
+   "name": {
+    "en": "Map: Cuba",
+    "es": "Mapa: Cuba"
+   },
+   "desc": {
+    "en": "Street map of Cuba for the Maps screen, down to each street and building, with a list of places to search by name. Works with no internet. OpenStreetMap data.",
+    "es": "Mapa de Cuba para la pantalla Mapas, con cada calle y edificio, y una lista de lugares para buscar por nombre. Funciona sin internet. Datos de OpenStreetMap."
+   },
+   "files": [
+    {
+     "path": "Maps/CU.pmtiles",
+     "match": "Maps/CU.pmtiles",
+     "src": {
+      "type": "pmtiles",
+      "bbox": [
+       -85.0,
+       19.8,
+       -74.1,
+       23.3
+      ],
+      "maxzoom": 15,
+      "size": 136525000
+     }
+    },
+    {
+     "path": "Maps/places/",
+     "match": "Maps/places/CU.txt",
+     "unzip": true,
+     "keep": "^CU\\.txt$",
+     "optional": true,
+     "src": {
+      "type": "url",
+      "url": "https://download.geonames.org/export/dump/CU.zip"
+     }
+    }
+   ]
+  },
+  {
+   "id": "map-jm",
+   "cat": "maps",
+   "level": 1,
+   "country": "Jamaica",
+   "size": 40983979,
+   "name": {
+    "en": "Map: Jamaica",
+    "es": "Mapa: Jamaica"
+   },
+   "desc": {
+    "en": "Street map of Jamaica for the Maps screen, down to each street and building, with a list of places to search by name. Works with no internet. OpenStreetMap data.",
+    "es": "Mapa de Jamaica para la pantalla Mapas, con cada calle y edificio, y una lista de lugares para buscar por nombre. Funciona sin internet. Datos de OpenStreetMap."
+   },
+   "files": [
+    {
+     "path": "Maps/JM.pmtiles",
+     "match": "Maps/JM.pmtiles",
+     "src": {
+      "type": "pmtiles",
+      "bbox": [
+       -78.37,
+       17.7,
+       -76.18,
+       18.53
+      ],
+      "maxzoom": 15,
+      "size": 40056000
+     }
+    },
+    {
+     "path": "Maps/places/",
+     "match": "Maps/places/JM.txt",
+     "unzip": true,
+     "keep": "^JM\\.txt$",
+     "optional": true,
+     "src": {
+      "type": "url",
+      "url": "https://download.geonames.org/export/dump/JM.zip"
+     }
+    }
+   ]
+  },
+  {
+   "id": "map-pa",
+   "cat": "maps",
+   "level": 1,
+   "country": "Panama",
+   "size": 85938378,
+   "name": {
+    "en": "Map: Panama",
+    "es": "Mapa: Panamá"
+   },
+   "desc": {
+    "en": "Street map of Panama for the Maps screen, down to each street and building, with a list of places to search by name. Works with no internet. OpenStreetMap data.",
+    "es": "Mapa de Panamá para la pantalla Mapas, con cada calle y edificio, y una lista de lugares para buscar por nombre. Funciona sin internet. Datos de OpenStreetMap."
+   },
+   "files": [
+    {
+     "path": "Maps/PA.pmtiles",
+     "match": "Maps/PA.pmtiles",
+     "src": {
+      "type": "pmtiles",
+      "bbox": [
+       -83.1,
+       7.2,
+       -77.1,
+       9.7
+      ],
+      "maxzoom": 15,
+      "size": 81579000
+     }
+    },
+    {
+     "path": "Maps/places/",
+     "match": "Maps/places/PA.txt",
+     "unzip": true,
+     "keep": "^PA\\.txt$",
+     "optional": true,
+     "src": {
+      "type": "url",
+      "url": "https://download.geonames.org/export/dump/PA.zip"
+     }
+    }
+   ]
+  },
+  {
+   "id": "map-co",
+   "cat": "maps",
+   "level": 1,
+   "country": "Colombia",
+   "size": 935477748,
+   "name": {
+    "en": "Map: Colombia",
+    "es": "Mapa: Colombia"
+   },
+   "desc": {
+    "en": "Street map of Colombia for the Maps screen, down to each street and building, with a list of places to search by name. Works with no internet. OpenStreetMap data.",
+    "es": "Mapa de Colombia para la pantalla Mapas, con cada calle y edificio, y una lista de lugares para buscar por nombre. Funciona sin internet. Datos de OpenStreetMap."
+   },
+   "files": [
+    {
+     "path": "Maps/CO.pmtiles",
+     "match": "Maps/CO.pmtiles",
+     "src": {
+      "type": "pmtiles",
+      "bbox": [
+       -79.1,
+       -4.3,
+       -66.8,
+       12.5
+      ],
+      "maxzoom": 15,
+      "size": 925680000
+     }
+    },
+    {
+     "path": "Maps/places/",
+     "match": "Maps/places/CO.txt",
+     "unzip": true,
+     "keep": "^CO\\.txt$",
+     "optional": true,
+     "src": {
+      "type": "url",
+      "url": "https://download.geonames.org/export/dump/CO.zip"
+     }
+    }
+   ]
+  },
+  {
+   "id": "map-ve",
+   "cat": "maps",
+   "level": 1,
+   "country": "Venezuela",
+   "size": 541813462,
+   "name": {
+    "en": "Map: Venezuela",
+    "es": "Mapa: Venezuela"
+   },
+   "desc": {
+    "en": "Street map of Venezuela for the Maps screen, down to each street and building, with a list of places to search by name. Works with no internet. OpenStreetMap data.",
+    "es": "Mapa de Venezuela para la pantalla Mapas, con cada calle y edificio, y una lista de lugares para buscar por nombre. Funciona sin internet. Datos de OpenStreetMap."
+   },
+   "files": [
+    {
+     "path": "Maps/VE.pmtiles",
+     "match": "Maps/VE.pmtiles",
+     "src": {
+      "type": "pmtiles",
+      "bbox": [
+       -73.4,
+       0.6,
+       -59.8,
+       12.2
+      ],
+      "maxzoom": 15,
+      "size": 533619000
+     }
+    },
+    {
+     "path": "Maps/places/",
+     "match": "Maps/places/VE.txt",
+     "unzip": true,
+     "keep": "^VE\\.txt$",
+     "optional": true,
+     "src": {
+      "type": "url",
+      "url": "https://download.geonames.org/export/dump/VE.zip"
+     }
+    }
+   ]
+  },
+  {
+   "id": "map-mx",
+   "cat": "maps",
+   "level": 1,
+   "country": "Mexico",
+   "size": 2727086227,
+   "name": {
+    "en": "Map: Mexico",
+    "es": "Mapa: México"
+   },
+   "desc": {
+    "en": "Street map of Mexico for the Maps screen, down to each street and building, with a list of places to search by name. Works with no internet. OpenStreetMap data.",
+    "es": "Mapa de México para la pantalla Mapas, con cada calle y edificio, y una lista de lugares para buscar por nombre. Funciona sin internet. Datos de OpenStreetMap."
+   },
+   "files": [
+    {
+     "path": "Maps/MX.pmtiles",
+     "match": "Maps/MX.pmtiles",
+     "src": {
+      "type": "pmtiles",
+      "bbox": [
+       -118.4,
+       14.5,
+       -86.7,
+       32.7
+      ],
+      "maxzoom": 15,
+      "size": 2656568000
+     }
+    },
+    {
+     "path": "Maps/places/",
+     "match": "Maps/places/MX.txt",
+     "unzip": true,
+     "keep": "^MX\\.txt$",
+     "optional": true,
+     "src": {
+      "type": "url",
+      "url": "https://download.geonames.org/export/dump/MX.zip"
+     }
+    }
+   ]
+  },
+  {
+   "id": "map-es",
+   "cat": "maps",
+   "level": 1,
+   "country": "Spain",
+   "size": 3233203392,
+   "name": {
+    "en": "Map: Spain",
+    "es": "Mapa: España"
+   },
+   "desc": {
+    "en": "Street map of Spain for the Maps screen, down to each street and building, with a list of places to search by name. Works with no internet. OpenStreetMap data.",
+    "es": "Mapa de España para la pantalla Mapas, con cada calle y edificio, y una lista de lugares para buscar por nombre. Funciona sin internet. Datos de OpenStreetMap."
+   },
+   "files": [
+    {
+     "path": "Maps/ES.pmtiles",
+     "match": "Maps/ES.pmtiles",
+     "src": {
+      "type": "pmtiles",
+      "bbox": [
+       -9.4,
+       35.9,
+       3.4,
+       43.8
+      ],
+      "maxzoom": 15,
+      "size": 3221225000
+     }
+    },
+    {
+     "path": "Maps/places/",
+     "match": "Maps/places/ES.txt",
+     "unzip": true,
+     "keep": "^ES\\.txt$",
+     "optional": true,
+     "src": {
+      "type": "url",
+      "url": "https://download.geonames.org/export/dump/ES.zip"
+     }
+    }
+   ]
   }
  ]
 }

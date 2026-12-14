@@ -16,7 +16,7 @@ $data = Join-Path $here 'data'                                # family info, che
 $installed = Test-Path (Join-Path $here 'install.json')       # running from a PC install, not the drive
 $port = 8090; $llamaPort = 8080; $kiwixPort = 8081; $meshPort = 8092; $meshcorePort = 8093; $shareKiwixPort = 8082; $sharePort = 8085
 $host.UI.RawUI.WindowTitle = 'Bugout Mux - keep this window open'
-$appVersion = '2026.12.14'   # Updates compares this with other copies (PC, drive) and the newest release
+$appVersion = '2026.12.15'   # Updates compares this with other copies (PC, drive) and the newest release
 
 # Short timeout: while the AI loads its model it stops accepting connections, and a plain Connect() would block the screen for ~20 s.
 function Test-Port($p) { $c = New-Object Net.Sockets.TcpClient; try { $ok = $c.BeginConnect('127.0.0.1', $p, $null, $null).AsyncWaitHandle.WaitOne(400) -and $c.Connected; $ok } catch { $false } finally { $c.Close() } }
@@ -176,12 +176,13 @@ function Update-Actions {
   $script:keepass = $null; foreach ($r in Get-Roots) { $k = Get-ChildItem "$r\Tools\Windows\KeePassXC" -Recurse -Filter 'KeePassXC.exe' -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName; if ($k) { $script:keepass = $k; break } }
   $script:vaultDb = Get-VaultDb
   $script:maps = Find-First 'Maps\*.mwm'   # only real offline map files count
+  $script:mapview = Find-First 'Maps\*.pmtiles'
   $script:phone = if ($d) { "$d\Tools\Android\Prepare my phone.cmd" }
   $script:docDirs = @(foreach ($r in Get-Roots) { foreach ($s in 'Documents', 'Knowledge\Books') { $p = Join-Path $r $s; if (Test-Path $p) { $p } } })
   $a = @('boot', 'fixpc', 'share', 'openfile')
   if ($d) { $a += 'files' }
   if ($script:keepass -or $script:vaultDb) { $a += 'vault' }; if ($script:keepass) { $a += 'vaultcreate' }
-  if ($script:guide) { $a += 'guide' }; if ($script:cheat) { $a += 'cheatsheet' }; if ($script:maps) { $a += 'maps' }
+  if ($script:guide) { $a += 'guide' }; if ($script:cheat) { $a += 'cheatsheet' }; if ($script:maps) { $a += 'maps' }; if ($script:mapview) { $a += 'mapview' }
   if ($script:phone -and (Test-Path $script:phone)) { $a += 'phone' }
   if ($d -and -not $selfIsDrive) { $a += 'eject' }
   if (Test-Path (Join-Path $mesh 'index.html.gz')) { $a += 'mesh' }
@@ -591,6 +592,282 @@ function Sync-Packs {
   $b = Select-AI
   if ($b -and (-not $script:llama -or $script:llama.HasExited -or -not $script:rt -or [double]$b.rt.need -gt [double]$script:rt.need)) { Stop-AI; $script:rt = $null; Start-AI }
 }
+# Offline maps: cut a region out of the Protomaps daily planet (OpenStreetMap) by reading only its byte ranges,
+# and find places by name in GeoNames country files. Compiled only when first needed.
+$script:pk.mapCode = @'
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using System.Net;
+using System.Threading;
+
+// Cuts one region out of a PMTiles v3 archive on the web (the Protomaps daily planet) by reading only the byte ranges it needs.
+public class PmExtract {
+  public string Url, OutPath, UA = "BugoutMux/1.0 (offline emergency kit)";
+  public double MinLon, MinLat, MaxLon, MaxLat;
+  public int MaxZoom = 15, Threads = 6;
+  public bool MeasureOnly;
+  public long Done, Total, FileSize, Tiles, Requests;
+  public volatile bool Cancel, Finished;
+  public string Error = "", Phase = "";
+  Thread th;
+
+  class E { public ulong Id; public ulong Off; public uint Len; public uint Run; }
+  class Grp { public ulong Start; public ulong End; public int First; public int Last; }
+
+  public void Start() {
+    th = new Thread(delegate () { try { Run(); } catch (Exception e) { Error = e.Message; try { if (OutPath != null && File.Exists(OutPath + ".part")) File.Delete(OutPath + ".part"); } catch (Exception) { } } finally { Finished = true; } });
+    th.IsBackground = true; th.Start();
+  }
+
+  byte[] Get(long off, long len, bool count) {
+    for (int t = 0; ; t++) {
+      if (Cancel) throw new Exception("cancelled");
+      long n = 0;
+      try {
+        HttpWebRequest q = (HttpWebRequest)WebRequest.Create(Url);
+        q.UserAgent = UA; q.Timeout = 60000; q.ReadWriteTimeout = 60000; q.AddRange(off, off + len - 1);
+        using (HttpWebResponse r = (HttpWebResponse)q.GetResponse()) {
+          if (r.StatusCode != HttpStatusCode.PartialContent) throw new Exception("The map server sent the whole file instead of a part");
+          byte[] buf = new byte[len];
+          using (Stream s = r.GetResponseStream()) {
+            while (n < len) {
+              if (Cancel) throw new Exception("cancelled");
+              int k = s.Read(buf, (int)n, (int)Math.Min(len - n, 1 << 20));
+              if (k <= 0) break;
+              n += k; if (count) Interlocked.Add(ref Done, k);
+            }
+          }
+          if (n != len) throw new IOException("The connection closed early");
+          Interlocked.Increment(ref Requests);
+          return buf;
+        }
+      } catch (Exception) {
+        if (count) Interlocked.Add(ref Done, -n);
+        if (Cancel || t >= 6) throw;
+        Thread.Sleep(2000 * (t + 1));
+      }
+    }
+  }
+
+  static byte[] Unz(byte[] b, int comp) {
+    if (comp == 1 || comp == 0) return b;
+    if (comp != 2) throw new Exception("Unsupported map compression " + comp);
+    using (GZipStream i = new GZipStream(new MemoryStream(b), CompressionMode.Decompress))
+    using (MemoryStream o = new MemoryStream()) { i.CopyTo(o); return o.ToArray(); }
+  }
+  static byte[] Gz(byte[] b) {
+    MemoryStream o = new MemoryStream();
+    using (GZipStream g = new GZipStream(o, CompressionMode.Compress)) { g.Write(b, 0, b.Length); }
+    return o.ToArray();
+  }
+  static ulong Rv(byte[] b, ref int p) {
+    ulong v = 0; int sh = 0;
+    while (true) { byte x = b[p++]; v |= (ulong)(x & 0x7f) << sh; if (x < 0x80) return v; sh += 7; if (sh > 63) throw new Exception("Bad map directory"); }
+  }
+  static void Wv(MemoryStream m, ulong v) {
+    while (v >= 0x80) { m.WriteByte((byte)(v | 0x80)); v >>= 7; }
+    m.WriteByte((byte)v);
+  }
+  static List<E> Parse(byte[] b) {
+    int p = 0; int n = (int)Rv(b, ref p); List<E> d = new List<E>(n); ulong last = 0;
+    for (int i = 0; i < n; i++) { last += Rv(b, ref p); E e = new E(); e.Id = last; d.Add(e); }
+    for (int i = 0; i < n; i++) d[i].Run = (uint)Rv(b, ref p);
+    for (int i = 0; i < n; i++) d[i].Len = (uint)Rv(b, ref p);
+    for (int i = 0; i < n; i++) { ulong v = Rv(b, ref p); d[i].Off = (v == 0 && i > 0) ? d[i - 1].Off + d[i - 1].Len : v - 1; }
+    return d;
+  }
+  static byte[] Ser(List<E> d, int a, int c) {
+    MemoryStream m = new MemoryStream(); Wv(m, (ulong)c); ulong last = 0;
+    for (int i = a; i < a + c; i++) { Wv(m, d[i].Id - last); last = d[i].Id; }
+    for (int i = a; i < a + c; i++) Wv(m, d[i].Run);
+    for (int i = a; i < a + c; i++) Wv(m, d[i].Len);
+    for (int i = a; i < a + c; i++) { if (i > a && d[i].Off == d[i - 1].Off + d[i - 1].Len) Wv(m, 0); else Wv(m, d[i].Off + 1); }
+    return m.ToArray();
+  }
+  public static ulong TileId(int z, long x, long y) {
+    ulong acc = (((ulong)1 << (2 * z)) - 1) / 3;
+    long tx = x, ty = y; int a = z - 1;
+    for (long s = z == 0 ? 0 : 1L << a; s > 0; s >>= 1) {
+      long rx = tx & s, ry = ty & s;
+      acc += (ulong)((3 * rx) ^ ry) * ((ulong)1 << a);
+      if (ry == 0) { if (rx != 0) { long t = s - 1 - ty; ty = s - 1 - tx; tx = t; } else { long t = tx; tx = ty; ty = t; } }
+      a--;
+    }
+    return acc;
+  }
+  static long LonX(double lon, int z) { long n = 1L << z; long x = (long)Math.Floor((lon + 180.0) / 360.0 * n); return Math.Max(0, Math.Min(n - 1, x)); }
+  static long LatY(double lat, int z) {
+    long n = 1L << z; lat = Math.Max(-85.0511, Math.Min(85.0511, lat)); double r = lat * Math.PI / 180.0;
+    long y = (long)Math.Floor((1.0 - Math.Log(Math.Tan(r) + 1.0 / Math.Cos(r)) / Math.PI) / 2.0 * n); return Math.Max(0, Math.Min(n - 1, y));
+  }
+
+  int icomp; long leafBase;
+  Dictionary<ulong, List<E>> leafCache = new Dictionary<ulong, List<E>>();
+  E Find(List<E> d, ulong id, int depth) {
+    int lo = 0, hi = d.Count - 1, k = -1;
+    while (lo <= hi) { int m = (lo + hi) / 2; if (d[m].Id <= id) { k = m; lo = m + 1; } else hi = m - 1; }
+    if (k < 0) return null;
+    E e = d[k];
+    if (e.Run > 0) return id < e.Id + e.Run ? e : null;
+    if (depth > 3) throw new Exception("Map directory too deep");
+    List<E> leaf;
+    if (!leafCache.TryGetValue(e.Off, out leaf)) { leaf = Parse(Unz(Get(leafBase + (long)e.Off, e.Len, false), icomp)); leafCache[e.Off] = leaf; }
+    return Find(leaf, id, depth + 1);
+  }
+
+  public void Run() {
+    ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+    ServicePointManager.DefaultConnectionLimit = Math.Max(ServicePointManager.DefaultConnectionLimit, Threads * 2);
+    Phase = "reading the map index";
+    byte[] h = Get(0, 16384, false);
+    if (h[0] != 'P' || h[1] != 'M' || h[7] != 3) throw new Exception("Not a PMTiles v3 map");
+    long rootOff = (long)BitConverter.ToUInt64(h, 8), rootLen = (long)BitConverter.ToUInt64(h, 16);
+    long metaOff = (long)BitConverter.ToUInt64(h, 24), metaLen = (long)BitConverter.ToUInt64(h, 32);
+    leafBase = (long)BitConverter.ToUInt64(h, 40);
+    long dataBase = (long)BitConverter.ToUInt64(h, 56);
+    byte clustered = h[96]; icomp = h[97]; byte tcomp = h[98], ttype = h[99], minZ = h[100], maxZ = h[101];
+    int zmax = Math.Min(MaxZoom, (int)maxZ);
+    byte[] rootRaw = rootOff + rootLen <= h.Length ? Sub(h, rootOff, rootLen) : Get(rootOff, rootLen, false);
+    List<E> root = Parse(Unz(rootRaw, icomp));
+    byte[] meta = Gz(Unz(Get(metaOff, metaLen, false), icomp));
+
+    Phase = "finding the tiles of this region";
+    List<E> hits = new List<E>();
+    for (int z = minZ; z <= zmax; z++) {
+      long x0 = LonX(MinLon, z), x1 = LonX(MaxLon, z), y0 = LatY(MaxLat, z), y1 = LatY(MinLat, z);
+      List<ulong> ids = new List<ulong>();
+      for (long x = x0; x <= x1; x++) for (long y = y0; y <= y1; y++) ids.Add(TileId(z, x, y));
+      ids.Sort();
+      foreach (ulong id in ids) {
+        if (Cancel) throw new Exception("cancelled");
+        E e = Find(root, id, 0);
+        if (e != null) { E o = new E(); o.Id = id; o.Off = e.Off; o.Len = e.Len; o.Run = 1; hits.Add(o); }
+      }
+    }
+    hits.Sort(delegate (E a, E b) { return a.Id.CompareTo(b.Id); });
+    Tiles = hits.Count;
+    if (hits.Count == 0) throw new Exception("No map tiles found for this area");
+
+    // Each distinct tile once, in the order it sits in the planet (clustered, so close tiles are next to each other).
+    List<E> uniq = new List<E>(); Dictionary<ulong, ulong> newOff = new Dictionary<ulong, ulong>();
+    List<E> bySrc = new List<E>(hits); bySrc.Sort(delegate (E a, E b) { return a.Off.CompareTo(b.Off); });
+    ulong pos = 0;
+    foreach (E e in bySrc) { if (newOff.ContainsKey(e.Off)) continue; newOff[e.Off] = pos; E u = new E(); u.Off = e.Off; u.Len = e.Len; u.Id = pos; uniq.Add(u); pos += e.Len; }
+    ulong dataLen = pos;
+
+    List<E> ents = new List<E>(); ulong addressed = 0;
+    foreach (E e in hits) {
+      ulong no = newOff[e.Off]; addressed++;
+      E l = ents.Count > 0 ? ents[ents.Count - 1] : null;
+      if (l != null && l.Id + l.Run == e.Id && l.Off == no) { l.Run++; continue; }
+      E n = new E(); n.Id = e.Id; n.Off = no; n.Len = e.Len; n.Run = 1; ents.Add(n);
+    }
+    byte[] rootOut = Gz(Ser(ents, 0, ents.Count)); byte[] leaves = new byte[0];
+    if (rootOut.Length > 16384 - 127) {
+      int leafSize = 4096;
+      while (true) {
+        MemoryStream ms = new MemoryStream(); List<E> re = new List<E>();
+        for (int i = 0; i < ents.Count; i += leafSize) {
+          int c = Math.Min(leafSize, ents.Count - i); byte[] lf = Gz(Ser(ents, i, c));
+          E r = new E(); r.Id = ents[i].Id; r.Off = (ulong)ms.Length; r.Len = (uint)lf.Length; r.Run = 0; re.Add(r); ms.Write(lf, 0, lf.Length);
+        }
+        rootOut = Gz(Ser(re, 0, re.Count));
+        if (rootOut.Length <= 16384 - 127) { leaves = ms.ToArray(); break; }
+        leafSize = (int)(leafSize * 1.2);
+      }
+    }
+
+    // Byte ranges to fetch: neighbouring tiles are joined when the gap between them is small.
+    List<Grp> grps = new List<Grp>();
+    for (int i = 0; i < uniq.Count; i++) {
+      E u = uniq[i]; Grp g = grps.Count > 0 ? grps[grps.Count - 1] : null;
+      if (g != null && u.Off <= g.End + 32768 && u.Off + u.Len - g.Start <= 4 * 1048576) { g.End = Math.Max(g.End, u.Off + u.Len); g.Last = i; }
+      else { g = new Grp(); g.Start = u.Off; g.End = u.Off + u.Len; g.First = i; g.Last = i; grps.Add(g); }
+    }
+    long span = 0; foreach (Grp g in grps) span += (long)(g.End - g.Start);
+    Total = span;
+
+    long hdrLen = 127, ro = hdrLen, mo = ro + rootOut.Length, lo2 = mo + meta.Length, dof = lo2 + leaves.Length;
+    FileSize = dof + (long)dataLen;
+    if (MeasureOnly) { Phase = "measured"; return; }
+
+    double clon = (MinLon + MaxLon) / 2, clat = (MinLat + MaxLat) / 2;
+    byte[] hd = new byte[127];
+    byte[] mg = System.Text.Encoding.ASCII.GetBytes("PMTiles"); Array.Copy(mg, hd, 7); hd[7] = 3;
+    W64(hd, 8, ro); W64(hd, 16, rootOut.Length); W64(hd, 24, mo); W64(hd, 32, meta.Length); W64(hd, 40, lo2); W64(hd, 48, leaves.Length);
+    W64(hd, 56, dof); W64(hd, 64, (long)dataLen); W64(hd, 72, (long)addressed); W64(hd, 80, ents.Count); W64(hd, 88, uniq.Count);
+    hd[96] = clustered; hd[97] = 2; hd[98] = tcomp; hd[99] = ttype; hd[100] = minZ; hd[101] = (byte)zmax;
+    W32(hd, 102, E7(MinLon)); W32(hd, 106, E7(MinLat)); W32(hd, 110, E7(MaxLon)); W32(hd, 114, E7(MaxLat));
+    hd[118] = (byte)Math.Min(zmax, 8); W32(hd, 119, E7(clon)); W32(hd, 123, E7(clat));
+
+    Phase = "downloading";
+    string part = OutPath + ".part";
+    string dir = Path.GetDirectoryName(Path.GetFullPath(part)); if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
+    object lk = new object();
+    using (FileStream fs = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.Read)) {
+      fs.SetLength(FileSize);
+      fs.Write(hd, 0, hd.Length); fs.Write(rootOut, 0, rootOut.Length); fs.Write(meta, 0, meta.Length); fs.Write(leaves, 0, leaves.Length);
+      int next = -1; Exception fail = null;
+      ThreadStart work = delegate () {
+        try {
+          while (fail == null) {
+            int gi = Interlocked.Increment(ref next); if (gi >= grps.Count) return;
+            Grp g = grps[gi]; byte[] b = Get((long)(dataBase + (long)g.Start), (long)(g.End - g.Start), true);
+            lock (lk) {
+              for (int i = g.First; i <= g.Last; i++) { E u = uniq[i]; fs.Position = dof + (long)u.Id; fs.Write(b, (int)(u.Off - g.Start), (int)u.Len); }
+            }
+          }
+        } catch (Exception e) { if (fail == null) fail = e; }
+      };
+      List<Thread> ts = new List<Thread>();
+      for (int i = 0; i < Threads; i++) { Thread t = new Thread(work); t.IsBackground = true; t.Start(); ts.Add(t); }
+      foreach (Thread t in ts) t.Join();
+      if (fail != null) throw fail;
+      if (Cancel) throw new Exception("cancelled");
+    }
+    if (File.Exists(OutPath)) File.Delete(OutPath);
+    File.Move(part, OutPath);
+    Phase = "done";
+  }
+  static byte[] Sub(byte[] b, long o, long n) { byte[] r = new byte[n]; Array.Copy(b, o, r, 0, n); return r; }
+  static void W64(byte[] b, int o, long v) { Array.Copy(BitConverter.GetBytes((ulong)v), 0, b, o, 8); }
+  static void W32(byte[] b, int o, int v) { Array.Copy(BitConverter.GetBytes(v), 0, b, o, 4); }
+  static int E7(double d) { return (int)Math.Round(d * 10000000.0); }
+}
+
+// Finds places by name in a GeoNames country file (Maps\places\XX.txt), with no internet.
+public static class PlaceFind {
+  static string Fold(string s) {
+    string d = s.Normalize(System.Text.NormalizationForm.FormD); System.Text.StringBuilder b = new System.Text.StringBuilder(d.Length);
+    foreach (char c in d) if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark) b.Append(c);
+    return b.ToString().ToLowerInvariant();
+  }
+  public static List<string[]> Find(string file, string q, int max) {
+    List<string[]> res = new List<string[]>(); q = Fold(q ?? "").Trim();
+    if (q.Length < 2) return res;
+    List<KeyValuePair<double, string[]>> top = new List<KeyValuePair<double, string[]>>();
+    Comparison<KeyValuePair<double, string[]>> cmp = delegate (KeyValuePair<double, string[]> a, KeyValuePair<double, string[]> b) { return b.Key.CompareTo(a.Key); };
+    foreach (string line in File.ReadLines(file)) {
+      if (line.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0) continue;
+      string[] f = line.Split('\t'); if (f.Length < 15) continue;
+      string asc = f[2].ToLowerInvariant(); double s;
+      if (asc == q) s = 100; else if (asc.StartsWith(q)) s = 60; else if (asc.Contains(" " + q)) s = 40; else if (asc.Contains(q)) s = 20; else if (Fold(f[3]).Contains(q)) s = 10; else continue;
+      long pop = 0; long.TryParse(f[14], out pop);
+      if (f[6] == "P") s += 15; else if (f[6] == "A") s += 6; else if (f[6] == "S") s += 4;
+      if (f[7] == "PPLC" || f[7] == "PPLA" || f[7] == "ADM1") s += 10;
+      s += Math.Log10(pop + 1) * 4;
+      top.Add(new KeyValuePair<double, string[]>(s, new string[] { f[1], f[4], f[5], f[6], f[7], f[14] }));
+      if (top.Count > 4000) { top.Sort(cmp); top.RemoveRange(max, top.Count - max); }
+    }
+    top.Sort(cmp);
+    for (int i = 0; i < Math.Min(max, top.Count); i++) res.Add(top[i].Value);
+    return res;
+  }
+}
+'@
+function Use-MapCode { if (-not ('PmExtract' -as [type])) { Add-Type -TypeDefinition $script:pk.mapCode } }
 $script:pkWorker = [PowerShell]::Create()
 [void]$script:pkWorker.AddScript({
   param($pk, $muxDir)
@@ -638,6 +915,12 @@ $script:pkWorker = [PowerShell]::Create()
                        , @(@{ url = $u; name = $n; sha = (ShaOf (Txt "$u.sha256") $n); size = (SizeOf $u) }) }
       'parts' { , @(foreach ($p in $s.parts) { @{ url = $s.url.Replace('{p}', $p); name = (Split-Path $e.path.Replace('{p}', $p) -Leaf); part = $p; sha = $null; size = 0 } }) }
       'ventoy-persistence' { , @(@{ special = 'persistence'; name = 'fedora.dat'; size = 4GB }) }
+      'pmtiles' {
+        # The newest daily OpenStreetMap build from Protomaps. Named by month: Updates offers a new map once a month.
+        $all = Invoke-RestMethod 'https://build-metadata.protomaps.dev/builds.json' -Headers @{ 'User-Agent' = $UA }
+        $b = @($all) | Where-Object { $_.key -match '^\d{8}\.pmtiles$' } | Sort-Object key | Select-Object -Last 1
+        if (-not $b) { throw 'No map build found at Protomaps' }
+        , @(@{ special = 'pmtiles'; url = "https://build.protomaps.com/$($b.key)"; name = "OpenStreetMap $($b.key.Substring(0, 4))-$($b.key.Substring(4, 2))"; sha = $null; size = [double]$s.size; bbox = @($s.bbox); maxzoom = [int]$s.maxzoom }) }
       default { $sha = $s.sha256; if (-not $sha -and $s.shaPage) { $sha = ([regex]::Match((Txt $s.shaPage), '(?is)SHA-?256.{0,200}?([0-9A-Fa-f]{64})')).Groups[1].Value }
                 , @(@{ url = $s.url; name = (Split-Path $s.url -Leaf); sha = $sha; size = $(if ($s.size) { [double]$s.size } else { SizeOf $s.url }) }) }
     }
@@ -685,6 +968,11 @@ $script:pkWorker = [PowerShell]::Create()
     if ($e.path.EndsWith('/')) {   # dated names (books, ISOs): newer = a name that is not here yet
       if ($have.Name -contains $it.name) { return @{ state = 'current'; to = $it.name } }
       return @{ state = 'new'; from = ($have.Name -join ', '); to = $it.name; items = $its; size = $it.size }
+    }
+    if ($e.src.type -eq 'pmtiles') {
+      # A map cut from a monthly build: newer when the month changed.
+      if ($rec.name -eq $it.name) { return @{ state = 'current'; to = $it.name } }
+      return @{ state = $(if ($rec.name) { 'new' } else { 'unknown' }); from = "$($rec.name)"; to = $it.name; items = $its; size = $it.size }
     }
     $dest = Get-Dest $root $e $it
     if (-not (Test-Path -LiteralPath $dest)) { return @{ state = 'current'; to = $it.name } }   # you have another edition under another name (e.g. Bazzite deck): yours stays
@@ -737,6 +1025,23 @@ $script:pkWorker = [PowerShell]::Create()
     }
     if ($before) { & $before }
     Move-Item -LiteralPath $part $dest -Force
+  }
+  # Cut one region's map out of the planet. Progress counts the bytes fetched; a stop or a failure leaves nothing half-made.
+  function Get-MapCut($j, $it, $dest, $base) {
+    if (-not ('PmExtract' -as [type])) { Add-Type -TypeDefinition $pk.mapCode }
+    $x = New-Object PmExtract
+    $x.Url = $it.url; $x.OutPath = $dest; $x.UA = $UA; $x.MaxZoom = $(if ($it.maxzoom) { $it.maxzoom } else { 15 })
+    $x.MinLon = $it.bbox[0]; $x.MinLat = $it.bbox[1]; $x.MaxLon = $it.bbox[2]; $x.MaxLat = $it.bbox[3]
+    $est = [double]$it.size; $x.Start()
+    while (-not $x.Finished) {
+      Start-Sleep -Milliseconds 400
+      if ($pk.cancel) { $x.Cancel = $true }
+      if ($x.Total -gt 0 -and $est -ne $x.Total) { $j.total = [math]::Max(0, $j.total - $est) + $x.Total; $est = [double]$x.Total }
+      $j.done = $base + $x.Done
+      $j.file = $(if ($x.Phase -eq 'downloading') { "$($it.name) map" } else { "$($it.name) map: $($x.Phase)" })
+    }
+    if ($x.Error) { if ($x.Error -eq 'cancelled' -or $pk.cancel) { throw 'cancelled' }; throw "Map download failed: $($x.Error). Check the internet connection, then press Apply again." }
+    $it.size = $est
   }
   function Copy-Big($j, $from, $dest, $base) {
     New-Parent $dest
@@ -1017,6 +1322,7 @@ $script:pkWorker = [PowerShell]::Create()
         foreach ($x in $plan) {
           $e = $x.e; $it = $x.it; $j.file = $it.name; $dest = $null
           if ($it.special -eq 'persistence') { $dest = Get-Dest $j.root $e $it; Get-Persistence $j $j.root $dest }
+          elseif ($it.special -eq 'pmtiles') { $dest = Get-Dest $j.root $e $it; Get-MapCut $j $it $dest $base }
           elseif ($e.unzip -or $e.untar) {
             $arc = Join-Path $j.root "Mux\data\dl\$($it.name)"
             if (-not (Test-Path -LiteralPath $arc)) { Get-Url $j $it.url $arc $it.sha $base }   # (a finished download is only ever there after its checksum passed)
@@ -1030,7 +1336,7 @@ $script:pkWorker = [PowerShell]::Create()
             } elseif (-not (Test-Path -LiteralPath $dest)) { Get-Url $j $it.url $dest $it.sha $base }
             Drop-Older $j.root $e $it.name
           }
-          if (-not $it.special) { Save-Source $j.root $e.match $it }
+          if (-not $it.special -or $it.special -eq 'pmtiles') { Save-Source $j.root $e.match $it }
           $base += $(if ($it.size -gt 0) { $it.size } elseif ($dest -and (Test-Path -LiteralPath $dest)) { (Get-Item -LiteralPath $dest).Length } else { 0 })
           $j.done = $base
         }
@@ -1099,7 +1405,7 @@ $watch = "Wait-Process -Id $PID; Get-Content '$pidFile' -EA 0 | % { Stop-Process
 Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile -Command `"$watch`""
 
 # --- 4. serve the Mux screen (and the mesh radio client on its own port) ---
-$types = @{ '.html' = 'text/html; charset=utf-8'; '.json' = 'application/json; charset=utf-8'; '.md' = 'text/plain; charset=utf-8'; '.js' = 'text/javascript'; '.mjs' = 'text/javascript'; '.css' = 'text/css'
+$types = @{ '.html' = 'text/html; charset=utf-8'; '.json' = 'application/json; charset=utf-8'; '.md' = 'text/plain; charset=utf-8'; '.js' = 'text/javascript'; '.mjs' = 'text/javascript'; '.css' = 'text/css'; '.pbf' = 'application/x-protobuf'
   '.png' = 'image/png'; '.svg' = 'image/svg+xml'; '.ico' = 'image/x-icon'; '.webmanifest' = 'application/manifest+json'; '.wasm' = 'application/wasm'; '.pdf' = 'application/pdf'; '.txt' = 'text/plain; charset=utf-8'; '.htm' = 'text/html; charset=utf-8'; '.woff2' = 'font/woff2'; '.json.gz' = 'application/json'
   '.ttf' = 'font/ttf'; '.otf' = 'font/otf'; '.jxl' = 'image/jxl' }
 # A listener that failed to start can't be reused: make a new one for each port tried (8090, then 8091... if another copy runs).
@@ -1114,6 +1420,34 @@ Write-Host '   Keep this window open while you use Bugout Mux. Close it to stop.
 Write-Host '  ============================================================' -ForegroundColor DarkYellow
 if (-not $NoWindow) { Open-AppWindow $url '1100,860' }
 
+# A file in parts (HTTP Range), as the map viewer reads it: only the tiles on screen are read from disk.
+function Send-Range($req, $res, $file, $type) {
+  $fs = [IO.File]::Open($file, 'Open', 'Read', 'ReadWrite')
+  try {
+    $len = $fs.Length; $a = [long]0; $b = $len - 1
+    $res.Headers.Add('Accept-Ranges', 'bytes'); $res.ContentType = $type
+    if ("$($req.Headers['Range'])" -match '^bytes=(\d*)-(\d*)$') {
+      $m1 = $Matches[1]; $m2 = $Matches[2]
+      if ($m1 -eq '') { $a = [math]::Max([long]0, $len - [long]$m2) } else { $a = [long]$m1; if ($m2 -ne '') { $b = [math]::Min([long]$m2, $len - 1) } }
+      if ($a -gt $b) { $res.StatusCode = 416; $res.Headers.Add('Content-Range', "bytes */$len"); $res.ContentLength64 = 0; return }
+      $res.StatusCode = 206; $res.Headers.Add('Content-Range', "bytes $a-$b/$len")
+    }
+    $n = $b - $a + 1; $res.ContentLength64 = $n; $fs.Position = $a
+    $buf = New-Object byte[] ([int][math]::Min($n, 1MB))
+    while ($n -gt 0) { $k = $fs.Read($buf, 0, [int][math]::Min($n, $buf.Length)); if ($k -le 0) { break }; $res.OutputStream.Write($buf, 0, $k); $n -= $k }
+  } finally { $fs.Close() }
+}
+# Offline maps here: on this PC and on the drive, with the place-search files.
+function Get-MapList {
+  $pc = Get-PcRoot; $dr = if ($script:drive -and $script:drive -ne $pc) { $script:drive }
+  $out = @()
+  foreach ($w in @(@('pc', $(if (Test-PcReady) { $pc })), @('drive', $dr))) {
+    if (-not $w[1]) { continue }
+    foreach ($f in @(Get-ChildItem (Join-Path $w[1] 'Maps\*.pmtiles') -File)) { $out += [ordered]@{ file = $f.Name; size = $f.Length; where = $w[0] } }
+  }
+  $pl = @(foreach ($r in Get-Roots) { Get-ChildItem (Join-Path $r 'Maps\places\*.txt') -File | ForEach-Object { $_.BaseName } }) | Where-Object { $_ -match '^[A-Z]{2}$' } | Select-Object -Unique
+  [ordered]@{ maps = @($out); places = @($pl) } | ConvertTo-Json -Depth 4 -Compress
+}
 function Send-Bytes($res, $bytes, $type) { if ($null -eq $bytes) { $bytes = [byte[]]@() }; $res.ContentType = $type; $res.ContentLength64 = $bytes.Length; $res.OutputStream.Write($bytes, 0, $bytes.Length) }
 $utf8 = [Text.Encoding]::UTF8
 while ($listener.IsListening) {
@@ -1210,6 +1544,16 @@ while ($listener.IsListening) {
         }
         Send-Bytes $res $utf8.GetBytes($out) 'text/plain'
       }
+    }
+    elseif ($path -eq 'maps/list') { Send-Bytes $res $utf8.GetBytes((Get-MapList)) $types['.json'] }
+    elseif ($path -eq 'maps/find') {
+      $cc = "$($q['cc'])"; $pf = if ($cc -cmatch '^[A-Z]{2}$') { Find-First "Maps\places\$cc.txt" }
+      $r = @(); if ($pf) { Use-MapCode; $r = @([PlaceFind]::Find($pf, "$($q['q'])", 30) | ForEach-Object { [ordered]@{ name = $_[0]; lat = [double]$_[1]; lon = [double]$_[2]; cls = $_[3]; code = $_[4]; pop = [double]$_[5] } }) }
+      Send-Bytes $res $utf8.GetBytes((ConvertTo-Json @($r) -Compress)) $types['.json']
+    }
+    elseif ($path -like 'maps/*') {
+      $n = $path.Substring(5); $f = if ($n -match '^[\w\-]+\.pmtiles$') { Find-First "Maps\$n" }
+      if ($f) { Send-Range $req $res $f 'application/octet-stream' } else { $res.StatusCode = 404; Send-Bytes $res $utf8.GetBytes('not found') 'text/plain' }
     }
     elseif ($path -eq 'catalog.json') { Send-Bytes $res ([IO.File]::ReadAllBytes($script:catalogFile)) $types['.json'] }
     elseif ($path -eq 'docs/list') { Send-Bytes $res $utf8.GetBytes((Get-DocList)) $types['.json'] }
