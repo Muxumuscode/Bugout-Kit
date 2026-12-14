@@ -12,7 +12,7 @@ if (-not (Test-Path $strip)) { throw 'Android NDK not found. Install it: sdkmana
 
 $pkgs = @(
   @{ Name = 'llama'; Url = 'https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-android-arm64.tar.gz'; Sha = '805DBF9A1C6AD31F5BD074EC964F35FA180EABF68AB08B625819317829CEB1A7' },
-  @{ Name = 'kiwix'; Url = 'https://download.kiwix.org/release/kiwix-tools/kiwix-tools_linux-aarch64-musl-3.8.2.tar.gz'; Sha = '87292A760C115ADA0D185D76A15626247B447809CBC67DED623C9629283B2AE2' }
+  @{ Name = 'kiwix'; Url = 'https://download.kiwix.org/release/kiwix-tools/kiwix-tools_linux-aarch64-musl-3.6.0.tar.gz'; Sha = '782C3A15287A0F7E38E7FD30404702FF17633BD3F838100C6C736C7662459A47'   # 3.6.0: newer ones ask Android for the network interfaces, which apps may not do, and stop }
 )
 foreach ($p in $pkgs) {
   $f = Join-Path $dl ($p.Name + '.tar.gz')

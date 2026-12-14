@@ -34,7 +34,7 @@ object Pocket {
     @Volatile var onChanged: (() -> Unit)? = null
 
     // Which phone app each APK is (to show "installed").
-    val pkgs = mapOf("KeePassDX" to listOf("com.kunzisoft.keepass.libre", "com.kunzisoft.keepass.free"), "OrganicMaps" to listOf("app.organicmaps"),
+    val pkgs = mapOf("KeePassDX" to listOf("com.kunzisoft.keepass.libre", "com.kunzisoft.keepass.free"), "OrganicMaps" to listOf("app.organicmaps", "app.organicmaps.web"),
         "MaterialFiles" to listOf("me.zhanghai.android.files"), "Meshtastic" to listOf("com.geeksville.mesh"),
         "Briar" to listOf("org.briarproject.briar.android"), "BugoutMux" to listOf("io.github.muxumuscode.bugoutmux"))
     private val bookNames = mapOf("zimgit-medicine_en_" to ("First aid and medicine" to "Primeros auxilios y medicina"),

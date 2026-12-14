@@ -383,7 +383,7 @@ function Add-Updates($ids, $force) {
 }
 # --- phone: set up an Android phone over USB from this PC (the Set up a phone screen) ---
 # Everything comes from this PC or the drive (the phone tools, the apps, the pocket AI and books); Storage downloads what is missing.
-$script:phoneApps = [ordered]@{ BugoutMux = 'io.github.muxumuscode.bugoutmux'; KeePassDX = 'com.kunzisoft.keepass.libre|com.kunzisoft.keepass.free'; OrganicMaps = 'app.organicmaps'
+$script:phoneApps = [ordered]@{ BugoutMux = 'io.github.muxumuscode.bugoutmux'; KeePassDX = 'com.kunzisoft.keepass.libre|com.kunzisoft.keepass.free'; OrganicMaps = 'app.organicmaps|app.organicmaps.web'
   MaterialFiles = 'me.zhanghai.android.files'; Meshtastic = 'com.geeksville.mesh'; Briar = 'org.briarproject.briar.android' }
 $script:pocketZims = 'zimgit-medicine', 'zimgit-water', 'zimgit-knots', 'wikipedia_es_medicine_nopic'   # same list as the phone app
 $script:pocketDst = '/sdcard/Bugout/pocket'

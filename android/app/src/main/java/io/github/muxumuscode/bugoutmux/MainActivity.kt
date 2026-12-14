@@ -30,7 +30,7 @@ class MainActivity : Activity() {
 
     private val apps = mapOf(
         "vault" to listOf("com.kunzisoft.keepass.free", "com.kunzisoft.keepass.libre"),
-        "maps" to listOf("app.organicmaps"),
+        "maps" to listOf("app.organicmaps", "app.organicmaps.web"),   // the GitHub release is the "web" build
         "files" to listOf("me.zhanghai.android.files"),
         "mesh" to listOf("com.geeksville.mesh"),
         "briar" to listOf("org.briarproject.briar.android"))
@@ -74,14 +74,16 @@ class MainActivity : Activity() {
     override fun onResume() { super.onResume(); refresh(force = false) }
 
     /** Re-check for the drive; restart the engines only if the drive came or went. */
+    // One drive check / engine restart at a time (start-up, resume and plug events can arrive together).
+    private val refresher = java.util.concurrent.Executors.newSingleThreadExecutor()
     private fun refresh(force: Boolean, reload: Boolean = !force) {
-        Thread {
+        refresher.execute {
             val now = engines.findDrive()?.absolutePath
-            if (!force && now == lastDrive) return@Thread
+            if (!force && now == lastDrive) return@execute
             lastDrive = now
             engines.scan(); engines.start()
             main.post { if (reload) web.evaluateJavascript("window.muxReload && muxReload()", null) }
-        }.start()
+        }
     }
 
     private fun pocketApi(path: String, q: Map<String, String>): String = when (path) {

@@ -106,7 +106,7 @@ class Engines(private val ctx: Context) {
         val pb = ProcessBuilder(listOf(File(libDir, exe).absolutePath) + args).redirectErrorStream(true).directory(ctx.filesDir)
         pb.environment()["LD_LIBRARY_PATH"] = libDir.absolutePath
         pb.environment()["HOME"] = ctx.filesDir.absolutePath
-        pb.start().also { p -> Thread { p.inputStream.bufferedReader().forEachLine { Log.d(TAG, "[$exe] $it") } }.apply { isDaemon = true }.start() }
+        pb.start().also { p -> Thread { runCatching { p.inputStream.bufferedReader().forEachLine { Log.d(TAG, "[$exe] $it") } } }.apply { isDaemon = true }.start() }   // the stream closes when the engine is stopped: not an error
     } catch (e: Exception) { Log.e(TAG, "cannot start $exe", e); null }
 
     @Synchronized fun stopAI() { llama?.let { it.destroy(); runCatching { it.waitFor() } }; llama = null }

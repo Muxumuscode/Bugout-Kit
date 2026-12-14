@@ -15,6 +15,7 @@
         <package android:name="com.kunzisoft.keepass.free" />
         <package android:name="com.kunzisoft.keepass.libre" />
         <package android:name="app.organicmaps" />
+        <package android:name="app.organicmaps.web" />
         <package android:name="me.zhanghai.android.files" />
         <package android:name="com.geeksville.mesh" />
         <package android:name="org.briarproject.briar.android" />
