@@ -31,6 +31,12 @@ BUGOUT MUX - help in an emergency when there is no internet
    on this PC, on a Bugout drive (any USB drive; nothing on it is erased), or both.
 3. Let the downloads finish while you still have internet. After that, everything works offline.
 
+Got a Bugout drive? Run "Install on this PC.cmd" on the drive instead: no internet needed.
+  Companion  about 10 MB, plus the phone kit (about 220 MB) if you want it
+  Pocket     the smallest install that does everything with no drive (4-9 GB):
+             AI, vault, first-aid books, and setting up a phone
+  Full copy  everything on the drive, so this PC can make new Bugout drives
+
 Remove it any time: Settings > Apps > Bugout Mux > Uninstall.
 '@
 

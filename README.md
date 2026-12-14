@@ -62,8 +62,11 @@ It runs on [llamafile](https://github.com/mozilla-ai/llamafile) / [llama.cpp](ht
 
 The drive is the easy way to carry 100+ GB, but you can also install Bugout Mux on a PC. Run `Install on this PC.cmd` from the drive (no admin rights, no internet):
 
-- **Companion (~10 MB):** the Mux screen, emergency cards in English and Spanish, family info, SOS light and the mesh-radio app. Plug the drive in and it becomes the full Bugout.
-- **Pocket (3-9 GB):** Companion plus the most accurate AI the PC can run (up to the 9B) and the first-aid, water and knots libraries. Works with no drive.
+- **Companion (~10 MB):** the Mux screen, emergency cards in English and Spanish, family info, SOS light, Nearby chat and the mesh-radio app. It asks whether to add the **phone kit** (~220 MB: adb, the USB driver and the phone apps), so the PC can set up a phone with no drive. Plug the drive in and it becomes the full Bugout.
+- **Pocket (~4-9 GB): the smallest install that does everything with no drive.** Companion plus the phone kit, the phone pocket pack (the safety-tested 4B with its phone result, and the phone's first-aid books), the most accurate AI the PC can run (up to the 9B), KeePassXC for the vault, the first-aid, water, knots, disaster and Spanish medicine books, and the PDF books. About 3.5 GB on a PC whose best AI is the 4B (one shared copy), about 9.3 GB on a PC that runs the 9B.
+- **Full copy (the size of the drive):** everything on the drive except the owner's personal files (Vault, Documents, Games, Drivers, the Fedora save file). The PC can then make a new Bugout drive with no internet: **Tools > Make a Bugout drive > Add Bugout to a drive**, then tick the packs in Storage and they are copied from the PC. (A bootable drive still needs internet once, to download Ventoy.)
+
+The menu shows each size measured on your drive, checks free space first and copies in numbered steps with a progress line. It is in Spanish when Windows is (`-Lang en` or `-Lang es` to choose, or press S/E in the menu). Running it again copies only what changed; picking a smaller choice offers to remove what that choice does not use. For tests: `install-bugout.ps1 -Mode Pocket -Yes -Path C:\Temp\bm -NoShortcuts` leaves the Start menu, desktop and Settings > Apps entry alone.
 
 The launcher uses the installed copy and the drive together, picks the most accurate model and the newest copy of each book, and notices when the drive is plugged in or removed.
 
