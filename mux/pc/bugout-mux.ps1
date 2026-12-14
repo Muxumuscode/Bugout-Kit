@@ -1034,7 +1034,7 @@ while ($listener.IsListening) {
         $pf = if ($script:phoneModels.Contains("$($q['file'])")) { Find-PhoneFile "AI\models\$($q['file'])" }; if ($pf) { "$($pf.FullName).safety-phone.json" }
       } elseif ($script:rt.file -and $script:aiRoot) { Join-Path $script:aiRoot "AI\models\$($script:rt.file).safety.json" }
       if ($req.HttpMethod -eq 'POST') {
-        if ($authed -and $sf) { $sr = New-Object IO.StreamReader($req.InputStream, $utf8); $txt = $sr.ReadToEnd(); if ($txt.Length -lt 1MB) { [IO.File]::WriteAllText($sf, $txt, $utf8) } }
+        if ($authed -and $sf) { $sr = New-Object IO.StreamReader($req.InputStream, $utf8); $txt = $sr.ReadToEnd(); if ($txt.Length -lt 1MB) { [IO.File]::WriteAllText($sf, $txt, (New-Object Text.UTF8Encoding($false))) }   # no BOM: the phone reads this file }
         Send-Bytes $res $utf8.GetBytes('ok') 'text/plain'
       } else { Send-Bytes $res $(if ($sf -and (Test-Path $sf)) { [IO.File]::ReadAllBytes($sf) } else { $utf8.GetBytes('{}') }) $types['.json'] }
     }

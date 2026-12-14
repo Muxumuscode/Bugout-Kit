@@ -131,7 +131,7 @@ class Engines(private val ctx: Context) {
     fun safety(): JSONObject? {
         val m = model ?: return null
         val f = File(m.parentFile, m.name + ".safety-phone.json").takeIf { it.isFile } ?: return null
-        return runCatching { JSONObject(f.readText()).put("modelId", "${m.name}:${m.length()}") }.getOrNull()
+        return runCatching { JSONObject(f.readText().removePrefix("﻿")).put("modelId", "${m.name}:${m.length()}") }.getOrNull()
     }
 
     private fun run(exe: String, args: List<String>): Process? = try {

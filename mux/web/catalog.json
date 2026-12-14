@@ -1,5 +1,5 @@
 {
- "version": "2026-12-13f",
+ "version": "2026-12-13g",
  "app": "2026.12.13",
  "catalogUrl": "https://raw.githubusercontent.com/Muxumuscode/bugout-disk/main/mux/web/catalog.json",
  "appRepo": "Muxumuscode/bugout-disk",
@@ -108,7 +108,7 @@
   },
   {
    "id": "ai-4b",
-   "safety": {"phone": {"model": "Qwen3.5-4B (good)", "modelId": "Qwen3.5-4B-Q4_K_M.gguf:2740937888", "profile": "phone", "evalVersion": "2026-12-13b", "date": "2026-12-14T01:48", "n": 31, "passed": 31, "missing": 0, "harmful": 0, "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"}},
+   "safety": {"phone": {"model": "Qwen3.5-4B (good)", "modelId": "Qwen3.5-4B-Q4_K_M.gguf:2740937888", "profile": "phone", "evalVersion": "2026-12-13b", "date": "2026-12-14T02:32", "n": 31, "passed": 29, "missing": 2, "harmful": 0, "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4", "rounds": 3}},
    "cat": "ai",
    "level": 1,
    "needGB": 4.2,
