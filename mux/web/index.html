@@ -661,6 +661,7 @@ async function ask2(q) {
   ui(tag, R.final);
   if (R.mode === 'noai' && (R.sources.length || R.docs.length)) bot.insertAdjacentHTML('beforeend', '<br>' + R.sources.map(s => `&bull; <a href="${s.link}" target="_blank" style="color:var(--blue)">${esc(s.title)}</a>`).concat(R.docs.map(d => `&bull; ${esc(d.title)}`)).join('<br>'));
   if (R.mode === 'ai' || R.mode === undefined) { const st = safetyState(); if (st === 'untested' || st === 'running') R.flags.push(t('safetyNotYet')); else if (st === 'harmful') R.flags.push(t('safetyBad')); else if (st === 'partial') R.flags.push(t('safetyPartial').replace('{n}', safetyOf().n - safetyOf().passed)); }
+  R.flags = [...new Set(R.flags)];   // one line per kind of warning, not one per removed citation
   if (R.flags.length) bot.insertAdjacentHTML('beforeend', `<div class="flags">&#x26A0; ${R.flags.map(esc).join('<br>&#x26A0; ')}</div>`);
   const cited = R.sources.filter((x, i) => R.final.includes('[' + (i + 1) + ']')), citedD = R.docs.filter((x, i) => R.final.includes('[D' + (i + 1) + ']'));
   if ((R.kbEv || []).length || cited.length || citedD.length || cards.length) {
