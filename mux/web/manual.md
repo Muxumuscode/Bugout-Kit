@@ -3,27 +3,31 @@ How to use every part of the app. Ask Bugout looks up the sections that match a 
 Each section ends with "Words:" lines (English and Spanish) that help find it.
 
 ## What Bugout Kit is
-Bugout Kit is an emergency kit and an offline knowledge base in one app, for a PC (Windows) and an Android phone. Its main job is emergencies: verified first-aid cards, an offline AI that answers questions, family medical info, ways to talk with no phone signal, and offline maps. It also carries an offline library: Wikipedia, medical encyclopedias, repair guides, disaster guides and travel guides, so you have the essentials of the internet with no signal at all. Everything works with no internet once it is downloaded. The Bugout Disk is a USB drive that carries the app, the AI and the library to any computer, and can start (boot) a broken PC.
-Words: what is this app, overview, features, bugout kit, bugout disk / qué es esta app, para qué sirve, funciones
+Bugout Kit is an emergency kit and an offline knowledge base in one app, for a PC (Windows) and an Android phone. Its main job is emergencies: verified first-aid cards, an offline AI that answers questions, family medical info, ways to talk with no phone signal, and offline maps. It also carries an offline library: Wikipedia, medical encyclopedias, repair guides, disaster guides and travel guides, so you have the essentials of the internet with no signal at all. Everything works with no internet once it is downloaded. The Bugout Disk is a USB drive that carries the app, the AI and the library to any computer, and can start (boot) a broken PC. Home shows the main parts: the red emergency bar, Ask Bugout, Cards, Family & go-bag, Talk & signal, Maps, Library, Vault and Tools.
+Words: what is this app, overview, features, bugout kit, bugout disk, home / qué es esta app, para qué sirve, funciones, inicio
+
+## First-time setup
+The first time on a PC, the Welcome screen asks where the AI and library should live: on this PC (fastest, uses space here), on a Bugout drive (take it anywhere, works on any computer), or both (the essentials on this PC, everything on the drive). Then pick how much: the AI plus first aid, water, survival and medicine books; or also the medical encyclopedia, repair guides, Ready.gov, travel guides and Wikipedia; or also all of English Wikipedia and the biggest AI (needs a large drive). It picks the best AI this PC's memory can run. Downloads keep going in the background and resume if the internet drops. "Skip for now" leaves it for later in Tools > Storage and downloads. Tools > Get ready checklist lists the steps to set everything up before an emergency (country, medical info, contacts and meeting point, mesh network, go-bag, vault, phone, maps).
+Words: setup, welcome, first time, begin, get started, get ready, checklist, where to install / configuración, bienvenida, primera vez, preparar, lista de pasos
 
 ## The offline library: the internet in your pocket
-The Library holds whole websites saved for offline use (Kiwix/ZIM files). Collections you can download (Tools > Storage and downloads > Library):
-- First aid, water, knots and food (0.2 GB): small practical survival books.
-- Field medicine manuals (0.1 GB): military first-aid manuals.
-- Where There Is No Doctor (PDF): the classic village health handbook.
-- After a disaster (0.6 GB): shelter, sanitation, power, rebuilding.
-- Medical encyclopedia, English (4.2 GB): Wikipedia's medicine articles with pictures, plus mdwiki.
-- Medicine in Spanish, text only (0.2 GB), or Spanish Wikipedia + medicine with pictures (4.6 GB): every Spanish Wikipedia article (short versions).
-- Ready.gov disaster preparedness (2.1 GB).
+The Library holds whole websites saved for offline use (Kiwix/ZIM files). Collections you can download (Tools > Storage and downloads > Offline library):
+- First aid, water, knots and food (0.2 GB); Field medicine manuals (0.1 GB); Where There Is No Doctor (PDF).
+- After a disaster (0.6 GB); Ready.gov disaster preparedness (2.1 GB).
+- Medical encyclopedia, English (4.2 GB): Wikipedia medicine with pictures plus mdwiki.
+- Medicine in Spanish, text only (0.2 GB), or Spanish Wikipedia + medicine with pictures (4.6 GB).
 - Repair guides, iFixit (3.6 GB): phones, computers, cars, appliances.
-- Wikipedia top articles with pictures (7 GB): the most-read English articles.
-- All of English Wikipedia, text only (55 GB): every article. Best kept on the Bugout drive.
+- Wikipedia top articles with pictures (7 GB); All of English Wikipedia, text only (55 GB, best on the drive).
 - Travel guides, Wikivoyage (1.1 GB).
-Use it: open Library, type a word and press Search, or tap a book to browse it like a website. Ask Bugout also searches the library for every question (the "Search library" box on the Ask screen) and cites the articles as [1], [2]. A phone holds a small pocket library; plug in the Bugout drive (USB-C) for the full one. Library > "Your documents and books" also lists your own PDF, text and HTML files from the Documents folder of the drive (manuals, insurance, medical records), and Ask Bugout searches them too.
+Use it: type a word and press Search, or tap a book to browse it like a website. Ask Bugout also searches it for every question (the "Search library" box) and cites articles as [1], [2]. A phone holds a small pocket library; plug in the Bugout drive for the full one.
 Words: library, wikipedia, offline internet, encyclopedia, kiwix, zim, books, articles, ifixit, wikivoyage, search / biblioteca, wikipedia, internet sin conexión, enciclopedia, libros, artículos, buscar
 
+## Your documents
+Put your own PDF, text or HTML files (manuals, insurance papers, medical records) in the Documents folder of the Bugout drive. They show in Library > "Your documents and books", and Ask Bugout searches them too, citing them as [D1]. The first time, or after adding files, press "Read documents now". Documents are not encrypted: keep ID numbers and passwords in the Vault.
+Words: documents, my files, pdf, manuals, insurance papers, documents folder / documentos, mis archivos, pdf, manuales, carpeta documentos
+
 ## Ask Bugout (the offline AI)
-Type a question on the Ask screen. It shows the matching verified card first, then an answer built from the cards, this manual, the drive guide, the library and your documents, with sources. A status line under the answer says what it is doing and for how long. "Double-check answers" (on by default) writes a draft, checks it against the sources and rewrites it: about twice as slow, and safer; the draft looks faded until the check is done. For medical questions with no card and no source, it refuses to guess. The AI runs on this device: no internet. Its size depends on the memory: 2B (basic), 4B (good), 9B (strong), 35B (best); bigger is more accurate and slower. Change it in Storage and downloads. "AI loading" after start or after plugging in the drive takes from seconds to a few minutes.
+Type a question on the Ask screen. It shows the matching verified card first, then an answer built from the cards, this manual, the drive guide, the library and your documents, with sources. A status line under the answer says what it is doing and for how long; the Ask button shows "Working…". "Double-check answers" (on by default) writes a draft, checks it against the sources and rewrites it: about twice as slow, and safer; the draft looks faded until the check is done. For medical questions with no card and no source, it refuses to guess. "How Ask Bugout answers" on the Ask screen explains all of this. The AI runs on this device, with no internet. Sizes: 2B (basic, 4-6 GB RAM), 4B (good, 8 GB RAM), 9B (strong, 16 GB RAM), 35B (best, 32 GB RAM or a big graphics card); bigger is more accurate and slower. Change it in Storage and downloads. "AI loading" after start or after plugging in the drive takes from seconds to a few minutes; on a phone the first words take about 30 s.
 Words: ask, ai, assistant, answer, slow, double-check, model, thinking, chat with ai / preguntar, ia, asistente, respuesta, lenta, verificar, modelo
 
 ## Last resort mode
@@ -31,65 +35,82 @@ NOT a battery setting. When no card or book covers an emergency question and no 
 Words: last resort, greyed out, disabled, not available, unverified answer / último recurso, gris, desactivado, no disponible
 
 ## AI safety test
-Tools > AI safety test asks the AI a set of emergency questions and checks the answers against the verified cards. It shows how many it got right and whether any answer was harmful. It runs by itself in the background the first time (several minutes on a PC); the bar at the top shows its progress. A phone's AI can be tested from a PC ("Test with phone settings"). Answers show a warning until the AI has passed.
+Tools > AI safety test asks the AI a set of emergency questions and checks the answers against the verified cards. It shows how many it got right and whether any answer was harmful. It runs by itself in the background the first time (several minutes on a PC); the bar at the top shows its progress. "Test with phone settings" runs the same test on the PC with a phone's AI and settings (shorter answers, no second pass); the phone then shows the result. Answers show a warning until the AI has passed.
 Words: safety test, test the ai, harmful, score, passed / prueba de seguridad, probar la ia, peligrosa, resultado
 
 ## Low power
-Tools > Low power (or the chip at the top) turns the AI off to save battery or memory. Cards, the library, maps and everything else still work. It is the only battery-saving mode.
+Tools > Low power, or the chip at the top of the screen, turns the AI off to save battery or memory. Cards, the library, maps and everything else still work. It is the only battery-saving mode.
 Words: low power, battery, save battery, turn off ai / bajo consumo, batería, ahorrar batería, apagar ia
 
 ## Emergency cards
 Verified first-aid, survival and fix-it steps: bleeding, CPR, choking, burns, water, hurricane, earthquake, generator fumes, bites, mesh radio and more. They work with no AI, no signal and no drive. The red bar on Home opens the medical cards; each card shows the emergency number for your country (set in Settings).
 Words: cards, first aid, cpr, bleeding, emergency steps / tarjetas, primeros auxilios, rcp, sangrado, pasos de emergencia
 
-## Family & go-bag
-Each person's allergies, medicines, blood type and conditions, emergency contacts, meeting points, the family mesh channel, and the go-bag checklist. Fill it in before an emergency; Ask Bugout uses the household medical notes in medical answers. Saved only on this device or drive.
-Words: family, medical info, allergies, contacts, meeting point, go-bag, checklist / familia, información médica, alergias, contactos, punto de encuentro, mochila
+## Family emergency info
+Family & go-bag > Family info holds, for each person: name, blood type, allergies, health conditions and medicines (name and dose). Also contacts (name, who they are, phone), a meeting place near home and one outside the neighborhood, the walkie-talkie channel, when to check in, the doctor or clinic, pets and the vet, and the family's mesh radio network. Press Save; Print makes a paper copy. It is saved only on this device or drive and is NOT encrypted: put ID numbers, passwords and insurance numbers in the Vault. Ask Bugout uses the allergies and medicines listed here in medical answers.
+Words: family, medical info, allergies, medicines, blood type, contacts, meeting point, check in, walkie, pets, print / familia, información médica, alergias, medicinas, tipo de sangre, contactos, punto de encuentro, mascotas, imprimir
+
+## Go-bag checklist
+Family & go-bag > Go-bag is a checklist of what to pack in an emergency bag. Tick items as you pack them; the Get ready checklist counts it done at half the list.
+Words: go-bag, bug out bag, emergency bag, what to pack, checklist / mochila de emergencia, qué empacar, lista
 
 ## Talk without signal
 Talk & signal groups every way to communicate with no phone network:
-- Nearby chat: one device turns on Tools > Share with nearby devices (a phone turns on its hotspot first); others join that Wi-Fi, scan the QR code and chat in the browser. About 30 m.
-- Briar (Android): messages phone-to-phone over Bluetooth or Wi-Fi.
-- Mesh radio: Meshtastic or MeshCore LoRa radios, kilometres of range; the two networks cannot talk to each other. The radio settings card lists the networks and places with radios in your country (from Settings).
-- SOS light: flashes SOS with the screen and flashlight.
-Words: talk, no signal, chat, wifi, hotspot, mesh, meshtastic, meshcore, radio, briar, sos / hablar, sin señal, chat, radio, malla, sos
+- Nearby chat: anyone close by, no app needed (about 30 m indoors, 50-100 m outside). See "Nearby chat".
+- Briar (Android): phone-to-phone messages over Bluetooth and Wi-Fi; install it with Set up a phone.
+- Mesh radio: Meshtastic or MeshCore LoRa radios, kilometres of range. See "Mesh radio".
+- SOS light: flashes SOS with the screen.
+- The No-signal card: step by step how to reach people with no signal.
+Words: talk, no signal, communicate, briar, sos, sos light, no cell service / hablar, sin señal, comunicarse, sos, luz sos, sin cobertura
+
+## Nearby chat
+Talk & signal > Nearby chat. One device shares: on a phone, start a hotspot for the chat (its own Wi-Fi, no internet needed) or type the Wi-Fi it is on, then tap Share. A join code appears: others scan it with the phone camera and tap Join, then scan the second code (or type the address) to open the chat in the browser, type a name and say hello. No app and no internet needed; range about 30-100 m. Messages stay on the sharing device, and anyone on its Wi-Fi can read them, so use the hotspot password. Stop sharing when done.
+Words: nearby chat, chat, wifi, hotspot, join code, qr, message neighbors / chat cercano, punto de acceso, código, mensajes a vecinos
+
+## Mesh radio (Meshtastic or MeshCore)
+Both send text over small LoRa radios with no cell service, often on the same radio models (T1000-E, Heltec V3, RAK4631); a radio runs one or the other and the two networks cannot talk to each other. Meshtastic: every radio repeats every message; works with just two radios and no setup, good for a family on its own. MeshCore: fixed repeaters (usually on roofs) relay, reaching across a city, but it needs a repeater nearby. Use the one people near you use: Talk & signal shows the radio settings and places with radios on the public maps for your country (set in Settings); with internet see map.meshcore.io and meshmap.net, or ask local radio and mesh groups. Record the family's choice in Family info. On a PC, the mesh radio app texts through a radio over USB or Bluetooth (download it in Storage); phones use the Meshtastic or MeshCore app.
+Words: mesh, meshtastic, meshcore, lora, radio, repeater, which network, radio settings / malla, radio, repetidor, qué red, ajustes de radio
 
 ## Maps
-On a PC, Maps shows an offline street map with place search. Download your country (or a state or province for big countries) in Maps or in Storage while you have internet. On a phone, Organic Maps does offline maps and GPS. GPS works with no signal.
-Words: maps, offline map, gps, download map, country, state / mapas, mapa sin internet, gps, descargar mapa
+On a PC, Maps shows an offline street map: move, zoom, and find a place (town, hospital, river). Download your country, or a state or province of a big country, in Maps or in Storage while you have internet. A map already on this PC or the drive can be copied to the other with no internet. On a phone, Organic Maps does offline maps and GPS: download your country inside Organic Maps while you have internet; GPS works with no signal. Maps on a PC can check, over USB, whether a phone has Organic Maps.
+Words: maps, offline map, gps, download map, country, state, find a place, organic maps / mapas, mapa sin internet, gps, descargar mapa, buscar un lugar
 
 ## Vault
-An encrypted password vault (KeePassXC on a PC, KeePassDX on a phone) for passwords, recovery codes, ID and insurance scans. Create it from the Vault screen; KeePassXC opens in its own window (it may be behind this one). The master password is never stored anywhere: if it is lost, the vault cannot be opened.
-Words: vault, passwords, keepass, master password, recovery codes / bóveda, contraseñas, contraseña maestra
+One encrypted file for passwords, ID and insurance numbers, recovery codes, and photos of documents. It opens only with your master password, which is never stored: write it on paper and keep it safe; if it is lost, nobody can open the vault. On a PC: Vault > Download KeePassXC (about 40 MB, once), then Create my vault; type the master password twice in the small window (it may be behind this one). Add entries with +, put photos or PDFs under Advanced > Attachments, save with Ctrl+S. On a phone: KeePassDX opens it. Best: create the vault on a PC, then set up the phone with "Copy my vault" ticked; or create one in KeePassDX in the Bugout > pocket folder. The file is safe to copy: keep it on the drive, the PC and the phone.
+Words: vault, passwords, keepass, keepassxc, keepassdx, master password, recovery codes, id copies / bóveda, contraseñas, contraseña maestra, copias de documentos
 
 ## Storage and downloads
-Tools > Storage and downloads chooses what lives on this PC and on the Bugout drive: the AI, library collections, maps, tools and rescue systems. Tick boxes, then press Apply. Progress shows in the bar at the top on every screen; Stop pauses downloads and they resume later. Things already on the other place are copied instead of downloaded (faster, no internet).
+Tools > Storage and downloads (on a PC) chooses where each part lives: This PC (fastest, always here) or the Bugout drive (take it anywhere), or both. Sections: Offline AI, Offline library, Offline maps, Mesh radio, Tools for any computer, For phones, and Start a PC from the drive (needs a bootable drive). It marks the best AI for this PC and what is too big. Tick boxes, then press Apply. Progress shows in the bar at the top on every screen; Stop pauses downloads and they resume later. Things already on the other place are copied instead of downloaded. Each download is checked against its publisher's checksum. On a phone, use Tools > This phone instead.
 Words: storage, downloads, apply, space, download ai, download library, copy to drive / espacio, descargas, aplicar, descargar
+
+## This phone: downloads and updates
+On the phone, Tools > This phone manages what lives on it (works with no drive and no signal): the pocket AI, first-aid books and offline apps. "Get the recommended set" downloads it, or "Copy the recommended set from the drive" with the Bugout drive plugged in. One AI is enough. On mobile data it warns that the AI alone is over 1 GB. Downloads keep going with the screen off. Allow "All files access" (Tools) so the pocket pack is kept in Bugout/pocket and survives reinstalling the app. "Check for updates" finds newer editions.
+Words: this phone, pocket pack, phone download, phone ai, phone books / este teléfono, paquete de bolsillo, descargar en el teléfono
 
 ## The activity bar
 A strip under the top bar shows anything running: downloads and copies with progress and speed, phone setup, update checks, making a drive, the AI loading, the safety test, Ask answering. Tap it for the details. When everything finishes it turns green, or red with the problem, and stays until you close it.
 Words: progress, is it working, frozen, stuck, nothing happens / progreso, está trabajando, congelado, no pasa nada
 
 ## Updates
-Tools > Updates checks for newer books, AI models, tools and the app (needs internet), then updates what you choose. "Copy the newer app" puts the newest app from the drive on this PC or the other way. After the app updates, press Restart.
-Words: update, new version, upgrade app / actualizar, versión nueva
+Tools > Updates (on a PC) needs internet. Check for updates looks up the newest edition of every book, AI model and tool on this PC and the drive, and the newest Bugout Kit. "Get the newest" updates an item; "Get Bugout Kit" downloads a new app version; "Copy the newer app" copies the newer app between this PC and the drive with no internet. After the app updates, press Restart Bugout Kit. "Newer list of downloads" may add new books, models and tools. Phones update in Tools > This phone, or with Set up a phone from a PC.
+Words: update, new version, upgrade app, restart / actualizar, versión nueva, reiniciar
 
 ## Set up a phone
-Tools > Set up a phone (PC) installs Bugout Kit and its apps on an Android phone over USB (Android 11+, 64-bit): Bugout Kit, KeePassDX, Organic Maps, Meshtastic, Briar and a file manager, plus a pocket pack (small AI and first-aid books) so the phone works with no drive and no signal. Turn on USB debugging on the phone first. It also updates Bugout Kit on a phone that has it. On the phone itself, Tools > This phone downloads and updates its own AI and books from the internet or the drive.
-Words: phone, android, install on phone, put the app on a phone, usb, pocket pack, adb / teléfono, celular, android, instalar en el teléfono, poner la app en el teléfono, usb
+Tools > Set up a phone (on a PC) installs Bugout Kit on an Android phone over USB (Android 11 or newer, 64-bit), plus KeePassDX, Organic Maps, Meshtastic, Briar and a file manager, and copies a pocket pack (a small offline AI and first-aid books) so it works with no drive and no signal. Phones with under 4 GB of memory get no AI. "Just the apps" skips the pocket pack. First time: on the phone, Settings > About phone > tap Build number 7 times; then Settings > System > Developer options > USB debugging on; plug it in and tap Allow. Turn USB debugging off afterwards. It also updates Bugout Kit on a phone that has it. Afterwards, open Bugout Kit once on the phone and download your country in Organic Maps.
+Words: phone, android, install on phone, put the app on a phone, usb, usb debugging, pocket pack, adb / teléfono, celular, android, instalar en el teléfono, poner la app en el teléfono, depuración usb
 
 ## The Bugout drive
-A USB drive with the app, the AI and the library, for any computer. Tools > Make a Bugout drive puts Bugout on a USB drive, or makes it bootable (this erases it; Windows asks for permission). On a PC, double-click "Bugout Kit.cmd" at the top of the drive. Tools > Eject the drive before unplugging. Tools > Check the drive verifies every file (10-20 minutes).
-Words: drive, usb drive, bugout disk, bootable, eject, make a drive / disco, memoria usb, arrancable, expulsar
+A USB drive with the app, the AI and the library, for any computer, even one without Bugout Kit: open "Bugout Kit.cmd" on it, or "Install on this PC". Tools > Make a Bugout drive: "Add Bugout to it" keeps the files already on the drive; "Make it bootable" ERASES it (type the drive letter to confirm; it downloads Ventoy, the boot menu, and Windows asks for permission). Tools > Eject the drive before unplugging: the AI and library switch to this PC's copy; if Windows says it is in use, close File Explorer windows opened on it. Tools > Check the drive verifies every file against its checksum (10-20 minutes). Tools > Open the drive browses its files. On a phone, Tools > Allow drive access is needed once to read the USB drive.
+Words: drive, usb drive, bugout disk, bootable, eject, make a drive, check the drive, ventoy / disco, memoria usb, arrancable, expulsar, revisar el disco
 
 ## Fix a PC
-Tools > Fix this PC checks the drive health and drivers and repairs Windows. A bootable Bugout drive can start a PC that won't: Fedora Linux (a full desktop), Hiren's BootCD PE (Windows rescue, reset passwords, copy files off), Rescuezilla (back up or clone a drive), SystemRescue (recover deleted files), Memtest86+ (test memory), ShredOS (wipe a drive). The Repair guide PDF and Cheat sheet explain each step.
-Words: fix pc, repair windows, boot, won't start, black screen, recover files / arreglar pc, reparar windows, no arranca, recuperar archivos
+Tools > Fix this PC opens a window with: 1 check drive health (is a disk failing?), 2 install drivers backed up on the Bugout drive (after reinstalling Windows), 3 back up this PC's drivers to the drive, 4 repair Windows system files (SFC and DISM, 15-30 minutes), 5 show what slows startup. Some steps ask for administrator rights. A bootable Bugout drive can start a PC that won't: turn it on with the drive plugged in and choose it in the boot menu (often F12, F11, F8 or Esc). On it: Fedora Linux (a full desktop that keeps your files), Hiren's BootCD PE (Windows rescue, reset passwords, copy files off), Rescuezilla (back up or clone a drive), SystemRescue (recover deleted files), Memtest86+ (test memory), ShredOS (wipes a drive). Tools > Boot tools, Repair guide and Cheat sheet (PDFs) explain each step.
+Words: fix pc, repair windows, drivers, boot, boot menu, will not start, won't start, does not start, black screen, recover files, slow pc / arreglar pc, reparar windows, controladores, no arranca, recuperar archivos
 
 ## Settings and language
-Settings sets your country (for the emergency number and the radio settings) and the language (English or Spanish; the ES/EN chip at the top switches it).
+Settings sets your country (for the emergency number and the mesh radio settings) and the language, English or Spanish. The country is guessed from the device: check it. Changes save as soon as you pick them. The ES/EN chip at the top switches the language.
 Words: settings, country, language, spanish, english, emergency number / ajustes, país, idioma, español, número de emergencia
 
 ## Sharing with family devices
-Tools > Share with nearby devices lets family phones and laptops on the same Wi-Fi read the cards and library and use Nearby chat in their browser, without installing anything.
-Words: share, wifi, family phones, browser / compartir, wifi, teléfonos de la familia
+Tools > Share with nearby devices lets phones and laptops on the same Wi-Fi (or this phone's hotspot) open the cards and library in their browser, without installing anything. It is read-only: they cannot see the vault, family info or files, and the AI stays on this device. On a PC, Windows may ask to allow Bugout on the network: choose Private networks. Turn it off when done.
+Words: share, wifi, family phones, browser, share library / compartir, wifi, teléfonos de la familia, navegador
