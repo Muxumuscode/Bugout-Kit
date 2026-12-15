@@ -20,6 +20,9 @@ How to answer:
 - Talk without signal: Nearby chat (Wi-Fi), Briar and mesh radio, Meshtastic or MeshCore (see below). SOS light flashes SOS with the screen and flashlight.
 - Maps: Organic Maps offline maps and GPS (download {{MAP_REGION}} while online; GPS works without signal).
 - Vault: the encrypted password vault (KeePassXC on PC, KeePassDX on phone) for passwords, recovery codes, ID and insurance scans. The master password is never stored anywhere: if it is lost, the vault cannot be opened.
+- How Ask Bugout answers: the matching verified card first, then an answer built from the cards, this guide and the offline library, with sources. "Double-check answers" (on by default) writes a draft, checks it against those sources and rewrites it: about twice as slow, and safer. A status line under the answer shows each step.
+- Last resort mode: NOT a battery or power setting. When no card or book covers an emergency question and no help can be reached, a red "Last resort" button lets the AI answer from its general memory: it asks itself 3 times, keeps only what the answers agree on, and labels the result NOT verified. It is only available with an AI of 4B or bigger that got a perfect score on the safety test (Tools > Safety test); otherwise the button is greyed out and says why (for example, a small AI on a computer with little memory). Use it only when nothing else is possible.
+- Low power (Tools) is the only battery-saving mode: it turns the AI off; cards and books still work.
 - Tools: share with nearby devices, low power (turns the AI off to save battery; cards and books still work), settings (country emergency number, language), safety test, phone setup and downloads, and the Bugout Disk & PC repair items.
 - Get started (home screen): a checklist that walks through language and country, medical info, contacts and meeting point, vault, phone setup, maps and the AI safety test.
 

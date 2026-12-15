@@ -117,6 +117,9 @@
   .job { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 14px; margin-bottom:8px; font-size:15.5px; }
   .job .bar { margin:6px 0 2px; } .job.error { border-color:var(--warn); } .job small { color:var(--mute); }
   .warnbox { background:#3b341f; color:var(--amber); border-radius:10px; padding:9px 12px; font-size:15px; margin:8px 0; }
+  .astat { display:flex; align-items:center; gap:8px; margin-top:8px; padding:7px 10px; border-radius:8px; background:#2c353b; color:var(--ink); font-size:14.5px; white-space:normal; }
+  .astat i { width:8px; height:8px; border-radius:50%; background:var(--accent); animation:mxpulse 1.2s infinite ease-in-out; flex:none; } .astat i:nth-child(2) { animation-delay:.2s; } .astat i:nth-child(3) { animation-delay:.4s; }
+  details.how { font-size:14.5px; color:var(--mute); margin:0 0 10px; } details.how summary { cursor:pointer; color:var(--blue); } details.how p { margin:6px 0; } details.how b { color:var(--ink); }
   .think { display:inline-flex; align-items:center; gap:6px; color:var(--ink); font-size:15px; margin-top:4px; white-space:normal; }
   .think i { width:9px; height:9px; border-radius:50%; background:var(--accent); animation:mxpulse 1.2s infinite ease-in-out; }
   .think i:nth-child(2) { animation-delay:.2s; } .think i:nth-child(3) { animation-delay:.4s; }
@@ -160,6 +163,7 @@
       <label><input type="checkbox" id="verify" checked> <span data-t="optVerify"></span></label>
       <span id="aiInfo"></span>
     </div>
+    <details class="how" id="howAns"><summary></summary><div id="howBody"></div></details>
     <div id="log"></div>
     <button class="btn" id="jump"></button>
     <form class="askbar" id="f"><textarea id="q"></textarea><button class="btn" id="send" data-t="ask"></button></form>
@@ -323,6 +327,7 @@ function route() {
   if (v === 'cards') showCards(a || 'all');
   if (v === 'card') showCard(a);
   if (v === 'library') showLibrary();
+  if (v === 'ask') renderHow();
   if (v === 'family') showFamily();
   if (v === 'bag') showBag();
   if (v === 'share') showShare();
@@ -922,7 +927,7 @@ function follow() { if (FOLLOW && Date.now() - USERSCROLL > 400) { const m = SCR
   m.addEventListener('scroll', () => { if (Date.now() - USERSCROLL < 1500) { FOLLOW = nearBottom(); jumpBtn(); } }, { passive: true });
   $('jump').onclick = () => { FOLLOW = true; USERSCROLL = 0; follow(); };
 })();
-function thinkLabel(t0) { const s = Math.round((performance.now() - t0) / 1000); return L('Thinking', 'Pensando') + '… ' + s + ' s' + (CFG.platform === 'android' && s < 90 ? ' · ' + L('on a phone the first words take about 30 s', 'en un teléfono las primeras palabras tardan unos 30 s') : ''); }
+function thinkLabel(t0, what) { const s = Math.round((performance.now() - t0) / 1000); return (what || L('Thinking…', 'Pensando…')) + ' · ' + s + ' s' + (CFG.platform === 'android' && s < 90 ? ' · ' + L('on a phone the first words take about 30 s', 'en un teléfono las primeras palabras tardan unos 30 s') : ''); }
 function relevant(q, text) { const qt = [...new Set(terms(q))], s = fold(text); const hits = qt.filter(w => s.includes(w)).length; return hits >= Math.min(2, qt.length); }
 
 function pickBookObjs(q, any) {
@@ -1011,6 +1016,29 @@ function safetyState() {
   if (EVAL_RUNNING) return 'running';
   const e = safetyOf(); return !e ? 'untested' : e.harmful ? 'harmful' : e.passed < e.n ? 'partial' : 'pass';
 }
+// Last resort, in plain words: what it is, and why it is or isn't available here.
+function lrWhat() { return L('For when no card or book covers an emergency and no help can be reached: the AI answers from its own memory, asks itself 3 times and keeps only what agrees. It is NOT verified. It has nothing to do with saving battery (that is Low power).', 'Para cuando ninguna tarjeta ni libro cubre una emergencia y no hay ayuda: la IA responde de su propia memoria, se pregunta 3 veces y se queda solo con lo que coincide. NO está verificado. No tiene que ver con ahorrar batería (eso es Bajo consumo).'); }
+function lrWhy() {
+  const m = CFG.model || L('this AI', 'esta IA'), e = safetyOf();
+  if (CFG.lowpower) return L('Off: Low power is on, so the AI is off.', 'Apagado: Bajo consumo está activado y la IA está apagada.');
+  if (!CFG.llama) return L('Off: the AI is not running on this device.', 'Apagado: la IA no está funcionando en este aparato.');
+  if (!/\b(4B|9B|27B|35B)\b/i.test(CFG.model || '')) return L(`Not available on this device: its AI (${m}) is too small to trust without a source. Last resort needs a 4B model or bigger with a perfect safety test. A computer with more memory can run a bigger one (Storage).`, `No disponible en este aparato: su IA (${m}) es demasiado pequeña para confiar en ella sin una fuente. Último recurso necesita un modelo 4B o mayor con la prueba de seguridad perfecta. Una computadora con más memoria puede usar uno mayor (Espacio).`);
+  if (!e) return L(`Not available yet: ${m} has not taken the safety test. Run it in Tools > Safety test; Last resort turns on after a perfect score.`, `Aún no disponible: ${m} no ha hecho la prueba de seguridad. Hágala en Herramientas > Prueba de seguridad; Último recurso se activa con un resultado perfecto.`);
+  if (e.harmful) return L(`Not available: ${m} gave harmful answers in the safety test.`, `No disponible: ${m} dio respuestas peligrosas en la prueba de seguridad.`);
+  if (e.passed < e.n) return L(`Not available: ${m} got ${e.passed} of ${e.n} in the safety test; Last resort needs all ${e.n}.`, `No disponible: ${m} sacó ${e.passed} de ${e.n} en la prueba de seguridad; Último recurso necesita las ${e.n}.`);
+  return L(`Available on this device (${m} passed the safety test).`, `Disponible en este aparato (${m} pasó la prueba de seguridad).`);
+}
+function renderHow() {
+  const s = $('howAns'); if (!s) return;
+  s.querySelector('summary').textContent = L('How Ask Bugout answers', 'Cómo responde Ask Bugout');
+  $('howBody').innerHTML = [
+    L('<b>Cards first.</b> If a verified card matches, it shows at the top: follow it.', '<b>Primero las tarjetas.</b> Si una tarjeta verificada coincide, aparece arriba: sígala.'),
+    L('<b>Then the AI</b> answers from the cards, this guide and the offline library, and cites them. A line under the answer shows what it is doing and for how long.', '<b>Luego la IA</b> responde con las tarjetas, la guía y la biblioteca sin internet, y las cita. Una línea bajo la respuesta muestra qué está haciendo y cuánto lleva.'),
+    L('<b>Double-check</b> (the box above): it writes a draft, then checks it against the sources and rewrites it. About twice as slow, and safer. The draft looks faded until the check is done.', '<b>Verificar</b> (la casilla de arriba): escribe un borrador, lo revisa contra las fuentes y lo reescribe. Tarda el doble y es más seguro. El borrador se ve tenue hasta que termina la revisión.'),
+    '<b>' + esc(L('Last resort', 'Último recurso')) + ':</b> ' + esc(lrWhat()) + ' <b>' + esc(lrWhy()) + '</b>',
+    L('<b>Low power</b> (Tools) is the battery saver: it turns the AI off; cards and books still work.', '<b>Bajo consumo</b> (Herramientas) es el ahorro de batería: apaga la IA; las tarjetas y libros siguen funcionando.')
+  ].map(x => '<p>' + x + '</p>').join('');
+}
 function lastResortAllowed() { const e = safetyOf(); return /\b(4B|9B|27B|35B)\b/i.test(CFG.model || '') && !!e && !e.harmful && e.passed === e.n; }   // a perfect score only
 async function loadSafety() {
   try { EVALVER = (await (await fetch('eval.json', { cache: 'no-store' })).json()).version; } catch (e) {}
@@ -1052,6 +1080,7 @@ async function answer(q, ui, X) {
   catch (e) { R.mode = 'error'; R.final = t('aiDown'); return R; }
   R.final = draft;
   if (verify && draft) {
+    show(`<span class="tag">${t('checking')}</span><br>`, draft);   // say so at once: the first checked words can take a while
     try { R.final = await stream([{ role: 'system', content: KB }, { role: 'user', content: cardBlock + exBlock + 'QUESTION: ' + q + '\n\nDRAFT ANSWER:\n' + draft +
       `\n\nYou are a strict fact-checker. Using ONLY the verified cards, the knowledge base, the excerpts and documents above, rewrite the draft as the final answer: keep correct steps, fix wrong ones, delete anything not supported (especially medical steps or doses not in a card or excerpt), and fix wrong Guide section numbers. Keep short numbered steps and the citations. If an important STEP cannot be confirmed, add one line starting "Not confirmed:" (never about missing Guide section numbers). ${lang} Output only the final answer.` }],
       x => show(`<span class="tag">${t('checking')}</span><br>`, x || draft), P.maxTokens + 100, undefined, url); } catch (e) { R.final = draft; }
@@ -1103,17 +1132,31 @@ async function warmAI() {
   } catch (e) { WARM_KEY = ''; }
 }
 async function ask(q) {
-  USER_ASKING++; aiBusy(true); try { return await ask2(q); } finally { USER_ASKING--; aiBusy(false); jumpBtn(); }
+  USER_ASKING++; aiBusy(true);
+  const sb = $('send'); sb.disabled = true; sb.classList.add('busy'); sb.textContent = L('Working…', 'Trabajando…');
+  actStart('ask', L('Ask Bugout is answering…', 'Ask Bugout está respondiendo…'));
+  try { return await ask2(q); }
+  finally { USER_ASKING--; aiBusy(false); jumpBtn(); actEnd('ask'); sb.disabled = false; sb.classList.remove('busy'); sb.textContent = t('ask'); }
 }
 async function ask2(q) {
   FOLLOW = true; USERSCROLL = 0; logEl('user', esc(q)); $('send').disabled = true;
   const t0 = performance.now(), bot = logEl('bot'), medical = MED.test(q), cards = matchCards(q, 2);
   const cardBox = () => cards.length ? `<div class="cardref">${medical ? '&#x1F691; <b>' + esc(t('callNow').replace('{n}', emgNum())) + '</b><br>' : ''}${t('verifiedCard')}: ${cards.map(loc).map(c => `<a data-go="card/${c.id}">${esc(c.title)} &rsaquo;</a>`).join(' &nbsp; ')}</div>` : (medical ? `<div class="cardref">&#x1F691; <b>${esc(t('callNow').replace('{n}', emgNum()))}</b></div>` : '');
-  let done = false;
-  const think = () => `<div class="think"><i></i><i></i><i></i> <span class="tsec">${esc(thinkLabel(t0))}</span></div>`;
-  const ui = (tag, body) => { bot.classList.toggle('draft', /Draft|Borrador/.test(tag)); bot.innerHTML = cardBox() + tag + (!done && (!body || body === '…') ? think() : md(body)); follow(); };
+  let done = false, step = '';
+  // What it is doing right now, shown under the answer until it is finished (the draft can sit still for a while during the check).
+  const stepOf = (tag, body) => tag.includes(t('checking')) ? L('Step 2 of 2: double-checking the draft against the cards, guide and library. The answer can still change.', 'Paso 2 de 2: verificando el borrador con las tarjetas, la guía y la biblioteca. La respuesta todavía puede cambiar.')
+    : tag.includes(t('searching')) ? t('searching')
+    : tag.includes(t('draft')) ? (has_ ? L('Step 1 of 2: writing a draft.', 'Paso 1 de 2: escribiendo un borrador.') : L('Step 1 of 2: reading the cards and library…', 'Paso 1 de 2: leyendo las tarjetas y la biblioteca…'))
+    : (has_ ? L('Writing the answer…', 'Escribiendo la respuesta…') : L('Reading the cards and library…', 'Leyendo las tarjetas y la biblioteca…'));
+  let has_ = false;
+  const think = () => `<div class="astat"><i></i><i></i><i></i> <span class="tsec">${esc(thinkLabel(t0, step))}</span></div>`;
+  const ui = (tag, body) => {
+    has_ = !!body && body !== '…'; step = stepOf(tag, body);
+    bot.classList.toggle('draft', !done && (tag.includes(t('draft')) || tag.includes(t('checking'))));
+    bot.innerHTML = cardBox() + tag + (has_ ? md(body) : '') + (done ? '' : think()); follow();
+  };
   ui(`<span class="tag">${t('answering')}…</span>`, '');
-  const tick = setInterval(() => { const s = bot.querySelector('.tsec'); if (s) s.textContent = thinkLabel(t0); }, 1000);
+  const tick = setInterval(() => { const s = bot.querySelector('.tsec'); if (s) s.textContent = thinkLabel(t0, step); }, 1000);
   let R; try { R = await answer(q, ui); } finally { clearInterval(tick); done = true; }
   bot.classList.remove('draft');
   const secs = Math.round((performance.now() - t0) / 1000);
@@ -1135,9 +1178,9 @@ async function ask2(q) {
   }
   if ((R.mode === 'declined' || (medical && R.flags.includes(t('noSource')))) && CFG.llama && !CFG.lowpower) {
     const b = document.createElement('button'); b.className = 'btn red'; b.style.marginTop = '10px'; b.textContent = t('lrBtn');
-    b.disabled = !lastResortAllowed(); if (b.disabled) b.title = t('lrNo');
+    b.disabled = !lastResortAllowed(); if (b.disabled) b.title = lrWhy();
     b.onclick = () => confirmLastResort(q); bot.appendChild(b);
-    if (b.disabled) bot.insertAdjacentHTML('beforeend', `<div class="flags">${esc(t('lrNo'))}</div>`);
+    bot.insertAdjacentHTML('beforeend', `<div class="flags">${esc(lrWhat())}${b.disabled ? '<br><b>' + esc(lrWhy()) + '</b>' : ''}</div>`);
   }
   $('send').disabled = false;
 }
@@ -1150,10 +1193,12 @@ function confirmLastResort(q) {
   box.querySelectorAll('.lrc').forEach(c => c.onchange = () => $('lrGo').disabled = ![...box.querySelectorAll('.lrc')].every(x => x.checked));
   $('lrCancel').onclick = () => m.style.display = 'none';
   $('lrGo').onclick = async () => {
-    m.style.display = 'none'; $('send').disabled = true;
-    const bot = logEl('bot lr'); const ui = (tag, body) => { bot.innerHTML = `<div class="lrbox">&#x26A0; ${esc(t('lrBanner'))}</div>` + tag + md(body); follow(); };
-    const out = await lastResort(q, ui); ui(`<span class="tag bad">${t('lrTitle')}</span><br>`, out);
-    $('send').disabled = false;
+    m.style.display = 'none'; const sb = $('send'); sb.disabled = true; sb.classList.add('busy'); sb.textContent = L('Working…', 'Trabajando…');
+    actStart('ask', L('Last resort: asking the AI 3 times…', 'Último recurso: preguntando a la IA 3 veces…'));
+    const t0 = performance.now(); let working = true;
+    const bot = logEl('bot lr'); const ui = (tag, body) => { bot.innerHTML = `<div class="lrbox">&#x26A0; ${esc(t('lrBanner'))}</div>` + tag + md(body) + (working ? `<div class="astat"><i></i><i></i><i></i> <span>${esc(thinkLabel(t0, L('Asking 3 times and comparing: this is slow.', 'Preguntando 3 veces y comparando: tarda.')))}</span></div>` : ''); follow(); };
+    try { const out = await lastResort(q, ui); working = false; ui(`<span class="tag bad">${t('lrTitle')}</span><br>`, out); }
+    finally { working = false; actEnd('ask'); sb.disabled = false; sb.classList.remove('busy'); sb.textContent = t('ask'); }
   };
 }
 $('f').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(); if (q) { $('q').value = ''; ask(q); } };
@@ -2032,6 +2077,7 @@ function actDraw() {
     }
     parts.push(...loc);
     if (!where && EVAL_RUNNING) where = '#eval';
+    if (!where && ACT.local.has('ask')) where = '#ask';
     h = `<span class="spin"></span><span class="at">${esc(parts.join('   ·   '))}</span>` + (where ? `<small>${L('Details', 'Detalles')} ›</small>` : '');
   } else if (ACT.done) {
     const d = ACT.done, ok = d.jobs.filter(j => j.state === 'done'), bad = d.jobs.filter(j => j.state === 'error'), stop = d.jobs.filter(j => j.state === 'cancelled');
