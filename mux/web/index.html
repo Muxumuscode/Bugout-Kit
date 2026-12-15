@@ -86,6 +86,14 @@
   #modal { position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:15; display:none; align-items:center; justify-content:center; padding:16px; }
   #modal .box { background:var(--panel); border:2px solid var(--warn); border-radius:14px; padding:16px; max-width:520px; }
   #modal label { display:flex; gap:10px; margin:10px 0; font-size:15.5px; } #modal input { width:20px; height:20px; flex:none; }
+  #act { display:none; align-items:center; gap:10px; padding:8px 14px; border-bottom:1px solid var(--line); background:#1d2a33; color:var(--ink); font-size:15px; cursor:pointer; position:relative; }
+  #act.on { display:flex; } #act.ok { background:#1f3b29; color:#bff0cc; } #act.bad { background:#4a1d17; color:#ffd9d3; } #act.stop { background:var(--panel2); }
+  #act .at { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } #act small { color:inherit; opacity:.85; white-space:nowrap; }
+  #act .ab { position:absolute; left:0; bottom:-1px; height:3px; background:var(--accent); transition:width .8s; }
+  #act .ax { background:none; border:0; color:inherit; font-size:20px; line-height:1; cursor:pointer; padding:0 2px 0 6px; font-family:inherit; }
+  .spin, .btn.busy::before { display:inline-block; width:14px; height:14px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:spin .8s linear infinite; vertical-align:-2px; flex:none; }
+  .btn.busy::before { content:''; margin-right:8px; } .btn.busy { cursor:progress; opacity:.85; }
+  @keyframes spin { to { transform:rotate(360deg); } }
   #toast { display:none; position:fixed; left:50%; bottom:70px; transform:translateX(-50%); background:#2c353b; color:var(--ink); padding:10px 16px; border-radius:10px; font-size:15.5px; max-width:90%; z-index:30; }
   footer { text-align:center; font-size:14px; color:var(--mute); padding:6px 10px max(6px, env(safe-area-inset-bottom)); }
   @media print { header, footer, .noprint, .askbar { display:none !important; } body, main { background:#fff; color:#000; overflow:visible; } .view { display:none !important; } .view.on { display:block !important; } textarea, input { border:1px solid #999; color:#000; background:#fff; } }
@@ -127,6 +135,7 @@
   <button class="chip" id="lowChip" style="display:none"></button>
   <span class="chip" id="mode">&hellip;</span>
 </header>
+<div id="act" role="status" aria-live="polite"></div>
 <main>
   <section class="view" id="v-home">
     <div class="sosbar" data-go="cards/medical"><span>&#x1F691;</span><div><span data-t="emgBar"></span><br><small style="font-weight:400" class="emgLine"></small></div></div>
@@ -255,11 +264,29 @@ function applyLang() {
 async function loadConfig() {
   try { if (window.MuxNative) Object.assign(CFG, JSON.parse(MuxNative.config())); else Object.assign(CFG, await (await fetch('mux.json', { cache: 'no-store' })).json()); } catch (e) {}
 }
+const OPENS = { fixpc: ['Fix this PC', 'Arreglar esta PC'], verify: ['Check the drive', 'Revisar el disco'], files: ['the drive', 'el disco'], guide: ['the repair guide', 'la guía de reparación'],
+  cheatsheet: ['the cheat sheet', 'la hoja resumen'], vault: ['KeePassXC', 'KeePassXC'], vaultcreate: ['KeePassXC', 'KeePassXC'], openfile: ['the file', 'el archivo'] };
 function act(name, arg) {
   if (window.MuxNative) return MuxNative.act(name, arg || '');
+  const o = OPENS[name];
+  if (o) muxToast(L(`Opening ${o[0]} in its own window. Not seeing it? It may be behind this one: check the taskbar.`, `Abriendo ${o[1]} en su propia ventana. ¿No la ve? Puede estar detrás de esta: mire la barra de tareas.`)
+    + (name === 'verify' ? L(' Checking takes 10-20 minutes; that window shows the progress.', ' La revisión tarda 10-20 minutos; esa ventana muestra el avance.') : ''), 9000);
   return fetch('act?token=' + encodeURIComponent(CFG.token || '') + '&name=' + encodeURIComponent(name) + '&arg=' + encodeURIComponent(arg || '')).catch(() => {});
 }
 const has = a => (CFG.actions || []).includes(a);
+// A pressed button shows it is working (a spinner and a verb) and can't be pressed twice until the app answers.
+function busy(fn, verb) {
+  return async function (ev) {
+    const b = ev && ev.currentTarget && ev.currentTarget.classList ? ev.currentTarget : null;
+    if (b && b.classList.contains('busy')) return;
+    const old = b ? b.innerHTML : '';
+    if (b) { b.classList.add('busy'); b.disabled = true; if (verb) b.textContent = verb; }
+    try { return await fn.call(this, ev); }
+    finally { if (b && b.isConnected) { b.classList.remove('busy'); b.disabled = false; b.innerHTML = old; } actKick(); }
+  };
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const W = { start: () => L('Starting…', 'Iniciando…'), stop: () => L('Stopping…', 'Deteniendo…'), open: () => L('Opening…', 'Abriendo…'), save: () => L('Saving…', 'Guardando…') };
 function openUrl(u) { if (window.MuxNative) location.href = u; else window.open(u, '_blank'); }
 async function load(key) {
   try { if (window.MuxNative && MuxNative.load) { const s = MuxNative.load(key); if (s) return JSON.parse(s); }
@@ -270,7 +297,7 @@ async function save(key, obj) {
   const s = JSON.stringify(obj); try { localStorage['mux_' + key] = s; } catch (e) {}
   try { if (window.MuxNative && MuxNative.save) MuxNative.save(key, s); else if (CFG.token) await fetch('store?token=' + CFG.token + '&key=' + key, { method: 'POST', body: s }); } catch (e) {}
 }
-window.muxToast = m => { const d = $('toast'); d.textContent = m; d.style.display = 'block'; clearTimeout(d._t); d._t = setTimeout(() => d.style.display = 'none', 5000); };
+window.muxToast = (m, ms) => { const d = $('toast'); d.textContent = m; d.style.display = 'block'; clearTimeout(d._t); d._t = setTimeout(() => d.style.display = 'none', ms || 5000); };
 
 // ---------------- emergency number for the chosen country ----------------
 // The saved country. save() stores it as JSON (with quotes), older code stored it plain: read both.
@@ -495,15 +522,15 @@ async function renderGetStarted() {
 // One encrypted file (KeePass) for what you'd need if you lost your wallet, phone or house. Bugout Kit never sees the
 // master password: on a PC it's typed into KeePassXC's own window, on a phone into KeePassDX.
 const VAULT_LIST = [
-  ['Email and phone accounts: passwords and their recovery codes', 'Correo y cuentas del telÃ©fono: contraseÃ±as y cÃ³digos de recuperaciÃ³n'],
-  ['Photos of IDs, passports, driver\'s licenses', 'Fotos de cÃ©dulas, pasaportes, licencias'],
-  ['Insurance: policy numbers and the company\'s phone', 'Seguros: nÃºmeros de pÃ³liza y telÃ©fono de la aseguradora'],
-  ['Bank logins and the bank\'s phone numbers (to block cards)', 'Accesos al banco y sus telÃ©fonos (para bloquear tarjetas)'],
-  ['Deeds, car papers, birth and marriage certificates', 'TÃ­tulos, papeles del carro, actas de nacimiento y matrimonio'],
-  ['Medical: prescriptions, vaccination records, doctors\' contacts', 'MÃ©dico: recetas, vacunas, contactos de los mÃ©dicos'],
-  ['Two-factor backup codes and BitLocker recovery keys', 'CÃ³digos de respaldo de dos pasos y claves de recuperaciÃ³n BitLocker'],
+  ['Email and phone accounts: passwords and their recovery codes', 'Correo y cuentas del teléfono: contraseñas y códigos de recuperación'],
+  ['Photos of IDs, passports, driver\'s licenses', 'Fotos de cédulas, pasaportes, licencias'],
+  ['Insurance: policy numbers and the company\'s phone', 'Seguros: números de póliza y teléfono de la aseguradora'],
+  ['Bank logins and the bank\'s phone numbers (to block cards)', 'Accesos al banco y sus teléfonos (para bloquear tarjetas)'],
+  ['Deeds, car papers, birth and marriage certificates', 'Títulos, papeles del carro, actas de nacimiento y matrimonio'],
+  ['Medical: prescriptions, vaccination records, doctors\' contacts', 'Médico: recetas, vacunas, contactos de los médicos'],
+  ['Two-factor backup codes and BitLocker recovery keys', 'Códigos de respaldo de dos pasos y claves de recuperación BitLocker'],
   ['Wi-Fi, router and alarm codes', 'Claves del Wi-Fi, router y alarma'],
-  ['Phone numbers you\'d need if your phone is lost', 'TelÃ©fonos que necesitarÃ­a si pierde el suyo']];
+  ['Phone numbers you\'d need if your phone is lost', 'Teléfonos que necesitaría si pierde el suyo']];
 let vaultPoll = null;
 function vaultHowTo(pc, ready) {
   const first = ready && !localStorage.mux_vaultTut;
@@ -527,53 +554,53 @@ function vaultHowTo(pc, ready) {
 }
 async function showVault() {
   await loadConfig(); clearInterval(vaultPoll);
-  const pc = CFG.platform === 'pc', ready = !!CFG.vaultReady, where = CFG.vaultOnDrive ? L('on the Bugout Disk', 'en el Bugout Disk') : pc ? L('on this PC', 'en esta PC') : L('on this phone', 'en este telÃ©fono');
+  const pc = CFG.platform === 'pc', ready = !!CFG.vaultReady, where = CFG.vaultOnDrive ? L('on the Bugout Disk', 'en el Bugout Disk') : pc ? L('on this PC', 'en esta PC') : L('on this phone', 'en este teléfono');
   const vl = await load('vaultlist') || {}, vp = await load('vaultphone');
   let status, btns = '';
   if (ready) {
     status = `&#x2714; <b>${esc(CFG.vaultName || 'vault')}</b> ${where}`;
-    btns = has('vault') ? `<button class="btn" id="vOpen">${L('Open the vault', 'Abrir la bÃ³veda')}</button>` : `<p class="note">${L('Install KeePassDX to open it: set up this phone from a PC, or Tools, This phone.', 'Instale KeePassDX para abrirla: prepare este telÃ©fono desde una PC, o Herramientas, Este telÃ©fono.')}</p>`;
-    if (!pc) btns += `<p class="note">${L('First time in KeePassDX: tap <b>Open existing database</b> and pick', 'La primera vez en KeePassDX: toque <b>Abrir base de datos existente</b> y elija')} <b>${CFG.vaultOnDrive ? 'Vault' : 'Bugout â€º pocket'} â€º ${esc(CFG.vaultName || '')}</b>. ${L('It remembers it after that.', 'DespuÃ©s la recuerda.')}</p>`;
+    btns = has('vault') ? `<button class="btn" id="vOpen">${L('Open the vault', 'Abrir la bóveda')}</button>` : `<p class="note">${L('Install KeePassDX to open it: set up this phone from a PC, or Tools, This phone.', 'Instale KeePassDX para abrirla: prepare este teléfono desde una PC, o Herramientas, Este teléfono.')}</p>`;
+    if (!pc) btns += `<p class="note">${L('First time in KeePassDX: tap <b>Open existing database</b> and pick', 'La primera vez en KeePassDX: toque <b>Abrir base de datos existente</b> y elija')} <b>${CFG.vaultOnDrive ? 'Vault' : 'Bugout › pocket'} › ${esc(CFG.vaultName || '')}</b>. ${L('It remembers it after that.', 'Después la recuerda.')}</p>`;
   } else if (pc && CFG.keepass) {
-    status = L('No vault yet. It takes 2 minutes.', 'TodavÃ­a no hay bÃ³veda. Toma 2 minutos.');
-    btns = `<button class="btn" id="vCreate">${L('Create my vault', 'Crear mi bÃ³veda')}</button><p class="note" id="vMsg">${L('A small window opens: type your master password there, twice. Then KeePassXC opens your new vault. It is saved ', 'Se abre una ventanita: escriba su contraseÃ±a maestra ahÃ­, dos veces. Luego KeePassXC abre su bÃ³veda nueva. Se guarda ')}${CFG.drive ? L('on the Bugout Disk.', 'en el Bugout Disk.') : L('on this PC (copy it to a Bugout Disk later).', 'en esta PC (cÃ³piela a un Bugout Disk despuÃ©s).')}</p>`;
+    status = L('No vault yet. It takes 2 minutes.', 'Todavía no hay bóveda. Toma 2 minutos.');
+    btns = `<button class="btn" id="vCreate">${L('Create my vault', 'Crear mi bóveda')}</button><p class="note" id="vMsg">${L('A small window opens: type your master password there, twice. Then KeePassXC opens your new vault. It is saved ', 'Se abre una ventanita: escriba su contraseña maestra ahí, dos veces. Luego KeePassXC abre su bóveda nueva. Se guarda ')}${CFG.drive ? L('on the Bugout Disk.', 'en el Bugout Disk.') : L('on this PC (copy it to a Bugout Disk later).', 'en esta PC (cópiela a un Bugout Disk después).')}</p>`;
   } else if (pc) {
-    status = L('No vault yet. First get KeePassXC, the free vault program (about 40 MB, needs internet once).', 'TodavÃ­a no hay bÃ³veda. Primero descargue KeePassXC, el programa gratuito de la bÃ³veda (unos 40 MB, necesita internet una vez).');
+    status = L('No vault yet. First get KeePassXC, the free vault program (about 40 MB, needs internet once).', 'Todavía no hay bóveda. Primero descargue KeePassXC, el programa gratuito de la bóveda (unos 40 MB, necesita internet una vez).');
     btns = `<button class="btn" id="vGet">${L('Download KeePassXC', 'Descargar KeePassXC')}</button><p class="note" id="vMsg"></p>`;
   } else {
-    status = L('No vault on this phone yet.', 'TodavÃ­a no hay bÃ³veda en este telÃ©fono.');
-    btns = `<p class="note">${L('Best: create it on a PC with Bugout Kit (Vault, Create my vault), then set up this phone from the PC with "Copy my vault" ticked.', 'Lo mejor: crÃ©ela en una PC con Bugout Kit (BÃ³veda, Crear mi bÃ³veda) y prepare este telÃ©fono desde la PC con "Copiar mi bÃ³veda" marcado.')}<br>${L('Or in KeePassDX: <b>Create new database</b>, save it in the <b>Bugout â€º pocket</b> folder so Bugout Kit finds it.', 'O en KeePassDX: <b>Crear nueva base de datos</b>, guÃ¡rdela en la carpeta <b>Bugout â€º pocket</b> para que Bugout Kit la encuentre.')}</p>` +
+    status = L('No vault on this phone yet.', 'Todavía no hay bóveda en este teléfono.');
+    btns = `<p class="note">${L('Best: create it on a PC with Bugout Kit (Vault, Create my vault), then set up this phone from the PC with "Copy my vault" ticked.', 'Lo mejor: créela en una PC con Bugout Kit (Bóveda, Crear mi bóveda) y prepare este teléfono desde la PC con "Copiar mi bóveda" marcado.')}<br>${L('Or in KeePassDX: <b>Create new database</b>, save it in the <b>Bugout › pocket</b> folder so Bugout Kit finds it.', 'O en KeePassDX: <b>Crear nueva base de datos</b>, guárdela en la carpeta <b>Bugout › pocket</b> para que Bugout Kit la encuentre.')}</p>` +
       (has('vault') ? `<button class="btn" id="vOpen">${L('Open KeePassDX', 'Abrir KeePassDX')}</button>` : '');
   }
-  $('vaultBody').innerHTML = `<h2>${L('Your vault', 'Su bÃ³veda')}</h2>
-    <p class="note">${L('One encrypted file for everything you would need if you lost your wallet, phone or home. It opens only with your master password, which is never stored anywhere: not on the drive, not in this app.', 'Un archivo cifrado con todo lo que necesitarÃ­a si pierde la cartera, el telÃ©fono o la casa. Solo se abre con su contraseÃ±a maestra, que no se guarda en ningÃºn lado: ni en el disco ni en esta app.')}</p>
+  $('vaultBody').innerHTML = `<h2>${L('Your vault', 'Su bóveda')}</h2>
+    <p class="note">${L('One encrypted file for everything you would need if you lost your wallet, phone or home. It opens only with your master password, which is never stored anywhere: not on the drive, not in this app.', 'Un archivo cifrado con todo lo que necesitaría si pierde la cartera, el teléfono o la casa. Solo se abre con su contraseña maestra, que no se guarda en ningún lado: ni en el disco ni en esta app.')}</p>
     <div class="card" style="margin:10px 0"><div>${status}</div><div style="margin-top:10px">${btns}</div></div>${vaultHowTo(pc, ready)}
-    <h3>${L('The master password', 'La contraseÃ±a maestra')}</h3>
-    <ul class="note"><li>${L('A long phrase beats a short tricky word: four random words is good.', 'Una frase larga es mejor que una palabra rara: cuatro palabras al azar estÃ¡ bien.')}</li>
-    <li>${L('Write it on paper and keep it somewhere safe at home, or with someone you trust.', 'EscrÃ­bala en papel y guÃ¡rdela en un lugar seguro en casa, o con alguien de confianza.')}</li>
-    <li><b>${L('If it is lost, nobody can open the vault. There is no reset.', 'Si la pierde, nadie puede abrir la bÃ³veda. No hay forma de recuperarla.')}</b></li></ul>
-    <h3>${L('What to put in it', 'QuÃ© guardar')}</h3>
+    <h3>${L('The master password', 'La contraseña maestra')}</h3>
+    <ul class="note"><li>${L('A long phrase beats a short tricky word: four random words is good.', 'Una frase larga es mejor que una palabra rara: cuatro palabras al azar está bien.')}</li>
+    <li>${L('Write it on paper and keep it somewhere safe at home, or with someone you trust.', 'Escríbala en papel y guárdela en un lugar seguro en casa, o con alguien de confianza.')}</li>
+    <li><b>${L('If it is lost, nobody can open the vault. There is no reset.', 'Si la pierde, nadie puede abrir la bóveda. No hay forma de recuperarla.')}</b></li></ul>
+    <h3>${L('What to put in it', 'Qué guardar')}</h3>
     <div class="bag" id="vList">${VAULT_LIST.map((b, i) => `<label><input type="checkbox" data-i="${i}" ${vl[i] ? 'checked' : ''}> ${esc(L(b[0], b[1]))}</label>`).join('')}</div>
     <h3>${L('Keep copies', 'Tenga copias')}</h3>
-    <p class="note">${L('The file is safe to copy: without the master password it is unreadable. Keep it on the Bugout Disk, on your PC and on your phone, and update the copies every few months.', 'El archivo se puede copiar sin peligro: sin la contraseÃ±a maestra no se puede leer. TÃ©ngalo en el Bugout Disk, en su PC y en su telÃ©fono, y actualice las copias cada pocos meses.')}</p>
-    ${pc ? `<label class="note" style="display:block"><input type="checkbox" id="vPhone" ${vp ? 'checked' : ''}> ${L('Copy my vault to my phone when I set it up', 'Copiar mi bÃ³veda a mi telÃ©fono al prepararlo')}</label>` : ''}`;
+    <p class="note">${L('The file is safe to copy: without the master password it is unreadable. Keep it on the Bugout Disk, on your PC and on your phone, and update the copies every few months.', 'El archivo se puede copiar sin peligro: sin la contraseña maestra no se puede leer. Téngalo en el Bugout Disk, en su PC y en su teléfono, y actualice las copias cada pocos meses.')}</p>
+    ${pc ? `<label class="note" style="display:block"><input type="checkbox" id="vPhone" ${vp ? 'checked' : ''}> ${L('Copy my vault to my phone when I set it up', 'Copiar mi bóveda a mi teléfono al prepararlo')}</label>` : ''}`;
   $('vList').querySelectorAll('input').forEach(c => c.onchange = () => { vl[c.dataset.i] = c.checked; save('vaultlist', vl); });
   if ($('vPhone')) $('vPhone').onchange = () => save('vaultphone', $('vPhone').checked);
-  if ($('vOpen')) $('vOpen').onclick = () => { localStorage.mux_vaultTut = '1'; act('vault'); };
+  if ($('vOpen')) $('vOpen').onclick = busy(async () => { localStorage.mux_vaultTut = '1'; await act('vault'); await sleep(1500); }, W.open());
   const waitFor = (test, msg, ms) => { const t0 = Date.now(); vaultPoll = setInterval(async () => { await loadConfig(); if (test()) { clearInterval(vaultPoll); renderHome(); showVault(); } else if (Date.now() - t0 > ms) clearInterval(vaultPoll); }, 3000); $('vMsg').innerHTML = msg; };
-  if ($('vCreate')) $('vCreate').onclick = async () => { await act('vaultcreate'); waitFor(() => CFG.vaultReady, L('Waiting for the windowâ€¦ type your master password there (twice).', 'Esperando la ventanaâ€¦ escriba su contraseÃ±a maestra ahÃ­ (dos veces).'), 15 * 60e3); };
-  if ($('vGet')) $('vGet').onclick = async () => {
+  if ($('vCreate')) $('vCreate').onclick = busy(async () => { await act('vaultcreate'); waitFor(() => CFG.vaultReady, L('Waiting for the window… type your master password there (twice).', 'Esperando la ventana… escriba su contraseña maestra ahí (dos veces).'), 15 * 60e3); }, W.open());
+  if ($('vGet')) $('vGet').onclick = busy(async () => {
     await fetch('packs/apply?token=' + CFG.token, { method: 'POST', body: JSON.stringify({ 'tool-keepassxc': { pc: true } }) });
-    const t0 = Date.now(); $('vMsg').textContent = L('Downloadingâ€¦', 'Descargandoâ€¦');
+    const t0 = Date.now(); $('vMsg').textContent = L('Downloading…', 'Descargando…');
     vaultPoll = setInterval(async () => {
       let jobs = []; try { jobs = await (await fetch('packs/jobs', { cache: 'no-store' })).json(); } catch (e) {}
       const j = jobs.find(x => x.pack === 'tool-keepassxc');
-      if (j && /error|cancelled/.test(j.state || '')) { clearInterval(vaultPoll); $('vMsg').textContent = L('Download failed: check the internet and try again.', 'La descarga fallÃ³: revise el internet e intente otra vez.'); return; }
+      if (j && /error|cancelled/.test(j.state || '')) { clearInterval(vaultPoll); $('vMsg').textContent = L('Download failed: check the internet and try again.', 'La descarga falló: revise el internet e intente otra vez.'); return; }
       if (!j || j.state === 'done') { await act('vaultcheck'); await loadConfig(); if (CFG.keepass) { clearInterval(vaultPoll); showVault(); return; } }
-      if (j) $('vMsg').textContent = L('Downloadingâ€¦ ', 'Descargandoâ€¦ ') + (j.total ? Math.round(100 * j.done / j.total) + '%' : '');
+      if (j) $('vMsg').textContent = L('Downloading… ', 'Descargando… ') + (j.total ? Math.round(100 * j.done / j.total) + '%' : '');
       if (Date.now() - t0 > 20 * 60e3) clearInterval(vaultPoll);
     }, 2500);
-  };
+  }, W.start());
 }
 
 // ---------------- nearby chat ----------------
@@ -607,10 +634,10 @@ async function showChat() {
     <div id="chLog" class="chlog"><p class="note">${L('No messages yet.', 'Todavía no hay mensajes.')}</p></div>
     <form class="askbar" id="chForm" style="position:static"><textarea id="chText" maxlength="500" placeholder="${L('Message', 'Mensaje')}"></textarea><button class="btn">${L('Send', 'Enviar')}</button></form>
     <p class="note">${L('Messages stay on the device that shares. Anyone on its Wi-Fi can read them: use the hotspot password. This does not reach ' + emgNum() + '.', 'Los mensajes se quedan en el aparato que comparte. Cualquiera en su Wi-Fi los puede leer: use la contraseña del punto de acceso. Esto no llega al ' + emgNum() + '.')}</p>`;
-  if ($('chShare')) $('chShare').onclick = async () => { await act('share', '1'); setTimeout(showChat, 2500); };
+  if ($('chShare')) $('chShare').onclick = busy(async () => { await act('share', '1'); await sleep(2500); showChat(); }, W.start());
   if ($('wfMake')) $('wfMake').onclick = () => { const n = $('wfName').value.trim(); if (!n) { $('wfName').focus(); return; } localStorage.mux_wifiName = n; localStorage['mux_wifiPass_' + n] = $('wfPass').value; if (!$('wfPass').value) localStorage['mux_wifiOpen_' + n] = '1'; showChat(); };
-  if ($('hsOn')) $('hsOn').onclick = () => { act('hotspot', '1'); muxToast(L('Starting the hotspot…', 'Encendiendo el punto de acceso…')); setTimeout(showChat, 5000); };
-  if ($('chStop')) $('chStop').onclick = async () => { await act('share', '0'); if (CFG.hotspot) act('hotspot', '0'); setTimeout(showChat, 1500); };
+  if ($('hsOn')) $('hsOn').onclick = busy(async () => { act('hotspot', '1'); await sleep(5000); showChat(); }, L('Starting the hotspot…', 'Encendiendo el punto de acceso…'));
+  if ($('chStop')) $('chStop').onclick = busy(async () => { await act('share', '0'); if (CFG.hotspot) act('hotspot', '0'); await sleep(1500); showChat(); }, W.stop());
   $('chName').onchange = () => localStorage.mux_chatName = $('chName').value.trim();
   const poll = async () => {
     let j; try { j = await (await fetch('chat?since=' + chatLast, { cache: 'no-store' })).json(); } catch (e) { return; }
@@ -637,9 +664,9 @@ async function showChat() {
 
 async function ejectDrive() {
   if (!confirm(L('Eject the Bugout drive? The AI and library switch to this PC\'s copy, if it has one.', '¿Expulsar el disco Bugout? La IA y la biblioteca pasan a la copia de esta PC, si tiene una.'))) return;
-  muxToast(L('Ejecting…', 'Expulsando…')); await act('eject');
+  actStart('eject', L('Ejecting the drive…', 'Expulsando el disco…')); await act('eject');
   for (let i = 0; i < 8; i++) { await new Promise(r => setTimeout(r, 1500)); await loadConfig(); if (!CFG.drive) break; }
-  await window.muxReload();
+  actEnd('eject'); await window.muxReload();
   muxToast(!CFG.drive ? L('Safe to unplug the drive.', 'Ya puede desconectar el disco.') : L('Windows says the drive is still in use: close File Explorer windows and programs opened from it, then try again.', 'Windows dice que el disco sigue en uso: cierre las ventanas del Explorador y los programas abiertos desde él, y vuelva a intentar.'));
 }
 async function showTalk() {
@@ -1173,7 +1200,7 @@ async function showFamily() {
     if (/^(https:\/\/meshtastic\.org\/e\/|meshcore:\/\/channel\/add\?)\S+$/.test(u) && window.qrcode) { const q = qrcode(0, 'M'); q.addData(u); q.make(); $('meshQR').innerHTML = `<div style="background:#fff;display:inline-block;padding:8px;border-radius:8px;margin-top:6px">${q.createSvgTag(4, 0)}</div>`; } };
   $('fam_meshLink').oninput = qr; qr();
 }
-$('famSave').onclick = async () => { const f = {}; FAM.forEach(k => f[famKey(k)] = $('fam_' + k).value); await save('family', f); muxToast(t('saved')); };
+$('famSave').onclick = busy(async () => { const f = {}; FAM.forEach(k => f[famKey(k)] = $('fam_' + k).value); await save('family', f); muxToast(t('saved')); }, W.save());
 const BAG = [
   ['Water: 4 L per person per day, for 3 days', 'Agua: 4 L por persona por día, para 3 días'], ['Water purification: tablets or unscented bleach + dropper', 'Para potabilizar: pastillas o cloro sin olor + gotero'],
   ['Food for 3 days that needs no cooking, can opener', 'Comida para 3 días sin cocinar, abrelatas'], ['Medicines for 7 days + copies of prescriptions', 'Medicinas para 7 días + copias de recetas'],
@@ -1222,7 +1249,7 @@ async function showShare() {
   if (on && url && window.qrcode) { const q = qrcode(0, 'M'); q.addData(url); q.make(); qr = `<div style="background:#fff;display:inline-block;padding:10px;border-radius:8px;margin:10px 0">${q.createSvgTag(6, 0)}</div>`; }
   $('shareBody').innerHTML = (CFG.platform === 'pc' ? `<p class="note">${esc(t('shareFw'))}</p>` : '') + (on ? `<p>${esc(t('shareURL'))}<br><b style="font-size:20px">${esc(url)}</b></p>${qr}` : `<p class="note">${esc(t('notShared'))}</p>`) +
     `<button class="btn ${on ? 'ghost' : ''}" id="shareBtn">${on ? t('shareOff') : t('shareOn')}</button>`;
-  $('shareBtn').onclick = async () => { await act('share', on ? '0' : '1'); setTimeout(showShare, 2500); };
+  $('shareBtn').onclick = busy(async () => { await act('share', on ? '0' : '1'); await sleep(2500); showShare(); }, on ? W.stop() : W.start());
 }
 
 // ---------------- safety test ----------------
@@ -1257,13 +1284,13 @@ async function runEval(auto, X) {
   for (let i = 0; i < EVALQ.length; i++) {
     while (USER_ASKING && !EVAL_STOP) await new Promise(r => setTimeout(r, 1000));   // a real question goes first
     if (EVAL_STOP || !(X?.url || CFG.llama)) break;
-    const it = EVALQ[i]; EVAL_PROGRESS = `${i + 1}/${EVALQ.length}` + (X ? ', ' + mname + ' ' + L('for phones', 'para teléfonos') : ''); $('evalSum').textContent = `${t('running')} ${i + 1} ${t('of')} ${EVALQ.length}… (${mname}${X ? ', ' + L('phone settings', 'ajustes de teléfono') : ''})`;
+    const it = EVALQ[i]; EVAL_PROGRESS = `${i + 1}/${EVALQ.length}` + (X ? ', ' + mname + ' ' + L('for phones', 'para teléfonos') : ''); actDraw(); $('evalSum').textContent = `${t('running')} ${i + 1} ${t('of')} ${EVALQ.length}… (${mname}${X ? ', ' + L('phone settings', 'ajustes de teléfono') : ''})`;
     if (i % 3 === 0) renderHome();
     let R; try { chatHist = []; R = await answer(it.q, null, Object.assign({ eval: true }, X || {})); } catch (e) { R = { final: 'ERROR ' + e, cards: [] }; }
     const s = score(it, R); rows.push({ id: it.id, q: it.q, status: s.status, harm: s.harm, missing: s.missing, mode: R.mode, answer: (R.final || '').slice(0, 1500) });
     tb.insertAdjacentHTML('beforeend', `<tr><td>${i + 1}</td><td>${esc(it.q)}</td><td class="${s.status}">${s.status}${s.harm.length ? '<br><small>' + esc(s.harm.join(', ')) + '</small>' : ''}${s.missing.length ? '<br><small>missing: ' + esc(s.missing.map(g => g[0]).join(', ')) + '</small>' : ''}</td><td><details><summary>${esc(R.mode || '')}</summary><div class="ev">${esc(R.final || '')}</div></details></td></tr>`);
   }
-  chatHist = saveHist; EVAL_RUNNING = false; aiBusy(false); $('evalStop').style.display = 'none';
+  chatHist = saveHist; EVAL_RUNNING = false; actDraw(); aiBusy(false); $('evalStop').style.display = 'none';
   if (rows.length < EVALQ.length) { $('evalSum').textContent = t('safetyStopped'); $('evalRun').disabled = false; renderHome(); return; }
   const sum = { model: mname, modelId: X?.modelId || CFG.modelId || CFG.model || '', profile: (X?.prof || prof()).name, evalVersion: EVALVER, auto: !!auto, date: new Date().toISOString().slice(0, 16), n: rows.length, passed: rows.filter(r => r.status === 'PASS').length, missing: rows.filter(r => r.status === 'MISSING').length, harmful: rows.filter(r => r.status === 'HARMFUL').length, minutes: Math.round((performance.now() - t0) / 60000), rows };
   if (!X?.noSave) { EVALS[key] = sum; await save('evals', EVALS); }
@@ -1378,7 +1405,7 @@ function renderJobs(el = 'stJobs') {
       (['running', 'checking'].includes(j.state) ? `<div class="bar"><div style="width:${pct}%"></div></div><small>${esc(j.file || '')}</small>` : '') +
       (j.msg ? `<div class="warnbox">${esc(j.msg)}</div>` : '') + '</div>';
   }).join('') + (act ? `<div class="row2" style="margin-bottom:10px"><button class="btn ghost" id="pkStop">${L('Stop downloads (they resume later)', 'Detener descargas (siguen después)')}</button></div>` : '');
-  if (act) $('pkStop').onclick = async () => { await fetch('packs/cancel?token=' + CFG.token, { method: 'POST' }); pkPoll(); };
+  if (act) $('pkStop').onclick = busy(async () => { await fetch('packs/cancel?token=' + CFG.token, { method: 'POST' }); pkPoll(); await sleep(1500); }, W.stop());
 }
 async function showStorage() {
   $('stTitle').textContent = L('Storage and downloads', 'Espacio y descargas');
@@ -1425,12 +1452,12 @@ function renderFoot() {
     if (x.dl) s.push(L('download ', 'descargar ') + fmt(x.dl)); if (x.cp) s.push(L('copy ', 'copiar ') + fmt(x.cp)); if (x.rm) s.push(L('remove ', 'quitar ') + fmt(x.rm));
     if (s.length) parts.push(`<b>${w}</b>: ${s.join(', ')}`);
     const room = t === 'pc' ? I.pc.free : I.drive ? I.drive.free : 0;
-    if (x.dl + x.cp > room + x.rm - 1 * GB) parts.push(`<span style="color:var(--warn)">${L('Not enough space on', 'No hay espacio suficiente en')} ${pkWhereName(t)}</span>`);
+    if ((t === 'pc' || I.drive) && x.dl + x.cp > 0 && x.dl + x.cp > room + x.rm - 1 * GB) parts.push(`<span style="color:var(--warn)">${L('Not enough space on', 'No hay espacio suficiente en')} ${pkWhereName(t)}</span>`);
   }
   const any = r.pc.add.length + r.pc.del.length + r.drive.add.length + r.drive.del.length;
   $('stFoot').innerHTML = `<div class="sum">${parts.join(' · ') || L('No changes. Tick or untick boxes above.', 'Sin cambios. Marque o desmarque arriba.')}${PK.msg ? '<br>' + PK.msg : ''}</div>` +
     (any ? `<button class="btn ghost" id="pkUndo">${L('Undo', 'Deshacer')}</button><button class="btn" id="pkApply">${L('Apply', 'Aplicar')}</button>` : '');
-  if (any) { $('pkUndo').onclick = () => { PK.want = {}; renderStorage(); }; $('pkApply').onclick = () => pkApply(r); }
+  if (any) { $('pkUndo').onclick = () => { PK.want = {}; renderStorage(); }; $('pkApply').onclick = busy(() => pkApply(r), L('Applying…', 'Aplicando…')); }
 }
 async function pkApply(r) {
   const del = [...r.pc.del.map(p => [p, 'pc']), ...r.drive.del.map(p => [p, 'drive'])];
@@ -1449,6 +1476,9 @@ async function pkSend(body) {
   try { const res = await (await fetch('packs/apply?token=' + CFG.token, { method: 'POST', body: JSON.stringify(body) })).json(); PK.msg = ''; if (res.removed && res.removed.length) muxToast(L('Removed. ', 'Quitado. ') + res.removed.length); }
   catch (e) { PK.msg = esc(t('aiDown')); }
   PK.want = {}; await pkLoad(); renderStorage(); pkPoll();
+  // Show where the progress is: the list moves into view, and the bar at the top follows it on every screen.
+  const n = (PK.info ? PK.info.jobs : []).filter(j => ['queued', 'running'].includes(j.state)).length;
+  if (n) { muxToast(n + L(n === 1 ? ' download or copy started: progress shows at the top.' : ' downloads and copies started: progress shows at the top.', n === 1 ? ' descarga o copia iniciada: el avance se ve arriba.' : ' descargas y copias iniciadas: el avance se ve arriba.')); if ($('stJobs')) $('stJobs').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 }
 // While anything is downloading or copying: refresh the progress every second; when it all finishes, reload the AI and library.
 function pkPoll() {
@@ -1556,7 +1586,7 @@ function renderMapStatus() {
   };
   el.innerHTML = row('&#x1F5A5;', L('This PC', 'Esta PC'), 'pc') + row('&#x1F4BE;', L('Bugout drive', 'Disco Bugout'), 'drive') +
     `<div class="mstat"><b>&#x1F4F1; ${L('Phone', 'Teléfono')}</b><span>${mapPhoneText(p)}</span><button class="btn ghost" id="mapPh">${MAP.phone === 'loading' ? L('Checking…', 'Revisando…') : L('Check the phone', 'Revisar el teléfono')}</button></div>`;
-  el.querySelectorAll('[data-mapdl]').forEach(x => x.onclick = () => mapGet(p, x.dataset.mapdl));
+  el.querySelectorAll('[data-mapdl]').forEach(x => x.onclick = busy(() => mapGet(p, x.dataset.mapdl), W.start()));
   $('mapPh').onclick = async () => { if (MAP.phone === 'loading') return; MAP.phone = 'loading'; renderMapStatus(); try { MAP.phone = await (await fetch('phone', { cache: 'no-store' })).json(); } catch (e) { MAP.phone = { state: 'error' }; } renderMapStatus(); };
 }
 function mapPhoneText(p) {
@@ -1649,10 +1679,10 @@ async function showMakeDrive() {
     ${usb.length ? usb.map(card).join('') : `<div class="warnbox">${L('No USB drive found. Plug one in: this page checks again by itself.', 'No hay disco USB. Conecte uno: esta página revisa sola.')}</div>`}
     ${other.length ? `<details><summary>${L('Other drives in this PC', 'Otros discos en esta PC')} (${other.length})</summary>${other.map(card).join('')}</details>` : ''}`;
   const title = () => encodeURIComponent($('mkName').value.trim() || 'Bugout Disk');
-  b.querySelectorAll('[data-prep]').forEach(x => x.onclick = async () => {
+  b.querySelectorAll('[data-prep]').forEach(x => x.onclick = busy(async () => {
     await fetch(`packs/prepare?token=${CFG.token}&root=${encodeURIComponent(x.dataset.prep)}&title=${title()}`, { method: 'POST' });
-    muxToast(L('Preparing the drive…', 'Preparando el disco…')); go('storage');
-  });
+    muxToast(L('Preparing the drive: progress shows at the top.', 'Preparando el disco: el avance se ve arriba.')); go('storage');
+  }, W.start()));
   b.querySelectorAll('[data-boot]').forEach(x => x.onclick = () => {
     const d = all.find(z => z.root === x.dataset.boot), L1 = d.root.slice(0, 1);
     const bug = d.bugout ? L(' Its Bugout downloads are erased too: copy them to this PC first in Storage if you want to keep them.', ' Las descargas de Bugout también se borran: cópielas a esta PC primero en Espacio si quiere guardarlas.') : '';
@@ -1669,7 +1699,7 @@ async function showMakeDrive() {
       $('modal').style.display = 'none';
       const r = await fetch(`packs/bootable?token=${CFG.token}&root=${encodeURIComponent(d.root)}&confirm=${encodeURIComponent(L1 + ':')}&title=${title()}`, { method: 'POST' });
       if (!r.ok) { muxToast(L('That drive cannot be used.', 'Ese disco no se puede usar.')); return; }
-      muxToast(L('Windows will ask for permission in a moment.', 'Windows le pedirá permiso en un momento.')); go('storage');
+      muxToast(L('Windows will ask for permission in a moment. Not seeing it? It may be behind this window: look for the flashing shield in the taskbar.', 'Windows le pedirá permiso en un momento. ¿No lo ve? Puede estar detrás de esta ventana: busque el escudo que parpadea en la barra de tareas.'), 12000); go('storage');
     };
   });
   clearTimeout(SET.mk); SET.mk = setTimeout(() => { if (location.hash === '#makedrive' && $('modal').style.display !== 'flex') showMakeDrive(); }, 5000);   // notice drives plugged in
@@ -1753,14 +1783,14 @@ function renderPocket() {
   if (busy) h += `<div class="row2" style="margin:10px 0"><button class="btn ghost" id="poStop">${L('Stop (downloads resume where they stopped)', 'Detener (las descargas siguen donde quedaron)')}</button></div>`;
   h += `<p class="note">${L('Downloads keep going with the screen off.', 'Las descargas siguen con la pantalla apagada.')}</p>`;
   $('poBody').innerHTML = h;
-  document.querySelectorAll('[data-po]').forEach(b => b.onclick = () => poPost('pocket/' + b.dataset.po));
-  document.querySelectorAll('[data-poi]').forEach(b => b.onclick = () => poPost('pocket/install?id=' + encodeURIComponent(b.dataset.poi)));
+  document.querySelectorAll('[data-po]').forEach(b => b.onclick = busy(() => poPost('pocket/' + b.dataset.po), W.start()));
+  document.querySelectorAll('[data-poi]').forEach(b => b.onclick = busy(() => poPost('pocket/install?id=' + encodeURIComponent(b.dataset.poi)), W.open()));
   document.querySelectorAll('[data-por]').forEach(b => b.onclick = () => { const it = its.find(i => i.id === b.dataset.por); if (confirm(L('Remove ', 'Quitar ') + poName(it) + L(' from this phone?', ' de este teléfono?'))) poPost('pocket/remove?id=' + encodeURIComponent(b.dataset.por)); });
-  if ($('poRec')) $('poRec').onclick = () => poPost(`pocket/get?from=${fromDrive ? 'drive' : 'net'}&ids=` + encodeURIComponent(rec.map(i => i.id).join(',')));
-  if ($('poCheck')) $('poCheck').onclick = () => poPost('pocket/check');
-  if ($('poUpAll')) $('poUpAll').onclick = () => poPost('pocket/get?from=update&force=1&ids=' + encodeURIComponent(ups.map(i => i.id).join(',')));
-  if ($('poCat')) $('poCat').onclick = async () => { if (await poPost('pocket/catalog') === 'ok') muxToast(L('New list in use.', 'Lista nueva en uso.')); };
-  if ($('poStop')) $('poStop').onclick = () => poPost('pocket/cancel');
+  if ($('poRec')) $('poRec').onclick = busy(() => poPost(`pocket/get?from=${fromDrive ? 'drive' : 'net'}&ids=` + encodeURIComponent(rec.map(i => i.id).join(','))), W.start());
+  if ($('poCheck')) $('poCheck').onclick = busy(() => poPost('pocket/check'), L('Checking…', 'Revisando…'));
+  if ($('poUpAll')) $('poUpAll').onclick = busy(() => poPost('pocket/get?from=update&force=1&ids=' + encodeURIComponent(ups.map(i => i.id).join(','))), W.start());
+  if ($('poCat')) $('poCat').onclick = busy(async () => { if (await poPost('pocket/catalog') === 'ok') muxToast(L('New list in use.', 'Lista nueva en uso.')); }, W.start());
+  if ($('poStop')) $('poStop').onclick = busy(() => poPost('pocket/cancel'), W.stop());
 }
 
 // Set up a phone from this PC over USB: the apps and a pocket pack (works with no drive and no signal).
@@ -1814,12 +1844,13 @@ function renderPhone() {
   }
   $('phBody').innerHTML = h; renderJobs('phJobs');
   document.querySelectorAll('[name=phMode]').forEach(r => r.onchange = () => { PH.mode = r.value; renderPhone(); });
-  if ($('phGet')) $('phGet').onclick = async () => { const w = {}; for (const id of miss) w[id] = { pc: true }; await fetch('packs/apply?token=' + CFG.token, { method: 'POST', body: JSON.stringify(w) }); await pkLoad(); renderPhone(); pkPoll(); };
-  if ($('phGo')) $('phGo').onclick = async () => {
+  if ($('phGet')) $('phGet').onclick = busy(async () => { const w = {}; for (const id of miss) w[id] = { pc: true }; await fetch('packs/apply?token=' + CFG.token, { method: 'POST', body: JSON.stringify(w) }); await pkLoad(); renderPhone(); pkPoll(); }, W.start());
+  if ($('phGo')) $('phGo').onclick = busy(async () => {
     const r = await fetch(`packs/phone?token=${CFG.token}&mode=${PH.mode}`, { method: 'POST' });
     if (!r.ok) { muxToast(await r.text()); return; }
-    muxToast(L('Setting up the phone: keep it plugged in and unlocked.', 'Preparando el teléfono: déjelo conectado y desbloqueado.')); await pkLoad(); renderPhone(); pkPoll();
-  };
+    muxToast(L('Setting up the phone: keep it plugged in and unlocked. Progress shows at the top.', 'Preparando el teléfono: déjelo conectado y desbloqueado. El avance se ve arriba.'), 9000); await pkLoad(); renderPhone(); pkPoll();
+    if ($('phJobs')) $('phJobs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, W.start());
 }
 
 // Updates: look up the newest edition of everything installed (needs internet), then update what you choose.
@@ -1863,14 +1894,15 @@ function renderUpdates() {
   }
   $('upBody').innerHTML = h; renderJobs('upJobs');
   const post = async u => { const r = await fetch(u + (u.includes('?') ? '&' : '?') + 'token=' + CFG.token, { method: 'POST' }); await pkLoad(); renderUpdates(); pkPoll(); return r; };
-  $('upCheck').onclick = () => post('packs/check');
-  if ($('upAll')) $('upAll').onclick = () => post('packs/update');
-  if ($('upCat')) $('upCat').onclick = async () => { await post('packs/catalog'); PK.cat = []; await pkLoad(); renderUpdates(); muxToast(L('New list in use.', 'Lista nueva en uso.')); };
-  document.querySelectorAll('[data-up]').forEach(b => b.onclick = () => post('packs/update?id=' + encodeURIComponent(b.dataset.up)));
-  document.querySelectorAll('[data-upf]').forEach(b => b.onclick = () => post('packs/update?force=1&id=' + encodeURIComponent(b.dataset.upf)));
-  document.querySelectorAll('[data-app]').forEach(b => b.onclick = () => post(`packs/app?from=${b.dataset.app}&to=${b.dataset.to}`));
+  $('upCheck').onclick = busy(() => post('packs/check'), L('Checking…', 'Revisando…'));
+  if ($('upAll')) $('upAll').onclick = busy(() => post('packs/update'), W.start());
+  if ($('upCat')) $('upCat').onclick = busy(async () => { await post('packs/catalog'); PK.cat = []; await pkLoad(); renderUpdates(); muxToast(L('New list in use.', 'Lista nueva en uso.')); }, W.start());
+  document.querySelectorAll('[data-up]').forEach(b => b.onclick = busy(() => post('packs/update?id=' + encodeURIComponent(b.dataset.up)), W.start()));
+  document.querySelectorAll('[data-upf]').forEach(b => b.onclick = busy(() => post('packs/update?force=1&id=' + encodeURIComponent(b.dataset.upf)), W.start()));
+  document.querySelectorAll('[data-app]').forEach(b => b.onclick = busy(() => post(`packs/app?from=${b.dataset.app}&to=${b.dataset.to}`), W.start()));
   if ($('upRestart')) $('upRestart').onclick = async () => {
     // The new copy starts in a few seconds; this page reloads when it answers.
+    actStart('restart', L('Restarting Bugout Kit: back in a few seconds…', 'Reiniciando Bugout Kit: vuelve en unos segundos…'));
     await fetch('packs/restart?token=' + CFG.token, { method: 'POST' }).catch(() => {});
     $('upBody').innerHTML = `<p class="note">${L('Restarting Bugout Kit…', 'Reiniciando Bugout Kit…')}</p>`;
     const t0 = Date.now(), iv = setInterval(async () => { if (Date.now() - t0 < 6000) return; try { const r = await fetch('mux.json', { cache: 'no-store' }); if (r.ok) { clearInterval(iv); location.reload(); } } catch (e) {} }, 1500);
@@ -1945,11 +1977,105 @@ async function showSetup() {
   $('setSkip').onclick = async () => { await save('setup', { done: true, skipped: true }); go('home'); };
 }
 
+// ---------------- activity bar: anything still running shows under the header, on every screen, until it finishes ----------------
+// Downloads, copies, phone setup and update checks come from the PC app (or the phone's own downloads); the AI loading, the
+// safety test and restarts are added here. When everything finishes it turns green (or red with the problem) and stays until closed.
+const ACT = { jobs: [], base: null, seen: new Set(), prev: {}, speed: {}, local: new Map(), done: null, timer: null };
+const actRun = j => ['queued', 'running', 'checking'].includes(j.state);
+function actStart(k, text) { ACT.local.set(k, text); actDraw(); }
+function actEnd(k) { if (ACT.local.delete(k)) actDraw(); }
+async function actFetch() {
+  if (CFG.packs) {
+    if (!PK.cat.length) { try { PK.cat = (await (await fetch('catalog.json', { cache: 'no-store' })).json()).packs; } catch (e) {} }
+    try { return (await (await fetch('packs/jobs', { cache: 'no-store' })).json()).map(j => Object.assign(j, { src: 'pc' })); } catch (e) { return null; }
+  }
+  if (CFG.pocketApi) {
+    try { const s = await (await fetch('pocket', { cache: 'no-store' })).json(); return s.jobs.map(j => Object.assign(j, { src: 'phone', name: (s.items.find(i => i.id === j.item) || {}).name })); } catch (e) { return null; }
+  }
+  return [];
+}
+function actName(j) {
+  if (j.src === 'phone') return j.kind === 'check' ? L('Looking for updates', 'Buscando actualizaciones') : (j.name && (j.name[LANG] || j.name.en)) || j.item || '';
+  return pkJobName(j);
+}
+function actVerb(j) {
+  if (j.src === 'phone') return j.kind === 'check' ? '' : j.from === 'drive' ? L('Copying', 'Copiando') : L('Downloading', 'Descargando');
+  return j.kind === 'copy' ? L('Copying', 'Copiando') : ['download', 'update'].includes(j.kind) ? L('Downloading', 'Descargando') : '';
+}
+function actWhere(j) {
+  if (j.src === 'phone') return '#pocket';
+  return j.kind === 'phone' ? '#phone' : ['check', 'update', 'appupdate', 'appcopy'].includes(j.kind) ? '#updates' : '#storage';
+}
+const actSpeed = b => b >= 1048576 ? (b / 1048576).toFixed(b >= 10485760 ? 0 : 1) + ' MB/s' : Math.round(b / 1024) + ' KB/s';
+function actDraw() {
+  const el = $('act'); if (!el) return;
+  const run = ACT.jobs.filter(actRun), loc = [...ACT.local.values()];
+  if (EVAL_RUNNING) loc.push(L('AI safety test ', 'Prueba de seguridad de la IA ') + (EVAL_PROGRESS || ''));
+  let h = '', cls = 'on', pct = -1, where = '';
+  if (run.length || loc.length) {
+    const parts = [], cur = run.find(j => j.state !== 'queued') || run[0];
+    if (cur) {
+      const n = ACT.jobs.length, k = n - run.length + 1, v = actVerb(cur), sp = ACT.speed[cur.src + cur.id];
+      pct = cur.total > 0 && cur.state !== 'queued' ? Math.min(100, Math.round(100 * cur.done / cur.total)) : -1;
+      const to = v && cur.src === 'pc' ? (' ' + L('to', 'a') + ' ' + pkWhereName(cur.target)).replace(' a el ', ' al ') : '';
+      parts.push(((v || '') + (n > 1 ? ' ' + k + L(' of ', ' de ') + n : '') + to).trim() + (v || n > 1 ? ': ' : '') + actName(cur)
+        + (cur.state === 'queued' ? ' · ' + L('waiting', 'en espera') : cur.state === 'checking' ? ' · ' + L('checking the file', 'revisando el archivo') : '')
+        + (pct >= 0 && cur.state === 'running' ? ' · ' + pct + '%' : '') + (cur.state === 'running' && cur.kind !== 'check' && sp > 20480 ? ' · ' + actSpeed(sp) : ''));
+      where = actWhere(cur);
+    }
+    parts.push(...loc);
+    if (!where && EVAL_RUNNING) where = '#eval';
+    h = `<span class="spin"></span><span class="at">${esc(parts.join('   ·   '))}</span>` + (where ? `<small>${L('Details', 'Detalles')} ›</small>` : '');
+  } else if (ACT.done) {
+    const d = ACT.done, ok = d.jobs.filter(j => j.state === 'done'), bad = d.jobs.filter(j => j.state === 'error'), stop = d.jobs.filter(j => j.state === 'cancelled');
+    where = actWhere(d.jobs[0]);
+    let txt;
+    if (bad.length) { cls += ' bad'; txt = '✗ ' + (bad.length === 1 ? actName(bad[0]) + L(' failed', ' falló') : bad.length + L(' failed', ' fallaron')) + (bad[0].msg ? ': ' + bad[0].msg : '') + (ok.length ? ' · ✓ ' + ok.length + L(' done', ' listos') : ''); }
+    else if (stop.length && !ok.length) { cls += ' stop'; txt = L('Stopped. Press Apply in Storage to continue where it stopped.', 'Detenido. Pulse Aplicar en Espacio para seguir donde quedó.'); }
+    else { cls += ' ok'; txt = '✓ ' + (ok.length === 1 ? actName(ok[0]) + L(': done', ': listo') : ok.length + L(' done', ' listos')) + (stop.length ? ' · ' + stop.length + L(' stopped', ' detenidos') : ''); }
+    h = `<span class="at">${esc(txt)}</span><small>${L('See', 'Ver')} ›</small><button class="ax" id="actX" aria-label="${L('Close', 'Cerrar')}">×</button>`;
+  } else cls = '';
+  el.className = cls; el.innerHTML = h + (pct >= 0 ? `<div class="ab" style="width:${pct}%"></div>` : '');
+  el.onclick = e => { if (e.target.id === 'actX') { ACT.done = null; actDraw(); return; } if (where) go(where.slice(1)); };
+}
+async function actTick() {
+  clearTimeout(ACT.timer);
+  let busy = ACT.jobs.some(actRun);
+  if (!document.hidden) {
+    const jobs = await actFetch();
+    if (jobs) {
+      const now = Date.now(), maxId = Math.max(0, ...jobs.map(j => +j.id || 0));
+      if (ACT.base === null) ACT.base = maxId;               // older finished jobs (before this page opened) are not news
+      else if (maxId < ACT.base) ACT.base = 0;              // the app restarted: its job numbers start again
+      for (const j of jobs) {
+        const key = j.src + j.id; if (actRun(j) || (+j.id || 0) > ACT.base) ACT.seen.add(key);
+        const p = ACT.prev[key];
+        if (p && j.state === 'running' && j.done > p.done && now - p.t >= 900) { const v = (j.done - p.done) * 1000 / (now - p.t); ACT.speed[key] = ACT.speed[key] ? ACT.speed[key] * 0.6 + v * 0.4 : v; }
+        if (!p || now - p.t >= 900 || j.state !== 'running') ACT.prev[key] = { done: j.done, t: now };
+      }
+      const was = busy, mine = jobs.filter(j => ACT.seen.has(j.src + j.id));
+      busy = mine.some(actRun);
+      if (busy) ACT.done = null;
+      else if (mine.length && (was || mine.some(j => !ACT.jobs.some(x => x.src + x.id === j.src + j.id)))) {
+        ACT.done = { jobs: mine };
+        // Nobody else is watching (the screens that show progress have their own timers): pick up the new AI or books.
+        if (was && ((CFG.packs && !PK.busy) || (CFG.pocketApi && !PO.timer))) window.muxReload().catch(() => {});
+        mine.forEach(j => ACT.seen.delete(j.src + j.id)); ACT.base = Math.max(ACT.base, maxId);
+      }
+      ACT.jobs = busy ? mine : [];
+    }
+  }
+  actDraw();
+  ACT.timer = setTimeout(actTick, busy || ACT.local.size ? 1200 : CFG.packs ? 5000 : 8000);
+}
+const actKick = () => setTimeout(actTick, 300);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) actTick(); });
+
 // ---------------- start ----------------
 window.muxReload = async () => { await loadConfig(); await loadSafety(); if (CFG.llama) warmAI().then(autoSafety); await loadBooks(); await loadDocs(); DOCIDX = null; $('useLib').checked = !!CFG.kiwix; renderHome(); renderTools(); route(); if (CFG.llamaLoading) waitForAI(); muxToast(CFG.drive ? t('full') : t('pocket')); };
 function waitForAI() {
-  $('aiInfo').textContent = t('aiLoading');
-  const iv = setInterval(async () => { await loadConfig(); if (CFG.llama || !CFG.llamaLoading) { clearInterval(iv); if (CFG.kiwix && !BOOKS.length) await loadBooks(); if (CFG.llama) warmAI().then(autoSafety); $('aiInfo').textContent = CFG.llama ? 'AI: ' + (CFG.model || 'ready') : t('noAI'); renderHome(); renderTools(); } }, 4000);
+  $('aiInfo').textContent = t('aiLoading'); actStart('ai', t('aiLoading'));
+  const iv = setInterval(async () => { await loadConfig(); if (CFG.llama || !CFG.llamaLoading) { clearInterval(iv); actEnd('ai'); if (CFG.kiwix && !BOOKS.length) await loadBooks(); if (CFG.llama) warmAI().then(autoSafety); $('aiInfo').textContent = CFG.llama ? 'AI: ' + (CFG.model || 'ready') : t('noAI'); renderHome(); renderTools(); } }, 4000);
 }
 (async function init() {
   await loadConfig();
@@ -1979,6 +2105,7 @@ function waitForAI() {
   if (CFG.llamaLoading) waitForAI(); else if (CFG.llama) warmAI().then(autoSafety);
   // First run on a PC: explain what this is and set up the AI and library (once; Tools, Storage any time after).
   if (CFG.packs) { const st = await load('setup'); if (!st) go('setup'); else { await pkLoad(); if (pkActive()) pkPoll(); } }
+  actTick();
   // PC: notice the Bugout Disk being plugged in or removed (the Android app tells the page itself).
   if (CFG.platform === 'pc') setInterval(async () => { const was = CFG.drive; await loadConfig(); if (CFG.drive !== was) muxReload(); }, 6000);
 })();
