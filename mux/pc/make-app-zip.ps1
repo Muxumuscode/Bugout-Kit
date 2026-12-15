@@ -1,4 +1,4 @@
-# Build the downloadable Bugout Mux app for Windows: a small zip (no AI or books inside).
+# Build the downloadable Bugout Kit app for Windows: a small zip (no AI or books inside).
 # Someone unzips it and runs Setup.cmd: it installs the app on their PC (no admin rights) and opens it.
 # The app's first screen explains what it is for and downloads the AI and library, onto the PC
 # and/or a Bugout drive it can make from any USB drive.
@@ -8,7 +8,7 @@ param([string]$Out, [string]$MeshFrom = '')
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path (Split-Path $PSScriptRoot)
 if (-not $Out) { $Out = Join-Path $repo 'dist\BugoutMux-Windows.zip' }
-$tmp = Join-Path $env:TEMP "bugoutmux-zip-$PID"; $app = Join-Path $tmp 'Bugout Mux'
+$tmp = Join-Path $env:TEMP "bugoutmux-zip-$PID"; $app = Join-Path $tmp 'Bugout Kit'
 New-Item -ItemType Directory -Force "$app\Mux", "$app\AI\webui" | Out-Null
 
 Copy-Item "$repo\mux\pc\*.ps1" "$app\Mux" -Exclude 'make-app-zip.ps1'
@@ -21,11 +21,11 @@ if ($MeshFrom -and (Test-Path "$MeshFrom\index.html.gz")) { Copy-Item $MeshFrom 
 Copy-Item "$repo\drive\AI\pick.ps1" "$app\AI"
 Copy-Item "$repo\drive\AI\webui\kb.md" "$app\AI\webui"
 
-Set-Content "$app\Setup.cmd" -Encoding ASCII -Value "@echo off`r`nrem Install Bugout Mux on this PC and open it. No admin rights needed. The first screen sets up the AI and library.`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0Mux\install-bugout.ps1`" -Mode Companion -Yes -Launch %*`r`nif errorlevel 1 pause"
+Set-Content "$app\Setup.cmd" -Encoding ASCII -Value "@echo off`r`nrem Install Bugout Kit on this PC and open it. No admin rights needed. The first screen sets up the AI and library.`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0Mux\install-bugout.ps1`" -Mode Companion -Yes -Launch %*`r`nif errorlevel 1 pause"
 Set-Content "$app\READ ME.txt" -Encoding UTF8 -Value @'
-BUGOUT MUX - help in an emergency when there is no internet
+BUGOUT KIT - help in an emergency when there is no internet
 
-1. Double-click Setup.cmd. It installs Bugout Mux for you (no admin rights) and opens it.
+1. Double-click Setup.cmd. It installs Bugout Kit for you (no admin rights) and opens it.
    Windows may warn that the file is from the internet: choose "More info", then "Run anyway".
 2. The first screen explains what it does and asks where to keep the AI and the library:
    on this PC, on a Bugout drive (any USB drive; nothing on it is erased), or both.
@@ -37,7 +37,7 @@ Got a Bugout drive? Run "Install on this PC.cmd" on the drive instead: no intern
              AI, vault, first-aid books, and setting up a phone
   Full copy  everything on the drive, so this PC can make new Bugout drives
 
-Remove it any time: Settings > Apps > Bugout Mux > Uninstall.
+Remove it any time: Settings > Apps > Bugout Kit > Uninstall.
 '@
 
 New-Item -ItemType Directory -Force (Split-Path $Out) | Out-Null

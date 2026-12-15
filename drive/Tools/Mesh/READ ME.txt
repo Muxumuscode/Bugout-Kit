@@ -19,11 +19,11 @@ How:
      A new drive appears on the PC (or phone, with a USB-C OTG cable).
   2. Copy the .uf2 file onto that drive. The radio restarts by itself when done.
   3. Open the Meshtastic app, set the region (915 MHz band, e.g. US) if asked,
-     (Dominican Republic: also LoRa > Frequency slot 60) and scan the family channel QR code from Bugout Mux > Family & go-bag.
+     (Dominican Republic: also LoRa > Frequency slot 60) and scan the family channel QR code from Bugout Kit > Family & go-bag.
 
 ESP32 radios (Heltec V3, T-Beam, T-Deck) need the web flasher (flasher.meshtastic.org)
 with internet: that is one reason this drive recommends nRF52840 radios.
 
-Talk to the mesh from this PC: open Bugout Mux > Mesh radio, then connect the
+Talk to the mesh from this PC: open Bugout Kit > Mesh radio, then connect the
 radio by USB (Serial) or Bluetooth. Works in Edge or Chrome, no internet needed.
 

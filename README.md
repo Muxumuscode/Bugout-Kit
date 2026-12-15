@@ -6,7 +6,7 @@
 
 Bugout Disk turns any USB stick or SSD into an emergency kit for when things go wrong: a dead PC, a lost phone, no internet, a power cut, a disaster. One script fills the drive, and you get a printed guide so you can use every tool in a crisis.
 
-Everything comes together in **Bugout Mux**, one app with the same screen on a PC and an Android phone: **verified emergency cards**, **Ask Bugout** (a ChatGPT-style assistant that runs **entirely offline**, answers from the guide and an offline library, fact-checks itself and shows its sources), the library, and buttons for your vault, maps, guide and repair tools. On a phone it works **on its own** with a small pocket pack, and becomes the **full kit** the moment you plug the drive in.
+Everything comes together in **Bugout Kit**, one app with the same screen on a PC and an Android phone: **verified emergency cards**, **Ask Bugout** (a ChatGPT-style assistant that runs **entirely offline**, answers from the guide and an offline library, fact-checks itself and shows its sources), the library, and buttons for your vault, maps, guide and repair tools. On a phone it works **on its own** with a small pocket pack, and becomes the **full kit** the moment you plug the drive in.
 
 ## What's on it
 
@@ -15,7 +15,7 @@ Everything comes together in **Bugout Mux**, one app with the same screen on a P
 | **Boot any PC** ([Ventoy](https://www.ventoy.net) menu) | Fedora KDE live with a save file (a pocket PC that keeps your files), Hiren's BootCD PE (Windows rescue desktop), Rescuezilla (back up / clone drives), SystemRescue (recover deleted files and partitions), Memtest86+ (test RAM), ShredOS (securely wipe a drive), your Windows 11 installer, and optionally Bazzite |
 | **Offline library** ([Kiwix](https://kiwix.org)) | WikiMed medical encyclopedia, iFixit repair guides, post-disaster and water-treatment guides, medical field guides, and Wikipedia (top articles, or all of it) |
 | **Portable apps** (no install) | KeePassXC, Kiwix, Sysinternals, Everything, Notepad++, VLC, 7-Zip, for Windows and Linux |
-| **Bugout Mux** | One app for all of it, on Windows (`Bugout Mux.cmd`) and Android (see below) |
+| **Bugout Kit** | One app for all of it, on Windows (`Bugout Kit.cmd`) and Android (see below) |
 | **Your vault** | An encrypted KeePassXC file for passwords, recovery codes and scans of your IDs, which opens on Windows, Linux and Android |
 | **Your drivers** | Network, chipset and USB drivers for each of your PCs, so a fresh Windows install can get online. Graphics drivers are left out on purpose: [why](docs/drivers.md) |
 | **Ask Bugout** | Offline AI, described below |
@@ -23,7 +23,7 @@ Everything comes together in **Bugout Mux**, one app with the same screen on a P
 
 ## Ask Bugout: an offline AI that puts accuracy first
 
-On Windows, double-click `Bugout Mux.cmd` at the top of the drive and tap **Ask Bugout** (Linux: `sh AI/ask-bugout.sh`). On a phone, open the Bugout Mux app. Nothing touches the internet.
+On Windows, double-click `Bugout Kit.cmd` at the top of the drive and tap **Ask Bugout** (Linux: `sh AI/ask-bugout.sh`). On a phone, open the Bugout Kit app. Nothing touches the internet.
 
 - **Accuracy over speed.** It checks the PC's RAM and graphics card and loads the **most accurate model that fits**, never just the fastest one. A strong gaming PC gets the big model; an old laptop still gets an answer. It tells you how long answers may take, because in an emergency a slow right answer beats a fast wrong one.
 
@@ -38,7 +38,7 @@ On Windows, double-click `Bugout Mux.cmd` at the top of the drive and tap **Ask 
 - **Double-checks itself.** It writes a draft, then a second pass checks every claim against the guide and the articles and removes anything unsupported. Anything it couldn't confirm is labelled "Not confirmed".
 - **Shows its evidence.** Every answer has a "Show the evidence" panel with the exact passages it used.
 - **Medical safety.** For anything medical it shows the matching **verified emergency card** first (bleeding, CPR, choking, seizure, burns, shock, heart attack and stroke, allergy, fractures, heat, cold, carbon monoxide) and only repeats the card's steps: it never invents treatments or doses. The cards were checked against the offline WikiMed encyclopedia and Red Cross, AHA, CDC and WHO guidance ([mux/web/cards.json](mux/web/cards.json)).
-- **Works on phones too**, inside Bugout Mux (below).
+- **Works on phones too**, inside Bugout Kit (below).
 
 It runs on [llamafile](https://github.com/mozilla-ai/llamafile) / [llama.cpp](https://github.com/ggml-org/llama.cpp) and [kiwix-serve](https://github.com/kiwix/kiwix-tools).
 
@@ -46,7 +46,7 @@ It runs on [llamafile](https://github.com/mozilla-ai/llamafile) / [llama.cpp](ht
 
 ## No signal? Mesh radios and more
 
-- **Mesh radio (Meshtastic):** small LoRa radios pair with the Meshtastic app by Bluetooth and text radio-to-radio with no towers. The drive carries the Meshtastic Android app, the Meshtastic **web app** (Bugout Mux > Mesh radio talks to a radio over USB or Bluetooth from a PC, offline) and **firmware for nRF52840 radios** (SenseCAP T1000-E, Heltec T114, RAK4631, T-Echo...), which update by copying one file. The guide has a buying list, setup steps, a rooftop solar relay, and a one-page handout for neighbors.
+- **Mesh radio (Meshtastic):** small LoRa radios pair with the Meshtastic app by Bluetooth and text radio-to-radio with no towers. The drive carries the Meshtastic Android app, the Meshtastic **web app** (Bugout Kit > Mesh radio talks to a radio over USB or Bluetooth from a PC, offline) and **firmware for nRF52840 radios** (SenseCAP T1000-E, Heltec T114, RAK4631, T-Echo...), which update by copying one file. The guide has a buying list, setup steps, a rooftop solar relay, and a one-page handout for neighbors.
 - **Family channel QR:** paste the channel link into Family & go-bag and it prints as a QR code family members scan.
 - **Briar** for phone-to-phone messages over Bluetooth/Wi-Fi, an **SOS light**, and **Share with nearby devices** (other phones on the same Wi-Fi or hotspot open the cards and library, read-only).
 
@@ -60,9 +60,9 @@ It runs on [llamafile](https://github.com/mozilla-ai/llamafile) / [llama.cpp](ht
 
 ## Install on a PC too (optional)
 
-The drive is the easy way to carry 100+ GB, but you can also install Bugout Mux on a PC. Run `Install on this PC.cmd` from the drive (no admin rights, no internet):
+The drive is the easy way to carry 100+ GB, but you can also install Bugout Kit on a PC. Run `Install on this PC.cmd` from the drive (no admin rights, no internet):
 
-- **Companion (~10 MB):** the Mux screen, emergency cards in English and Spanish, family info, SOS light, Nearby chat and the mesh-radio app. It asks whether to add the **phone kit** (~220 MB: adb, the USB driver and the phone apps), so the PC can set up a phone with no drive. Plug the drive in and it becomes the full Bugout.
+- **Companion (~10 MB):** the Bugout Kit app, emergency cards in English and Spanish, family info, SOS light, Nearby chat and the mesh-radio app. It asks whether to add the **phone kit** (~220 MB: adb, the USB driver and the phone apps), so the PC can set up a phone with no drive. Plug the drive in and it becomes the full Bugout.
 - **Pocket (~4-9 GB): the smallest install that does everything with no drive.** Companion plus the phone kit, the phone pocket pack (the safety-tested 4B with its phone result, and the phone's first-aid books), the most accurate AI the PC can run (up to the 9B), KeePassXC for the vault, the first-aid, water, knots, disaster and Spanish medicine books, and the PDF books. About 3.5 GB on a PC whose best AI is the 4B (one shared copy), about 9.3 GB on a PC that runs the 9B.
 - **Full copy (the size of the drive):** everything on the drive except the owner's personal files (Vault, Documents, Games, Drivers, the Fedora save file). The PC can then make a new Bugout drive with no internet: **Tools > Make a Bugout drive > Add Bugout to a drive**, then tick the packs in Storage and they are copied from the PC. (A bootable drive still needs internet once, to download Ventoy.)
 
@@ -72,7 +72,7 @@ The launcher uses the installed copy and the drive together, picks the most accu
 
 ## Start from the app (no drive needed)
 
-Bugout Mux can also start as a small download (~3.4 MB): build it with `mux\pc\make-app-zip.ps1` (add `-MeshFrom E:\Mux\mesh` to include the mesh-radio app). Unzip it and run `Setup.cmd`: it installs the app and opens it.
+Bugout Kit can also start as a small download (~3.4 MB): build it with `mux\pc\make-app-zip.ps1` (add `-MeshFrom E:\Mux\mesh` to include the mesh-radio app). Unzip it and run `Setup.cmd`: it installs the app and opens it.
 
 - **First run** explains that the app is for emergencies with no internet. It then asks where the AI and library should live: **this PC**, **a Bugout drive** (take it anywhere, use it on any computer), or **both** (essentials here, everything on the drive). It also asks how much: Essentials, Standard or Everything.
 - **Tools, Storage and downloads** has a tick box for each pack, one for This PC and one for Drive.
@@ -91,7 +91,7 @@ Bugout Mux can also start as a small download (~3.4 MB): build it with `mux\pc\m
   - If a file being replaced is in use (the AI model, the library server, a tool), the app stops the program just before the swap and starts the AI and library again afterwards. A replaced AI model takes the safety test again.
   - Your vault, family info, documents and Fedora save file are never touched.
   - **The download list:** `catalog.json` on this repository's `main` branch. A newer one is saved in `Mux\data\catalog.json` (the shipped one stays) and is used only if this app is at least its `app` version.
-  - **The app:** the newest GitHub release that has a `BugoutMux-Windows.zip` asset and a version tag such as `v2026.12.13`. The zip is checked against GitHub's SHA-256 and copied over the app, keeping your data and settings; then **Restart Bugout Mux**. When the PC and the drive have different app versions, Updates offers to copy the newer one across.
+  - **The app:** the newest GitHub release that has a `BugoutMux-Windows.zip` asset and a version tag such as `v2026.12.13`. The zip is checked against GitHub's SHA-256 and copied over the app, keeping your data and settings; then **Restart Bugout Kit**. When the PC and the drive have different app versions, Updates offers to copy the newer one across.
   - **To publish an app update:** raise `$appVersion` in `mux\pc\bugout-mux.ps1` (and `app` in `catalog.json` if the list needs it), run `mux\pc\make-app-zip.ps1`, then make a GitHub release tagged `v<version>` with `dist\BugoutMux-Windows.zip` attached.
 
 ## Pick a size
@@ -122,9 +122,9 @@ A small USB SSD (or an old SATA/mSATA SSD in a $10 enclosure) is far faster and 
    - Phone: install Organic Maps and download your country's map **while you're online**.
    - **Test-boot it** on your own PC before you need it. The guide covers boot keys and Secure Boot.
 
-## Bugout Mux on your phone
+## Bugout Kit on your phone
 
-In an emergency your phone is the device you'll have. Bugout Mux runs on Android 11+ (64-bit ARM; 23 MB, with the AI and library engines built in). There are two ways to set a phone up, and either one is a complete start:
+In an emergency your phone is the device you'll have. Bugout Kit runs on Android 11+ (64-bit ARM; 23 MB, with the AI and library engines built in). There are two ways to set a phone up, and either one is a complete start:
 
 - **From the phone itself, no PC.** Install the APK and open it. It offers to set up the phone: **Tools → This phone** downloads the pocket AI (the most accurate one the phone can run: 4B from 7 GB of RAM, 2B from 4 GB, never smaller), the first-aid books, and the other offline apps (KeePassDX, Organic Maps, Material Files, Meshtastic, Briar), each from its project's official release. Every download is checked against the publisher's checksum, resumes where it stopped after a dropped connection, and keeps going with the screen off. Android asks you to confirm each app install. With the Bugout drive plugged in by USB-C, the same screen copies everything from the drive instead (checked against the drive's own record), including the guide PDFs.
 - **From a PC with the app.** Turn on USB debugging, plug the phone in and choose **Tools → Set up a phone**. The page finds the phone, shows its memory and free space, and lists what it will install and copy. All of it comes from that PC or the drive, so no internet is needed. On a PC without the app, `Tools\Android\Prepare my phone.cmd` on the drive does the same.

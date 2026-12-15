@@ -46,7 +46,7 @@ object Pocket {
         "OrganicMaps" to ("Offline maps (Organic Maps)" to "Mapas sin internet (Organic Maps)"), "MaterialFiles" to ("File manager (Material Files)" to "Archivos (Material Files)"),
         "Meshtastic" to ("Mesh radio texting (Meshtastic)" to "Mensajes por radio mesh (Meshtastic)"),
         "MeshCoreOpen" to ("Mesh radio texting (MeshCore)" to "Mensajes por radio mesh (MeshCore)"),
-        "Briar" to ("Messages with no signal (Briar)" to "Mensajes sin señal (Briar)"), "BugoutMux" to ("Bugout Mux (this app)" to "Bugout Mux (esta app)"))
+        "Briar" to ("Messages with no signal (Briar)" to "Mensajes sin señal (Briar)"), "BugoutMux" to ("Bugout Kit (this app)" to "Bugout Kit (esta app)"))
 
     /** One thing that can live on the phone. */
     class Item(val id: String, val kind: String, val pack: String, val en: String, val es: String, val match: Regex, val src: JSONObject, val size: Long, val needGB: Double = 0.0, val apk: String? = null)

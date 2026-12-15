@@ -2,7 +2,7 @@
 param([string]$Choice)
 $ErrorActionPreference = 'SilentlyContinue'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path; $root = Split-Path -Parent $here
-$host.UI.RawUI.WindowTitle = 'Bugout Mux - Fix this PC'
+$host.UI.RawUI.WindowTitle = 'Bugout Kit - Fix this PC'
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 $board = (Get-CimInstance Win32_BaseBoard).Product; $pcName = $env:COMPUTERNAME
 
@@ -32,7 +32,7 @@ function Step-Health {
   if ($smart -and $isAdmin) {
     & $smart --scan | ForEach-Object { $d = ($_ -split ' ')[0]; Write-Host "  --- $d ---" -ForegroundColor Cyan
       & $smart -H -A $d | Select-String 'overall-health|result|Reallocated_Sector|Current_Pending|Offline_Uncorrectable|Percentage Used|Media and Data Integrity|Power_On_Hours' | ForEach-Object { '   ' + $_.Line.Trim() } }
-  } elseif ($smart) { Write-Host '  (Run Bugout Mux as administrator for the detailed SMART report.)' -ForegroundColor Gray }
+  } elseif ($smart) { Write-Host '  (Run Bugout Kit as administrator for the detailed SMART report.)' -ForegroundColor Gray }
   Write-Host ''; Write-Host '  Healthy = keep using it. Warning/Unhealthy, or any Reallocated/Pending sectors above 0 = copy your files off NOW.' -ForegroundColor Yellow
 }
 function Step-Drivers {

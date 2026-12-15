@@ -1,5 +1,5 @@
-# Make a USB drive bootable with Ventoy, for Bugout Mux ("Make a Bugout drive", bootable). ERASES THE DRIVE.
-# Bugout Mux downloads and checks Ventoy first, then starts this script with admin rights (Windows asks you).
+# Make a USB drive bootable with Ventoy, for Bugout Kit ("Make a Bugout drive", bootable). ERASES THE DRIVE.
+# Bugout Kit downloads and checks Ventoy first, then starts this script with admin rights (Windows asks you).
 # It checks everything again itself before it touches the disk, and writes what happened to -Result:
 #   { ok, letter, msg }
 # Refuses: Windows' own disk, the disk this PC starts from, a disk that is not USB, a letter that is not on that disk.

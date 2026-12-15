@@ -109,7 +109,7 @@ class MainActivity : Activity() {
     private fun installApk(id: String) {
         val f = Pocket.apkFile(id) ?: return toast("Download it first.")
         if (!packageManager.canRequestPackageInstalls()) {
-            toast("Allow Bugout Mux to install apps, then press Install again.")
+            toast("Allow Bugout Kit to install apps, then press Install again.")
             runCatching { startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))) }; return
         }
         runCatching { startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(DocProvider.share(f), "application/vnd.android.package-archive")
@@ -117,8 +117,8 @@ class MainActivity : Activity() {
     }
 
     private fun askForDriveAccess() {
-        AlertDialog.Builder(this).setTitle("Let Bugout Mux read your Bugout Disk")
-            .setMessage("To use the full library and the bigger AI on the USB drive, Android needs you to allow \"All files access\" once. Bugout Mux only reads the drive; it never changes or uploads anything.")
+        AlertDialog.Builder(this).setTitle("Let Bugout Kit read your Bugout Disk")
+            .setMessage("To use the full library and the bigger AI on the USB drive, Android needs you to allow \"All files access\" once. Bugout Kit only reads the drive; it never changes or uploads anything.")
             .setPositiveButton("Allow") { _, _ ->
                 runCatching { startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName"))) }
                     .onFailure { startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) }

@@ -1,16 +1,16 @@
 ﻿<#
   PREPARE YOUR PHONE for the Bugout Disk (run from the drive on a Windows PC).
 
-  Installs ONE app, Bugout Mux, that does everything: emergency cards, Ask Bugout (offline AI),
+  Installs ONE app, Bugout Kit, that does everything: emergency cards, Ask Bugout (offline AI),
   the offline library, and buttons for the vault, maps and guide. Pick how much lives on the phone:
 
-    Pocket (default)  Bugout Mux + a pocket pack that works with NO drive and NO signal:
+    Pocket (default)  Bugout Kit + a pocket pack that works with NO drive and NO signal:
                       a small offline AI (4B, or 2B on phones under 7 GB RAM), the medical and
                       water field guides, and the guide PDFs. About 2.8 GB.
-    Drive             Bugout Mux only (~25 MB). Without the drive you still get the verified
+    Drive             Bugout Kit only (~25 MB). Without the drive you still get the verified
                       emergency cards; plug the drive in for the AI and library.
 
-  Either way, plugging the Bugout Disk in by USB-C switches Bugout Mux to full mode:
+  Either way, plugging the Bugout Disk in by USB-C switches Bugout Kit to full mode:
   the strongest AI your phone can run, the whole library, the vault.
 
   Also installed: Meshtastic (text family over LoRa mesh radios, paired by Bluetooth) and
@@ -30,7 +30,7 @@ function Say($m, $c = 'Gray') { Write-Host $m -ForegroundColor $c }
 function Sh($cmd) { (& $adb shell $cmd 2>$null) -join "`n" }
 function FreeGB { $l = (Sh 'df -k /sdcard') -split "`n" | Select-Object -Last 1; [math]::Round([double](($l -split '\s+')[3]) / 1MB, 1) }
 
-Say "`n  PREPARE MY PHONE - Bugout Mux  (mode: $Mode)`n" Yellow
+Say "`n  PREPARE MY PHONE - Bugout Kit  (mode: $Mode)`n" Yellow
 & $adb start-server 2>$null | Out-Null
 Say '  Waiting for the phone (USB debugging on, tap Allow on the phone)...'
 & $adb wait-for-device
@@ -40,8 +40,8 @@ $abi = (Sh 'getprop ro.product.cpu.abi').Trim(); $sdk = [int](Sh 'getprop ro.bui
 $ramGB = [math]::Round([double]([regex]::Match((Sh 'cat /proc/meminfo'), 'MemTotal:\s+(\d+)').Groups[1].Value) / 1MB, 1)
 $free0 = FreeGB
 Say ("  Phone : {0} {1}  |  Android API {2}  |  RAM {3} GB  |  free storage {4} GB" -f $brand, $model, $sdk, $ramGB, $free0) Green
-if ($abi -ne 'arm64-v8a') { Say "  This phone's processor ($abi) is not supported by Bugout Mux (needs 64-bit ARM)." Red; exit 1 }
-if ($sdk -lt 30) { Say '  Bugout Mux needs Android 11 or newer.' Red; exit 1 }
+if ($abi -ne 'arm64-v8a') { Say "  This phone's processor ($abi) is not supported by Bugout Kit (needs 64-bit ARM)." Red; exit 1 }
+if ($sdk -lt 30) { Say '  Bugout Kit needs Android 11 or newer.' Red; exit 1 }
 
 # ---- 1. apps ----
 Say "`n  1/3 Installing apps" Cyan
@@ -53,7 +53,7 @@ foreach ($a in $apps) {
 }
 & $adb shell appops set --uid $pkg MANAGE_EXTERNAL_STORAGE allow 2>$null
 & $adb shell appops set --uid me.zhanghai.android.files MANAGE_EXTERNAL_STORAGE allow 2>$null
-Say '      Bugout Mux allowed to read the drive when it is plugged in'
+Say '      Bugout Kit allowed to read the drive when it is plugged in'
 
 # ---- 2. pocket pack ----
 Say "`n  2/3 What lives on the phone" Cyan
@@ -82,7 +82,7 @@ else {
 $used = [math]::Round($free0 - (FreeGB), 2)
 Say "`n  3/3 Done. Space used on the phone: about $used GB" Green
 Say '  On the phone:'
-Say '   1. Open Bugout Mux once. If it asks for "All files access", allow it (it only reads the drive).'
+Say '   1. Open Bugout Kit once. If it asks for "All files access", allow it (it only reads the drive).'
 Say '   2. Test it: Emergency cards, then Ask Bugout ("how do I make water safe to drink?").'
 Say '   3. Plug in the Bugout Disk with USB-C: the top-right badge changes to "Full Bugout".'
 Say '   4. While you still have internet: Organic Maps -> Download maps -> your country.'

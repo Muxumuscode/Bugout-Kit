@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.muxumuscode.bugoutmux"
         minSdk = 30
         targetSdk = 35
-        versionCode = 20261215
-        versionName = "2026.12.15"   // same as the PC app: updates compare it with the GitHub release tag
+        versionCode = 20261216
+        versionName = "2026.12.16"   // same as the PC app: updates compare it with the GitHub release tag
         ndk { abiFilters += "arm64-v8a" }
     }
     buildTypes {

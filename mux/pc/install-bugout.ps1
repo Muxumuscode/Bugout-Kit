@@ -1,6 +1,6 @@
-﻿# Install Bugout Mux on this PC, from the Bugout Disk. No admin rights and no internet needed.
+﻿# Install Bugout Kit on this PC, from the Bugout Disk. No admin rights and no internet needed.
 #
-#   Companion  (~10 MB)    The Mux screen, emergency cards (English/Spanish), family info, SOS light, Nearby chat and
+#   Companion  (~10 MB)    The Bugout Kit app, emergency cards (English/Spanish), family info, SOS light, Nearby chat and
 #                          the mesh-radio app. It asks whether to add the phone kit (~0.2 GB: adb and the phone apps),
 #                          so this PC can set up a phone without the drive. Plug the drive in for the AI and library.
 #   Pocket     (~4-9 GB)   The smallest install that does everything with no drive: Companion + the phone kit + the
@@ -40,8 +40,10 @@ $src = Split-Path -Parent $here
 $srcPrefix = $src.TrimEnd('\') + '\'
 $Path = [IO.Path]::GetFullPath($Path).TrimEnd('\')
 $regKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\BugoutMux'
-$host.UI.RawUI.WindowTitle = T 'Install Bugout Mux on this PC' 'Instalar Bugout Mux en esta PC'
-$shortcuts = @((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Bugout Mux.lnk'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'Bugout Mux.lnk'))
+$host.UI.RawUI.WindowTitle = T 'Install Bugout Kit on this PC' 'Instalar Bugout Kit en esta PC'
+$shortcuts = @((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Bugout Kit.lnk'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'Bugout Kit.lnk'))
+# The app was called Bugout Mux before 2026.12.16: its old shortcuts are removed (only if they point here).
+$oldShortcuts = @((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Bugout Mux.lnk'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'Bugout Mux.lnk'))
 function Size($b) { if ($b -le 0) { '0 MB' } elseif ($b -ge 1GB) { '{0:N1} GB' -f ($b / 1GB) } else { '{0:N0} MB' -f [math]::Max(1.0, [math]::Ceiling($b / 1MB)) } }
 function Stop-Installed { Get-Process llamafile, llama-server, kiwix-serve, adb -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$Path\*" } | Stop-Process -Force }
 # Only shortcuts and the Settings > Apps entry that point at THIS install are changed (tests in another folder leave the real ones alone).
@@ -50,7 +52,7 @@ function Test-OurRegKey { if (-not (Test-Path $regKey)) { return $true }; (Get-I
 
 # ---------------- uninstall ----------------
 if ($Uninstall) {
-  Say ("`n  {0} {1}`n" -f (T 'UNINSTALL BUGOUT MUX from' 'DESINSTALAR BUGOUT MUX de'), $Path) Yellow
+  Say ("`n  {0} {1}`n" -f (T 'UNINSTALL BUGOUT KIT from' 'DESINSTALAR BUGOUT KIT de'), $Path) Yellow
   if (-not (Test-Path "$Path\Mux\install.json")) { Say ('  ' + (T 'Not installed here.' 'No está instalado aquí.')) Red; Wait-Close; exit 1 }
   Stop-Installed
   $keep = $false
@@ -58,16 +60,16 @@ if ($Uninstall) {
     $keep = if ($Yes) { $true } else { (Read-Host ('  ' + (T 'Keep your saved family info, checklist and test results? (Y/n)' '¿Guardar su información de familia, lista y resultados de pruebas? (S/n)'))) -notmatch '^[nN]' }
   }
   if ($keep) {
-    $bak = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Bugout Mux saved data'
+    $bak = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Bugout Kit saved data'
     New-Item -ItemType Directory -Force $bak | Out-Null; Copy-Item "$Path\Mux\data\*.json" $bak -Force; Say ("  {0} {1}" -f (T 'Saved to' 'Guardado en'), $bak) Green
   }
   if (-not $NoShortcuts) {
-    $shortcuts | Where-Object { (Test-Path -LiteralPath $_) -and (Test-OurShortcut $_) } | ForEach-Object { Remove-Item -LiteralPath $_ -Force -ErrorAction SilentlyContinue }
+    @($shortcuts) + @($oldShortcuts) | Where-Object { (Test-Path -LiteralPath $_) -and (Test-OurShortcut $_) } | ForEach-Object { Remove-Item -LiteralPath $_ -Force -ErrorAction SilentlyContinue }
     if ((Test-Path $regKey) -and (Test-OurRegKey)) { Remove-Item $regKey -Recurse -Force -ErrorAction SilentlyContinue }
   }
   # The script is running from inside the folder: delete it after this window closes.
   Start-Process cmd -WindowStyle Hidden -ArgumentList "/c timeout /t 2 >nul & rmdir /s /q `"$Path`""
-  Say ('  ' + (T 'Bugout Mux removed.' 'Bugout Mux eliminado.')) Green; Start-Sleep 2; exit 0
+  Say ('  ' + (T 'Bugout Kit removed.' 'Bugout Kit eliminado.')) Green; Start-Sleep 2; exit 0
 }
 
 # ---------------- what each choice copies (measured on this drive) ----------------
@@ -91,7 +93,7 @@ function Get-Latest($prefix) { @(Get-ChildItem (Join-Path $src "Knowledge\$prefi
 function Get-WithSidecars($rel) { $f = @(Get-Tree $rel); if ($f) { $f + @(Get-ChildItem (Join-Path $src "$rel.safety*.json") -File -ErrorAction SilentlyContinue) } else { @() } }
 function Get-Bytes($files) { [double](@($files) | Measure-Object Length -Sum).Sum }
 
-# The app: the Mux screen and cards, the guide PDFs, Ask Bugout's knowledge and model picker.
+# The app: the Bugout Kit app and cards, the guide PDFs, Ask Bugout's knowledge and model picker.
 $muxSkip = @('manifest.sha256', 'install.json', 'installed-files.txt', 'servers.pid')
 $gApp = @(Get-Tree 'Mux' @('Mux\data') $muxSkip) + @(Get-ChildItem -LiteralPath $src -Filter *.pdf -File) + @(Get-Tree 'AI\webui\kb.md') + @(Get-Tree 'AI\pick.ps1')
 # The phone kit: what Tools > Set up a phone needs to install the apps over USB (adb, the USB driver, the APKs).
@@ -136,7 +138,7 @@ $free = [double](Get-PSDrive ($Path.Substring(0, 1))).Free
 # ---------------- the menu ----------------
 $asked = $false
 while (-not $Mode) {
-  Say ("`n  " + (T 'INSTALL BUGOUT MUX ON THIS PC' 'INSTALAR BUGOUT MUX EN ESTA PC')) Yellow
+  Say ("`n  " + (T 'INSTALL BUGOUT KIT ON THIS PC' 'INSTALAR BUGOUT KIT EN ESTA PC')) Yellow
   Say ("  {0}: {1}   ({2}: {3})" -f (T 'Into' 'En'), $Path, (T 'free space' 'espacio libre'), (Size $free))
   if ($prev) { Say ("  {0}: {1}" -f (T 'Installed now' 'Instalado ahora'), $prev.mode) }
   Say ''
@@ -158,7 +160,7 @@ while (-not $Mode) {
 # The steps, in the language chosen in the menu.
 $aiName = if ($model) { $rt.model } else { T '(none found on the drive)' '(no hay en el disco)' }
 $pocketPlan = @(
-  @{ t = (T 'The Mux screen and cards' 'La pantalla Mux y las tarjetas'); f = $gApp },
+  @{ t = (T 'The Bugout Kit app and cards' 'La app Bugout Kit y las tarjetas'); f = $gApp },
   @{ t = (T 'The phone kit: adb and the phone apps' 'El kit del teléfono: adb y las apps'); f = $gPhoneKit },
   @{ t = ((T 'The AI for this PC: {0}' 'La IA para esta PC: {0}') -f $aiName); f = $gPcAi },
   @{ t = (T 'The phone pocket pack: Qwen3.5-4B and its books' 'El paquete de bolsillo del teléfono: Qwen3.5-4B y sus libros'); f = $gPhonePack },
@@ -277,19 +279,20 @@ $size = [int]((Get-ChildItem $Path -Recurse -File -Force | Measure-Object Length
 if (-not $NoShortcuts) {
   # Start menu + desktop shortcuts, and an entry in Settings > Apps so it can be removed like any app.
   $ws = New-Object -ComObject WScript.Shell
+  $oldShortcuts | Where-Object { (Test-Path -LiteralPath $_) -and (Test-OurShortcut $_) } | ForEach-Object { Remove-Item -LiteralPath $_ -Force -ErrorAction SilentlyContinue }
   foreach ($l in $shortcuts) {
     $s = $ws.CreateShortcut($l); $s.TargetPath = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
     $s.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Minimized -File `"$Path\Mux\bugout-mux.ps1`""
-    $s.WorkingDirectory = "$Path\Mux"; $s.IconLocation = "$env:SystemRoot\System32\shell32.dll,43"; $s.Description = 'Bugout Mux: emergency cards, offline AI and library'; $s.Save()
+    $s.WorkingDirectory = "$Path\Mux"; $s.IconLocation = "$env:SystemRoot\System32\shell32.dll,43"; $s.Description = 'Bugout Kit: emergency cards, offline AI and library'; $s.Save()
   }
   New-Item $regKey -Force | Out-Null
-  @{ DisplayName = 'Bugout Mux'; DisplayVersion = "$ver"; Publisher = 'Bugout Disk'; InstallLocation = $Path; EstimatedSize = $size; NoModify = 1; NoRepair = 1
+  @{ DisplayName = 'Bugout Kit'; DisplayVersion = "$ver"; Publisher = 'Bugout Disk'; InstallLocation = $Path; EstimatedSize = $size; NoModify = 1; NoRepair = 1
     UninstallString = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$Path\Mux\install-bugout.ps1`" -Uninstall -Path `"$Path`"" }.GetEnumerator() |
     ForEach-Object { New-ItemProperty $regKey -Name $_.Key -Value $_.Value -PropertyType $(if ($_.Value -is [int]) { 'DWord' } else { 'String' }) -Force | Out-Null }
 }
 
-$openIt = if ($NoShortcuts) { "$Path\Mux\bugout-mux.ps1" } else { T "the desktop or Start menu: 'Bugout Mux'" "el escritorio o el menú Inicio: 'Bugout Mux'" }
-Say ("`n  {0}" -f ((T 'Done: Bugout Mux {0} installed ({1}). Open it from {2}.' 'Listo: Bugout Mux {0} instalado ({1}). Ábralo desde {2}.') -f $modeName, (Size ($size * 1KB)), $openIt)) Green
+$openIt = if ($NoShortcuts) { "$Path\Mux\bugout-mux.ps1" } else { T "the desktop or Start menu: 'Bugout Kit'" "el escritorio o el menú Inicio: 'Bugout Kit'" }
+Say ("`n  {0}" -f ((T 'Done: Bugout Kit {0} installed ({1}). Open it from {2}.' 'Listo: Bugout Kit {0} instalado ({1}). Ábralo desde {2}.') -f $modeName, (Size ($size * 1KB)), $openIt)) Green
 switch ($Mode) {
   'Companion' {
     Say ('  ' + (T 'Plug in the Bugout Disk any time: the AI and full library switch on by themselves.' 'Conecte el disco Bugout cuando quiera: la IA y la biblioteca se encienden solas.'))
@@ -299,7 +302,7 @@ switch ($Mode) {
   'Full' {
     Say ('  ' + (T 'This PC now has everything that was on the drive. To make a Bugout drive for someone, with no internet:' 'Esta PC ahora tiene todo lo del disco. Para crear un disco Bugout para alguien, sin internet:'))
     Say ('    1. ' + (T 'Plug in a USB drive (as big as this copy, or pick less in step 3).' 'Conecte un disco USB (tan grande como esta copia, o elija menos en el paso 3).'))
-    Say ('    2. ' + (T "Open Bugout Mux > Tools > Make a Bugout drive > Add Bugout to a drive." "Abra Bugout Mux > Herramientas > Crear un disco Bugout > Agregar Bugout a un disco."))
+    Say ('    2. ' + (T "Open Bugout Kit > Tools > Make a Bugout drive > Add Bugout to a drive." "Abra Bugout Kit > Herramientas > Crear un disco Bugout > Agregar Bugout a un disco."))
     Say ('    3. ' + (T 'In Storage, tick what to put on it: it is copied from this PC.' 'En Espacio, marque qué poner: se copia desde esta PC.'))
     Say ('  ' + (T 'A bootable drive (boot menu) needs internet once, to download Ventoy.' 'Un disco arrancable (menú de arranque) necesita internet una vez, para bajar Ventoy.')) DarkGray
   }

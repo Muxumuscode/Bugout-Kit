@@ -78,9 +78,9 @@
 <p>Find your situation, then follow the arrow. The section number tells you where the full steps are.</p>
 <table class="qs">
   <tr><th>Situation</th><th>Do this</th></tr>
-  <tr><td>Someone is hurt</td><td>Call {{EMERGENCY}} if there is any signal. Open <b>Bugout Mux &rarr; Emergency cards</b> on your phone (works with no drive and no signal) or on any PC (§16).</td></tr>
-  <tr><td>Phone only, no PC</td><td>Open <b>Bugout Mux</b>: cards, pocket AI and first-aid books work on their own. Plug the drive in by USB-C for the full library and stronger AI (§17).</td></tr>
-  <tr><td>Not sure what to do</td><td>On any working PC, double-click <code>Bugout Mux.cmd</code> at the top of the drive &rarr; <b>Ask Bugout</b>, and describe the problem (§16).</td></tr>
+  <tr><td>Someone is hurt</td><td>Call {{EMERGENCY}} if there is any signal. Open <b>Bugout Kit &rarr; Emergency cards</b> on your phone (works with no drive and no signal) or on any PC (§16).</td></tr>
+  <tr><td>Phone only, no PC</td><td>Open <b>Bugout Kit</b>: cards, pocket AI and first-aid books work on their own. Plug the drive in by USB-C for the full library and stronger AI (§17).</td></tr>
+  <tr><td>Not sure what to do</td><td>On any working PC, double-click <code>Bugout Kit.cmd</code> at the top of the drive &rarr; <b>Ask Bugout</b>, and describe the problem (§16).</td></tr>
   <tr><td>A PC won't start Windows</td><td>Boot the drive (§3), then <b>Windows 11 installer &rarr; Repair your computer &rarr; Startup Repair</b> (§6). If that fails, use <b>Hiren's</b> (§5) to copy the files off first.</td></tr>
   <tr><td>I need files off a dead or locked PC</td><td>Boot <b>Fedora</b> (§4) or <b>Hiren's</b> (§5), open the internal drive, and copy the files onto this drive or another USB drive.</td></tr>
   <tr><td>Forgot a Windows local-account password</td><td><b>Hiren's</b> (§5) password tools. For a Microsoft account, reset it online at account.live.com from any phone.</td></tr>
@@ -482,12 +482,12 @@ fastboot reboot                      # leave fastboot</pre>
 
 <!-- 16 ASK BUGOUT -->
 <div class="section">
-<h2>16. Bugout Mux and Ask Bugout: one screen for everything</h2>
-<p><b>Bugout Mux</b> is one app, the same on a PC and a phone. It holds the <b>emergency cards</b> (25 verified first-aid, survival, communication and fix-it cards, in English and Spanish), <b>Ask Bugout</b> (an offline AI that answers from this guide and the library, double-checks itself and shows its evidence), the <b>library</b>, and buttons for the vault, maps, guide and tools. No internet needed.</p>
+<h2>16. Bugout Kit and Ask Bugout: one screen for everything</h2>
+<p><b>Bugout Kit</b> is one app, the same on a PC and a phone. It holds the <b>emergency cards</b> (25 verified first-aid, survival, communication and fix-it cards, in English and Spanish), <b>Ask Bugout</b> (an offline AI that answers from this guide and the library, double-checks itself and shows its evidence), the <b>library</b>, and buttons for the vault, maps, guide and tools. No internet needed.</p>
 <h3>Start it</h3>
 <ul>
-  <li><b>Windows:</b> double-click <code>Bugout Mux.cmd</code> at the top of the drive. A black window appears (keep it open) and the Mux screen opens. Cards and library work at once; the AI is ready after a minute or two.</li>
-  <li><b>Phone or Thor:</b> open the <b>Bugout Mux</b> app (set it up once, &sect;17).</li>
+  <li><b>Windows:</b> double-click <code>Bugout Kit.cmd</code> at the top of the drive. A black window appears (keep it open) and Bugout Kit opens. Cards and library work at once; the AI is ready after a minute or two.</li>
+  <li><b>Phone or Thor:</b> open the <b>Bugout Kit</b> app (set it up once, &sect;17).</li>
   <li><b>Linux / Fedora:</b> open a terminal in the <code>AI</code> folder and run <code>sh ask-bugout.sh</code> (Ask Bugout only).</li>
   <li>On the PC, <b>Tools &rarr; Fix this PC</b> checks drive health, installs the backed-up drivers, repairs Windows files and shows startup items. <b>Tools &rarr; Prepare a phone</b> runs &sect;17.</li>
 </ul>
@@ -499,7 +499,7 @@ fastboot reboot                      # leave fastboot</pre>
   <tr><td><b>Pocket</b><br>(smallest that does everything)</td><td>about 4-9 GB</td><td>+ phone kit and the phone's pocket pack (4B AI, first-aid books), the best AI this PC can run (up to the 9B), KeePassXC for the vault, first-aid, water, knots and disaster books, PDF books</td><td>+ the whole library, and a bigger AI if the PC can run one</td></tr>
   <tr><td><b>Full copy</b></td><td>the size of the drive</td><td>Everything on the drive except your personal files (Vault, Documents, Games, Drivers, Fedora save file)</td><td>Make a new Bugout drive for someone, no internet: Tools &rarr; Make a Bugout drive, then tick the packs in Storage</td></tr>
 </table>
-<p>The menu shows each size measured on the drive and checks free space before it starts (Spanish when Windows is in Spanish; press S or E to switch). Bugout Mux uses the PC copy and the drive together and notices when you plug the drive in or pull it out. Run the installer again after updating the drive to update the PC. The vault is never copied to the PC.</p>
+<p>The menu shows each size measured on the drive and checks free space before it starts (Spanish when Windows is in Spanish; press S or E to switch). Bugout Kit uses the PC copy and the drive together and notices when you plug the drive in or pull it out. Run the installer again after updating the drive to update the PC. The vault is never copied to the PC.</p>
 <div class="box"><b>Medical safety:</b> for anything medical, Ask Bugout shows the matching <b>verified card</b> first and only repeats its steps. It never invents doses or treatments. The cards were checked against the offline medical encyclopedia (WikiMed) and Red Cross, AHA, CDC and WHO guidance.</div>
 <h3>How it picks a model: accuracy first</h3>
 <p>It checks the PC's memory and graphics card, then loads the <b>most accurate model that fits</b>, never the fastest:</p>
@@ -519,7 +519,7 @@ fastboot reboot                      # leave fastboot</pre>
   <li>Medical questions show a red <b>call {{EMERGENCY}}</b> banner and search the medical libraries first.</li>
 </ul>
 <div class="box warn">Even with double-checking, a small offline AI can be wrong. Use it to figure out <b>what to try and where to look</b>, then confirm with the evidence and this guide, especially before anything that erases data, and for anything medical.</div>
-<h3>Also in Bugout Mux</h3>
+<h3>Also in Bugout Kit</h3>
 <ul>
   <li><b>ES / EN</b> button (top right): the whole screen and all cards in Spanish. Ask in Spanish and it answers in Spanish.</li>
   <li><b>Family &amp; go-bag:</b> allergies, medicines, contacts, meeting points, the mesh channel QR, and a go-bag checklist. Print it. Ask Bugout uses the allergies and medicines when you ask medical questions. Not encrypted: IDs and passwords go in the vault.</li>
@@ -535,8 +535,8 @@ fastboot reboot                      # leave fastboot</pre>
 
 <!-- 17 PREPARE YOUR PHONE -->
 <div class="section">
-<h2>17. Bugout Mux on your phone</h2>
-<p>In an emergency your phone is the device you'll have. Set it up once, ahead of time. After that, <b>Bugout Mux works on its own</b>, with no drive and no signal, and becomes the <b>full Bugout</b> the moment you plug the drive in by USB-C.</p>
+<h2>17. Bugout Kit on your phone</h2>
+<p>In an emergency your phone is the device you'll have. Set it up once, ahead of time. After that, <b>Bugout Kit works on its own</b>, with no drive and no signal, and becomes the <b>full Bugout</b> the moment you plug the drive in by USB-C.</p>
 <table>
   <tr><th></th><th>Phone alone (pocket mode)</th><th>Drive plugged in (full mode)</th></tr>
   <tr><td>Emergency cards</td><td>All 25</td><td>All 25</td></tr>
@@ -549,17 +549,17 @@ fastboot reboot                      # leave fastboot</pre>
 <ol>
   <li>On the phone: <b>Settings &rarr; About phone &rarr; tap "Build number" 7 times</b> &rarr; back &rarr; <b>Developer options &rarr; USB debugging ON</b>.</li>
   <li>Plug the phone and this drive into the PC. On the phone, tap <b>Allow</b>.</li>
-  <li>Double-click <code>Bugout Mux.cmd</code> &rarr; <b>Tools &rarr; Prepare a phone</b> (or run <code>Tools\Android\Prepare my phone.cmd</code>). It installs Bugout Mux, KeePassDX, Organic Maps and Material Files, Meshtastic and Briar, and copies the pocket pack.</li>
-  <li>Open <b>Bugout Mux</b> on the phone. If it asks for "All files access", allow it: it only <b>reads</b> the drive.</li>
+  <li>Double-click <code>Bugout Kit.cmd</code> &rarr; <b>Tools &rarr; Prepare a phone</b> (or run <code>Tools\Android\Prepare my phone.cmd</code>). It installs Bugout Kit, KeePassDX, Organic Maps and Material Files, Meshtastic and Briar, and copies the pocket pack.</li>
+  <li>Open <b>Bugout Kit</b> on the phone. If it asks for "All files access", allow it: it only <b>reads</b> the drive.</li>
   <li><b>Organic Maps &rarr; Download maps &rarr; {{MAP_REGION}}</b>, <b>while you have internet</b>.</li>
   <li><b>KeePassDX:</b> with the drive plugged in, open <code>Vault</code> &rarr; your <code>.kdbx</code> once so it remembers it.</li>
   <li>Turn <b>USB debugging off</b> again.</li>
 </ol>
 <h3>In an emergency</h3>
 <ol>
-  <li>Open <b>Bugout Mux</b>. Hurt? Tap the red bar for the first-aid cards.</li>
+  <li>Open <b>Bugout Kit</b>. Hurt? Tap the red bar for the first-aid cards.</li>
   <li>Plug the drive in for more: the top-right badge turns green, <b>"Full Bugout"</b>. The bigger AI takes about a minute to load from the drive.</li>
-  <li>Before unplugging: <b>Settings &rarr; Storage &rarr; USB drive &rarr; Eject</b>. Bugout Mux drops back to pocket mode on its own.</li>
+  <li>Before unplugging: <b>Settings &rarr; Storage &rarr; USB drive &rarr; Eject</b>. Bugout Kit drops back to pocket mode on its own.</li>
 </ol>
 <div class="box">The drive draws power from the phone, so unplug it when you're done. With the drive plugged in, <b>Tools &rarr; Update pocket pack</b> refreshes the phone's copy. Same setup for the Thor (add <code>-Games</code> to also install RetroArch).</div>
 </div>
@@ -579,7 +579,7 @@ fastboot reboot                      # leave fastboot</pre>
 <ol>
   <li>Charge each radio. Install the Meshtastic app (Prepare a phone does it).</li>
   <li>App &rarr; <b>+</b> &rarr; pick the radio &rarr; type the PIN on its screen (<b>123456</b> if it has no screen). Set the <b>Region</b> (and frequency slot, if your country needs one) and a short name (e.g. MOM, DAD).</li>
-  <li>On one phone: <b>Channels</b> &rarr; add a private channel (e.g. "Familia") &rarr; <b>share / copy link</b>. Paste the link in <b>Bugout Mux &rarr; Family &amp; go-bag</b>: it shows a QR code. Everyone else scans it in their Meshtastic app.</li>
+  <li>On one phone: <b>Channels</b> &rarr; add a private channel (e.g. "Familia") &rarr; <b>share / copy link</b>. Paste the link in <b>Bugout Kit &rarr; Family &amp; go-bag</b>: it shows a QR code. Everyone else scans it in their Meshtastic app.</li>
   <li>Set up <b>canned messages</b>: "OK", "Need help", "At meeting point 1", "At meeting point 2".</li>
   <li>Rooftop node: pair it the same way, join the family channel, set <b>Device role: ROUTER</b>, then mount it as high as you can, antenna vertical, clear of metal.</li>
   <li><b>Test it:</b> walk or drive away and see how far messages reach, with and without the rooftop node. Write the results in the mesh plan.</li>
@@ -589,7 +589,7 @@ fastboot reboot                      # leave fastboot</pre>
   <li>Turn the radio on; the phone reconnects by itself. Short messages: who, where, what.</li>
   <li>Check in at the top of every hour if you need to save battery.</li>
   <li>Need help: "SOS" + what + where, on the family <b>and</b> public (LongFast) channels. Remember it does <b>not</b> reach {{EMERGENCY}}.</li>
-  <li>On a PC: <b>Bugout Mux &rarr; Mesh radio</b> opens the Meshtastic web app from the drive; connect the radio by USB or Bluetooth.</li>
+  <li>On a PC: <b>Bugout Kit &rarr; Mesh radio</b> opens the Meshtastic web app from the drive; connect the radio by USB or Bluetooth.</li>
   <li>Phones close together with no radios: <b>Briar</b> (Bluetooth/Wi-Fi, same building or street). Add each other in person beforehand.</li>
 </ul>
 <h3>Fix a radio (no internet needed)</h3>

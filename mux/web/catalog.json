@@ -3,7 +3,7 @@
  "app": "2026.12.15",
  "catalogUrl": "https://raw.githubusercontent.com/Muxumuscode/bugout-disk/main/mux/web/catalog.json",
  "appRepo": "Muxumuscode/bugout-disk",
- "about": "Everything Bugout Mux can download (maps: a region cut from the Protomaps daily OpenStreetMap build, src.size = the map file), and where each file goes (paths are relative to the PC install folder or the top of a Bugout drive). Sources are looked up when you download, so you always get the newest file, checked against its published SHA-256 when the source publishes one. size is an estimate in bytes for planning space. level: 1 essentials, 2 standard, 3 everything. needGB (AI models) must match AI/pick.ps1. places: where a pack may go (default both); drive-only packs are tools for other computers. needs ventoy: only on a bootable Bugout drive.",
+ "about": "Everything Bugout Kit can download (maps: a region cut from the Protomaps daily OpenStreetMap build, src.size = the map file), and where each file goes (paths are relative to the PC install folder or the top of a Bugout drive). Sources are looked up when you download, so you always get the newest file, checked against its published SHA-256 when the source publishes one. size is an estimate in bytes for planning space. level: 1 essentials, 2 standard, 3 everything. needGB (AI models) must match AI/pick.ps1. places: where a pack may go (default both); drive-only packs are tools for other computers. needs ventoy: only on a bootable Bugout drive.",
  "packs": [
   {
    "id": "engine-ai-win",
@@ -913,8 +913,8 @@
     "es": "App lectora de la biblioteca (Kiwix)"
    },
    "desc": {
-    "en": "Read the library without Bugout Mux, on Windows or Linux.",
-    "es": "Leer la biblioteca sin Bugout Mux, en Windows o Linux."
+    "en": "Read the library without Bugout Kit, on Windows or Linux.",
+    "es": "Leer la biblioteca sin Bugout Kit, en Windows o Linux."
    },
    "files": [
     {
@@ -946,8 +946,8 @@
     "es": "Herramientas para teléfonos (adb)"
    },
    "desc": {
-    "en": "Install Bugout Mux and the apps below on an Android phone by USB (Tools, Prepare a phone).",
-    "es": "Instale Bugout Mux y las apps de abajo en un Android por USB (Herramientas, Preparar un teléfono)."
+    "en": "Install Bugout Kit and the apps below on an Android phone by USB (Tools, Prepare a phone).",
+    "es": "Instale Bugout Kit y las apps de abajo en un Android por USB (Herramientas, Preparar un teléfono)."
    },
    "files": [
     {
@@ -989,8 +989,8 @@
     "es": "Apps para el teléfono (Android)"
    },
    "desc": {
-    "en": "Bugout Mux, KeePassDX vault, Organic Maps, Meshtastic, Briar messages without internet, a file manager.",
-    "es": "Bugout Mux, bóveda KeePassDX, Organic Maps, Meshtastic, mensajes Briar sin internet, un explorador de archivos."
+    "en": "Bugout Kit, KeePassDX vault, Organic Maps, Meshtastic, Briar messages without internet, a file manager.",
+    "es": "Bugout Kit, bóveda KeePassDX, Organic Maps, Meshtastic, mensajes Briar sin internet, un explorador de archivos."
    },
    "files": [
     {

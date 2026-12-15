@@ -29,7 +29,7 @@
         <intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="application/pdf" /></intent>
     </queries>
     <application
-        android:label="Bugout Mux"
+        android:label="Bugout Kit"
         android:icon="@mipmap/ic_launcher"
         android:theme="@style/Mux"
         android:largeHeap="true"

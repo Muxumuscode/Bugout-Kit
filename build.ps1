@@ -167,7 +167,7 @@ if (-not $SkipDownloads) {
   Try-Step 'Briar.apk' { Fetch 'https://briarproject.org/apk/briar.apk' "$TA\APKs\Briar.apk" $null | Out-Null }
 
   Log '===== Mesh radios (Meshtastic) =====' White
-  # The web app lets this PC talk to a radio over USB or Bluetooth with no internet (Bugout Mux > Mesh radio).
+  # The web app lets this PC talk to a radio over USB or Bluetooth with no internet (Bugout Kit > Mesh radio).
   Try-Step 'Meshtastic web app' { $a = GH 'meshtastic/web' '^build\.tar$'; $s = if ($a.digest -match 'sha256:(\w+)') { $Matches[1] }
     if (Fetch $a.browser_download_url "$dl\meshtastic-web.tar" $s) { Remove-Item "$root\Mux\mesh" -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force "$root\Mux\mesh" | Out-Null; tar -xf "$dl\meshtastic-web.tar" -C "$root\Mux\mesh"; Log '        extracted to \Mux\mesh' } }
   # Firmware for nRF52840 radios: they update by copying one .uf2 file, no internet or tools needed.
@@ -183,7 +183,7 @@ if (-not $SkipDownloads) {
   # Where There Is No Doctor (Hesperian, 2024 edition): free to download for personal use; fetched from Hesperian, never redistributed.
   Try-Step 'Where There Is No Doctor' { $H = "$root\Knowledge\Books\Where There Is No Doctor (Hesperian 2024)"
     foreach ($pt in @('fm') + (1..23 | ForEach-Object { '{0:D2}' -f $_ }) + @('bm')) { Fetch "https://hesperian.org/wp-content/uploads/pdf/en_wtnd_2024/en_wtnd_2024_$pt.pdf" "$H\wtnd_$pt.pdf" $null | Out-Null } }
-  # Bugout Mux for Android: your own build (android\build-apk.ps1) if present, else the published release.
+  # Bugout Kit for Android: your own build (android\build-apk.ps1) if present, else the published release.
   Try-Step 'BugoutMux.apk' { $own = "$PSScriptRoot\android\app\build\outputs\apk\release\app-release.apk"
     if ($ListOnly) { Log "list    BugoutMux.apk ($(if (Test-Path $own) { 'your own build' } else { 'latest release' }))" }
     elseif (Test-Path $own) { New-Item -ItemType Directory -Force "$TA\APKs" | Out-Null; Copy-Item $own "$TA\APKs\BugoutMux.apk" -Force }
@@ -225,14 +225,14 @@ Get-ChildItem $tpl -Recurse -File | ForEach-Object {
   } else { Copy-Item -LiteralPath $_.FullName -Destination $dest -Force }
 }
 Copy-Item "$root\AI\webui\kb.md" "$root\AI\phone\Ask-Bugout-knowledge.txt" -Force
-# Bugout Mux for Windows: the one-screen launcher at the top of the drive
+# Bugout Kit for Windows: the one-screen launcher at the top of the drive
 New-Item -ItemType Directory -Force "$root\Mux\web" | Out-Null
 Copy-Item "$PSScriptRoot\mux\web\*" "$root\Mux\web" -Recurse -Force
 Copy-Item "$PSScriptRoot\mux\pc\*.ps1", "$PSScriptRoot\backup-drivers.ps1" "$root\Mux" -Force
 # The template the app uses to make more Bugout drives from this one.
 Remove-Item "$root\Mux\template" -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force "$root\Mux\template" | Out-Null
 Copy-Item "$PSScriptRoot\drive" "$root\Mux\template\drive" -Recurse; Copy-Item "$PSScriptRoot\guide" "$root\Mux\template\guide" -Recurse
-Copy-Item "$PSScriptRoot\mux\pc\Bugout Mux.cmd" "$root\Bugout Mux.cmd" -Force
+Copy-Item "$PSScriptRoot\mux\pc\Bugout Kit.cmd" "$root\Bugout Kit.cmd" -Force; Remove-Item "$root\Bugout Mux.cmd" -Force -ErrorAction SilentlyContinue   # its name before 2026.12.16
 Copy-Item "$PSScriptRoot\mux\pc\Install on this PC.cmd" "$root\Install on this PC.cmd" -Force
 [IO.File]::WriteAllText("$root\Mux\mux.config.json", (@{ title = $title; emergency = $cfg.emergencyNumber } | ConvertTo-Json), (New-Object Text.UTF8Encoding $false))
 Log '        launchers, knowledge base and folder notes copied'
@@ -269,7 +269,7 @@ Get-ChildItem $root -Directory | Where-Object Name -notin '_downloads', 'System 
   Log ('        {0,-12} {1,7:N1} GB' -f $_.Name, ((Get-ChildItem -LiteralPath $_.FullName -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum / 1GB)) }
 Log ('        Free: {0:N1} GB' -f ((Get-Volume -DriveLetter $letter).SizeRemaining / 1GB))
 if ($script:fails) { Log "$($script:fails) item(s) failed. Run build.ps1 again to retry; finished files are skipped." Yellow } else { Log 'All done.' Green }
-# Checksum list for "Check the drive" (Bugout Mux > Tools): reads every file once, about 10-20 minutes.
+# Checksum list for "Check the drive" (Bugout Kit > Tools): reads every file once, about 10-20 minutes.
 Log 'Making the checksum list for Check the drive (reads every file once)...' Cyan
 & "$root\Muxerify-drive.ps1" -Make | ForEach-Object { Log "        $_" }
 Log 'Still to do by hand: Windows 11 ISO, your KeePassXC vault, drivers (backup-drivers.ps1), offline map on your phone, and a test boot.' Yellow

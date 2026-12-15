@@ -1,6 +1,6 @@
 # Ask Bugout - accuracy-first model picker (Windows).
 # Picks the MOST ACCURATE model that fits this PC's memory. Speed is never the criterion.
-# -Quiet: no banner (Bugout Mux prints its own). -MaxNeedGB: only consider models up to this size (the PC installer's Pocket mode).
+# -Quiet: no banner (Bugout Kit prints its own). -MaxNeedGB: only consider models up to this size (the PC installer's Pocket mode).
 param([string]$Force, [switch]$PickOnly, [switch]$Quiet, [double]$MaxNeedGB = 0)
 $ErrorActionPreference = 'SilentlyContinue'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path

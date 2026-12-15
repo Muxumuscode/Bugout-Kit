@@ -1,4 +1,4 @@
-# Bugout Mux for Windows: one window for everything on the Bugout Disk.
+# Bugout Kit for Windows: one window for everything on the Bugout Disk.
 # Runs from the drive, or from a copy installed on this PC (Install on this PC.cmd: Companion, Pocket or Full copy).
 # It uses everything it can find: the installed copy AND a plugged-in Bugout Disk, picking the most
 # accurate AI and the newest copy of each book. Plug the drive in or out while it runs: it notices.
@@ -15,8 +15,8 @@ $meshcore = Join-Path $here 'meshcore'
 $data = Join-Path $here 'data'                                # family info, checklist, test results
 $installed = Test-Path (Join-Path $here 'install.json')       # running from a PC install, not the drive
 $port = 8090; $llamaPort = 8080; $kiwixPort = 8081; $meshPort = 8092; $meshcorePort = 8093; $shareKiwixPort = 8082; $sharePort = 8085
-$host.UI.RawUI.WindowTitle = 'Bugout Mux - keep this window open'
-$appVersion = '2026.12.15'   # Updates compares this with other copies (PC, drive) and the newest release
+$host.UI.RawUI.WindowTitle = 'Bugout Kit - keep this window open'
+$appVersion = '2026.12.16'   # Updates compares this with other copies (PC, drive) and the newest release
 
 # Short timeout: while the AI loads its model it stops accepting connections, and a plain Connect() would block the screen for ~20 s.
 function Test-Port($p) { $c = New-Object Net.Sockets.TcpClient; try { $ok = $c.BeginConnect('127.0.0.1', $p, $null, $null).AsyncWaitHandle.WaitOne(400) -and $c.Connected; $ok } catch { $false } finally { $c.Close() } }
@@ -31,6 +31,24 @@ $pidFile = Join-Path $data 'servers.pid'
 
 # --- where things are: this copy, the PC install, and a plugged-in Bugout Disk ---
 $localInstall = Join-Path $env:LOCALAPPDATA 'BugoutMux'
+function Update-InstallName {
+  # The app was called Bugout Mux before 2026.12.16. An update copies only the app, so this renames the
+  # Start menu and desktop shortcuts that point at this install, and refreshes its Settings > Apps entry.
+  try {
+    $ws = New-Object -ComObject WScript.Shell
+    foreach ($dir in [Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs')) {
+      $old = Join-Path $dir 'Bugout Mux.lnk'; $new = Join-Path $dir 'Bugout Kit.lnk'
+      if (-not (Test-Path -LiteralPath $old)) { continue }
+      $l = $ws.CreateShortcut($old)
+      if ($l.Arguments -notlike "*`"$self\Mux\*") { continue }
+      if (Test-Path -LiteralPath $new) { Remove-Item -LiteralPath $old -Force } else { $l.Description = 'Bugout Kit: emergency cards, offline AI and library'; $l.Save(); Rename-Item -LiteralPath $old 'Bugout Kit.lnk' }
+    }
+    $k = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\BugoutMux'
+    $e = Get-ItemProperty $k -ErrorAction SilentlyContinue
+    if ($e -and $e.InstallLocation -eq $self) { Set-ItemProperty $k DisplayName 'Bugout Kit'; Set-ItemProperty $k DisplayVersion $appVersion }
+  } catch {}
+}
+if ($installed) { Update-InstallName }
 function Find-Drive {
   foreach ($d in [IO.DriveInfo]::GetDrives()) {
     if (-not $d.IsReady -or $d.DriveType -notin 'Removable', 'Fixed') { continue }
@@ -61,7 +79,7 @@ if (-not $script:drive -and $selfIsDrive) { $script:drive = $self }
 
 Write-Host ''
 Write-Host '  ============================================================' -ForegroundColor DarkYellow
-Write-Host '   BUGOUT MUX' -ForegroundColor Yellow
+Write-Host '   BUGOUT KIT' -ForegroundColor Yellow
 Write-Host '  ============================================================' -ForegroundColor DarkYellow
 Write-Host ("   Running : {0}" -f $(if ($installed) { "installed on this PC ($((Get-Content (Join-Path $here 'install.json') -Raw | ConvertFrom-Json).mode))" } else { 'from the Bugout Disk' }))
 Write-Host ("   Drive   : {0}" -f $(if ($script:drive) { $script:drive } else { 'not plugged in (plug it in any time)' }))
@@ -137,7 +155,7 @@ function Get-VaultDb {
   $null
 }
 # Create a new vault in its own window: the master password is typed into KeePassXC's command-line tool there,
-# so it never passes through Bugout Mux. Never overwrites a vault that exists.
+# so it never passes through Bugout Kit. Never overwrites a vault that exists.
 function New-Vault {
   if (-not $script:keepass) { return 'no keepassxc' }
   $db = Get-VaultDb; if ($db) { Start-Process $script:keepass "`"$db`""; return 'exists' }
@@ -558,7 +576,7 @@ function Get-PhoneInfo {
     $out.phone = [ordered]@{ model = (& $sh 'getprop ro.product.model'); brand = (& $sh 'getprop ro.product.manufacturer'); abi = (& $sh 'getprop ro.product.cpu.abi')
       sdk = [int](& $sh 'getprop ro.build.version.sdk'); ram = $ram; free = [double]$df[3] * 1KB }
     $out.phone.ok = $out.phone.abi -eq 'arm64-v8a' -and $out.phone.sdk -ge 30
-    # Which Bugout Mux the phone has, so the screen can say whether setting it up will update it.
+    # Which Bugout Kit the phone has, so the screen can say whether setting it up will update it.
     $mv = [regex]::Match((& $sh 'dumpsys package io.github.muxumuscode.bugoutmux | grep versionName'), 'versionName=(\S+)').Groups[1].Value
     $out.phone.mux = $(if ($mv) { $mv } else { $null }); $out.pcVer = $appVersion
   }
@@ -1121,9 +1139,9 @@ $script:pkWorker = [PowerShell]::Create()
     New-Item -ItemType Directory -Force "$r\AI\models", "$r\AI\webui", "$r\Knowledge", "$r\Documents" | Out-Null
     $src = Split-Path $muxDir
     foreach ($f in 'AI\pick.ps1', 'AI\webui\kb.md') { $s2 = Join-Path $src $f; if (Test-Path $s2) { Copy-Item $s2 (Join-Path $r $f) -Force } }
-    Remove-Item "$r\Mux\Bugout Mux.cmd", "$r\Mux\Install on this PC.cmd" -Force -ErrorAction SilentlyContinue
-    Write-IfChanged "$r\Bugout Mux.cmd" "@echo off`r`ntitle Bugout Mux - keep this window open`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0Mux\bugout-mux.ps1`" %*`r`nif errorlevel 1 pause`r`n"
-    Write-IfChanged "$r\Install on this PC.cmd" "@echo off`r`nrem Install Bugout Mux on this PC (Companion, Pocket or Full copy). No admin rights needed.`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0Mux\install-bugout.ps1`" %*`r`n"
+    Remove-Item "$r\Mux\Bugout Kit.cmd", "$r\Mux\Bugout Mux.cmd", "$r\Bugout Mux.cmd", "$r\Mux\Install on this PC.cmd" -Force -ErrorAction SilentlyContinue   # Bugout Mux.cmd: the name before 2026.12.16
+    Write-IfChanged "$r\Bugout Kit.cmd" "@echo off`r`ntitle Bugout Kit - keep this window open`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0Mux\bugout-mux.ps1`" %*`r`nif errorlevel 1 pause`r`n"
+    Write-IfChanged "$r\Install on this PC.cmd" "@echo off`r`nrem Install Bugout Kit on this PC (Companion, Pocket or Full copy). No admin rights needed.`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0Mux\install-bugout.ps1`" %*`r`n"
     if (-not (Test-Path "$r\Mux\bugout-mux.ps1")) { throw "Could not write to $r (is it read-only or full?)" }
   }
   function Complete-Drive($j, $r) {
@@ -1228,7 +1246,7 @@ $script:pkWorker = [PowerShell]::Create()
       $p = $j.spec | ConvertFrom-Json
       if ($j.kind -eq 'install') {
         # This PC has no copy of the app yet: install the small app first (same as "Install on this PC", Companion).
-        $j.file = 'Bugout Mux'
+        $j.file = 'Bugout Kit'
         $pr = Start-Process powershell -WindowStyle Hidden -PassThru -Wait -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$muxDir\install-bugout.ps1`" -Mode Companion -Yes -Path `"$($j.root)`""
         if (-not (Test-Path "$($j.root)\Mux\install.json")) { throw 'Could not install the app on this PC.' }
       } elseif ($j.kind -in 'prepare', 'bootable') {
@@ -1262,7 +1280,7 @@ $script:pkWorker = [PowerShell]::Create()
         }
         $uf = Join-Path $muxDir 'data\updates.json'; New-Parent $uf; [IO.File]::WriteAllText($uf, (@{ checked = (Get-Date -Format 'yyyy-MM-ddTHH:mm') } | ConvertTo-Json))
       } elseif ($j.kind -eq 'phone') {
-        # Set up the phone over USB: install the apps, let Bugout Mux read the drive, copy the pocket pack.
+        # Set up the phone over USB: install the apps, let Bugout Kit read the drive, copy the pocket pack.
         $adb = $j.adb; $s = $j.serial; $warn = @()
         $apks = $j.apks | ConvertFrom-Json; $files = $j.files | ConvertFrom-Json   # (assign first: one JSON list = one item otherwise)
         foreach ($a in @($apks)) {
@@ -1435,7 +1453,7 @@ $url = "http://localhost:$port/"
 Write-Host ("   Screen  : {0}" -f $url)
 if ($script:actions -contains 'mesh') { Write-Host ("   Mesh    : http://localhost:{0}/  (plug a Meshtastic radio in by USB, or pair by Bluetooth)" -f $meshPort) }
 if ($script:actions -contains 'meshcore') { Write-Host ("   MeshCore: http://localhost:{0}/  (plug a MeshCore radio in by USB, or pair by Bluetooth)" -f $meshcorePort) }
-Write-Host '   Keep this window open while you use Bugout Mux. Close it to stop.' -ForegroundColor Gray
+Write-Host '   Keep this window open while you use Bugout Kit. Close it to stop.' -ForegroundColor Gray
 Write-Host '  ============================================================' -ForegroundColor DarkYellow
 if (-not $NoWindow) { Open-AppWindow $url '1100,860' }
 
