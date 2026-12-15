@@ -19,8 +19,8 @@ The Library holds whole websites saved for offline use (Kiwix/ZIM files). Collec
 - Repair guides, iFixit (3.6 GB): phones, computers, cars, appliances.
 - Wikipedia top articles with pictures (7 GB); All of English Wikipedia, text only (55 GB, best on the drive).
 - Travel guides, Wikivoyage (1.1 GB).
-Use it: type a word and press Search, or tap a book to browse it like a website. Ask Bugout also searches it for every question (the "Search library" box) and cites articles as [1], [2]. A phone holds a small pocket library; plug in the Bugout drive for the full one.
-Words: library, wikipedia, offline internet, encyclopedia, kiwix, zim, books, articles, ifixit, wikivoyage, search / biblioteca, wikipedia, internet sin conexión, enciclopedia, libros, artículos, buscar
+Use it: type a word and press Search, or tap a book to browse it like a website. Ask Bugout also searches it for every question (the "Search library" box) and cites articles as [1], [2]. A phone holds a small pocket library; plug in the Bugout drive for the full one. Languages are not chosen yet: the setup sizes mix English and Spanish collections, so tick or untick each one in Storage and downloads to get the languages you read (a language choice is planned for the next update).
+Words: library, wikipedia, language, english wikipedia, spanish wikipedia, offline internet, encyclopedia, kiwix, zim, books, articles, ifixit, wikivoyage, search / biblioteca, wikipedia, internet sin conexión, enciclopedia, libros, artículos, buscar
 
 ## Your documents
 Put your own PDF, text or HTML files (manuals, insurance papers, medical records) in the Documents folder of the Bugout drive. They show in Library > "Your documents and books", and Ask Bugout searches them too, citing them as [D1]. The first time, or after adding files, press "Read documents now". Documents are not encrypted: keep ID numbers and passwords in the Vault.

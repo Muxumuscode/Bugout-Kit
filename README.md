@@ -144,6 +144,18 @@ The app notices when the drive is plugged in or removed and switches modes by it
 
 **Updating:** run `build.ps1` again every few months. New releases are fetched and older library versions are replaced.
 
+## Known limitations and the next update
+
+**Library languages are not chosen by you yet.** The setup sizes bundle languages together: the smallest size always includes the Spanish medicine books, and the middle size adds Spanish Wikipedia next to the English collections. So you can end up with Wikipedia in one language and not the one you read. You can untick or add collections one by one in Tools > Storage and downloads, but nothing asks which languages you want.
+
+**Planned for the next update:**
+- The first-time setup asks which languages you want (more than one allowed), starting from the language the device uses.
+- Each library collection is tagged with its language. Downloads come only in the languages you picked. A collection with no version in your languages comes in English, labelled "(English only)".
+- Sizes are shown per language before anything downloads, with a warning when the drive or PC would run out of space (all of English Wikipedia is about 55 GB as text only).
+- Maps are not affected: they have no language. The emergency cards and the app already come in English and Spanish.
+
+Also worth knowing: the small offline AI models answer less well in Spanish than in English. Medical answers always come from the verified cards, in both languages.
+
 ## Credits and licences
 
 This repo contains scripts, a web page, the Android app source and documentation (MIT), plus two small bundled libraries: pdf.js (Apache-2.0, `mux/web/vendor/LICENSE-pdfjs.txt`) and qrcode-generator by Kazuhiko Arase (MIT). Every other tool, library, book and model is downloaded from its own project at build time and keeps its own licence. Thanks to the people behind Ventoy, Fedora, Hiren's BootCD PE, Rescuezilla, SystemRescue, Memtest86+, ShredOS, Kiwix and the Wikimedia / WikiMed / iFixit / zimgit content, KeePassXC, KeePassDX, Organic Maps, Sysinternals, voidtools, Notepad++, VideoLAN, 7-Zip, Material Files, Meshtastic, Briar, Hesperian (Where There Is No Doctor, downloaded for personal use, not redistributed), Ready.gov, mdwiki, Wikivoyage, llamafile / llama.cpp, Qwen and Unsloth. First-aid card guidance: American Red Cross, American Heart Association, CDC, WHO, Resuscitation Council UK, Epilepsy Foundation.
