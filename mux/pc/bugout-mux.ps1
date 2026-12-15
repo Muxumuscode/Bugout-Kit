@@ -1,5 +1,5 @@
 # Bugout Mux for Windows: one window for everything on the Bugout Disk.
-# Runs from the drive, or from a copy installed on this PC (Install on this PC.cmd: Companion or Pocket).
+# Runs from the drive, or from a copy installed on this PC (Install on this PC.cmd: Companion, Pocket or Full copy).
 # It uses everything it can find: the installed copy AND a plugged-in Bugout Disk, picking the most
 # accurate AI and the newest copy of each book. Plug the drive in or out while it runs: it notices.
 # Everything stays on this computer (localhost only) unless you turn on "Share with nearby devices".
@@ -1104,7 +1104,7 @@ $script:pkWorker = [PowerShell]::Create()
     foreach ($f in 'AI\pick.ps1', 'AI\webui\kb.md') { $s2 = Join-Path $src $f; if (Test-Path $s2) { Copy-Item $s2 (Join-Path $r $f) -Force } }
     Remove-Item "$r\Mux\Bugout Mux.cmd", "$r\Mux\Install on this PC.cmd" -Force -ErrorAction SilentlyContinue
     Write-IfChanged "$r\Bugout Mux.cmd" "@echo off`r`ntitle Bugout Mux - keep this window open`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0Mux\bugout-mux.ps1`" %*`r`nif errorlevel 1 pause`r`n"
-    Write-IfChanged "$r\Install on this PC.cmd" "@echo off`r`nrem Install Bugout Mux on this PC (Companion or Pocket). No admin rights needed.`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0Mux\install-bugout.ps1`" %*`r`n"
+    Write-IfChanged "$r\Install on this PC.cmd" "@echo off`r`nrem Install Bugout Mux on this PC (Companion, Pocket or Full copy). No admin rights needed.`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0Mux\install-bugout.ps1`" %*`r`n"
     if (-not (Test-Path "$r\Mux\bugout-mux.ps1")) { throw "Could not write to $r (is it read-only or full?)" }
   }
   function Complete-Drive($j, $r) {
