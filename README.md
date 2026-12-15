@@ -168,6 +168,7 @@ Setup asks which languages you read (English, Spanish or both; you can change it
 **Known limitations**
 - The survival books (first aid, water, knots, food, after a disaster) are collections of PDF documents, in English. The app reads their text on the device the first time (in the background, about a minute on a PC), then Ask searches them and links to the PDF page. About 8 of the 155 documents are scans with no text, which Ask cannot read.
 - Spanish iFixit has no word index: Ask finds its guides by title only.
+- Your own documents: EPUB, text, HTML and text PDFs are read on the device. Scanned PDFs are made readable on a Windows PC with Windows' built-in text recognition, which only reads the languages installed in Windows; phones cannot convert them.
 - The small offline AI models answer less well in Spanish than in English. Medical answers always come from the verified cards, in both languages.
 
 ## Credits and licences

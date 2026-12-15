@@ -46,7 +46,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         engines = Engines(this)
         http = MuxHttp(this, { engines.drive?.let { File(it, "AI/webui/kb.md") }?.takeIf { it.isFile } },
-            { engines.drive?.let { d -> listOf(File(d, "Documents"), File(d, "Knowledge/Books")) } ?: emptyList() })
+            { listOfNotNull(getExternalFilesDir("Documents")) + (engines.drive?.let { d -> listOf(File(d, "Documents"), File(d, "Knowledge/Books")) } ?: emptyList()) })   // this phone's own Documents folder (copy files in by USB), then the drive's
         http.guestConfig = { host -> JSONObject().put("platform", "guest").put("guest", true).put("drive", false).put("llama", JSONObject.NULL)
             .put("title", prefs().getString("title", "Bugout Disk")).put("emergency", prefs().getString("emergency", "911"))
             .put("kiwix", if (engines.shareKiwixOn) "http://$host:${Engines.SHARE_KIWIX_PORT}" else JSONObject.NULL).put("actions", org.json.JSONArray()).toString() }
@@ -209,7 +209,7 @@ class MainActivity : Activity() {
             engines.drive?.let { d -> File(d, "Mux/mux.config.json").takeIf { it.isFile }?.let { f -> runCatching {
                 val j = JSONObject(f.readText().trimStart('﻿'))
                 p.edit().putString("emergency", j.optString("emergency", "911")).putString("title", j.optString("title", "Bugout Disk")).apply() } } }
-            val extra = JSONObject().put("docs", engines.drive != null).put("token", http.token).put("pocketApi", true)
+            val extra = JSONObject().put("docs", true).put("token", http.token).put("pocketApi", true)
                 .put("pocketEmpty", engines.model == null && engines.zims.isEmpty())
                 .put("share", JSONObject().put("on", http.sharing).put("url", shareUrl ?: JSONObject.NULL))
                 .put("hotspot", hotspotInfo ?: JSONObject.NULL)

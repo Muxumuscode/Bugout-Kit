@@ -197,7 +197,7 @@ function Update-Actions {
   $script:mapview = Find-First 'Maps\*.pmtiles'
   $script:phone = if ($d) { "$d\Tools\Android\Prepare my phone.cmd" }
   $script:docDirs = @(foreach ($r in Get-Roots) { foreach ($s in 'Documents', 'Knowledge\Books') { $p = Join-Path $r $s; if (Test-Path $p) { $p } } })
-  $a = @('boot', 'fixpc', 'share', 'openfile')
+  $a = @('boot', 'fixpc', 'share', 'openfile', 'opendocs', 'ocrdocs')
   if ($d) { $a += 'files' }
   if ($script:keepass -or $script:vaultDb) { $a += 'vault' }; if ($script:keepass) { $a += 'vaultcreate' }
   if ($script:guide) { $a += 'guide' }; if ($script:cheat) { $a += 'cheatsheet' }; if ($script:maps) { $a += 'maps' }; if ($script:mapview) { $a += 'mapview' }
@@ -226,7 +226,7 @@ function Get-DocList {
   $seen = @{}
   $out = foreach ($r in Get-Roots) { foreach ($s in 'Documents', 'Knowledge\Books') {
     $d = Join-Path $r $s; if (-not (Test-Path $d)) { continue }
-    Get-ChildItem $d -Recurse -File -Include *.pdf, *.txt, *.md, *.html, *.htm | ForEach-Object {
+    Get-ChildItem $d -Recurse -File -Include *.pdf, *.epub, *.txt, *.md, *.html, *.htm | ForEach-Object {
       $rel = $_.FullName.Substring($r.TrimEnd('\').Length + 1)
       if (-not $seen[$rel]) { $seen[$rel] = 1; [ordered]@{ name = $_.Name; path = $rel; size = $_.Length } } } } }
   ConvertTo-Json @($out) -Compress
@@ -1420,6 +1420,13 @@ function Invoke-MuxAction($name, $arg) {
     'mesh'       { Open-AppWindow "http://localhost:$meshPort/" '1200,860' }
     'meshcore'   { Open-AppWindow "http://localhost:$meshcorePort/" '1200,860' }
     'openfile'   { $f = Resolve-Doc $arg; if ($f) { Start-Process $f } }
+    # Your documents: the drive's Documents folder if it is plugged in (they travel with it), else this PC's.
+    'opendocs'   { $dd = if ($script:drive) { Join-Path $script:drive 'Documents' } else { Join-Path (@(Get-Roots)[0]) 'Documents' }
+                   New-Item -ItemType Directory -Force $dd | Out-Null; Update-Actions; Start-Process explorer.exe $dd }
+    # Scanned PDFs the page found (photos of pages): Windows' own text recognition reads them, in a window that shows the progress.
+    'ocrdocs'    { $list = @(("$arg" -split '\|') | ForEach-Object { Resolve-Doc $_ } | Where-Object { $_ -and $_ -match '\.pdf$' })
+                   if ($list) { $lf = Join-Path $env:TEMP 'bugout-ocr-list.txt'; [IO.File]::WriteAllLines($lf, [string[]]$list)
+                     Start-Process powershell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $here 'ocr-docs.ps1')`" -List `"$lf`"" } }
     'lowpower'   { if ($arg -eq '1') { Stop-AI; $script:lowpower = $true; Write-Host '   AI      : off (low power)' } else { $script:lowpower = $false; if (-not (Test-Port $llamaPort)) { Start-AI } } }
     'share'      { if ($arg -eq '1') { Start-Share } else { Stop-Share } }
     'eject'      { Eject-Drive }

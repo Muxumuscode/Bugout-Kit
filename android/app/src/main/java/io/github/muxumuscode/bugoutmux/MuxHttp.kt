@@ -52,9 +52,9 @@ class MuxHttp(private val ctx: Context, private val kbOverride: () -> File?, pri
 
     private val types = mapOf("html" to "text/html; charset=utf-8", "htm" to "text/html; charset=utf-8", "json" to "application/json; charset=utf-8",
         "md" to "text/plain; charset=utf-8", "txt" to "text/plain; charset=utf-8", "js" to "text/javascript", "mjs" to "text/javascript",
-        "css" to "text/css", "png" to "image/png", "svg" to "image/svg+xml", "pdf" to "application/pdf")
+        "css" to "text/css", "png" to "image/png", "svg" to "image/svg+xml", "pdf" to "application/pdf", "epub" to "application/epub+zip", "txt" to "text/plain; charset=utf-8", "md" to "text/plain; charset=utf-8")
     private val guestFiles = Regex("^(index\\.html|cards\\.json|cards-es\\.json|emergency\\.json|vendor/qrcode\\.js)$")
-    private val docExt = Regex("(?i).*\\.(pdf|txt|md|html?)$")
+    private val docExt = Regex("(?i).*\\.(pdf|epub|txt|md|html?)$")
 
     /** Documents\ and Knowledge\Books\ on the drive: the files Ask Bugout may search. */
     private fun docs(): List<Pair<File, File>> = docRoots().filter { it.isDirectory }.flatMap { r ->
