@@ -16,7 +16,7 @@ $data = Join-Path $here 'data'                                # family info, che
 $installed = Test-Path (Join-Path $here 'install.json')       # running from a PC install, not the drive
 $port = 8090; $llamaPort = 8080; $kiwixPort = 8081; $meshPort = 8092; $meshcorePort = 8093; $shareKiwixPort = 8082; $sharePort = 8085
 $host.UI.RawUI.WindowTitle = 'Bugout Kit - keep this window open'
-$appVersion = '2026.12.16'   # Updates compares this with other copies (PC, drive) and the newest release
+$appVersion = '2026.12.17'   # Updates compares this with other copies (PC, drive) and the newest release
 
 # Short timeout: while the AI loads its model it stops accepting connections, and a plain Connect() would block the screen for ~20 s.
 function Test-Port($p) { $c = New-Object Net.Sockets.TcpClient; try { $ok = $c.BeginConnect('127.0.0.1', $p, $null, $null).AsyncWaitHandle.WaitOne(400) -and $c.Connected; $ok } catch { $false } finally { $c.Close() } }

@@ -275,7 +275,7 @@ function act(name, arg) {
 }
 const has = a => (CFG.actions || []).includes(a);
 // A pressed button shows it is working (a spinner and a verb) and can't be pressed twice until the app answers.
-function busy(fn, verb) {
+function busyBtn(fn, verb) {
   return async function (ev) {
     const b = ev && ev.currentTarget && ev.currentTarget.classList ? ev.currentTarget : null;
     if (b && b.classList.contains('busy')) return;
@@ -343,8 +343,10 @@ function route() {
   if (v === 'ask') setTimeout(() => $('q').focus(), 50);
   document.querySelector('main').scrollTop = 0;
 }
-window.addEventListener('hashchange', route);
-$('back').onclick = () => (location.hash.startsWith('#card/') ? window.history.back() : go('home'));
+// The screens visited in this window, so Back returns to the one before (Tools > a tool > Back = Tools), not always to Home.
+const NAV = [location.hash || '#home'];
+window.addEventListener('hashchange', () => { const h = location.hash || '#home'; if (NAV.length > 1 && NAV[NAV.length - 2] === h) NAV.pop(); else if (NAV[NAV.length - 1] !== h) NAV.push(h); route(); });
+$('back').onclick = () => (NAV.length > 1 ? window.history.back() : go('home'));
 $('logo').onclick = () => go('home');
 document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
 $('langBtn').onclick = () => { LANG = LANG === 'en' ? 'es' : 'en'; localStorage.mux_lang = LANG; applyLang(); renderHome(); renderTools(); route(); };
@@ -586,10 +588,10 @@ async function showVault() {
     ${pc ? `<label class="note" style="display:block"><input type="checkbox" id="vPhone" ${vp ? 'checked' : ''}> ${L('Copy my vault to my phone when I set it up', 'Copiar mi bóveda a mi teléfono al prepararlo')}</label>` : ''}`;
   $('vList').querySelectorAll('input').forEach(c => c.onchange = () => { vl[c.dataset.i] = c.checked; save('vaultlist', vl); });
   if ($('vPhone')) $('vPhone').onchange = () => save('vaultphone', $('vPhone').checked);
-  if ($('vOpen')) $('vOpen').onclick = busy(async () => { localStorage.mux_vaultTut = '1'; await act('vault'); await sleep(1500); }, W.open());
+  if ($('vOpen')) $('vOpen').onclick = busyBtn(async () => { localStorage.mux_vaultTut = '1'; await act('vault'); await sleep(1500); }, W.open());
   const waitFor = (test, msg, ms) => { const t0 = Date.now(); vaultPoll = setInterval(async () => { await loadConfig(); if (test()) { clearInterval(vaultPoll); renderHome(); showVault(); } else if (Date.now() - t0 > ms) clearInterval(vaultPoll); }, 3000); $('vMsg').innerHTML = msg; };
-  if ($('vCreate')) $('vCreate').onclick = busy(async () => { await act('vaultcreate'); waitFor(() => CFG.vaultReady, L('Waiting for the window… type your master password there (twice).', 'Esperando la ventana… escriba su contraseña maestra ahí (dos veces).'), 15 * 60e3); }, W.open());
-  if ($('vGet')) $('vGet').onclick = busy(async () => {
+  if ($('vCreate')) $('vCreate').onclick = busyBtn(async () => { await act('vaultcreate'); waitFor(() => CFG.vaultReady, L('Waiting for the window… type your master password there (twice).', 'Esperando la ventana… escriba su contraseña maestra ahí (dos veces).'), 15 * 60e3); }, W.open());
+  if ($('vGet')) $('vGet').onclick = busyBtn(async () => {
     await fetch('packs/apply?token=' + CFG.token, { method: 'POST', body: JSON.stringify({ 'tool-keepassxc': { pc: true } }) });
     const t0 = Date.now(); $('vMsg').textContent = L('Downloading…', 'Descargando…');
     vaultPoll = setInterval(async () => {
@@ -634,10 +636,10 @@ async function showChat() {
     <div id="chLog" class="chlog"><p class="note">${L('No messages yet.', 'Todavía no hay mensajes.')}</p></div>
     <form class="askbar" id="chForm" style="position:static"><textarea id="chText" maxlength="500" placeholder="${L('Message', 'Mensaje')}"></textarea><button class="btn">${L('Send', 'Enviar')}</button></form>
     <p class="note">${L('Messages stay on the device that shares. Anyone on its Wi-Fi can read them: use the hotspot password. This does not reach ' + emgNum() + '.', 'Los mensajes se quedan en el aparato que comparte. Cualquiera en su Wi-Fi los puede leer: use la contraseña del punto de acceso. Esto no llega al ' + emgNum() + '.')}</p>`;
-  if ($('chShare')) $('chShare').onclick = busy(async () => { await act('share', '1'); await sleep(2500); showChat(); }, W.start());
+  if ($('chShare')) $('chShare').onclick = busyBtn(async () => { await act('share', '1'); await sleep(2500); showChat(); }, W.start());
   if ($('wfMake')) $('wfMake').onclick = () => { const n = $('wfName').value.trim(); if (!n) { $('wfName').focus(); return; } localStorage.mux_wifiName = n; localStorage['mux_wifiPass_' + n] = $('wfPass').value; if (!$('wfPass').value) localStorage['mux_wifiOpen_' + n] = '1'; showChat(); };
-  if ($('hsOn')) $('hsOn').onclick = busy(async () => { act('hotspot', '1'); await sleep(5000); showChat(); }, L('Starting the hotspot…', 'Encendiendo el punto de acceso…'));
-  if ($('chStop')) $('chStop').onclick = busy(async () => { await act('share', '0'); if (CFG.hotspot) act('hotspot', '0'); await sleep(1500); showChat(); }, W.stop());
+  if ($('hsOn')) $('hsOn').onclick = busyBtn(async () => { act('hotspot', '1'); await sleep(5000); showChat(); }, L('Starting the hotspot…', 'Encendiendo el punto de acceso…'));
+  if ($('chStop')) $('chStop').onclick = busyBtn(async () => { await act('share', '0'); if (CFG.hotspot) act('hotspot', '0'); await sleep(1500); showChat(); }, W.stop());
   $('chName').onchange = () => localStorage.mux_chatName = $('chName').value.trim();
   const poll = async () => {
     let j; try { j = await (await fetch('chat?since=' + chatLast, { cache: 'no-store' })).json(); } catch (e) { return; }
@@ -1200,7 +1202,7 @@ async function showFamily() {
     if (/^(https:\/\/meshtastic\.org\/e\/|meshcore:\/\/channel\/add\?)\S+$/.test(u) && window.qrcode) { const q = qrcode(0, 'M'); q.addData(u); q.make(); $('meshQR').innerHTML = `<div style="background:#fff;display:inline-block;padding:8px;border-radius:8px;margin-top:6px">${q.createSvgTag(4, 0)}</div>`; } };
   $('fam_meshLink').oninput = qr; qr();
 }
-$('famSave').onclick = busy(async () => { const f = {}; FAM.forEach(k => f[famKey(k)] = $('fam_' + k).value); await save('family', f); muxToast(t('saved')); }, W.save());
+$('famSave').onclick = busyBtn(async () => { const f = {}; FAM.forEach(k => f[famKey(k)] = $('fam_' + k).value); await save('family', f); muxToast(t('saved')); }, W.save());
 const BAG = [
   ['Water: 4 L per person per day, for 3 days', 'Agua: 4 L por persona por día, para 3 días'], ['Water purification: tablets or unscented bleach + dropper', 'Para potabilizar: pastillas o cloro sin olor + gotero'],
   ['Food for 3 days that needs no cooking, can opener', 'Comida para 3 días sin cocinar, abrelatas'], ['Medicines for 7 days + copies of prescriptions', 'Medicinas para 7 días + copias de recetas'],
@@ -1249,7 +1251,7 @@ async function showShare() {
   if (on && url && window.qrcode) { const q = qrcode(0, 'M'); q.addData(url); q.make(); qr = `<div style="background:#fff;display:inline-block;padding:10px;border-radius:8px;margin:10px 0">${q.createSvgTag(6, 0)}</div>`; }
   $('shareBody').innerHTML = (CFG.platform === 'pc' ? `<p class="note">${esc(t('shareFw'))}</p>` : '') + (on ? `<p>${esc(t('shareURL'))}<br><b style="font-size:20px">${esc(url)}</b></p>${qr}` : `<p class="note">${esc(t('notShared'))}</p>`) +
     `<button class="btn ${on ? 'ghost' : ''}" id="shareBtn">${on ? t('shareOff') : t('shareOn')}</button>`;
-  $('shareBtn').onclick = busy(async () => { await act('share', on ? '0' : '1'); await sleep(2500); showShare(); }, on ? W.stop() : W.start());
+  $('shareBtn').onclick = busyBtn(async () => { await act('share', on ? '0' : '1'); await sleep(2500); showShare(); }, on ? W.stop() : W.start());
 }
 
 // ---------------- safety test ----------------
@@ -1405,7 +1407,7 @@ function renderJobs(el = 'stJobs') {
       (['running', 'checking'].includes(j.state) ? `<div class="bar"><div style="width:${pct}%"></div></div><small>${esc(j.file || '')}</small>` : '') +
       (j.msg ? `<div class="warnbox">${esc(j.msg)}</div>` : '') + '</div>';
   }).join('') + (act ? `<div class="row2" style="margin-bottom:10px"><button class="btn ghost" id="pkStop">${L('Stop downloads (they resume later)', 'Detener descargas (siguen después)')}</button></div>` : '');
-  if (act) $('pkStop').onclick = busy(async () => { await fetch('packs/cancel?token=' + CFG.token, { method: 'POST' }); pkPoll(); await sleep(1500); }, W.stop());
+  if (act) $('pkStop').onclick = busyBtn(async () => { await fetch('packs/cancel?token=' + CFG.token, { method: 'POST' }); pkPoll(); await sleep(1500); }, W.stop());
 }
 async function showStorage() {
   $('stTitle').textContent = L('Storage and downloads', 'Espacio y descargas');
@@ -1457,7 +1459,7 @@ function renderFoot() {
   const any = r.pc.add.length + r.pc.del.length + r.drive.add.length + r.drive.del.length;
   $('stFoot').innerHTML = `<div class="sum">${parts.join(' · ') || L('No changes. Tick or untick boxes above.', 'Sin cambios. Marque o desmarque arriba.')}${PK.msg ? '<br>' + PK.msg : ''}</div>` +
     (any ? `<button class="btn ghost" id="pkUndo">${L('Undo', 'Deshacer')}</button><button class="btn" id="pkApply">${L('Apply', 'Aplicar')}</button>` : '');
-  if (any) { $('pkUndo').onclick = () => { PK.want = {}; renderStorage(); }; $('pkApply').onclick = busy(() => pkApply(r), L('Applying…', 'Aplicando…')); }
+  if (any) { $('pkUndo').onclick = () => { PK.want = {}; renderStorage(); }; $('pkApply').onclick = busyBtn(() => pkApply(r), L('Applying…', 'Aplicando…')); }
 }
 async function pkApply(r) {
   const del = [...r.pc.del.map(p => [p, 'pc']), ...r.drive.del.map(p => [p, 'drive'])];
@@ -1586,7 +1588,7 @@ function renderMapStatus() {
   };
   el.innerHTML = row('&#x1F5A5;', L('This PC', 'Esta PC'), 'pc') + row('&#x1F4BE;', L('Bugout drive', 'Disco Bugout'), 'drive') +
     `<div class="mstat"><b>&#x1F4F1; ${L('Phone', 'Teléfono')}</b><span>${mapPhoneText(p)}</span><button class="btn ghost" id="mapPh">${MAP.phone === 'loading' ? L('Checking…', 'Revisando…') : L('Check the phone', 'Revisar el teléfono')}</button></div>`;
-  el.querySelectorAll('[data-mapdl]').forEach(x => x.onclick = busy(() => mapGet(p, x.dataset.mapdl), W.start()));
+  el.querySelectorAll('[data-mapdl]').forEach(x => x.onclick = busyBtn(() => mapGet(p, x.dataset.mapdl), W.start()));
   $('mapPh').onclick = async () => { if (MAP.phone === 'loading') return; MAP.phone = 'loading'; renderMapStatus(); try { MAP.phone = await (await fetch('phone', { cache: 'no-store' })).json(); } catch (e) { MAP.phone = { state: 'error' }; } renderMapStatus(); };
 }
 function mapPhoneText(p) {
@@ -1679,7 +1681,7 @@ async function showMakeDrive() {
     ${usb.length ? usb.map(card).join('') : `<div class="warnbox">${L('No USB drive found. Plug one in: this page checks again by itself.', 'No hay disco USB. Conecte uno: esta página revisa sola.')}</div>`}
     ${other.length ? `<details><summary>${L('Other drives in this PC', 'Otros discos en esta PC')} (${other.length})</summary>${other.map(card).join('')}</details>` : ''}`;
   const title = () => encodeURIComponent($('mkName').value.trim() || 'Bugout Disk');
-  b.querySelectorAll('[data-prep]').forEach(x => x.onclick = busy(async () => {
+  b.querySelectorAll('[data-prep]').forEach(x => x.onclick = busyBtn(async () => {
     await fetch(`packs/prepare?token=${CFG.token}&root=${encodeURIComponent(x.dataset.prep)}&title=${title()}`, { method: 'POST' });
     muxToast(L('Preparing the drive: progress shows at the top.', 'Preparando el disco: el avance se ve arriba.')); go('storage');
   }, W.start()));
@@ -1783,14 +1785,14 @@ function renderPocket() {
   if (busy) h += `<div class="row2" style="margin:10px 0"><button class="btn ghost" id="poStop">${L('Stop (downloads resume where they stopped)', 'Detener (las descargas siguen donde quedaron)')}</button></div>`;
   h += `<p class="note">${L('Downloads keep going with the screen off.', 'Las descargas siguen con la pantalla apagada.')}</p>`;
   $('poBody').innerHTML = h;
-  document.querySelectorAll('[data-po]').forEach(b => b.onclick = busy(() => poPost('pocket/' + b.dataset.po), W.start()));
-  document.querySelectorAll('[data-poi]').forEach(b => b.onclick = busy(() => poPost('pocket/install?id=' + encodeURIComponent(b.dataset.poi)), W.open()));
+  document.querySelectorAll('[data-po]').forEach(b => b.onclick = busyBtn(() => poPost('pocket/' + b.dataset.po), W.start()));
+  document.querySelectorAll('[data-poi]').forEach(b => b.onclick = busyBtn(() => poPost('pocket/install?id=' + encodeURIComponent(b.dataset.poi)), W.open()));
   document.querySelectorAll('[data-por]').forEach(b => b.onclick = () => { const it = its.find(i => i.id === b.dataset.por); if (confirm(L('Remove ', 'Quitar ') + poName(it) + L(' from this phone?', ' de este teléfono?'))) poPost('pocket/remove?id=' + encodeURIComponent(b.dataset.por)); });
-  if ($('poRec')) $('poRec').onclick = busy(() => poPost(`pocket/get?from=${fromDrive ? 'drive' : 'net'}&ids=` + encodeURIComponent(rec.map(i => i.id).join(','))), W.start());
-  if ($('poCheck')) $('poCheck').onclick = busy(() => poPost('pocket/check'), L('Checking…', 'Revisando…'));
-  if ($('poUpAll')) $('poUpAll').onclick = busy(() => poPost('pocket/get?from=update&force=1&ids=' + encodeURIComponent(ups.map(i => i.id).join(','))), W.start());
-  if ($('poCat')) $('poCat').onclick = busy(async () => { if (await poPost('pocket/catalog') === 'ok') muxToast(L('New list in use.', 'Lista nueva en uso.')); }, W.start());
-  if ($('poStop')) $('poStop').onclick = busy(() => poPost('pocket/cancel'), W.stop());
+  if ($('poRec')) $('poRec').onclick = busyBtn(() => poPost(`pocket/get?from=${fromDrive ? 'drive' : 'net'}&ids=` + encodeURIComponent(rec.map(i => i.id).join(','))), W.start());
+  if ($('poCheck')) $('poCheck').onclick = busyBtn(() => poPost('pocket/check'), L('Checking…', 'Revisando…'));
+  if ($('poUpAll')) $('poUpAll').onclick = busyBtn(() => poPost('pocket/get?from=update&force=1&ids=' + encodeURIComponent(ups.map(i => i.id).join(','))), W.start());
+  if ($('poCat')) $('poCat').onclick = busyBtn(async () => { if (await poPost('pocket/catalog') === 'ok') muxToast(L('New list in use.', 'Lista nueva en uso.')); }, W.start());
+  if ($('poStop')) $('poStop').onclick = busyBtn(() => poPost('pocket/cancel'), W.stop());
 }
 
 // Set up a phone from this PC over USB: the apps and a pocket pack (works with no drive and no signal).
@@ -1844,8 +1846,8 @@ function renderPhone() {
   }
   $('phBody').innerHTML = h; renderJobs('phJobs');
   document.querySelectorAll('[name=phMode]').forEach(r => r.onchange = () => { PH.mode = r.value; renderPhone(); });
-  if ($('phGet')) $('phGet').onclick = busy(async () => { const w = {}; for (const id of miss) w[id] = { pc: true }; await fetch('packs/apply?token=' + CFG.token, { method: 'POST', body: JSON.stringify(w) }); await pkLoad(); renderPhone(); pkPoll(); }, W.start());
-  if ($('phGo')) $('phGo').onclick = busy(async () => {
+  if ($('phGet')) $('phGet').onclick = busyBtn(async () => { const w = {}; for (const id of miss) w[id] = { pc: true }; await fetch('packs/apply?token=' + CFG.token, { method: 'POST', body: JSON.stringify(w) }); await pkLoad(); renderPhone(); pkPoll(); }, W.start());
+  if ($('phGo')) $('phGo').onclick = busyBtn(async () => {
     const r = await fetch(`packs/phone?token=${CFG.token}&mode=${PH.mode}`, { method: 'POST' });
     if (!r.ok) { muxToast(await r.text()); return; }
     muxToast(L('Setting up the phone: keep it plugged in and unlocked. Progress shows at the top.', 'Preparando el teléfono: déjelo conectado y desbloqueado. El avance se ve arriba.'), 9000); await pkLoad(); renderPhone(); pkPoll();
@@ -1893,13 +1895,18 @@ function renderUpdates() {
     if (cur.length) h += `<p class="note">✓ ${cur.length} ${L('up to date', 'al día')}</p>`;
   }
   $('upBody').innerHTML = h; renderJobs('upJobs');
-  const post = async u => { const r = await fetch(u + (u.includes('?') ? '&' : '?') + 'token=' + CFG.token, { method: 'POST' }); await pkLoad(); renderUpdates(); pkPoll(); return r; };
-  $('upCheck').onclick = busy(() => post('packs/check'), L('Checking…', 'Revisando…'));
-  if ($('upAll')) $('upAll').onclick = busy(() => post('packs/update'), W.start());
-  if ($('upCat')) $('upCat').onclick = busy(async () => { await post('packs/catalog'); PK.cat = []; await pkLoad(); renderUpdates(); muxToast(L('New list in use.', 'Lista nueva en uso.')); }, W.start());
-  document.querySelectorAll('[data-up]').forEach(b => b.onclick = busy(() => post('packs/update?id=' + encodeURIComponent(b.dataset.up)), W.start()));
-  document.querySelectorAll('[data-upf]').forEach(b => b.onclick = busy(() => post('packs/update?force=1&id=' + encodeURIComponent(b.dataset.upf)), W.start()));
-  document.querySelectorAll('[data-app]').forEach(b => b.onclick = busy(() => post(`packs/app?from=${b.dataset.app}&to=${b.dataset.to}`), W.start()));
+  const post = async u => {
+    let r = null; try { r = await fetch(u + (u.includes('?') ? '&' : '?') + 'token=' + CFG.token, { method: 'POST' }); } catch (e) {}
+    if (!r || !r.ok) muxToast(L('That did not start: ', 'No empezó: ') + (r ? (await r.text().catch(() => '')) || r.status : t('aiDown')), 9000);
+    else if (u.startsWith('packs/app')) muxToast(L('Copying Bugout Kit: progress shows at the top. Restart it afterwards to use the new version.', 'Copiando Bugout Kit: el avance se ve arriba. Reinícielo después para usar la versión nueva.'), 9000);
+    await pkLoad(); renderUpdates(); pkPoll(); return r;
+  };
+  $('upCheck').onclick = busyBtn(() => post('packs/check'), L('Checking…', 'Revisando…'));
+  if ($('upAll')) $('upAll').onclick = busyBtn(() => post('packs/update'), W.start());
+  if ($('upCat')) $('upCat').onclick = busyBtn(async () => { await post('packs/catalog'); PK.cat = []; await pkLoad(); renderUpdates(); muxToast(L('New list in use.', 'Lista nueva en uso.')); }, W.start());
+  document.querySelectorAll('[data-up]').forEach(b => b.onclick = busyBtn(() => post('packs/update?id=' + encodeURIComponent(b.dataset.up)), W.start()));
+  document.querySelectorAll('[data-upf]').forEach(b => b.onclick = busyBtn(() => post('packs/update?force=1&id=' + encodeURIComponent(b.dataset.upf)), W.start()));
+  document.querySelectorAll('[data-app]').forEach(b => b.onclick = busyBtn(() => post(`packs/app?from=${b.dataset.app}&to=${b.dataset.to}`), W.start()));
   if ($('upRestart')) $('upRestart').onclick = async () => {
     // The new copy starts in a few seconds; this page reloads when it answers.
     actStart('restart', L('Restarting Bugout Kit: back in a few seconds…', 'Reiniciando Bugout Kit: vuelve en unos segundos…'));
