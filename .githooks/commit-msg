@@ -1,0 +1,16 @@
+#!/bin/sh
+# Bugout Kit: the app manual (mux/web/manual.md) is part of every change, so Ask Bugout can always explain the app.
+# Refuses a commit that changes app files without the manual, unless the message says why it is not needed:
+#   Manual: unchanged (only a build script)
+app=$(git diff --cached --name-only --diff-filter=ACMRD | grep -E '^(mux/web/[^/]+\.(html|json)|mux/pc/|android/app/src/|guide/|drive/AI/webui/kb\.md)' )
+[ -z "$app" ] && exit 0
+git diff --cached --name-only | grep -qx 'mux/web/manual.md' && exit 0
+grep -qiE '^Manual: unchanged \(.+\)' "$1" && exit 0
+echo "" >&2
+echo "Refused: this commit changes the app but not mux/web/manual.md:" >&2
+echo "$app" | sed 's/^/  /' >&2
+echo "" >&2
+echo "Update the manual so Ask Bugout can explain the change, and add it to this commit." >&2
+echo "If users cannot see this change at all, add this line to the commit message:" >&2
+echo "  Manual: unchanged (why)" >&2
+exit 1
