@@ -27,7 +27,7 @@ Put your own PDF, text or HTML files (manuals, insurance papers, medical records
 Words: documents, my files, pdf, manuals, insurance papers, documents folder / documentos, mis archivos, pdf, manuales, carpeta documentos
 
 ## Ask Bugout (the offline AI)
-Type a question on the Ask screen. It shows the matching verified card first, then an answer built from the cards, this manual, the drive guide, the library and your documents, with sources. A status line under the answer says what it is doing and for how long; the Ask button shows "Working…". "Double-check answers" (on by default) writes a draft, checks it against the sources and rewrites it: about twice as slow, and safer; the draft looks faded until the check is done. For medical questions with no card and no source, it refuses to guess. "How Ask Bugout answers" on the Ask screen explains all of this. The AI runs on this device, with no internet. Sizes: 2B (basic, 4-6 GB RAM), 4B (good, 8 GB RAM), 9B (strong, 16 GB RAM), 35B (best, 32 GB RAM or a big graphics card); bigger is more accurate and slower. Change it in Storage and downloads. "AI loading" after start or after plugging in the drive takes from seconds to a few minutes; on a phone the first words take about 30 s.
+Type a question on the Ask screen. It shows the matching verified card first, then an answer built from the cards, this manual, the drive guide, the library and your documents, with sources. A status line under the answer says what it is doing and for how long; the Ask button shows "Working…". "Double-check answers" (on by default) writes a draft, checks it against the sources and rewrites it: about twice as slow, and safer; the draft looks faded until the check is done. For medical questions with no card and no source, it refuses to guess. "How Ask Bugout answers" on the Ask screen explains all of this. The AI runs on this device, with no internet. Sizes: 2B (basic, 4-6 GB RAM), 4B (good, 8 GB RAM), 9B (strong, 16 GB RAM), 35B (best, 32 GB RAM or a big graphics card); bigger is more accurate and slower. Change it in Storage and downloads. "AI loading" after start or after plugging in the drive takes from seconds to a few minutes; on a phone the first words take about 30 s and a full answer 1-2 minutes; after an update its first start reads its knowledge once (a few minutes), later starts take seconds. With the Bugout drive plugged into a phone by USB-C, the phone uses the drive's library and AI.
 Words: ask, ai, assistant, answer, slow, double-check, model, thinking, chat with ai / preguntar, ia, asistente, respuesta, lenta, verificar, modelo
 
 ## Last resort mode
@@ -57,10 +57,11 @@ Words: go-bag, bug out bag, emergency bag, what to pack, checklist / mochila de 
 ## Talk without signal
 Talk & signal groups every way to communicate with no phone network:
 - Nearby chat: anyone close by, no app needed (about 30 m indoors, 50-100 m outside). See "Nearby chat".
-- Briar (Android): phone-to-phone messages over Bluetooth and Wi-Fi; install it with Set up a phone.
+- Briar (Android): phone-to-phone messages over Bluetooth and Wi-Fi, same building or street; install it with Set up a phone and add contacts in person beforehand.
 - Mesh radio: Meshtastic or MeshCore LoRa radios, kilometres of range. See "Mesh radio".
 - SOS light: flashes SOS with the screen.
 - The No-signal card: step by step how to reach people with no signal.
+None of these reach the emergency number: someone with a working phone must pass the message on.
 Words: talk, no signal, communicate, briar, sos, sos light, no cell service / hablar, sin señal, comunicarse, sos, luz sos, sin cobertura
 
 ## Nearby chat
@@ -70,6 +71,14 @@ Words: nearby chat, chat, wifi, hotspot, join code, qr, message neighbors / chat
 ## Mesh radio (Meshtastic or MeshCore)
 Both send text over small LoRa radios with no cell service, often on the same radio models (T1000-E, Heltec V3, RAK4631); a radio runs one or the other and the two networks cannot talk to each other. Meshtastic: every radio repeats every message; works with just two radios and no setup, good for a family on its own. MeshCore: fixed repeaters (usually on roofs) relay, reaching across a city, but it needs a repeater nearby. Use the one people near you use: Talk & signal shows the radio settings and places with radios on the public maps for your country (set in Settings); with internet see map.meshcore.io and meshmap.net, or ask local radio and mesh groups. Record the family's choice in Family info. On a PC, the mesh radio app texts through a radio over USB or Bluetooth (download it in Storage); phones use the Meshtastic or MeshCore app.
 Words: mesh, meshtastic, meshcore, lora, radio, repeater, which network, radio settings / malla, radio, repetidor, qué red, ajustes de radio
+
+## Meshtastic radio setup
+Pair the radio with the Meshtastic app by Bluetooth (PIN on the radio's screen, or 123456). Set the Region (US in the Americas); in the Dominican Republic also set LoRa > Frequency slot 60 (916.875 MHz). All radios in a group need the same settings. Every radio relays for the others (3 hops by default, at most 7): about 1-3 km handheld in a town, much more from high places; a solar radio on a roof links people far apart. Family channel: create a private channel in the Meshtastic app and paste its link in Family info (it shows a QR code to join); anyone with the link can read it. The default public channel (LongFast) is readable by anyone. Firmware for nRF52840 radios is on the drive (Tools\Mesh\Firmware, .uf2 files): press reset twice quickly and copy the .uf2 onto the drive that appears. ESP32 radios need the web flasher, with internet.
+Words: meshtastic, pair radio, pin, region, frequency slot, family channel, longfast, firmware, flash radio / meshtastic, emparejar radio, región, canal familiar, firmware
+
+## MeshCore radio setup
+Only fixed repeaters relay; handheld (companion) radios do not. Messages learn a path and cross a city (up to 64 hops), but a repeater must be in reach. Setup: flash the Companion firmware at flasher.meshcore.io (needs internet), pair in the app (PIN on the screen, or 123456), enter the radio settings your area uses (Talk & signal shows them for your country), then send an advert so others see you. Apps: MeshCore Open (Talk & signal > MeshCore radio on a PC; installed on phones by Set up a phone) or the official MeshCore app. Family channel: a private channel shared as a meshcore:// QR code, saved in Family info. The public channel is readable by anyone.
+Words: meshcore, companion, repeater, advert, flash, pair radio, family channel / meshcore, repetidor, emparejar, canal familiar
 
 ## Maps
 On a PC, Maps shows an offline street map: move, zoom, and find a place (town, hospital, river). Download your country, or a state or province of a big country, in Maps or in Storage while you have internet. A map already on this PC or the drive can be copied to the other with no internet. On a phone, Organic Maps does offline maps and GPS: download your country inside Organic Maps while you have internet; GPS works with no signal. Maps on a PC can check, over USB, whether a phone has Organic Maps.
@@ -96,7 +105,7 @@ Tools > Updates (on a PC) needs internet. Check for updates looks up the newest 
 Words: update, new version, upgrade app, restart / actualizar, versión nueva, reiniciar
 
 ## Set up a phone
-Tools > Set up a phone (on a PC) installs Bugout Kit on an Android phone over USB (Android 11 or newer, 64-bit), plus KeePassDX, Organic Maps, Meshtastic, Briar and a file manager, and copies a pocket pack (a small offline AI and first-aid books) so it works with no drive and no signal. Phones with under 4 GB of memory get no AI. "Just the apps" skips the pocket pack. First time: on the phone, Settings > About phone > tap Build number 7 times; then Settings > System > Developer options > USB debugging on; plug it in and tap Allow. Turn USB debugging off afterwards. It also updates Bugout Kit on a phone that has it. Afterwards, open Bugout Kit once on the phone and download your country in Organic Maps.
+Tools > Set up a phone (on a PC) installs Bugout Kit on an Android phone over USB (Android 11 or newer, 64-bit), plus KeePassDX, Organic Maps, Meshtastic, Briar and a file manager, and copies a pocket pack (a small offline AI and first-aid books) so it works with no drive and no signal. The pocket AI is the safety-tested 4B, or the 2B on phones under 7 GB of memory; phones under 4 GB get no AI. "Just the apps" skips the pocket pack. First time: on the phone, Settings > About phone > tap Build number 7 times; then Settings > System > Developer options > USB debugging on; plug it in and tap Allow. Turn USB debugging off afterwards. It also updates Bugout Kit on a phone that has it. Afterwards, open Bugout Kit once on the phone and download your country in Organic Maps.
 Words: phone, android, install on phone, put the app on a phone, usb, usb debugging, pocket pack, adb / teléfono, celular, android, instalar en el teléfono, poner la app en el teléfono, depuración usb
 
 ## The Bugout drive
