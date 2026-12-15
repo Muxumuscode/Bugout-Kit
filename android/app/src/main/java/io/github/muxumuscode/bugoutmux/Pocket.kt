@@ -41,7 +41,8 @@ object Pocket {
     private val bookNames = mapOf("zimgit-medicine_en_" to ("First aid and medicine" to "Primeros auxilios y medicina"),
         "zimgit-water_en_" to ("Safe water" to "Agua segura"), "zimgit-knots_en_" to ("Knots" to "Nudos"),
         "zimgit-food-preparation_en_" to ("Food preparation" to "Preparación de comida"),
-        "wikipedia_es_medicine_nopic_" to ("Medicine in Spanish (Wikipedia)" to "Medicina en español (Wikipedia)"))
+        "wikipedia_es_medicine_nopic_" to ("Medicine in Spanish (Wikipedia)" to "Medicina en español (Wikipedia)"),
+        "wikipedia_en_medicine_nopic_" to ("Medicine in English (Wikipedia)" to "Medicina en inglés (Wikipedia)"))
     private val appNames = mapOf("KeePassDX" to ("Password vault (KeePassDX)" to "Bóveda de contraseñas (KeePassDX)"),
         "OrganicMaps" to ("Offline maps (Organic Maps)" to "Mapas sin internet (Organic Maps)"), "MaterialFiles" to ("File manager (Material Files)" to "Archivos (Material Files)"),
         "Meshtastic" to ("Mesh radio texting (Meshtastic)" to "Mensajes por radio mesh (Meshtastic)"),
@@ -90,7 +91,7 @@ object Pocket {
                     out += Item(id, "ai", id, nm.optString("en"), nm.optString("es"), Regex("^" + Regex.escape(file) + "$"), f.getJSONObject("src"), p.optLong("size"),
                         if (id == "ai-4b") 7.0 else 4.0)   // phone RAM needed (same rule as Engines.TIERS)
                 }
-                id == "lib-basics" || id == "lib-es-med" -> for (k in 0 until files.length()) {
+                id == "lib-basics" || id == "lib-es-med" || id == "lib-en-med" -> for (k in 0 until files.length()) {
                     val f = files.getJSONObject(k); val s = f.getJSONObject("src"); val pre = s.getString("prefix")
                     val n = bookNames[pre] ?: (pre to pre)
                     out += Item("book:" + pre.trimEnd('_'), "book", id, n.first, n.second, Regex("^" + Regex.escape(pre) + "\\d{4}-\\d\\d\\.zim$"), s,
@@ -171,6 +172,8 @@ object Pocket {
     }
     fun check(): String { if (!online()) return "No internet connection."; if (jobs.none { it.kind == "check" && it.state in listOf("queued", "running") }) jobs += Job(nextId++, "all", "check", "net"); kick(); return "ok" }
     fun cancel() { if (jobs.any { it.state == "running" || it.state == "checking" }) cancel = true; jobs.filter { it.state == "queued" }.forEach { it.state = "cancelled" } }
+    // A newer download list may need a newer app ("app" in the list): only offer the ones this app can use.
+    private fun appVersion(): String = runCatching { app.packageManager.getPackageInfo(app.packageName, 0).versionName }.getOrNull() ?: ""
     fun useCatalog(): String {
         val t = jread("pocket-updates.json").optString("catText", ""); if (t.isEmpty()) return "no newer list"
         File(app.filesDir, "catalog.json").writeText(t); return "ok"
@@ -392,7 +395,7 @@ object Pocket {
         val o = jread("pocket-updates.json").put("items", out).put("checked", Instant.now().toString())
         runCatching {
             val url = catalog().optString("catalogUrl"); if (url.isNotEmpty()) { val t = text(url); val c = JSONObject(t)
-                if (c.optString("version") > catalogVersion()) o.put("catalog", c.optString("version")).put("catText", t) else { o.remove("catalog"); o.remove("catText") } }
+                if (c.optString("version") > catalogVersion() && c.optString("app") <= appVersion()) o.put("catalog", c.optString("version")).put("catText", t) else { o.remove("catalog"); o.remove("catText") } }
         }
         jwrite("pocket-updates.json", o)
     }

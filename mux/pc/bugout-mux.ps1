@@ -16,7 +16,7 @@ $data = Join-Path $here 'data'                                # family info, che
 $installed = Test-Path (Join-Path $here 'install.json')       # running from a PC install, not the drive
 $port = 8090; $llamaPort = 8080; $kiwixPort = 8081; $meshPort = 8092; $meshcorePort = 8093; $shareKiwixPort = 8082; $sharePort = 8085
 $host.UI.RawUI.WindowTitle = 'Bugout Kit - keep this window open'
-$appVersion = '2026.12.17'   # Updates compares this with other copies (PC, drive) and the newest release
+$appVersion = '2026.12.18'   # Updates compares this with other copies (PC, drive) and the newest release
 
 # Short timeout: while the AI loads its model it stops accepting connections, and a plain Connect() would block the screen for ~20 s.
 function Test-Port($p) { $c = New-Object Net.Sockets.TcpClient; try { $ok = $c.BeginConnect('127.0.0.1', $p, $null, $null).AsyncWaitHandle.WaitOne(400) -and $c.Connected; $ok } catch { $false } finally { $c.Close() } }
@@ -526,6 +526,16 @@ $script:phoneApps = [ordered]@{ BugoutMux = 'io.github.muxumuscode.bugoutmux'; K
 # Optional phone apps: a missing APK does not count as an incomplete phone-apps pack (MeshCore Open is its own, large pack).
 $script:phoneAppsOptional = @('MeshCoreOpen')
 $script:pocketZims = 'zimgit-medicine', 'zimgit-water', 'zimgit-knots', 'wikipedia_es_medicine_nopic'   # same list as the phone app
+# The pocket books follow the library languages the page saved (Mux\data\langs.json): survival books always (English only),
+# medicine in each chosen language. Without the file: the old list (survival books and Spanish medicine).
+function Get-PocketZims {
+  $l = @('es'); $f = Join-Path $data 'langs.json'
+  if (Test-Path $f) { try { $l = @((Get-Content $f -Raw | ConvertFrom-Json) | ForEach-Object { $_ }) } catch { $l = @('es') } }
+  $z = @('zimgit-medicine', 'zimgit-water', 'zimgit-knots')
+  if ($l -contains 'es') { $z += 'wikipedia_es_medicine_nopic' }
+  if ($l -contains 'en') { $z += 'wikipedia_en_medicine_nopic' }
+  $z
+}
 $script:pocketDst = '/sdcard/Bugout/pocket'
 function Get-PhoneRoots { $pc = Get-PcRoot; @($(if (Test-PcReady) { $pc }), $(if ($script:drive -and $script:drive -ne $pc) { $script:drive })) | Where-Object { $_ } }
 function Find-PhoneFile($pattern) { foreach ($r in Get-PhoneRoots) { $f = Get-ChildItem (Join-Path $r $pattern) -File -ErrorAction SilentlyContinue | Where-Object Name -notmatch '\.part$' | Sort-Object Name | Select-Object -Last 1; if ($f) { return $f } }; $null }
@@ -588,7 +598,7 @@ function Get-PhoneInfo {
   $aiFile = if ($null -eq $ram -or $ram -ge 7) { 'Qwen3.5-4B-Q4_K_M.gguf' } elseif ($ram -ge 4) { 'Qwen3.5-2B-Q4_K_M.gguf' }
   $out.ai = $aiFile
   $want = @(); if ($aiFile) { $want += @{ pat = "AI\models\$aiFile"; pack = $(if ($aiFile -match '4B') { 'ai-4b' } else { 'ai-2b' }) } }
-  foreach ($z in $script:pocketZims) { $want += @{ pat = "Knowledge\$z*.zim"; pack = $(if ($z -match 'wikipedia_es') { 'lib-es-med' } else { 'lib-basics' }) } }
+  foreach ($z in (Get-PocketZims)) { $want += @{ pat = "Knowledge\$z*.zim"; pack = $(if ($z -match 'wikipedia_es') { 'lib-es-med' } elseif ($z -match 'wikipedia_en') { 'lib-en-med' } else { 'lib-basics' }) } }
   foreach ($w in $want) {
     $f = Find-PhoneFile $w.pat
     if ($f) { $out.pocket += [ordered]@{ name = $f.Name; size = $f.Length; src = $f.FullName; onPhone = $(if ($on) { $on[$f.Name] -eq $f.Length } else { $null }) } } else { $out.missing += $w.pack }

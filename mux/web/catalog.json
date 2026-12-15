@@ -1,6 +1,6 @@
 {
- "version": "2026-12-16a",
- "app": "2026.12.16",
+ "version": "2026-12-18a",
+ "app": "2026.12.18",
  "catalogUrl": "https://raw.githubusercontent.com/Muxumuscode/bugout-disk/main/mux/web/catalog.json",
  "appRepo": "Muxumuscode/bugout-disk",
  "about": "Everything Bugout Kit can download (maps: a region cut from the Protomaps daily OpenStreetMap build, src.size = the map file), and where each file goes (paths are relative to the PC install folder or the top of a Bugout drive). Sources are looked up when you download, so you always get the newest file, checked against its published SHA-256 when the source publishes one. size is an estimate in bytes for planning space. level: 1 essentials, 2 standard, 3 everything. needGB (AI models) must match AI/pick.ps1. places: where a pack may go (default both); drive-only packs are tools for other computers. needs ventoy: only on a bootable Bugout drive.",
@@ -168,6 +168,8 @@
   {
    "id": "lib-basics",
    "cat": "library",
+   "lang": ["en"],
+   "topic": ["survival"],
    "level": 1,
    "size": 216871734,
    "requires": [
@@ -228,6 +230,8 @@
   {
    "id": "lib-disaster",
    "cat": "library",
+   "lang": ["en"],
+   "topic": ["disaster"],
    "level": 1,
    "size": 644665513,
    "requires": [
@@ -257,6 +261,8 @@
   {
    "id": "lib-field-med",
    "cat": "library",
+   "lang": ["en"],
+   "topic": ["fieldmed"],
    "level": 1,
    "size": 64986090,
    "requires": [
@@ -286,6 +292,8 @@
   {
    "id": "lib-es-med",
    "cat": "library",
+   "lang": ["es"],
+   "topic": ["med-small"],
    "level": 1,
    "size": 171178026,
    "requires": [
@@ -312,9 +320,12 @@
     }
    ]
   },
+  {"id": "lib-en-med", "cat": "library", "lang": ["en"], "topic": ["med-small"], "level": 1, "size": 1047708672, "requires": ["engine-lib-win", "engine-lib-linux"], "name": {"en": "Medicine in English (text only)", "es": "Medicina en inglés (solo texto)"}, "desc": {"en": "Wikipedia's medical articles in English, no pictures.", "es": "Los artículos médicos de Wikipedia en inglés, sin imágenes."}, "files": [{"path": "Knowledge/", "match": "Knowledge/wikipedia_en_medicine_nopic_*.zim", "src": {"type": "kiwix", "dir": "wikipedia", "prefix": "wikipedia_en_medicine_nopic_"}}]},
   {
    "id": "books-wtnd",
    "cat": "library",
+   "lang": ["en"],
+   "topic": ["wtnd"],
    "level": 1,
    "size": 9237477,
    "name": {
@@ -366,6 +377,8 @@
   {
    "id": "lib-medicine",
    "cat": "library",
+   "lang": ["en"],
+   "topic": ["med-full"],
    "level": 2,
    "size": 4167049088,
    "requires": [
@@ -401,9 +414,13 @@
     }
    ]
   },
+  {"id": "lib-en-medline", "cat": "library", "lang": ["en"], "topic": ["medlineplus"], "level": 2, "size": 1944841216, "requires": ["engine-lib-win", "engine-lib-linux"], "name": {"en": "MedlinePlus health encyclopedia (English)", "es": "MedlinePlus: salud (inglés)"}, "desc": {"en": "The US National Library of Medicine's health information: illnesses, tests, medicines.", "es": "La información de salud de la Biblioteca Nacional de Medicina de EE. UU., en inglés."}, "files": [{"path": "Knowledge/", "match": "Knowledge/medlineplus.gov_en_all_*.zim", "src": {"type": "kiwix", "dir": "zimit", "prefix": "medlineplus.gov_en_all_"}}]},
+  {"id": "lib-es-medline", "cat": "library", "lang": ["es"], "topic": ["medlineplus"], "level": 2, "size": 1767317504, "requires": ["engine-lib-win", "engine-lib-linux"], "name": {"en": "MedlinePlus health encyclopedia (Spanish)", "es": "MedlinePlus: salud (español)"}, "desc": {"en": "The US National Library of Medicine's health information, in Spanish.", "es": "Información de salud de la Biblioteca Nacional de Medicina de EE. UU.: enfermedades, pruebas, medicinas."}, "files": [{"path": "Knowledge/", "match": "Knowledge/medlineplus.gov_es_all_*.zim", "src": {"type": "kiwix", "dir": "zimit", "prefix": "medlineplus.gov_es_all_"}}]},
   {
    "id": "lib-es-full",
    "cat": "library",
+   "lang": ["es"],
+   "topic": ["med-full", "wiki-short"],
    "level": 2,
    "size": 4583303750,
    "requires": [
@@ -442,6 +459,8 @@
   {
    "id": "lib-readygov",
    "cat": "library",
+   "lang": ["en"],
+   "topic": ["readygov"],
    "level": 2,
    "size": 2063895408,
    "requires": [
@@ -468,9 +487,12 @@
     }
    ]
   },
+  {"id": "lib-es-readygov", "cat": "library", "lang": ["es"], "topic": ["readygov"], "level": 2, "size": 2065999872, "requires": ["engine-lib-win", "engine-lib-linux"], "name": {"en": "Ready.gov disaster preparedness (Spanish)", "es": "Ready.gov: preparación para desastres (español)"}, "desc": {"en": "The US government's disaster guides, in Spanish.", "es": "Las guías del gobierno de EE. UU. para cada tipo de desastre, en español."}, "files": [{"path": "Knowledge/", "match": "Knowledge/ready.gov_es_all_*.zim", "src": {"type": "kiwix", "dir": "zimit", "prefix": "ready.gov_es_all_"}}]},
   {
    "id": "lib-ifixit",
    "cat": "library",
+   "lang": ["en"],
+   "topic": ["ifixit"],
    "level": 2,
    "size": 3570695757,
    "requires": [
@@ -497,9 +519,12 @@
     }
    ]
   },
+  {"id": "lib-es-ifixit", "cat": "library", "lang": ["es"], "topic": ["ifixit"], "level": 2, "size": 3680870400, "requires": ["engine-lib-win", "engine-lib-linux"], "name": {"en": "Repair guides in Spanish (iFixit)", "es": "Guías de reparación (iFixit, español)"}, "desc": {"en": "Step-by-step repairs in Spanish: phones, computers, cars and appliances.", "es": "Reparaciones paso a paso: teléfonos, computadoras, carros y electrodomésticos."}, "files": [{"path": "Knowledge/", "match": "Knowledge/ifixit_es_all_*.zim", "src": {"type": "kiwix", "dir": "ifixit", "prefix": "ifixit_es_all_"}}]},
   {
    "id": "lib-wiki-top",
    "cat": "library",
+   "lang": ["en"],
+   "topic": ["wiki-top"],
    "level": 2,
    "size": 6991081681,
    "requires": [
@@ -526,11 +551,14 @@
     }
    ]
   },
+  {"id": "lib-es-wiki-top", "cat": "library", "lang": ["es"], "topic": ["wiki-top"], "level": 2, "size": 4066448384, "requires": ["engine-lib-win", "engine-lib-linux"], "name": {"en": "Spanish Wikipedia: best 50,000 articles with pictures", "es": "Wikipedia en español: los mejores 50.000 artículos con imágenes"}, "desc": {"en": "A selection of the best Spanish Wikipedia articles.", "es": "Una selección de los mejores artículos de Wikipedia en español."}, "files": [{"path": "Knowledge/", "match": "Knowledge/wikipedia_es_top_maxi_*.zim", "src": {"type": "kiwix", "dir": "wikipedia", "prefix": "wikipedia_es_top_maxi_"}}]},
   {
    "id": "lib-travel",
    "cat": "library",
+   "lang": ["en"],
+   "topic": ["travel"],
    "level": 2,
-   "size": 1124156527,
+   "size": 1081021440,
    "requires": [
     "engine-lib-win",
     "engine-lib-linux"
@@ -540,8 +568,8 @@
     "es": "Guías de viaje (Wikivoyage)"
    },
    "desc": {
-    "en": "Places, routes and local tips, in English and Spanish.",
-    "es": "Lugares, rutas y consejos locales, en inglés y español."
+    "en": "Places, routes and local tips, in English.",
+    "es": "Lugares, rutas y consejos locales, en inglés."
    },
    "files": [
     {
@@ -552,21 +580,15 @@
       "dir": "wikivoyage",
       "prefix": "wikivoyage_en_all_maxi_"
      }
-    },
-    {
-     "path": "Knowledge/",
-     "match": "Knowledge/wikivoyage_es_all_nopic_*.zim",
-     "src": {
-      "type": "kiwix",
-      "dir": "wikivoyage",
-      "prefix": "wikivoyage_es_all_nopic_"
-     }
     }
    ]
   },
+  {"id": "lib-es-travel", "cat": "library", "lang": ["es"], "topic": ["travel"], "level": 2, "size": 43136000, "requires": ["engine-lib-win", "engine-lib-linux"], "name": {"en": "Travel guides in Spanish (Wikiviajes)", "es": "Guías de viaje (Wikiviajes)"}, "desc": {"en": "Places, routes and local tips, in Spanish.", "es": "Lugares, rutas y consejos locales, en español."}, "files": [{"path": "Knowledge/", "match": "Knowledge/wikivoyage_es_all_nopic_*.zim", "src": {"type": "kiwix", "dir": "wikivoyage", "prefix": "wikivoyage_es_all_nopic_"}}]},
   {
    "id": "lib-wiki-full",
    "cat": "library",
+   "lang": ["en"],
+   "topic": ["wiki-all"],
    "level": 3,
    "size": 55000000000,
    "requires": [
@@ -593,6 +615,7 @@
     }
    ]
   },
+  {"id": "lib-es-wiki-full", "cat": "library", "lang": ["es"], "topic": ["wiki-all"], "level": 3, "size": 13298215936, "requires": ["engine-lib-win", "engine-lib-linux"], "name": {"en": "All of Spanish Wikipedia (text only)", "es": "Toda la Wikipedia en español (solo texto)"}, "desc": {"en": "Every Spanish Wikipedia article in full, no pictures. Large.", "es": "Todos los artículos de Wikipedia en español completos, sin imágenes. Grande."}, "files": [{"path": "Knowledge/", "match": "Knowledge/wikipedia_es_all_nopic_*.zim", "src": {"type": "kiwix", "dir": "wikipedia", "prefix": "wikipedia_es_all_nopic_"}}]},
   {
    "id": "engine-lib-linux",
    "cat": "engine",

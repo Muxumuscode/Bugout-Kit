@@ -202,6 +202,7 @@
     <div class="field"><label data-t="setCountry"></label><input type="search" id="countryFind" autocomplete="off" style="width:100%;box-sizing:border-box;margin-bottom:6px"><select id="country" style="width:100%"></select></div>
     <p class="note" id="countryInfo"></p>
     <div class="field"><label data-t="setLang"></label><select id="langSel"><option value="en">English</option><option value="es">Español</option></select></div>
+    <div class="field"><label id="libLangLbl"></label><div id="libLangBox"></div><small class="note" id="libLangNote" style="display:block"></small></div>
     <div class="field"><label id="tsLbl"></label><select id="textSize"></select></div>
     <div class="card" id="setSaved" style="margin:14px 0;border:2px solid var(--line);transition:border-color .3s"></div>
     <button class="btn" id="setDone"></button>
@@ -333,7 +334,7 @@ function route() {
   if (v === 'bag') showBag();
   if (v === 'share') showShare();
   if (v === 'talk') showTalk();
-  if (v === 'settings') showSaved();
+  if (v === 'settings') { showSaved(); renderLibLangs(); }
   if (v === 'vault') showVault();
   if (v === 'chat') showChat();
   if (v !== 'chat') stopChat();
@@ -358,6 +359,11 @@ document.addEventListener('click', e => { const g = e.target.closest('[data-go]'
 $('langBtn').onclick = () => { LANG = LANG === 'en' ? 'es' : 'en'; localStorage.mux_lang = LANG; applyLang(); renderHome(); renderTools(); route(); };
 $('langSel').onchange = () => { LANG = $('langSel').value; localStorage.mux_lang = LANG; applyLang(); renderHome(); renderTools(); showSaved(true); };
 document.documentElement.dataset.ts = localStorage.mux_ts || '';
+function renderLibLangs() {
+  $('libLangLbl').textContent = L('Library languages', 'Idiomas de la biblioteca'); $('libLangBox').innerHTML = langBoxes('libLangs');
+  $('libLangNote').textContent = L('New library downloads come in these languages. Nothing you have is removed: add or remove collections in Tools > Storage and downloads.', 'Las nuevas descargas de la biblioteca vienen en estos idiomas. No se quita nada de lo que tiene: agregue o quite colecciones en Herramientas > Espacio y descargas.');
+  document.querySelectorAll('#libLangs input').forEach(c => c.onchange = async () => { await setLangs(langRead('libLangs')); renderLibLangs(); showSaved(true); });
+}
 $('textSize').onchange = () => { localStorage.mux_ts = $('textSize').value; document.documentElement.dataset.ts = localStorage.mux_ts; showSaved(true); };
 function textSizeUI() { const s = $('textSize'); $('tsLbl').textContent = L('Text size', 'Tamaño del texto'); s.innerHTML = [['', L('Normal', 'Normal')], ['l', L('Large', 'Grande')], ['xl', L('Extra large', 'Muy grande')]].map(([v, n]) => `<option value="${v}">${n}</option>`).join(''); s.value = localStorage.mux_ts || ''; }
 // Country: type to find it; the usual ones first; guessed from the PC's or phone's time zone and language on first run.
@@ -428,7 +434,7 @@ function renderHome() {
   // First run on a phone with nothing on it yet: offer to set it up (the cards work either way).
   const pb = $('pocketBar');
   if (CFG.pocketApi && CFG.pocketEmpty && !CFG.drive && !localStorage.getItem('pocketLater')) {
-    pb.innerHTML = `<div class="card" style="margin:0 0 12px"><b>&#x1F4E5; ${L('Set up this phone', 'Prepare este teléfono')}</b><small style="display:block;margin-top:4px">${L('The emergency cards already work with no signal. Get the offline AI and the first-aid books (about 3 GB) while you have internet, so this phone can answer questions with no drive and no signal.', 'Las tarjetas de emergencia ya funcionan sin señal. Descargue la IA sin internet y los libros de primeros auxilios (unos 3 GB) mientras tenga internet, para que el teléfono responda preguntas sin disco y sin señal.')}</small>
+    pb.innerHTML = `<div class="card" style="margin:0 0 12px"><b>&#x1F4E5; ${L('Set up this phone', 'Prepare este teléfono')}</b><small style="display:block;margin-top:4px">${L('The emergency cards already work with no signal. Get the offline AI and the first-aid books (about 3-4 GB) while you have internet, so this phone can answer questions with no drive and no signal.', 'Las tarjetas de emergencia ya funcionan sin señal. Descargue la IA sin internet y los libros de primeros auxilios (unos 3-4 GB) mientras tenga internet, para que el teléfono responda preguntas sin disco y sin señal.')}</small>
       <div class="row2" style="margin-top:8px"><button class="btn" id="pbGo">${L('Set up', 'Preparar')}</button><button class="btn ghost" id="pbLater">${L('Not now', 'Ahora no')}</button></div></div>`;
     $('pbGo').onclick = () => go('pocket'); $('pbLater').onclick = () => { localStorage.setItem('pocketLater', '1'); pb.innerHTML = ''; };
   } else if (CFG.guest) {
@@ -1460,6 +1466,22 @@ async function pkLoad() {
 const pkSt = (id, t) => ((PK.info && PK.info.state.find(s => s.id === id)) || {})[t] || { have: 'no', bytes: 0 };
 const pkGet = id => PK.cat.find(p => p.id === id);
 const pkUser = () => PK.cat.filter(p => p.cat !== 'engine');
+// Library languages: the ones you read (setup and Settings), starting from the app's language.
+let LANGS = null, ST_ALLLANG = false;
+const libLangs = () => (LANGS && LANGS.length ? LANGS : [LANG === 'es' ? 'es' : 'en']);
+const LANGNAME = { en: ['English', 'inglés'], es: ['Spanish', 'español'] };
+const langNames = ls => ls.map(l => LANG === 'es' ? LANGNAME[l][1] : LANGNAME[l][0]).join(L(' and ', ' y '));
+// A library collection is wanted when it is in one of your languages, or when it is in English and nothing in your
+// languages covers its topic (shown as "English only").
+function langWanted(p) {
+  if (p.cat !== 'library' || !p.lang) return true;
+  const my = libLangs(); if (p.lang.some(l => my.includes(l))) return true;
+  return p.lang.includes('en') && !PK.cat.some(o => o.cat === 'library' && o.lang && o.lang.some(l => my.includes(l)) && (o.topic || []).some(x => (p.topic || []).includes(x)));
+}
+const langFallback = p => p.cat === 'library' && !!p.lang && !p.lang.some(l => libLangs().includes(l)) && langWanted(p);
+async function setLangs(ls) { LANGS = ls.length ? ls : [LANG === 'es' ? 'es' : 'en']; await save('langs', LANGS); }
+const langBoxes = id => `<span class="langs" id="${id}">${['en', 'es'].map(l => `<label style="margin-right:14px"><input type="checkbox" value="${l}" ${libLangs().includes(l) ? 'checked' : ''}> ${l === 'en' ? 'English' : 'Español'}</label>`).join('')}</span>`;
+const langRead = id => [...document.querySelectorAll('#' + id + ' input:checked')].map(x => x.value);
 // May this pack go there? Some only make sense on a drive (tools for other computers); boot systems need a bootable drive.
 const pkOk = (p, t) => (p.places || ['pc', 'drive']).includes(t) && (t === 'pc' || (!!PK.info.drive && (!p.needs || !!PK.info.drive.ventoy)));
 const pkActive = () => (PK.info ? PK.info.jobs : []).some(j => ['queued', 'running', 'checking'].includes(j.state));
@@ -1536,21 +1558,23 @@ function renderStorage() {
     const w = pkPreset('drive', +b.dataset.fill); for (const id in w) if (w[id].drive) (PK.want[id] = PK.want[id] || {}).drive = true; renderStorage();
   });
   const groups = [['ai', L('Offline AI (Ask Bugout)', 'IA sin internet (Ask Bugout)'), L('The AI answers from the cards and books. Bigger is more accurate but needs more memory. Keep several on the drive so it works on small and big computers.', 'La IA responde con las tarjetas y libros. Más grande es más precisa pero necesita más memoria. Guarde varias en el disco para que funcione en computadoras pequeñas y grandes.')],
-                  ['library', L('Offline library', 'Biblioteca sin internet'), ''],
+                  ['library', L('Offline library', 'Biblioteca sin internet'), (ST_ALLLANG ? L('Showing every language.', 'Se muestran todos los idiomas.') : L('Showing your languages', 'Se muestran sus idiomas') + ': ' + langNames(libLangs()) + L(', plus books that exist only in English.', ', más libros que solo existen en inglés.')) + ` <a style="color:var(--blue);cursor:pointer" id="stLangAll">${ST_ALLLANG ? L('Show only my languages', 'Mostrar solo mis idiomas') : L('Show all languages', 'Mostrar todos los idiomas')}</a> · <a style="color:var(--blue);cursor:pointer" data-go="settings">${L('Change languages', 'Cambiar idiomas')}</a>`],
                   ['maps', L('Offline maps', 'Mapas sin internet'), L('Street maps for the Maps screen on any PC, with place search. Phones use Organic Maps instead.', 'Mapas de calles para la pantalla Mapas en cualquier PC, con búsqueda de lugares. Los teléfonos usan Organic Maps.')],
                   ['mesh', L('Mesh radios', 'Radios mesh'), L('Text family and neighbors over LoRa radios when phones are down.', 'Mensajes a la familia y vecinos por radios LoRa cuando no hay celular.')],
                   ['tools', L('Tools for any computer (drive)', 'Herramientas para cualquier computadora (disco)'), L('Portable programs that run straight from the drive, on Windows and Linux.', 'Programas portátiles que corren desde el disco, en Windows y Linux.')],
                   ['phone', L('For phones', 'Para teléfonos'), L('Set up an Android phone with no internet: Bugout Kit, maps, vault, mesh, messages. On the drive they set up any phone anywhere; on this PC they are used by Tools > Set up a phone.', 'Prepare un Android sin internet: Bugout Kit, mapas, bóveda, mesh, mensajes. En el disco preparan cualquier teléfono; en esta PC los usa Herramientas > Preparar un teléfono.')],
                   ['boot', L('Start a PC from the drive (bootable drive)', 'Arrancar una PC desde el disco (disco arrancable)'), I.drive && I.drive.ventoy ? L('Turn the PC on with the drive plugged in and choose it in the boot menu (often F12, F11, F8 or Esc).', 'Encienda la PC con el disco conectado y elíjalo en el menú de arranque (casi siempre F12, F11, F8 o Esc).') : L('These need a bootable Bugout drive: ', 'Necesitan un disco Bugout arrancable: ') + `<a style="color:var(--blue);cursor:pointer" data-go="makedrive">${L('make one', 'crear uno')}</a>.`]];
-  const stShow = p => p.cat !== 'maps' || pkSt(p.id, 'pc').have !== 'no' || pkSt(p.id, 'drive').have !== 'no' || pkWant(p.id, 'pc') || pkWant(p.id, 'drive') || (p.country === savedCountry() && !p.area);
+  const stShow = p => (p.cat !== 'library' || ST_ALLLANG || langWanted(p) || pkSt(p.id, 'pc').have !== 'no' || pkSt(p.id, 'drive').have !== 'no' || pkWant(p.id, 'pc') || pkWant(p.id, 'drive')) && (p.cat !== 'maps' || pkSt(p.id, 'pc').have !== 'no' || pkSt(p.id, 'drive').have !== 'no' || pkWant(p.id, 'pc') || pkWant(p.id, 'drive') || (p.country === savedCountry() && !p.area));
   $('stList').innerHTML = groups.map(([c, h, n]) => `<h3>${h}</h3>${n ? `<p class="note">${n}</p>` : ''}` + (c === 'maps' ? `<p class="note">${L('Shown: the maps you have and your country\'s. Every other country, state and province is on the Maps screen.', 'Se muestran: los mapas que tiene y el de su país. Todos los demás países, estados y provincias están en la pantalla Mapas.')} <a data-go="maps">${L('Open Maps', 'Abrir Mapas')}</a></p>` : '') + PK.cat.filter(p => p.cat === c && stShow(p)).map(p => {
     const tags = [];
+    if (p.cat === 'library' && p.lang) tags.push(`<span class="tag">${p.lang.map(l => l.toUpperCase()).join('+')}</span>`) + (langFallback(p) ? tags.push(`<span class="tag warn">${L('English only: not published in your language', 'Solo en inglés: no existe en su idioma')}</span>`) : 0);
     if (c === 'ai') { if (best && p.id === best.id) tags.push(`<span class="tag ok">${L('Best for this PC', 'La mejor para esta PC')}</span>`); else if (p.needGB > hw.budget) tags.push(`<span class="tag warn">${L('Too big for this PC (fine on the drive for bigger computers)', 'Muy grande para esta PC (bien en el disco para computadoras más grandes)')}</span>`); if (I.running === p.files[0].path.split('/').pop()) tags.push(`<span class="tag">${L('running now', 'en uso')}</span>`); }
     const box = t => { const s = pkSt(p.id, t), dis = !pkOk(p, t) && s.have === 'no';
       const why = dis ? (t === 'pc' ? L('drive only', 'solo disco') : I.drive && p.needs ? L('bootable only', 'solo arrancable') : '') : '';
       return `<label class="${dis ? 'dis' : ''}"><input type="checkbox" data-pk="${p.id}" data-t="${t}" ${pkWant(p.id, t) ? 'checked' : ''} ${dis ? 'disabled' : ''}>${t === 'pc' ? L('This PC', 'Esta PC') : L('Drive', 'Disco')}<span class="st ${s.have === 'yes' ? 'y' : s.have === 'partial' ? 'p' : ''}">${s.have === 'yes' ? '✓ ' + L('here', 'aquí') : s.have === 'partial' ? L('part', 'parcial') : why}</span></label>`; };
     return `<div class="pk"><div class="nm"><b>${esc(pkName(p))}</b> ${tags.join(' ')}<small>${esc(pkDesc(p))}</small></div><span class="sz">${fmt(p.size)}</span>${box('pc')}${box('drive')}</div>`;
   }).join('')).join('') + `<p class="note">${L('Sizes are estimates; new editions can be a little bigger. Each download is checked against the checksum its publisher posts (when there is one), and an interrupted download resumes where it stopped.', 'Los tamaños son aproximados. Cada descarga se revisa con el checksum que publica su fuente (cuando lo hay), y una descarga interrumpida sigue donde quedó.')}</p>`;
+  if ($('stLangAll')) $('stLangAll').onclick = () => { ST_ALLLANG = !ST_ALLLANG; renderStorage(); };
   document.querySelectorAll('#stList input[data-pk]').forEach(cb => cb.onchange = () => { (PK.want[cb.dataset.pk] = PK.want[cb.dataset.pk] || {})[cb.dataset.t] = cb.checked; renderFoot(); });
   renderFoot();
 }
@@ -1844,7 +1868,9 @@ function renderPocket() {
   const running = id => S.jobs.find(j => j.item === id && ['queued', 'running', 'checking'].includes(j.state));
   // Recommended: the most accurate AI this phone can run (accuracy first), and every first-aid book.
   const ais = its.filter(i => i.kind === 'ai' && i.fits).sort((a, b) => b.needGB - a.needGB);
-  const rec = [...ais.slice(0, 1), ...its.filter(i => i.kind === 'book')].filter(i => !i.have);
+  // Books in your languages; the small survival books exist only in English and always come.
+  const bookOk = i => /wikipedia_es_/.test(i.id) ? libLangs().includes('es') : /wikipedia_en_/.test(i.id) ? libLangs().includes('en') : true;
+  const rec = [...ais.slice(0, 1), ...its.filter(i => i.kind === 'book' && bookOk(i))].filter(i => !i.have);
   const recSize = rec.reduce((a, i) => a + i.size, 0), fromDrive = S.drive && rec.length && rec.every(i => i.drive);
   const net = S.online ? (S.metered ? L('on mobile data', 'con datos móviles') : L('online', 'con internet')) : L('no internet', 'sin internet');
   let h = `<h2>${L('This phone', 'Este teléfono')}</h2>
@@ -1955,6 +1981,7 @@ function renderPhone() {
   document.querySelectorAll('[name=phMode]').forEach(r => r.onchange = () => { PH.mode = r.value; renderPhone(); });
   if ($('phGet')) $('phGet').onclick = busyBtn(async () => { const w = {}; for (const id of miss) w[id] = { pc: true }; await fetch('packs/apply?token=' + CFG.token, { method: 'POST', body: JSON.stringify(w) }); await pkLoad(); renderPhone(); pkPoll(); }, W.start());
   if ($('phGo')) $('phGo').onclick = busyBtn(async () => {
+    await save('langs', libLangs());   // the phone gets the books in these languages
     const r = await fetch(`packs/phone?token=${CFG.token}&mode=${PH.mode}`, { method: 'POST' });
     if (!r.ok) { muxToast(await r.text()); return; }
     muxToast(L('Setting up the phone: keep it plugged in and unlocked. Progress shows at the top.', 'Preparando el teléfono: déjelo conectado y desbloqueado. El avance se ve arriba.'), 9000); await pkLoad(); renderPhone(); pkPoll();
@@ -2035,7 +2062,8 @@ function pkPreset(where, level) {
     if (where !== 'drive') pc = p.cat === 'ai' ? !!bestPc && p.id === bestPc.id : lvl <= pcLevel && p.cat !== 'phone';   // phone kits: only when you set up a phone from this PC
     if (where !== 'pc' && I.drive) dr = lvl <= level && pkOk(p, 'drive');
     if (pc && !pkOk(p, 'pc')) pc = false;
-    if (p.cat === 'maps') { const mine = p.country === savedCountry() && !p.area; pc = pc && mine; dr = dr && mine; }   // only the map of your country (Settings); states are picked on the Maps screen
+    if (p.cat === 'maps') { const mine = p.country === savedCountry() && !p.area; pc = pc && mine; dr = dr && mine; }
+    if (!langWanted(p)) { pc = false; dr = false; }   // not in your languages (what you already have stays)   // only the map of your country (Settings); states are picked on the Maps screen
     want[p.id] = { pc: pc || pkSt(p.id, 'pc').have !== 'no', drive: I.drive ? (dr || pkSt(p.id, 'drive').have !== 'no') : null };
   }
   return want;
@@ -2076,13 +2104,15 @@ async function showSetup() {
     const lv = (k, h, s) => { const z = presetSize(SET.where, k); return `<div class="choice ${SET.level === k ? 'on' : ''}" data-lv="${k}"><b>${h}</b>${k === 1 ? `<span class="rec">${L('start here', 'empiece aquí')}</span>` : ''}<small>${s}<br>${SET.where !== 'drive' ? L('This PC', 'Esta PC') + ': ' + fmtAdd(z.pc) : ''}${SET.where === 'both' ? ' · ' : ''}${SET.where !== 'pc' ? L('Drive', 'Disco') + ': ' + fmtAdd(z.drive) : ''}</small></div>`; };
     const best = pkBestAI();
     b.innerHTML = `<div class="steps">3 / 3</div><h2>${L('How much?', '¿Cuánto?')}</h2>
+      <div class="field"><label>${L('Library languages', 'Idiomas de la biblioteca')}</label>${langBoxes('setLangs')}<small class="note" style="display:block">${L('Books come in the languages you tick. Those that exist only in English (survival, after a disaster, field medicine) come in English.', 'Los libros vienen en los idiomas que marque. Los que solo existen en inglés (supervivencia, después de un desastre, medicina de campo) vienen en inglés.')}</small></div>
       <p class="note">${L('This PC can run', 'Esta PC puede correr')}: <b>${best ? esc(pkName(best)) : L('no AI model (too little memory): cards and library still work', 'ningún modelo de IA (poca memoria): tarjetas y biblioteca sí funcionan')}</b> (${PK.info.hw.ram} GB RAM).</p>` +
-      lv(1, L('Essentials', 'Lo esencial'), L('The AI plus first aid, water, survival, field medicine and Spanish medicine books.', 'La IA más libros de primeros auxilios, agua, supervivencia, medicina de campo y medicina en español.')) +
-      lv(2, L('Standard', 'Estándar'), L('Adds the medical encyclopedia, repair guides, Ready.gov, travel guides, top Wikipedia and Spanish Wikipedia.', 'Agrega la enciclopedia médica, guías de reparación, Ready.gov, guías de viaje, Wikipedia principal y Wikipedia en español.')) +
-      lv(3, L('Everything', 'Todo'), L('Adds all of English Wikipedia and the biggest AI. Needs a large drive.', 'Agrega toda la Wikipedia en inglés y la IA más grande. Necesita un disco grande.')) +
+      lv(1, L('Essentials', 'Lo esencial'), L('The AI plus first aid, water, survival, field medicine and medicine books.', 'La IA más libros de primeros auxilios, agua, supervivencia, medicina de campo y medicina.')) +
+      lv(2, L('Standard', 'Estándar'), L('Adds medical encyclopedias, MedlinePlus, repair guides, Ready.gov, travel guides and the best of Wikipedia.', 'Agrega enciclopedias médicas, MedlinePlus, guías de reparación, Ready.gov, guías de viaje y lo mejor de Wikipedia.')) +
+      lv(3, L('Everything', 'Todo'), L('Adds all of Wikipedia and the biggest AI. Needs a large drive.', 'Agrega toda la Wikipedia y la IA más grande. Necesita un disco grande.')) +
       `<p class="note">${L('Downloads keep going in the background while you use the app, and resume if the internet drops. You can change any of this later in Tools, Storage.', 'Las descargas siguen en segundo plano mientras usa la app, y continúan si se cae el internet. Puede cambiar todo esto después en Herramientas, Espacio.')}</p>
       <div class="row2"><button class="btn ghost" id="setBack">${L('Back', 'Atrás')}</button><button class="btn" id="setGo">${L('Start downloading', 'Empezar a descargar')}</button><button class="btn ghost" id="setPick">${L('Choose packs myself', 'Elegir yo mismo')}</button></div>` + skip;
     document.querySelectorAll('[data-lv]').forEach(d => d.onclick = () => { SET.level = +d.dataset.lv; showSetup(); });
+    document.querySelectorAll('#setLangs input').forEach(c => c.onchange = async () => { await setLangs(langRead('setLangs')); showSetup(); });
     $('setGo').onclick = async () => { await save('setup', { done: true, where: SET.where, level: SET.level, date: new Date().toISOString().slice(0, 10) }); go('storage'); await pkSend(pkPreset(SET.where, SET.level)); };
     $('setPick').onclick = async () => { await save('setup', { done: true, where: SET.where, level: SET.level }); PK.want = pkPreset(SET.where, SET.level); go('storage'); };
   }
@@ -2208,6 +2238,7 @@ function waitForAI() {
   KB_SECTIONS = KB.replace(/\r/g, '').slice(KB_CORE.length).split(/\n(?=###? )/).map(s => s.trim()).filter(s => s.startsWith('#'));
   try { MANUAL = (await (await fetch('manual.md')).text()).replace(/\r/g, '').split(/\n(?=## )/).map(s => s.trim()).filter(s => s.startsWith('## ')); } catch (e) {}
   EVALS = await load('evals') || {};
+  LANGS = await load('langs');
   await loadSafety();
   await Promise.all([loadBooks(), loadDocs()]);
   $('aiInfo').textContent = CFG.lowpower ? t('lowOn') : CFG.llama ? 'AI: ' + (CFG.model || 'ready') : t('noAI');

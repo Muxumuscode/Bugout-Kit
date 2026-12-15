@@ -144,36 +144,31 @@ The app notices when the drive is plugged in or removed and switches modes by it
 
 **Updating:** run `build.ps1` again every few months. New releases are fetched and older library versions are replaced.
 
-## Known limitations and the next update
+## Library languages
 
-**Library languages are not chosen by you yet.** The setup sizes bundle languages together: the smallest size always includes the Spanish medicine books, and the middle size adds Spanish Wikipedia next to the English collections. So you can end up with Wikipedia in one language and not the one you read. You can untick or add collections one by one in Tools > Storage and downloads, but nothing asks which languages you want.
+Setup asks which languages you read (English, Spanish or both; you can change it later in Settings). Library downloads come in those languages. A collection that is not published in your language comes in English, marked "English only". Nothing you already have is removed. Maps have no language, and the emergency cards and the app come in English and Spanish.
 
-**Planned for the next update:**
-- The first-time setup asks which languages you want (more than one allowed), starting from the language the device uses.
-- Each library collection is tagged with its language. Downloads come only in the languages you picked. A collection with no version in your languages comes in English, labelled "(English only)".
-- Sizes are shown per language before anything downloads, with a warning when the drive or PC would run out of space (all of English Wikipedia is about 55 GB as text only).
-- Maps are not affected: they have no language. The emergency cards and the app already come in English and Spanish.
-
-**English and Spanish: what exists.** Checked against the Kiwix library catalog on 2026-12-15 (sizes from the catalog). "Have" means the app offers it today; "exists" means it is published and the update can add it.
+**What exists in each language** (Kiwix library catalog, checked 2026-12-15):
 
 | Collection | English | Spanish |
 |---|---|---|
-| Small medicine encyclopedia (Wikipedia medicine, no pictures) | exists, 1.05 GB | have, 0.17 GB |
-| Medicine with pictures | have (Wikipedia medicine 1.86 GB + MDWiki 2.3 GB) | have (0.47 GB) |
-| MedlinePlus (US National Library of Medicine health info) | exists, 1.94 GB | exists, 1.77 GB |
-| Ready.gov disaster preparedness | have, 2.07 GB | exists, 2.07 GB |
-| iFixit repair guides | have | exists, 3.68 GB |
-| Wikipedia: top articles | have, with pictures 7 GB | exists: 50,000 best articles, 4.07 GB with pictures or 1.21 GB without |
-| Wikipedia: every article | have, text only 55 GB | have the short versions (4.11 GB); full text-only 13.3 GB or with pictures 36.5 GB exist |
-| Wikivoyage travel guides | have | have |
-| Survival basics: first aid, water, knots, food | have | **none published** |
-| After a disaster (shelter, sanitation, power) | have | **none published** |
-| Military field-medicine manuals | have | **none published** |
-| Where There Is No Doctor (PDF) | have (2024 edition) | **not confirmed**: Hesperian offers Spanish chapters online as wiki pages and a new edition in progress; no free full-book PDF found |
+| Small medicine encyclopedia (Wikipedia medicine, no pictures) | 1.05 GB | 0.17 GB |
+| Medicine with pictures | Wikipedia medicine + MDWiki, 4.2 GB | 0.47 GB (with the short Spanish Wikipedia, 4.6 GB) |
+| MedlinePlus (US National Library of Medicine health info) | 1.94 GB | 1.77 GB |
+| Ready.gov disaster preparedness | 2.06 GB | 2.07 GB |
+| iFixit repair guides | 3.6 GB | 3.68 GB |
+| Wikipedia: the best articles, with pictures | 7 GB | 50,000 articles, 4.07 GB |
+| Wikipedia: every article, text only | 55 GB | 13.3 GB |
+| Wikivoyage travel guides | 1.08 GB | 0.04 GB |
+| Survival basics: first aid, water, knots, food | 0.2 GB | **not published**: comes in English |
+| After a disaster (shelter, sanitation, power) | 0.6 GB | **not published**: comes in English |
+| Military field-medicine manuals | 0.06 GB | **not published**: comes in English |
+| Where There Is No Doctor (PDF) | 2024 edition | **not confirmed**: Hesperian has Spanish chapters online as wiki pages and a new edition in progress; no free full-book PDF found. Comes in English |
 
-So full parity is possible for medicine, disaster preparedness, repair, Wikipedia and travel. The small survival, after-disaster and field-medicine libraries exist only in English: Spanish readers get them in English, labelled "(English only)", and Spanish MedlinePlus, Spanish Ready.gov and the Spanish medical encyclopedia cover much of the same ground. The verified emergency cards are in both languages.
-
-Also worth knowing: the small offline AI models answer less well in Spanish than in English. Medical answers always come from the verified cards, in both languages.
+**Known limitations**
+- The small survival books (first aid, water, knots, food, after a disaster) are collections of PDF documents. You can open them in the Library, but Ask Bugout cannot read them yet.
+- Spanish iFixit has no word index: Ask finds its guides by title only.
+- The small offline AI models answer less well in Spanish than in English. Medical answers always come from the verified cards, in both languages.
 
 ## Credits and licences
 
