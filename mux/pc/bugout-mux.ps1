@@ -372,6 +372,7 @@ function Test-PackAllowed($p, $t, $root) {
 }
 function Get-PackState($p, $root) {
   if (-not $root -or -not (Test-Path $root)) { return @{ have = 'no'; bytes = 0; names = @() } }
+  if ($p.cat -eq 'maps' -and -not (Test-Path -LiteralPath (Join-Path $root (([string]$p.files[0].path) -replace '/', '\')))) { return @{ have = 'no'; bytes = 0; names = @() } }
   $m = @(Get-PackMatches $p $root); $n = 0; $bytes = 0; $names = @()
   for ($i = 0; $i -lt $p.files.Count; $i++) {
     $want = if ($p.files[$i].src.type -eq 'parts') { $p.files[$i].src.parts.Count } else { 1 }
@@ -379,6 +380,15 @@ function Get-PackState($p, $root) {
     $m[$i] | ForEach-Object { $bytes += $_.Length; $names += $_.Name }
   }
   @{ have = $(if ($n -eq $p.files.Count -and $names.Count) { 'yes' } elseif ($names.Count) { 'partial' } else { 'no' }); bytes = $bytes; names = $names }
+}
+# Map packs: a region is here only if its own map file is. The place list (Maps\places\XX.txt) is shared by a country's
+# states, so it never makes a state look half-downloaded. Map files are listed once per root, not per pack (hundreds).
+function Get-MapFiles($root) {
+  $h = @{}; if ($root -and (Test-Path (Join-Path $root 'Maps'))) { foreach ($f in [IO.Directory]::GetFiles((Join-Path $root 'Maps'), '*.pmtiles')) { $h[[IO.Path]::GetFileName($f).ToLower()] = 1 } }; $h
+}
+function Get-AnyPackState($p, $root, $maps) {
+  if ($p.cat -eq 'maps' -and -not $maps.ContainsKey(([string]$p.files[0].path).Split('/')[-1].ToLower())) { return @{ have = 'no'; bytes = 0; names = @() } }
+  Get-PackState $p $root
 }
 function Get-Hardware {
   if ($script:hw) { return $script:hw }
@@ -403,7 +413,8 @@ function Get-JobsJson { @(foreach ($j in @($script:pk.jobs.ToArray())) { [ordere
 function Get-PacksJson {
   Update-Drive; Sync-Packs
   $pc = Get-PcRoot; $dr = if ($script:drive -and $script:drive -ne $pc) { $script:drive }
-  $st = foreach ($p in $script:catalog) { [ordered]@{ id = $p.id; pc = (Get-PackState $p $pc); drive = (Get-PackState $p $dr) } }
+  $mpc = Get-MapFiles $pc; $mdr = Get-MapFiles $dr
+  $st = foreach ($p in $script:catalog) { [ordered]@{ id = $p.id; pc = (Get-AnyPackState $p $pc $mpc); drive = (Get-AnyPackState $p $dr $mdr) } }
   $fpc = Get-Free $pc; $fdr = if ($dr) { Get-Free $dr }
   [ordered]@{ pc = [ordered]@{ root = $pc; ready = (Test-PcReady); free = $fpc.free; total = $fpc.total }
     drive = $(if ($dr) { [ordered]@{ root = $dr; free = $fdr.free; total = $fdr.total; ventoy = (Test-Ventoy $dr) } } else { $null })
@@ -424,6 +435,11 @@ function Add-PackJob($kind, $p, $target, $root, $from, $extra = @{}) {
 function Remove-PackFiles($p, $root) {
   # Stop whatever has the files open first (the library server, or the AI if it runs this model).
   $files = @(Get-PackMatches $p $root | ForEach-Object { $_ })
+  if ($p.cat -eq 'maps') {
+    # Keep the country's place list while another map of that country (another state) is still here.
+    $cc = ([string]$p.files[0].path).Split('/')[-1].Substring(0, 2); $mine = ([string]$p.files[0].path).Split('/')[-1]
+    if (@(Get-ChildItem (Join-Path $root 'Maps') -Filter "$cc*.pmtiles" -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne $mine -and $_.Name -match "^$cc(-|\.)" }).Count) { $files = @($files | Where-Object { $_.FullName -notlike '*\places\*' }) }
+  }
   if ($files | Where-Object { $script:zims -contains $_.FullName }) { if ($script:kiwix -and -not $script:kiwix.HasExited) { Stop-Process -Id $script:kiwix.Id -Force; Start-Sleep -Milliseconds 400 } }
   if ($script:rt.file -and $script:aiRoot -eq $root -and ($files | Where-Object Name -eq $script:rt.file)) { Stop-AI; $script:rt = $null }
   foreach ($f in $files) { Remove-Item -LiteralPath $f.FullName -Force; Remove-Item -LiteralPath "$($f.FullName).safety.json", "$($f.FullName).safety-phone.json" -Force -ErrorAction SilentlyContinue }
@@ -542,6 +558,9 @@ function Get-PhoneInfo {
     $out.phone = [ordered]@{ model = (& $sh 'getprop ro.product.model'); brand = (& $sh 'getprop ro.product.manufacturer'); abi = (& $sh 'getprop ro.product.cpu.abi')
       sdk = [int](& $sh 'getprop ro.build.version.sdk'); ram = $ram; free = [double]$df[3] * 1KB }
     $out.phone.ok = $out.phone.abi -eq 'arm64-v8a' -and $out.phone.sdk -ge 30
+    # Which Bugout Mux the phone has, so the screen can say whether setting it up will update it.
+    $mv = [regex]::Match((& $sh 'dumpsys package io.github.muxumuscode.bugoutmux | grep versionName'), 'versionName=(\S+)').Groups[1].Value
+    $out.phone.mux = $(if ($mv) { $mv } else { $null }); $out.pcVer = $appVersion
   }
   foreach ($n in $script:phoneApps.Keys) {
     $have = if ($pkgs) { [bool]($pkgs | Where-Object { $_ -match "^($($script:phoneApps[$n]))$" }) } else { $null }

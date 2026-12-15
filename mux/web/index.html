@@ -688,12 +688,29 @@ function mcSet(x) { return `${x.f} MHz · ${L('bandwidth', 'ancho de banda')} ${
 function monthName(d) { try { return new Date(d + 'T12:00:00Z').toLocaleDateString(LANG === 'es' ? 'es' : 'en', { month: 'long', year: 'numeric' }); } catch (e) { return d; } }
 function meshHereHtml(cn, mi, town) {
   const T = MESHT || {}, when = T.date ? monthName(T.date) : '';
-  if (!cn) return `<p class="note">${L('Pick your country in Settings to see the radio settings people use there.', 'Elija su país en Ajustes para ver los ajustes de radio que usa la gente allí.')}</p>`;
+  if (!cn) return `<p class="note">${L('Pick your country in Settings to see the radio settings people use there.', 'Elija su país en Ajustes para ver los ajustes de radio que usa la gente allí.')} <a href="#settings">${L('Open Settings', 'Abrir Ajustes')}</a></p>`;
   const areaOf = (cells, k) => [...new Set((cells || []).filter(c => k === undefined || c[2] === k).map(c => c[4]).filter(Boolean))];
   const towns = [...new Set([...areaOf(mi.mc && mi.mc.cells), ...areaOf(mi.mt && mi.mt.cells)])];
   const near = town ? c => c[4] === town : () => true;
-  let h = `<div class="card" style="margin-top:10px"><b>${L('Radio settings in', 'Ajustes de radio en')} ${esc(cn)}${town ? ' · ' + esc(town) : ''}</b>`;
-  if (towns.length > 1) h += `<div class="field" style="margin-top:8px"><label>${L('Your area', 'Su zona')}</label><select id="meshTown"><option value="">${L('The whole country', 'Todo el país')}</option>${towns.sort().map(x => `<option${x === town ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></div>`;
+  let h = `<div class="card" style="margin-top:10px"><b>${L('Radio settings in', 'Ajustes de radio en')} ${esc(cn)}${town ? ' · ' + esc(town) : ''}</b>
+    <br><span class="mute">${L('Country from Settings', 'País de Ajustes')} · <a href="#settings">${L('Change', 'Cambiar')}</a></span>`;
+  // Places with radios on the public maps: each with how many radios and the MeshCore settings most of them use there.
+  if (towns.length) {
+    const sum = towns.map(tn => {
+      const mc = (mi.mc && mi.mc.cells || []).filter(c => c[4] === tn), mt = (mi.mt && mi.mt.cells || []).filter(c => c[4] === tn);
+      const by = {}; mc.forEach(c => { by[c[2]] = (by[c[2]] || 0) + c[3]; });
+      const top = Object.keys(by).sort((a, b) => by[b] - by[a])[0], x = top !== undefined && mi.mc.sets[+top];
+      return { tn, mc: mc.reduce((a, c) => a + c[3], 0), mt: mt.reduce((a, c) => a + c[3], 0), x };
+    }).sort((a, b) => (b.mc + b.mt) - (a.mc + a.mt));
+    const radios = n => n === 1 ? L('1 radio', '1 radio') : n + ' ' + L('radios', 'radios');
+    const line = r => `<b>${esc(r.tn)}</b>: ` + [r.mc ? `MeshCore ${radios(r.mc)}` + (r.x ? ` (${r.x.f} MHz, ${r.x.bw} kHz, SF ${r.x.sf}, CR ${r.x.cr})` : '') : '', r.mt ? `Meshtastic ${radios(r.mt)}` : ''].filter(Boolean).join(' · ');
+    const hint = L('Your town is not listed? No one near you has shared a radio on the map yet: the country settings below are the best guess.', '¿Su pueblo no aparece? Nadie cerca ha compartido un radio en el mapa todavía: los ajustes del país, abajo, son la mejor opción.');
+    h += `<p style="margin:10px 0 4px"><b>${L('Places with radios on the public map', 'Lugares con radios en el mapa público')}</b></p>`;
+    if (towns.length <= 8) h += `<ul style="margin:0 0 4px">${sum.map(r => `<li>${line(r)}</li>`).join('')}</ul><p class="mute" style="margin-top:0">${hint}</p>`;
+    else h += `<div class="field"><select id="meshTown"><option value="">${L('The whole country', 'Todo el país')} (${sum.length} ${L('places', 'lugares')})</option>${sum.map(r => `<option value="${esc(r.tn)}"${r.tn === town ? ' selected' : ''}>${esc(r.tn)} · ${radios(r.mc + r.mt)}</option>`).join('')}</select></div>
+      ${town ? `<p style="margin:4px 0">${line(sum.find(r => r.tn === town) || { tn: town, mc: 0, mt: 0 })}</p>` : ''}<p class="mute" style="margin-top:0">${L('Pick the place nearest you to see what radios there use.', 'Elija el lugar más cercano para ver qué usan los radios allí.')} ${hint}</p>`;
+    h += `<p style="margin:10px 0 4px"><b>${town ? L('Near', 'Cerca de') + ' ' + esc(town) : L('The whole country', 'Todo el país')}</b></p>`;
+  }
   // MeshCore: the settings must match the repeaters near you exactly
   if (mi.mc) {
     const cells = (mi.mc.cells || []).filter(near), cnt = {};
@@ -706,7 +723,6 @@ function meshHereHtml(cn, mi, town) {
         <br><span class="mute">${L('MeshCore app: Settings, Radio. Last heard', 'App MeshCore: Ajustes, Radio. Último visto')} ${esc(top.last)}.</span></p>`;
       const rest = order.slice(1).map(i => mi.mc.sets[i]).filter(x => x.n >= 2);
       if (rest.length) h += `<p class="mute">${L('Also on the map', 'También en el mapa')}: ${rest.map(x => `${mcSet(x)} (${town ? cnt[mi.mc.sets.indexOf(x)] : x.n})`).join('; ')}. ${L('Ask locally which one your area uses.', 'Pregunte localmente cuál usa su zona.')}</p>`;
-      if (!town && mi.mc.cells && areaOf(mi.mc.cells, order[0]).length) h += `<p class="mute">${L('Where', 'Dónde')}: ${areaOf(mi.mc.cells, order[0]).slice(0, 8).map(esc).join(', ')}.</p>`;
     } else h += `<p><b>MeshCore</b>: ${L('no radios on the map near', 'no hay radios en el mapa cerca de')} ${esc(town)}.</p>`;
   } else h += `<p><b>MeshCore</b>: ${L('no radios on the map in this country. A MeshCore radio needs a repeater nearby, so it only helps if someone sets one up.', 'no hay radios en el mapa en este país. Un radio MeshCore necesita un repetidor cerca, así que solo sirve si alguien instala uno.')}</p>`;
   // Meshtastic: the region is the country's legal band; the preset is usually the default
@@ -1390,7 +1406,8 @@ function renderStorage() {
                   ['tools', L('Tools for any computer (drive)', 'Herramientas para cualquier computadora (disco)'), L('Portable programs that run straight from the drive, on Windows and Linux.', 'Programas portátiles que corren desde el disco, en Windows y Linux.')],
                   ['phone', L('For phones', 'Para teléfonos'), L('Set up an Android phone with no internet: Bugout Mux, maps, vault, mesh, messages. On the drive they set up any phone anywhere; on this PC they are used by Tools > Set up a phone.', 'Prepare un Android sin internet: Bugout Mux, mapas, bóveda, mesh, mensajes. En el disco preparan cualquier teléfono; en esta PC los usa Herramientas > Preparar un teléfono.')],
                   ['boot', L('Start a PC from the drive (bootable drive)', 'Arrancar una PC desde el disco (disco arrancable)'), I.drive && I.drive.ventoy ? L('Turn the PC on with the drive plugged in and choose it in the boot menu (often F12, F11, F8 or Esc).', 'Encienda la PC con el disco conectado y elíjalo en el menú de arranque (casi siempre F12, F11, F8 o Esc).') : L('These need a bootable Bugout drive: ', 'Necesitan un disco Bugout arrancable: ') + `<a style="color:var(--blue);cursor:pointer" data-go="makedrive">${L('make one', 'crear uno')}</a>.`]];
-  $('stList').innerHTML = groups.map(([c, h, n]) => `<h3>${h}</h3>${n ? `<p class="note">${n}</p>` : ''}` + PK.cat.filter(p => p.cat === c).map(p => {
+  const stShow = p => p.cat !== 'maps' || pkSt(p.id, 'pc').have !== 'no' || pkSt(p.id, 'drive').have !== 'no' || pkWant(p.id, 'pc') || pkWant(p.id, 'drive') || (p.country === savedCountry() && !p.area);
+  $('stList').innerHTML = groups.map(([c, h, n]) => `<h3>${h}</h3>${n ? `<p class="note">${n}</p>` : ''}` + (c === 'maps' ? `<p class="note">${L('Shown: the maps you have and your country\'s. Every other country, state and province is on the Maps screen.', 'Se muestran: los mapas que tiene y el de su país. Todos los demás países, estados y provincias están en la pantalla Mapas.')} <a data-go="maps">${L('Open Maps', 'Abrir Mapas')}</a></p>` : '') + PK.cat.filter(p => p.cat === c && stShow(p)).map(p => {
     const tags = [];
     if (c === 'ai') { if (best && p.id === best.id) tags.push(`<span class="tag ok">${L('Best for this PC', 'La mejor para esta PC')}</span>`); else if (p.needGB > hw.budget) tags.push(`<span class="tag warn">${L('Too big for this PC (fine on the drive for bigger computers)', 'Muy grande para esta PC (bien en el disco para computadoras más grandes)')}</span>`); if (I.running === p.files[0].path.split('/').pop()) tags.push(`<span class="tag">${L('running now', 'en uso')}</span>`); }
     const box = t => { const s = pkSt(p.id, t), dis = !pkOk(p, t) && s.have === 'no';
@@ -1495,12 +1512,26 @@ async function showMaps() {
 async function mapsRefresh() { await mapsLoad(); renderMapStatus(); if (!MAP.map || MAP.file !== MAP.sel) mapOpen(); }
 function renderMaps() {
   const b = $('mapsBody'), files = MAP.list.maps, here = f => files.some(m => m.file === f);
-  const opts = mapPacks().map(p => [mapFile(p), pkName(p).replace(/^(Map|Mapa): /, '')]).sort((x, y) => (here(y[0]) - here(x[0])) || x[1].localeCompare(y[1]));
-  files.forEach(m => { if (!opts.some(o => o[0] === m.file)) opts.push([m.file, m.file.replace(/\.pmtiles$/, '')]); });
-  b.innerHTML = `<div class="row2" style="align-items:center"><select id="mapSel" title="${L('Region', 'Región')}">${opts.map(([f, n]) => `<option value="${esc(f)}" ${f === MAP.sel ? 'selected' : ''}>${esc(n)}${here(f) ? ' ✓' : ''}</option>`).join('')}</select>
+  // Countries: the maps you have first, then yours (Settings), then all; big countries come by state or province.
+  const ps = mapPacks(), cur = mapPackOf(MAP.sel), curC = cur ? cur.country : '', mine = savedCountry();
+  const cName = c => { const p = ps.find(x => x.country === c && !x.area) || ps.find(x => x.country === c); return p ? pkName(p).replace(/^(Map|Mapa): /, '').replace(/: .*$/, '') : c; };
+  const cHas = c => ps.some(p => p.country === c && here(mapFile(p)));
+  const countries = [...new Set(ps.map(p => p.country))].sort((x, y) => (cHas(y) - cHas(x)) || ((y === mine) - (x === mine)) || cName(x).localeCompare(cName(y)));
+  const areas = curC ? ps.filter(p => p.country === curC && p.area).sort((x, y) => (here(mapFile(y)) - here(mapFile(x))) || x.area.localeCompare(y.area)) : [];
+  const wholeP = curC && ps.find(p => p.country === curC && !p.area);
+  const extra = files.filter(m => !mapPackOf(m.file));
+  const cOpts = countries.map(c => `<option value="${esc(c)}" ${c === curC ? 'selected' : ''}>${esc(cName(c))}${cHas(c) ? ' ✓' : ''}${c === mine && !cHas(c) ? ' · ' + L('your country', 'su país') : ''}</option>`).join('') +
+    extra.map(m => `<option value="file:${esc(m.file)}" ${m.file === MAP.sel ? 'selected' : ''}>${esc(m.file.replace(/\.pmtiles$/, ''))} ✓</option>`).join('');
+  const aSel = areas.length ? `<select id="mapArea" title="${L('State or province', 'Estado o provincia')}">${wholeP ? `<option value="${esc(mapFile(wholeP))}" ${mapFile(wholeP) === MAP.sel ? 'selected' : ''}>${L('The whole country', 'Todo el país')} (${fmt(wholeP.size)})${here(mapFile(wholeP)) ? ' ✓' : ''}</option>` : `<option value="" ${cur && cur.area ? '' : 'selected'}>${L('Pick a state or province…', 'Elija un estado o provincia…')}</option>`}${areas.map(p => `<option value="${esc(mapFile(p))}" ${mapFile(p) === MAP.sel ? 'selected' : ''}>${esc(p.area)} (${fmt(p.size)})${here(mapFile(p)) ? ' ✓' : ''}</option>`).join('')}</select>` : '';
+  b.innerHTML = `<div class="row2" style="align-items:center"><select id="mapSel" title="${L('Country', 'País')}">${cOpts}</select>${aSel}
       <input type="search" id="mapQ" autocomplete="off" placeholder="${L('Find a place: town, hospital, river…', 'Buscar un lugar: pueblo, hospital, río…')}" style="flex:1;min-width:200px"></div>
     <div id="mapRes"></div><div id="mapStatus" style="margin-top:8px"></div><div id="mapBox" class="mapbox"></div><p class="note" id="mapNote"></p>`;
-  $('mapSel').onchange = () => { MAP.sel = $('mapSel').value; $('mapQ').value = ''; $('mapRes').innerHTML = ''; renderMapStatus(); mapOpen(); };
+  const pick = f => { MAP.sel = f; $('mapQ').value = ''; $('mapRes').innerHTML = ''; renderMaps(); };
+  $('mapSel').onchange = () => { const v = $('mapSel').value;
+    if (v.startsWith('file:')) return pick(v.slice(5));
+    const c = ps.filter(p => p.country === v), h = c.find(p => here(mapFile(p))), w = c.find(p => !p.area);
+    pick(mapFile(h || w || c[0])); };
+  if ($('mapArea')) $('mapArea').onchange = () => { if ($('mapArea').value) pick($('mapArea').value); };
   $('mapQ').oninput = () => { clearTimeout(MAP.t); MAP.t = setTimeout(mapFind, 300); };
   $('mapQ').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(MAP.t); mapFind(true); } };
   renderMapStatus(); MAP.file = ''; mapOpen();
@@ -1519,7 +1550,7 @@ function renderMapStatus() {
     else if (h) st = '✓ ' + L('here', 'aquí') + ' · ' + fmt(h.size);
     else if (w === 'drive' && !(I && I.drive)) st = L('No Bugout drive plugged in.', 'No hay un disco Bugout conectado.');
     else if (!p) st = L('not here', 'no está');
-    else { st = L('not here yet', 'todavía no está'); btn = `<button class="btn" data-mapdl="${w}">${o ? L('Copy here', 'Copiar aquí') : L('Download', 'Descargar')} (${fmt(p.size)})</button>`; }
+    else { st = L('not here yet', 'todavía no está'); btn = `<button class="btn" data-mapdl="${w}">${o ? (o.where === 'pc' ? L('Copy from this PC', 'Copiar desde esta PC') : L('Copy from the drive', 'Copiar desde el disco')) + ` (${fmt(o.size)}, ${L('no internet needed', 'sin internet')})` : L('Download', 'Descargar') + ` (${fmt(p.size)})`}</button>`; }
     if (err && !j && !h) st += `<div class="warnbox">${esc(err.msg || L('failed', 'falló'))}</div>`;
     return `<div class="mstat"><b>${ic} ${name}</b><span>${st}</span>${btn}</div>`;
   };
@@ -1573,7 +1604,7 @@ const MAP_KIND = { PPLC: ['capital', 'capital'], PPLA: ['city', 'ciudad'], PPLA2
 const MAP_CLS = { P: ['place', 'lugar'], A: ['area', 'zona'], H: ['water', 'agua'], T: ['land', 'terreno'], S: ['building', 'edificio'], L: ['area', 'zona'], R: ['road', 'camino'], V: ['forest', 'bosque'], U: ['undersea', 'submarino'] };
 const mapKind = x => { const k = MAP_KIND[x.code] || MAP_CLS[x.cls] || ['', '']; return L(k[0], k[1]) + (x.pop >= 1000 ? ' · ' + L('pop. ', 'pobl. ') + Math.round(x.pop).toLocaleString() : ''); };
 async function mapFind(go1) {
-  const q = $('mapQ').value.trim(), el = $('mapRes'), cc = MAP.sel.replace(/\.pmtiles$/, '');
+  const q = $('mapQ').value.trim(), el = $('mapRes'), cc = MAP.sel.slice(0, 2);
   if (q.length < 2) { el.innerHTML = ''; return; }
   if (!MAP.list.places.includes(cc)) { el.innerHTML = `<p class="note">${L('This map has no place list for searching. Download it again from here to add one.', 'Este mapa no tiene lista de lugares para buscar. Descárguelo de nuevo aquí para agregarla.')}</p>`; return; }
   let r = []; try { r = await (await fetch('maps/find?cc=' + cc + '&q=' + encodeURIComponent(q), { cache: 'no-store' })).json(); } catch (e) {}
@@ -1768,7 +1799,11 @@ function renderPhone() {
     const okTxt = ph.ok ? '' : `<div class="warnbox">${ph.abi !== 'arm64-v8a' ? L('This phone\'s processor is not supported (needs 64-bit ARM).', 'El procesador de este teléfono no es compatible (necesita ARM de 64 bits).') : L('Bugout Mux needs Android 11 or newer.', 'Bugout Mux necesita Android 11 o más nuevo.')}</div>`;
     const pocketNeed = (I.pocket || []).filter(f => !f.onPhone).reduce((a, f) => a + f.size, 0);
     const aiName = I.ai ? I.ai.replace('-Q4_K_M.gguf', '') : L('none (under 4 GB of memory)', 'ninguna (menos de 4 GB de memoria)');
-    h += `<div class="card" style="margin:10px 0"><b>&#x1F4F1; ${esc(ph.brand)} ${esc(ph.model)}</b><small> Android API ${ph.sdk} · ${ph.ram} GB RAM · ${fmt(ph.free)} ${L('free', 'libres')}</small>${okTxt}</div>
+    const newer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+    const verTxt = !I.pcVer ? '' : !ph.mux ? L(`Bugout Mux is not on this phone yet: setting it up installs ${I.pcVer}.`, `Bugout Mux aún no está en este teléfono: al prepararlo se instala la ${I.pcVer}.`)
+      : newer(I.pcVer, ph.mux) ? L(`The phone has Bugout Mux ${ph.mux}. Setting it up updates it to ${I.pcVer} (your saved info stays).`, `El teléfono tiene Bugout Mux ${ph.mux}. Al prepararlo se actualiza a la ${I.pcVer} (sus datos se quedan).`)
+      : L(`The phone has Bugout Mux ${ph.mux}: up to date.`, `El teléfono tiene Bugout Mux ${ph.mux}: al día.`);
+    h += `<div class="card" style="margin:10px 0"><b>&#x1F4F1; ${esc(ph.brand)} ${esc(ph.model)}</b><small> Android API ${ph.sdk} · ${ph.ram} GB RAM · ${fmt(ph.free)} ${L('free', 'libres')}</small>${verTxt ? `<p style="margin:6px 0 0">${esc(verTxt)}</p>` : ''}${okTxt}</div>
       <h3>${L('Apps', 'Apps')}</h3>` + I.apps.map(a => `<div class="pk"><div class="nm"><b>${esc(a.name)}</b><small>${a.onPhone ? '✓ ' + L('on the phone (will be updated)', 'en el teléfono (se actualizará)') : a.src ? L('will be installed', 'se instalará') : L('not on this PC or the drive', 'no está en esta PC ni en el disco')}</small></div><span class="sz">${a.size ? fmt(a.size) : ''}</span></div>`).join('') +
       `<h3>${L('What lives on the phone', 'Qué vive en el teléfono')}</h3>
       <div class="where"><label class="card"><input type="radio" name="phMode" value="pocket" ${PH.mode === 'pocket' ? 'checked' : ''}> <b>${L('Pocket pack', 'Paquete de bolsillo')}</b> (+${fmt(pocketNeed)})<small>${L('Works with no drive and no signal: AI ', 'Funciona sin disco y sin señal: IA ')}${esc(aiName)}${L(', first-aid books, guides.', ', libros de primeros auxilios, guías.')}</small></label>
@@ -1854,7 +1889,7 @@ function pkPreset(where, level) {
     if (where !== 'drive') pc = p.cat === 'ai' ? !!bestPc && p.id === bestPc.id : lvl <= pcLevel && p.cat !== 'phone';   // phone kits: only when you set up a phone from this PC
     if (where !== 'pc' && I.drive) dr = lvl <= level && pkOk(p, 'drive');
     if (pc && !pkOk(p, 'pc')) pc = false;
-    if (p.cat === 'maps') { const mine = p.country === savedCountry(); pc = pc && mine; dr = dr && mine; }   // only the map of your country (Settings)
+    if (p.cat === 'maps') { const mine = p.country === savedCountry() && !p.area; pc = pc && mine; dr = dr && mine; }   // only the map of your country (Settings); states are picked on the Maps screen
     want[p.id] = { pc: pc || pkSt(p.id, 'pc').have !== 'no', drive: I.drive ? (dr || pkSt(p.id, 'drive').have !== 'no') : null };
   }
   return want;
