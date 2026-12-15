@@ -19,7 +19,7 @@ The Library holds whole websites saved for offline use (Kiwix/ZIM files). Collec
 - Repair guides, iFixit (3.6 GB): phones, computers, cars, appliances.
 - Wikipedia top articles with pictures (7 GB); All of English Wikipedia, text only (55 GB, best on the drive).
 - Travel guides, Wikivoyage (1.1 GB).
-Use it: type a word and press Search, or tap a book to browse it like a website. Ask Bugout also searches it for every question (the "Search library" box) and cites articles as [1], [2]. A phone holds a small pocket library; plug in the Bugout drive for the full one. Languages are not chosen yet: the setup sizes mix English and Spanish collections, so tick or untick each one in Storage and downloads to get the languages you read (a language choice is planned for the next update).
+Use it: type a word and press Search, or tap a book to browse it like a website. Ask Bugout also searches it for every question (the "Search library" box) and cites articles as [1], [2]. A phone holds a small pocket library; plug in the Bugout drive for the full one. Languages are not chosen yet: the setup sizes mix English and Spanish collections, so tick or untick each one in Storage and downloads to get the languages you read (a language choice is planned for the next update). In Spanish there is no version of the small survival, after-disaster and field-medicine libraries, or a confirmed free Where There Is No Doctor; medicine, MedlinePlus, Ready.gov, iFixit, Wikipedia and Wikivoyage exist in both.
 Words: library, wikipedia, language, english wikipedia, spanish wikipedia, offline internet, encyclopedia, kiwix, zim, books, articles, ifixit, wikivoyage, search / biblioteca, wikipedia, internet sin conexión, enciclopedia, libros, artículos, buscar
 
 ## Your documents

@@ -154,6 +154,25 @@ The app notices when the drive is plugged in or removed and switches modes by it
 - Sizes are shown per language before anything downloads, with a warning when the drive or PC would run out of space (all of English Wikipedia is about 55 GB as text only).
 - Maps are not affected: they have no language. The emergency cards and the app already come in English and Spanish.
 
+**English and Spanish: what exists.** Checked against the Kiwix library catalog on 2026-12-15 (sizes from the catalog). "Have" means the app offers it today; "exists" means it is published and the update can add it.
+
+| Collection | English | Spanish |
+|---|---|---|
+| Small medicine encyclopedia (Wikipedia medicine, no pictures) | exists, 1.05 GB | have, 0.17 GB |
+| Medicine with pictures | have (Wikipedia medicine 1.86 GB + MDWiki 2.3 GB) | have (0.47 GB) |
+| MedlinePlus (US National Library of Medicine health info) | exists, 1.94 GB | exists, 1.77 GB |
+| Ready.gov disaster preparedness | have, 2.07 GB | exists, 2.07 GB |
+| iFixit repair guides | have | exists, 3.68 GB |
+| Wikipedia: top articles | have, with pictures 7 GB | exists: 50,000 best articles, 4.07 GB with pictures or 1.21 GB without |
+| Wikipedia: every article | have, text only 55 GB | have the short versions (4.11 GB); full text-only 13.3 GB or with pictures 36.5 GB exist |
+| Wikivoyage travel guides | have | have |
+| Survival basics: first aid, water, knots, food | have | **none published** |
+| After a disaster (shelter, sanitation, power) | have | **none published** |
+| Military field-medicine manuals | have | **none published** |
+| Where There Is No Doctor (PDF) | have (2024 edition) | **not confirmed**: Hesperian offers Spanish chapters online as wiki pages and a new edition in progress; no free full-book PDF found |
+
+So full parity is possible for medicine, disaster preparedness, repair, Wikipedia and travel. The small survival, after-disaster and field-medicine libraries exist only in English: Spanish readers get them in English, labelled "(English only)", and Spanish MedlinePlus, Spanish Ready.gov and the Spanish medical encyclopedia cover much of the same ground. The verified emergency cards are in both languages.
+
 Also worth knowing: the small offline AI models answer less well in Spanish than in English. Medical answers always come from the verified cards, in both languages.
 
 ## Credits and licences
