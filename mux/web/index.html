@@ -861,7 +861,7 @@ function showLibrary() {
     + (CFG.packs ? `<a data-go="storage">${L('Add more collections (up to all of Wikipedia) in Storage', 'Agregue más colecciones (hasta toda Wikipedia) en Espacio')} ›</a>` : CFG.pocketApi ? `<a data-go="pocket">${L('Add books on this phone', 'Agregar libros en este teléfono')} ›</a> · ${L('plug in the Bugout drive for the full library', 'conecte el disco Bugout para la biblioteca completa')}` : '') + '</small>';
   $('books').innerHTML = CFG.kiwix ? BOOKS.map(b => `<div class="row" onclick="openUrl('${CFG.kiwix}/content/${b.content}')"><b>${esc(b.title)}</b><small>${esc(b.summary.slice(0, 60))}</small></div>`).join('') : '';
   $('docs').innerHTML = DOCS.length ? docGroups() + `<button class="btn ghost" onclick="indexDocs(true)">${t('indexDocs')}</button>` : `<p class="note">${esc(t('docsNone'))}</p>`;
-  $('libNote').textContent = CFG.kiwix ? `${BOOKS.length} books ${CFG.drive ? 'on the drive' : 'in the pocket pack'}.` : (LANG === 'es' ? 'El servidor de la biblioteca no está corriendo. Conecte el disco.' : 'The library server is not running. Plug in the Bugout Disk to read the full library.');
+  libNote();
 }
 function openDoc(i) { const d = DOCS[i]; if (!d) return; if (has('openfile')) act('openfile', d.path); else openUrl('docs/file?p=' + encodeURIComponent(d.path)); }
 $('lf').onsubmit = e => { e.preventDefault(); const q = $('lq').value.trim(); if (!q || !CFG.kiwix) return;
@@ -880,6 +880,68 @@ function idb() { return new Promise((res, rej) => { const r = indexedDB.open('mu
 async function idbGet(k) { const db = await idb(); return new Promise(res => { const r = db.transaction('docs').objectStore('docs').get(k); r.onsuccess = () => res(r.result); r.onerror = () => res(null); }); }
 async function idbPut(k, v) { const db = await idb(); return new Promise(res => { const tx = db.transaction('docs', 'readwrite'); tx.objectStore('docs').put(v, k); tx.oncomplete = () => res(); tx.onerror = () => res(); }); }
 let pdfjs = null;
+// Survival books (zimgit-*) are collections of PDF documents, with no searchable pages. The app reads their text once,
+// in the background (the first question never waits), keeps it on this device, and Ask searches it with the library.
+let PDFIDX = [], PDFJOB = null; const PDFST = { done: 0, total: 0, books: 0 };
+// database.js lists the documents as Python-style records: {'_id': '00001', 'ti': 'Title', 'aut': '...', 'fp': ['File.pdf']}.
+function pyStr(q, x) { return x.replace(/\\x([0-9a-f]{2})/gi, (m, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\u([0-9a-f]{4})/gi, (m, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\[nrt]/g, ' ').replace(/\\(.)/g, '$1'); }
+function parseDocList(js) {
+  const S = `'((?:[^'\\\\]|\\\\.)*)'|"((?:[^"\\\\]|\\\\.)*)"`, out = [];
+  for (const line of js.split('\n')) {
+    if (!/^\s*\{/.test(line)) continue;
+    const rec = {}; for (const m of line.matchAll(new RegExp(`'(\\w+)':\\s*(?:${S}|\\[([^\\]]*)\\])`, 'g'))) {
+      if (m[4] !== undefined) rec[m[1]] = [...m[4].matchAll(new RegExp(S, 'g'))].map(x => x[1] !== undefined ? pyStr("'", x[1]) : pyStr('"', x[2]));
+      else rec[m[1]] = m[2] !== undefined ? pyStr("'", m[2]) : pyStr('"', m[3]); }
+    if (rec.ti && rec.fp && rec.fp.length) { rec.ti = rec.ti.trim(); out.push(rec); }
+  }
+  return out;
+}
+const pdfBooks = () => BOOKS.filter(b => /^zimgit-/i.test(b.name) && b.content).sort((a, b) => (/medicine/i.test(b.name) - /medicine/i.test(a.name)) || (/disaster/i.test(a.name) - /disaster/i.test(b.name)));
+async function pdfPages(url) {
+  if (!pdfjs) { pdfjs = await import('./vendor/pdf.mjs'); pdfjs.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.mjs'; }
+  const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status);
+  const task = pdfjs.getDocument({ data: new Uint8Array(await r.arrayBuffer()) }), pages = [];
+  try { const doc = await task.promise;
+    for (let p = 1; p <= doc.numPages; p++) { const c = await (await doc.getPage(p)).getTextContent(); pages.push({ page: p, text: c.items.map(i => i.str).join(' ').replace(/\s+/g, ' ').trim() }); }
+  } finally { task.destroy(); }
+  return pages;
+}
+function startPdfIndex() {
+  // Not on phones that only view a shared PC (they would pull the PDFs over Wi-Fi), and not in Low power.
+  if (PDFJOB || !CFG.kiwix || CFG.guest || CFG.lowpower) return PDFJOB;
+  return PDFJOB = (async () => {
+    const all = [];
+    for (const b of pdfBooks()) { try { parseDocList(await (await fetch(CFG.kiwix + '/content/' + b.content + '/database.js')).text()).forEach(r => all.push({ b, r })); } catch (e) {} }
+    PDFIDX = []; PDFST.done = 0; PDFST.total = all.length; PDFST.books = new Set(all.map(x => x.b.name)).size;
+    for (const { b, r } of all) {
+      const fp = r.fp[0], key = 'zim|' + b.content + '|' + fp, url = CFG.kiwix + '/content/' + b.content + '/files/' + encodeURIComponent(fp);
+      let pas = await idbGet(key);
+      if (!pas) {
+        // A document that can't be read now is tried again next time; one with no text (a scan) is remembered as empty.
+        try { const pp = []; for (const pg of await pdfPages(url)) for (let i = 0; i < pg.text.length; i += 1100) { const t = pg.text.slice(i, i + 1300); if (t.length > 150) pp.push({ page: pg.page, text: t }); } pas = pp; await idbPut(key, pas); } catch (e) { pas = []; } await new Promise(res => setTimeout(res, 50));   // let the app breathe between documents
+      }
+      pas.forEach(x => PDFIDX.push({ doc: r.ti, book: b.title, url, page: x.page, text: x.text, f: fold(r.ti + ' ' + x.text) }));
+      PDFST.done++; if (location.hash === '#library') libNote();
+    }
+    if (location.hash === '#library') libNote();
+  })();
+}
+// Same scoring as your documents: rare question words count most; a passage needs 2 of them (or the only one).
+function searchPdfBooks(q, n) {
+  const qt = [...new Set(terms(q))].map(w => w.slice(0, Math.max(4, w.length - 2))); if (!qt.length || !PDFIDX.length) return [];
+  const N = PDFIDX.length, df = {}; qt.forEach(w => df[w] = PDFIDX.reduce((k, p) => k + (p.f.includes(w) ? 1 : 0), 0));
+  const seen = new Set();
+  return PDFIDX.map(p => { let sc = 0, hit = 0; qt.forEach(w => { const c = p.f.split(w).length - 1; if (c) { hit++; sc += (1 + Math.log(c)) * Math.log(1 + N / (1 + df[w])); } }); return { p, sc, hit }; })
+    .filter(x => x.hit >= Math.min(2, qt.length)).sort((a, b) => b.sc - a.sc)
+    // One passage per document, and no copies (the disaster library holds copies of the other books' documents).
+    .filter(x => { const k = x.p.f.slice(x.p.doc.length + 1, x.p.doc.length + 200); if (seen.has(x.p.url) || seen.has(k)) return false; seen.add(x.p.url); seen.add(k); return true; }).slice(0, n || 2)
+    .map(x => ({ title: `${x.p.doc}, p. ${x.p.page} (${x.p.book})`, link: x.p.url + '#page=' + x.p.page, text: x.p.text }));
+}
+function libNote() {
+  const pdf = PDFST.total ? ' ' + (PDFST.done < PDFST.total ? L(`Reading the survival books' PDF documents so Ask can use them: ${PDFST.done} of ${PDFST.total} (only the first time).`, `Leyendo los documentos PDF de los libros de supervivencia para que Ask los use: ${PDFST.done} de ${PDFST.total} (solo la primera vez).`)
+    : L(`Ask can read the ${PDFST.total} PDF documents in the survival books.`, `Ask puede leer los ${PDFST.total} documentos PDF de los libros de supervivencia.`)) : '';
+  $('libNote').textContent = (CFG.kiwix ? `${BOOKS.length} books ${CFG.drive ? 'on the drive' : 'in the pocket pack'}.` : (LANG === 'es' ? 'El servidor de la biblioteca no está corriendo. Conecte el disco.' : 'The library server is not running. Plug in the Bugout Disk to read the full library.')) + pdf;
+}
 async function docText(d) {
   const buf = await (await fetch('docs/file?p=' + encodeURIComponent(d.path))).arrayBuffer();
   if (/\.pdf$/i.test(d.name)) {
@@ -1002,7 +1064,9 @@ async function searchLibrary(q, X) {
       if (h) { const link = CFG.kiwix + '/content/' + b.content + '/' + h.path; if (!seen.has(link)) { seen.add(link); out.push({ title: h.value + ' (' + b.title + ')', link }); } } } catch (e) {}
   }
   for (const s of out) { try { s.text = strip(await (await fetch(s.link)).text()).slice(0, P.excerptChars || ((CFG.ctx || 8192) >= 16384 ? 3000 : 1600)); } catch (e) { s.text = ''; } }
-  return out.filter(s => s.text && s.text.length > 150);
+  const web = out.filter(s => s.text && s.text.length > 150), pdf = searchPdfBooks(q, 2), mix = [];
+  for (let i = 0; i < Math.max(web.length, pdf.length); i++) { if (web[i]) mix.push(web[i]); if (pdf[i]) mix.push(pdf[i]); }
+  return mix.slice(0, n + 1);
 }
 async function stream(messages, onTok, maxTokens, temp, url) {
   const r = await llm(messages, { stream: true, max_tokens: maxTokens || 1000, temperature: temp ?? 0.2, url });
@@ -2217,7 +2281,7 @@ const actKick = () => setTimeout(actTick, 300);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) actTick(); });
 
 // ---------------- start ----------------
-window.muxReload = async () => { await loadConfig(); await loadSafety(); if (CFG.llama) warmAI().then(autoSafety); await loadBooks(); await loadDocs(); DOCIDX = null; $('useLib').checked = !!CFG.kiwix; renderHome(); renderTools(); route(); if (CFG.llamaLoading) waitForAI(); muxToast(CFG.drive ? t('full') : t('pocket')); };
+window.muxReload = async () => { await loadConfig(); await loadSafety(); if (CFG.llama) warmAI().then(autoSafety); await loadBooks(); await loadDocs(); DOCIDX = null; PDFJOB = null; setTimeout(startPdfIndex, 4000); $('useLib').checked = !!CFG.kiwix; renderHome(); renderTools(); route(); if (CFG.llamaLoading) waitForAI(); muxToast(CFG.drive ? t('full') : t('pocket')); };
 function waitForAI() {
   $('aiInfo').textContent = t('aiLoading'); actStart('ai', t('aiLoading'));
   const iv = setInterval(async () => { await loadConfig(); if (CFG.llama || !CFG.llamaLoading) { clearInterval(iv); actEnd('ai'); if (CFG.kiwix && !BOOKS.length) await loadBooks(); if (CFG.llama) warmAI().then(autoSafety); $('aiInfo').textContent = CFG.llama ? 'AI: ' + (CFG.model || 'ready') : t('noAI'); renderHome(); renderTools(); } }, 4000);
@@ -2240,7 +2304,7 @@ function waitForAI() {
   EVALS = await load('evals') || {};
   LANGS = await load('langs');
   await loadSafety();
-  await Promise.all([loadBooks(), loadDocs()]);
+  await Promise.all([loadBooks(), loadDocs()]); setTimeout(startPdfIndex, 4000);
   $('aiInfo').textContent = CFG.lowpower ? t('lowOn') : CFG.llama ? 'AI: ' + (CFG.model || 'ready') : t('noAI');
   if (!CFG.kiwix) $('useLib').checked = false;
   $('verify').checked = localStorage.mux_verify ? localStorage.mux_verify === '1' : prof().verify;

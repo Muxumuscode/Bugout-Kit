@@ -166,7 +166,7 @@ Setup asks which languages you read (English, Spanish or both; you can change it
 | Where There Is No Doctor (PDF) | 2024 edition | **not confirmed**: Hesperian has Spanish chapters online as wiki pages and a new edition in progress; no free full-book PDF found. Comes in English |
 
 **Known limitations**
-- The small survival books (first aid, water, knots, food, after a disaster) are collections of PDF documents. You can open them in the Library, but Ask Bugout cannot read them yet.
+- The survival books (first aid, water, knots, food, after a disaster) are collections of PDF documents, in English. The app reads their text on the device the first time (in the background, about a minute on a PC), then Ask searches them and links to the PDF page. About 8 of the 155 documents are scans with no text, which Ask cannot read.
 - Spanish iFixit has no word index: Ask finds its guides by title only.
 - The small offline AI models answer less well in Spanish than in English. Medical answers always come from the verified cards, in both languages.
 
