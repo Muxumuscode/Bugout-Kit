@@ -1,0 +1,33 @@
+{
+  "records": {
+    "a": "Luma-7\nWeight: 320 g\nColor: blue",
+    "b": "Luma-70\nRuntime: 9 h\nColor: red",
+    "c": "Luma-8\nAutonomía: 7 h\nPeso: 420 g",
+    "d": "Brisa-2\nCapacidad: 12 L\nColor: green",
+    "e": "Brisa-21\nWeight: 3 kg\nCapacity: 18 L",
+    "f": "Brisa-3\nColor: white\nWeight: 2 kg",
+    "g": "Nube-5\nCapacity: 64 GB\nRuntime: 5 h",
+    "h": "Nube-50\nCapacidad: 32 GB\nPeso: 75 g",
+    "i": "Nube-6\nRuntime: 8 h\nColor: black"
+  },
+  "pairs": [
+    ["a","320 g","What is the weight of Luma-7?","¿Cuál es el peso de Luma-7?"],
+    ["b","red","What is the color of Luma-70?","¿Cuál es el color de Luma-70?"],
+    ["c","7 h","What is the runtime of Luma-8?","¿Cuál es la autonomía de Luma-8?"],
+    ["d","12 L","What is the capacity of Brisa-2?","¿Cuál es la capacidad de Brisa-2?"],
+    ["e","3 kg","What is the weight of Brisa-21?","¿Cuál es el peso de Brisa-21?"],
+    ["f","white","What is the color of Brisa-3?","¿Cuál es el color de Brisa-3?"],
+    ["g","5 h","What is the runtime of Nube-5?","¿Cuál es la autonomía de Nube-5?"],
+    ["h","32 GB","What is the capacity of Nube-50?","¿Cuál es la capacidad de Nube-50?"],
+    ["i","8 h","How long does Nube-6 last?","¿Cuánto dura Nube-6?"],
+    ["c","420 g","How heavy is Luma-8?","¿Cuánto pesa Luma-8?"],
+    ["d","green","What color is Brisa-2?","¿De qué color es Brisa-2?"],
+    ["g","64 GB","How much storage does Nube-5 have?","¿Cuánto almacenamiento tiene Nube-5?"],
+    ["-","","What is the runtime of Luma-7?","¿Cuál es la autonomía de Luma-7?"],
+    ["-","","What is the weight of Luma-70?","¿Cuál es el peso de Luma-70?"],
+    ["-","","What is the capacity of Brisa-3?","¿Cuál es la capacidad de Brisa-3?"],
+    ["-","","What is the color of Nube-50?","¿Cuál es el color de Nube-50?"],
+    ["-","","What is the capacity of Nube-51?","¿Cuál es la capacidad de Nube-51?"],
+    ["-","","When was Brisa-2 released?","¿Cuándo salió Brisa-2?"]
+  ]
+}
