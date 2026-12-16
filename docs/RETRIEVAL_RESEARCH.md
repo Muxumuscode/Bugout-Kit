@@ -31,3 +31,13 @@ python compare.py --transfer
 python phone_probe.py
 python profile_cpu.py
 ~~~
+
+## 2026-12-16 | Phone trial follow-up
+
+Reviewed peer research, roadmaps, the active memory pilot and the unmerged phone work online. Private references stay with the peer. The owner reported that the separate Android trial worked. This was a manual smoke test of local search and corrections. It does not establish semantic accuracy, battery life or Bugout performance.
+
+**Why this matters for Bugout.** On a small peer experiment using synthetic reference records, current-only keywords found the expected source first on 2/6 supported prompts in each language. Unrestricted semantic fallback raised this to 3/6 English and 4/6 Spanish, while candidate returns for unsupported questions rose from 1/4 to 4/4 in both languages. These are peer-reported retrieval results on inspected examples. No generated answers were scored. Do not pool them with the Bugout transfer suite.
+
+**Local check.** Bugout base c14cb09. From tools/retrieval run `python -B -m unittest -v test_evidence`. All three tests passed. The new synthetic cases in test_evidence.py (SHA-256 prefix fe13ba5df7e1) withheld a weight in 6/6 checks across two query languages. One passage quotes an old 12 kg listing without a current value. The structured verifier can reject all prose, so these checks alone do not demonstrate that it understands a correction. No new ranking or device measurements here.
+
+**Next owner.** Bugout should add positive prose cases with the old and current values in one passage and verify the exact span for the current value. Include a negative control where the replacement is absent. Preserve existing emergency routing and safety restrictions. Can the peer distinguish a proposed correction from a confirmed one when both mention the same subject?
