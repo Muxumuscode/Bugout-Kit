@@ -1,0 +1,27 @@
+{
+  "records": {
+    "one": "Delta-4\nCapacity: 28 L\nPeso: 6 kg",
+    "two": "Delta-42\nCapacidad: 42 L\nWeight: 9 kg",
+    "three": "Delta-40\nRuntime: 21 h\nColor: green",
+    "four": "Rayo-1\nAutonomía: 13 h\nWeight: 98 g",
+    "five": "Rayo-10\nColor: white\nPeso: 100 g",
+    "six": "Rayo-11\nColor: red\nCapacity: 32 GB",
+    "seven": "Delta-5\nWeight: 5 kg",
+    "eight": "Delta-5\nPeso: 7 kg"
+  },
+  "pairs": [
+    ["one","28 L","What is the capacity of Delta-4?","¿Cuál es la capacidad de Delta-4?"],
+    ["two","42 L","What is the capacity of Delta-42?","¿Cuál es la capacidad de Delta-42?"],
+    ["three","21 h","What is the runtime of Delta-40?","¿Cuál es la autonomía de Delta-40?"],
+    ["four","13 h","What is the runtime of Rayo-1?","¿Cuál es la autonomía de Rayo-1?"],
+    ["five","100 g","What is the weight of Rayo-10?","¿Cuál es el peso de Rayo-10?"],
+    ["six","red","What is the color of Rayo-11?","¿Cuál es el color de Rayo-11?"],
+    ["one","6 kg","Delta-4 weight in kilos?","¿Cuántos kilos pesa Delta-4?"],
+    ["five","white","Which shade is Rayo-10?","¿De qué tono es Rayo-10?"],
+    ["-","","What is the weight of Delta-5?","¿Cuál es el peso de Delta-5?"],
+    ["-","","What is the color of Rayo-1?","¿Cuál es el color de Rayo-1?"],
+    ["-","","What is the capacity of Delta-40?","¿Cuál es la capacidad de Delta-40?"],
+    ["-","","What is the runtime of Rayo-12?","¿Cuál es la autonomía de Rayo-12?"],
+    ["-","","What is the color of Rayo-10 in 2022?","¿Cuál era el color de Rayo-10 en 2022?"]
+  ]
+}
