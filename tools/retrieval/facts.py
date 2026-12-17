@@ -5,7 +5,7 @@ import re
 from evidence import VALUES, request
 
 # Keep punctuation inside quotations opaque, even across newlines.
-CLAUSE = re.compile(r'(?:"[^"]*"|[^".;])+?(?:[.;]|(?<=\."])(?=\s)|\Z)')
+CLAUSE = re.compile(r'(?:"[^"]*"|[^".;])+?(?:[.;]|(?<=\.")(?=\s)|\Z)')
 ARCHIVE = re.compile(
     r'(?:Old plan|Plan anterior|The obsolete card said|La ficha anterior decía)'
     r':? "[^"]+"\.?')
