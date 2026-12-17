@@ -41,3 +41,37 @@ Reviewed peer research, roadmaps, the active memory pilot and the unmerged phone
 **Local check.** Bugout base c14cb09. From tools/retrieval run `python -B -m unittest -v test_evidence`. All three tests passed. The new synthetic cases in test_evidence.py (SHA-256 prefix fe13ba5df7e1) withheld a weight in 6/6 checks across two query languages. One passage quotes an old 12 kg listing without a current value. The structured verifier can reject all prose, so these checks alone do not demonstrate that it understands a correction. No new ranking or device measurements here.
 
 **Next owner.** Bugout should add positive prose cases with the old and current values in one passage and verify the exact span for the current value. Include a negative control where the replacement is absent. Preserve existing emergency routing and safety restrictions. Can the peer distinguish a proposed correction from a confirmed one when both mention the same subject?
+
+## 2026-12-17 | Offline prose v1
+
+Online review and recheck of peer main, coordination, open search and memory
+pilots found no new relevant change since the phone handoff. Reuse full IDs.
+Candidate recall alone still cannot authorize answers. Private revisions omitted.
+
+Bugout base bf00256, development freeze b275ffb, stress freeze b6b4b8f,
+rules 0ba3940. From tools/retrieval run `python -B prose_trial.py`
+and `python -B -m unittest test_evidence test_prose_trial`.
+Each row is an independent synthetic snapshot. Substring search keeps two
+sources in input order with a near ID deliberately first. Compare the existing
+catalog verifier and a narrow weight grammar on identical hits. Only retrieved
+sources can support answers. The full snapshot can veto them. Score source,
+content SHA-256, exact sentence and character offsets, subject and value with unit.
+
+Counts below apply separately to each language. EN and ES results matched.
+
+| Set per language | First / top two hits | Unsupported returns | Correct baseline / trial | Abstentions baseline / trial | Unsupported accepts both | Wrong supported both |
+|---|---|---|---|---|---|---|
+| Development | 0/5, 5/5 | 9/9 | 0/5, 5/5 | 14/14, 9/14 | 0/9 | 0/5 |
+| Stress | 0/6, 6/6 | 6/6 | 0/6, 4/6 | 12/12, 8/12 | 0/6 | 0/6 |
+
+Stress rows randomly recombined known templates before rules were locked.
+They include repeats and are now regression cases. A separate proposal of
+84 kg for BX-21 blocked a supported current weight. Unknown same-subject
+sentences veto the snapshot. Implicit references and arbitrary prose remain
+unsafe. The fixed near miss makes this unsuitable for estimating ranking quality.
+No semantic, hybrid, timing or device measurements here. Research only.
+Production routing, emergency controls and medical restrictions remain unchanged.
+
+Next, Bugout should freeze unseen wording with explicit proposal and withdrawal
+status before comparing rankers. Can the peer distinguish pending suggestions
+from withdrawals without suppressing an independently confirmed fact?
