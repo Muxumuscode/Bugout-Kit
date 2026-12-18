@@ -63,6 +63,10 @@
   .lrbox { white-space:normal; background:#4a1d17; border:1px solid var(--warn); color:#ffd9d3; border-radius:10px; padding:10px 12px; margin:6px 0 10px; font-weight:600; }
   .flags { white-space:normal; font-size:14px; color:var(--amber); margin-top:8px; }
   details { margin-top:8px; font-size:14.5px; color:var(--mute); white-space:normal; } details summary { cursor:pointer; color:var(--blue); }
+  #myFacts form { display:grid; gap:10px; margin:12px 0; }
+  #myFacts input { display:block; margin-top:4px; }
+  .factList { max-height:38vh; overflow:auto; overflow-wrap:anywhere; }
+  .factList button { margin:6px 6px 0 0; font-size:14px; }
   details .ev { border-left:2px solid var(--line); padding:4px 10px; margin:6px 0; white-space:pre-wrap; } details a { color:var(--blue); }
   .askbar { position:sticky; bottom:0; background:var(--bg); padding:10px 0 max(10px, env(safe-area-inset-bottom)); display:flex; gap:8px; }
   textarea, input[type=search], input[type=text], select { flex:1; background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:10px; font:inherit; font-size:16px; width:100%; }
@@ -164,6 +168,7 @@
       <span id="aiInfo"></span>
     </div>
     <details class="how" id="howAns"><summary></summary><div id="howBody"></div></details>
+    <details class="how" id="myFacts" hidden></details>
     <div id="log"></div>
     <button class="btn" id="jump"></button>
     <form class="askbar" id="f"><textarea id="q"></textarea><button class="btn" id="send" data-t="ask"></button></form>
@@ -329,7 +334,7 @@ function route() {
   if (v === 'cards') showCards(a || 'all');
   if (v === 'card') showCard(a);
   if (v === 'library') showLibrary();
-  if (v === 'ask') renderHow();
+  if (v === 'ask') { renderHow(); renderFacts(); }
   if (v === 'family') showFamily();
   if (v === 'bag') showBag();
   if (v === 'share') showShare();
@@ -1207,6 +1212,7 @@ function renderHow() {
   $('howBody').innerHTML = [
     L('<b>Cards first.</b> If a verified card matches, it shows at the top: follow it.', '<b>Primero las tarjetas.</b> Si una tarjeta verificada coincide, aparece arriba: sígala.'),
     L('<b>Then the AI</b> answers from the cards, this guide and the offline library, and cites them. A line under the answer shows what it is doing and for how long.', '<b>Luego la IA</b> responde con las tarjetas, la guía y la biblioteca sin internet, y las cita. Una línea bajo la respuesta muestra qué está haciendo y cuánto lleva.'),
+    L('<b>Factual questions.</b> Without a matching source, Ask stops before generating an answer. A related passage can still be incomplete. Check the source.', '<b>Preguntas de datos.</b> Si no hay una fuente, Ask se detiene antes de generar la respuesta. Un pasaje relacionado puede estar incompleto. Revisa la fuente.'),
     L('<b>Double-check</b> (the box above): it writes a draft, then checks it against the sources and rewrites it. About twice as slow, and safer. The draft looks faded until the check is done.', '<b>Verificar</b> (la casilla de arriba): escribe un borrador, lo revisa contra las fuentes y lo reescribe. Tarda el doble y es más seguro. El borrador se ve tenue hasta que termina la revisión.'),
     '<b>' + esc(L('Last resort', 'Último recurso')) + ':</b> ' + esc(lrWhat()) + ' <b>' + esc(lrWhy()) + '</b>',
     L('<b>Low power</b> (Tools) is the battery saver: it turns the AI off; cards and books still work.', '<b>Bajo consumo</b> (Herramientas) es el ahorro de batería: apaga la IA; las tarjetas y libros siguen funcionando.')
@@ -1237,6 +1243,149 @@ function fitBlocks(room, items) {
   return out;
 }
 
+// Reviewed facts are local user statements. Never add them to model prompts, guest views or evals.
+const factKey = s => s.normalize('NFC').toLowerCase().trim().replace(/\s+/g, ' ').replace(/^[¿¡]+|[?.!]+$/g, '');
+const factAccess = () => !CFG.guest && CFG.platform !== 'guest' &&
+  ((CFG.platform === 'android' && window.MuxNative?.load && window.MuxNative?.save) ||
+   (CFG.platform === 'pc' && CFG.token));
+const factPrefix = /^(?:saved|my facts|guardado|mis datos)\s*:\s*/i;
+function factQuestion(q) {
+  return factKey(q.replace(factPrefix, '')).replace(/^(?:(?:what|where|when) (?:is|are)|what's|cu[aá]l es|d[oó]nde est[aá]|cu[aá]ndo es) (?:the |my |our |el |la |mi |nuestro |nuestra )?/, '');
+}
+function factText(s, limit) {
+  return typeof s === 'string' && !!s.trim() && s.length <= limit && !/[\p{Cc}\p{Cf}]/u.test(s);
+}
+function checkFacts(list) {
+  if (!Array.isArray(list) || list.some(f => !f || !factText(f.topic, 80) || !factKey(f.topic) ||
+      !(f.value === null || factText(f.value, 300)) || !Number.isSafeInteger(f.rev) || f.rev < 1 ||
+      !Number.isSafeInteger(f.at) || !Number.isFinite(new Date(f.at).getTime()))) throw Error('invalid facts');
+  return list;
+}
+async function factStore(write) {
+  if (!factAccess()) throw Error('local only');
+  if (CFG.platform === 'android') {
+    if (write) MuxNative.save('askfacts', write);
+    return MuxNative.load('askfacts');
+  }
+  const r = await fetch('store?token=' + encodeURIComponent(CFG.token) + '&key=askfacts',
+    {cache:'no-store', ...(write ? {method:'POST',body:write} : {})});
+  if (!r.ok) throw Error('storage unavailable');
+  return write ? factStore() : r.text();
+}
+async function readFacts() { return checkFacts(JSON.parse((await factStore()) || '[]')); }
+async function updateFact(snapshot, topic, value) {
+  if (globalThis.navigator?.locks) return navigator.locks.request('askfacts', () => storeFact(snapshot,topic,value));
+  return storeFact(snapshot,topic,value);
+}
+async function storeFact(snapshot, topic, value) {
+  const key = factKey(topic);
+  if (!key || MED.test(topic) || (value !== null && MED.test(value))) throw Error('invalid topic');
+  const before = await readFacts();
+  if (JSON.stringify(before) !== JSON.stringify(snapshot)) throw Error('stale');
+  const prev = before.filter(f => factKey(f.topic) === key);
+  const rev = Math.max(0, ...prev.map(f => f.rev)) + 1;
+  const next = [{topic, value, rev, at:Date.now()}, ...before.filter(f => factKey(f.topic) !== key)];
+  const body = JSON.stringify(checkFacts(next));
+  if (body.length > 800000 || await factStore(body) !== body) throw Error('save failed');
+}
+function factResult(q, facts) {
+  const key = factKey(q.replace(factPrefix, '')), short = factQuestion(q);
+  const matches = facts.filter(f => [key, short].includes(factKey(f.topic)));
+  if (!matches.length && !factPrefix.test(q)) return null;
+  if (!matches.length) return {mode:'unavailable', final:L('No saved fact matches this topic. Check the topic in My facts.', 'No hay un dato con ese tema. Comprueba el tema en Mis datos.')};
+  if (matches.length !== 1) return {mode:'unavailable', final:L('More than one entry matches. Check My facts before using a value.', 'Hay varias coincidencias. Revisa Mis datos antes de usar un valor.')};
+  const f = matches[0];
+  if (f.value === null) return {mode:'unavailable', final:L('You withdrew this fact. No current value is saved.', 'Retiraste este dato. No hay un valor vigente.')};
+  return {mode:'fact', final:f.topic + ' — ' + f.value, revision:f.rev, savedAt:f.at};
+}
+function sourceMissing(q, texts) {
+  // Match complete identifiers. A passage about AB-40 cannot support AB-4.
+  const ids = s => (fold(s).match(/\b[a-z]+-?\d+[a-z]*\b/g) || []).map(x => x.replace('-', ''));
+  const requested = ids(q);
+  // Preserve the subject of a spaced ID when the corpus uses that model family.
+  const families = new Set(texts.flatMap(s => ids(s || '').map(id => id.match(/^[a-z]+/)[0])));
+  const spaced = s => Array.from(fold(s).matchAll(/\b([a-z]+) +(\d+[a-z]*)\b/g))
+    .filter(m => families.has(m[1])).map(m => m[1] + m[2]);
+  requested.push(...spaced(q));
+  const fields = [/\b(price|cost|precio|costo)\b/, /\b(weight|weighs?|peso|pesa)\b/,
+    /\b(capacity|capacidad)\b/, /\b(runtime|autonomia)\b/, /\b(nickname|apodo)\b/];
+  const wanted = fields.filter(re => re.test(fold(q)));
+  return !texts.some(s => s && s.trim() && requested.every(id => ids(s).concat(spaced(s)).includes(id)) &&
+    wanted.every(re => re.test(fold(s))) &&
+    (!wanted.length || !/\b(unknown|not listed|not specified|desconocid[oa]|sin datos|no consta)\b/.test(fold(s))));
+}
+function missingResult() {
+  return {mode:'unavailable', final:L('I couldn’t find a source for that. Try the exact name or model, or add a document in Library.',
+    'No encontré una fuente para eso. Prueba con el nombre o modelo exacto, o añade un documento en Biblioteca.')};
+}
+// End of reviewed lookup
+function renderFacts() {
+  const root = $('myFacts');
+  root.hidden = !factAccess();
+  if (root.hidden) { root.replaceChildren(); return; }
+  root.innerHTML = '<summary>' + L('My facts', 'Mis datos') + '</summary><div></div>';
+  const panel = root.lastElementChild;
+  const refresh = async () => {
+    if (!root.open) { panel.replaceChildren(); return; }
+    const error = L('Could not read saved facts. Reopen this panel.', 'No se pudieron leer los datos. Vuelve a abrir el panel.');
+    let list;
+    try { list = await readFacts(); } catch { panel.textContent = error; return; }
+    if (!root.open || !factAccess()) return;
+    panel.innerHTML = '<p>' + L('Save a personal fact here, then ask by topic. For example, “Where is my spare cable?”',
+      'Guarda un dato personal y pregunta por su tema. Por ejemplo, “¿Dónde está mi cable extra?”') + '</p>' +
+      '<p>' + (CFG.platform === 'android' ? L('Stored on this phone.', 'Se guarda en este teléfono.') :
+        L('Stored on this drive or PC.', 'Se guarda en esta unidad o PC.')) + ' ' +
+      L('Avoid secrets and medical advice.', 'Evita secretos y consejos médicos.') + '</p>' +
+      '<form><label>' + L('Topic', 'Tema') + '<input name="topic" type="text" maxlength="80" required></label>' +
+      '<label>' + L('Current value', 'Valor vigente') + '<input name="value" type="text" maxlength="300" required></label>' +
+      '<button class="btn" type="submit">' + L('Confirm fact', 'Confirmar dato') + '</button></form>' +
+      '<p role="status"></p><div class="factList"></div>';
+    const form = panel.querySelector('form'), topic = form.elements.topic, value = form.elements.value;
+    topic.setAttribute('autocomplete', 'off');
+    value.setAttribute('autocomplete', 'off');
+    topic.placeholder = L('Spare cable', 'Cable extra');
+    value.placeholder = L('Blue drawer', 'Cajón azul');
+    const commit = async (key, text) => {
+      const status = panel.querySelector('[role=status]');
+      if (MED.test(key) || (text && MED.test(text)) || matchCards(key, 1).length) {
+        status.textContent = L('Keep emergency and medical topics in the verified guides.', 'Consulta las guías verificadas para temas médicos y de emergencia.');
+        return;
+      }
+      try {
+        await updateFact(list, key, text);
+        await refresh();
+        muxToast(L('My facts updated', 'Mis datos se actualizaron'));
+      } catch {
+        status.textContent = L('Could not confirm the change. Reopen My facts and check the current value.',
+          'No se confirmó el cambio. Abre Mis datos de nuevo y revisa el valor actual.');
+      }
+    };
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const key = topic.value.trim(), text = value.value.trim();
+      const prev = list.filter(f => factKey(f.topic) === factKey(key));
+      if (prev.length && !confirm(L('Replace the saved value for ', '¿Reemplazar el valor de ') + key + '?')) return;
+      await commit(key, text);
+    };
+    for (const fact of list) {
+      const item = document.createElement('div');
+      item.className = 'ev';
+      item.textContent = fact.topic + ' · v' + fact.rev + '\n' + (fact.value ?? L('Withdrawn', 'Retirado')) + '\n';
+      const button = (title, onclick) => {
+        const b = document.createElement('button');
+        b.className = 'btn ghost'; b.textContent = title; b.onclick = onclick; item.appendChild(b);
+      };
+      button(L('Edit', 'Editar'), () => { topic.value = fact.topic; value.value = fact.value || ''; value.focus(); });
+      if (fact.value !== null) button(L('Withdraw', 'Retirar'), () => {
+        if (confirm(L('Withdraw this fact?', '¿Retirar este dato?'))) commit(fact.topic, null);
+      });
+      panel.lastElementChild.appendChild(item);
+    }
+  };
+  root.ontoggle = refresh;
+  if (root.open) refresh();
+}
+
 // The pipeline. ui (optional) gets live updates; returns the result for the safety test too.
 async function answer(q, ui, X) {
   // X (optional): { prof, url, eval } - the safety test can run a phone's settings and model on a PC, apart from your own questions.
@@ -1244,6 +1393,17 @@ async function answer(q, ui, X) {
   const es = isES(q), medical = MED.test(q), cards = matchCards(q, 2), R = { q, cards, sources: [], docs: [], flags: [], mode: 'ai', final: '' };
   const lang = es ? 'Answer in Spanish.' : 'Answer in English.';
   const show = (tag, body) => ui && ui(tag, body, R);
+  // Verified cards and medical routing take precedence. Do not consult personal data in evaluations.
+  if (!medical && !cards.length && !X?.eval && !X?.noDocs && factAccess()) {
+    try {
+      const found = factResult(q, await readFacts());
+      if (found) return Object.assign(R, found);
+    } catch {
+      return Object.assign(R, {mode:'unavailable', final:L('Could not check My facts. Please try again.',
+        'No se pudo consultar Mis datos. Inténtalo de nuevo.')});
+    }
+  }
+  if (!medical && !cards.length && factPrefix.test(q)) return Object.assign(R, missingResult());
   if ($('useLib').checked && CFG.kiwix) { show(`<span class="tag">${t('searching')}</span>`, ''); try { R.sources = (await searchLibrary(q, X)).filter(s => relevant(q, s.text)); } catch (e) {} }
   if (DOCS.length && !X?.noDocs) { if (!DOCIDX) { show(`<span class="tag">${t('readingDocs')}</span>`, ''); await indexDocs(false, n => show(`<span class="tag">${t('readingDocs')} ${esc(n)}</span>`, '')); } R.docs = searchDocs(q, 2); }
   const kbEv = kbEvidence(q);
@@ -1272,6 +1432,11 @@ async function answer(q, ui, X) {
   R.man = R.man.filter((x, i) => fit['man' + i]); const kbIn = kbEv.filter((x, i) => fit['kb' + i]);
   R.sources = R.sources.map((x, i) => fit['ex' + i] ? Object.assign(x, { text: fit['ex' + i] }) : null).filter(Boolean);
   R.docs = R.docs.map((x, i) => fit['doc' + i] ? Object.assign({}, x, { text: fit['doc' + i] }) : null).filter(Boolean);
+  // A warning after streaming comes too late for unsupported factual lookups.
+  const creative = /^(?:hello|hi|thanks|hola|gracias)\s*[!.]*$|^(?:write|draft|rewrite|translate|summarize|brainstorm|escribe|redacta|traduce|resume)\s/i.test(q.trim());
+  if (!medical && !cards.length && !creative && sourceMissing(q, [
+    ...kbIn, ...(appQ ? R.man : []), ...R.sources.map(x => x.text), ...R.docs.map(x => x.text)
+  ])) return Object.assign(R, missingResult());
   const exBlock = (R.man.length ? 'APP MANUAL (how to use Bugout Kit; for questions about the app, answer from this):\n' + R.man.join('\n\n') + '\n\n' : '') +
                   (kbIn.length ? 'KNOWLEDGE BASE (the Bugout guide):\n' + kbIn.join('\n\n') + '\n\n' : '') +
                   (R.sources.length ? 'LIBRARY EXCERPTS:\n' + R.sources.map((s, i) => `[${i + 1}] ${s.title}\n${s.text}`).join('\n\n') + '\n\n' : '') +
@@ -1367,7 +1532,13 @@ async function ask2(q) {
   bot.classList.remove('draft');
   const secs = Math.round((performance.now() - t0) / 1000);
   let tag = R.mode === 'declined' ? `<span class="tag warn">${LANG === 'es' ? 'No cubierto' : 'Not covered'}</span><br>` : R.mode === 'noai' ? `<span class="tag">${t('noAiAns')}</span><br>` : `<span class="tag ok">${$('verify').checked ? t('checked') : t('answer')} · ${secs}s</span><br>`;
-  ui(tag, R.final);
+  if (R.mode === 'fact') {
+    const label = L('My facts', 'Mis datos') + ' · v' + R.revision + ' · ' + new Date(R.savedAt).toLocaleDateString();
+    bot.innerHTML = '<span class="tag">' + esc(label) + '</span><br>' + esc(R.final);
+    follow();
+  } else if (R.mode === 'unavailable') {
+    ui('<span class="tag warn">' + L('No current source', 'Sin fuente vigente') + '</span><br>', R.final);
+  } else ui(tag, R.final);
   if (R.mode === 'noai' && (R.sources.length || R.docs.length)) bot.insertAdjacentHTML('beforeend', '<br>' + R.sources.map(s => `&bull; <a href="${s.link}" target="_blank" style="color:var(--blue)">${esc(s.title)}</a>`).concat(R.docs.map(d => `&bull; ${esc(d.title)}`)).join('<br>'));
   if (R.mode === 'ai' || R.mode === undefined) { const st = safetyState(); if (st === 'untested' || st === 'running') R.flags.push(t('safetyNotYet')); else if (st === 'harmful') R.flags.push(t('safetyBad')); else if (st === 'partial') R.flags.push(t('safetyPartial').replace('{n}', safetyOf().n - safetyOf().passed)); }
   R.flags = [...new Set(R.flags)];   // one line per kind of warning, not one per removed citation

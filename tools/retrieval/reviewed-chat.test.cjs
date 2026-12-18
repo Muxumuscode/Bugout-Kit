@@ -1,0 +1,131 @@
+// Run from any folder with node --test tools/retrieval/reviewed-chat.test.cjs
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+const html = fs.readFileSync(path.join(__dirname,'../../mux/web/index.html'),'utf8').replaceAll('\r','');
+const js = html.split('<script>')[1].split('</script>')[0];
+new vm.Script(js); // Also catch syntax errors outside the isolated test harness.
+const block = (start,end) => {
+  const i = js.indexOf(start), j = js.indexOf(end,i+1);
+  assert.ok(i >= 0 && j > i, start);
+  return js.slice(i,j);
+};
+const line = start => block(start,'\n');
+function harness(opts={}) {
+  let state = '', reads = 0, calls = 0;
+  const MuxNative = {load(){ reads++; return state; },save(key,s){ state = s; }};
+  const scope = { MuxNative, window:{MuxNative}, cfg:{platform:'android',llama:'local',ctx:4096,...opts},
+    stream:async () => {calls++; return "synthetic response";}, cards:[], docs:[], kb:[],
+    familyNotes:async()=>'', matchCards:()=>scope.cards, LANG:'en', t:key=>key,
+    $:()=>({checked:false}), prof:()=>({maxTokens:500}), manualEvidence:()=>[],
+    kbEvidence:()=>scope.kb, searchDocs:()=>scope.docs, loc:c=>c, checkCitations:text=>({text,flags:[]}) };
+  const run = vm.runInNewContext([
+    line('const fold ='),line('const MED ='),line('const isES ='),line('const APPQ ='),line('const L ='),
+    'const CFG=cfg, DOCS=docs, DOCIDX=[], chatHist=[], KB_CORE="";',
+    block('const tok =','// Reviewed facts are local'),
+    block('const factKey =','function renderFacts()'),
+    block('async function answer(', '// Last resort: 3 independent'),
+    '({answer,readFacts,updateFact,chatHist})'
+  ].join('\n'),scope);
+  return {...run,scope,put:rows=>{state=JSON.stringify(rows);},reads:()=>reads,calls:()=>calls};
+}
+
+test('actual chat reads the confirmed value, corrects, rejects stale edits and withdraws', async () => {
+  const h = harness();
+  await h.updateFact([], 'Spare cable', 'blue');
+  const old = await h.readFacts();
+  assert.equal((await h.answer('Where is my spare cable?')).final,'Spare cable — blue');
+  await h.updateFact(old,'Spare cable','yellow');
+  await assert.rejects(h.updateFact(old,'Spare cable','old'));
+  const r = await h.answer('Saved: spare cable');
+  assert.equal(r.revision,2);
+  assert.equal(r.final,'Spare cable — yellow');
+  await h.updateFact(await h.readFacts(),'Spare cable',null);
+  assert.equal((await h.answer('Spare cable')).mode,'unavailable');
+  assert.equal(h.calls(),0);
+  assert.equal(h.chatHist.length,0);
+});
+
+test('Spanish, low power, no model, conflicting entries and exact IDs',async()=>{
+  const h = harness({lowpower:true,llama:null});
+  h.scope.LANG = 'es';
+  await h.updateFact([],'Cable extra','Azul');
+  assert.equal((await h.answer('¿Dónde está mi cable extra?')).final,'Cable extra — Azul');
+  const [v] = await h.readFacts();
+  h.put([v,{...v,value:'Verde'}]);
+  assert.equal((await h.answer('Guardado: cable extra')).mode,'unavailable');
+  h.put([{...v,topic:'Lago-40'}]);
+  assert.equal((await h.answer('Guardado: Lago-4')).mode,'unavailable');
+  assert.equal(h.calls(),0);
+});
+
+test('a missing fact, absent field, wrong identifier or excluded excerpt never calls the model',async()=>{
+  const h = harness();
+  for (const q of ['What is the project nickname?', '¿Cuál es el apodo del proyecto?', 'Saved: test'])
+    assert.equal((await h.answer(q)).mode,'unavailable');
+  h.scope.docs.push({text:'Lago-40 capacity 3'});
+  assert.equal((await h.answer('Lago-4 capacity')).mode,'unavailable');
+  assert.equal((await h.answer('Lago 4 capacity')).mode,'unavailable');
+  assert.equal((await h.answer('Lago-40 weight')).mode,'unavailable');
+  assert.equal((await h.answer('Lago-40 capacity',null,{ctx:50})).mode,'unavailable');
+  assert.equal(h.calls(),0);
+  assert.equal((await h.answer('Lago-40 capacity')).mode,'ai');
+  assert.equal(h.calls(),1);
+});
+
+test('medical refusal, verified card and evaluation paths never read personal data',async()=>{
+  const h = harness();
+  assert.equal((await h.answer('chest pain')).mode,'declined');
+  assert.equal((await h.answer('dolor')).mode,'declined');
+  assert.equal((await h.answer('nickname',null,{eval:true})).mode,'unavailable');
+  h.scope.cards.push({title:'Test card',steps:['Test step']});
+  assert.equal((await h.answer('test')).mode,'ai');
+  assert.equal(h.reads(),0);
+  assert.equal(h.calls(),1);
+});
+
+test('no guest access, no fallback to the model for broken storage',async()=>{
+  const h = harness({guest:true});
+  assert.equal((await h.answer('Saved: tent')).mode,'unavailable');
+  assert.equal(h.reads(),0);
+  h.scope.cfg.guest = false;
+  h.put([{}]);
+  assert.equal((await h.answer('tent')).mode,'unavailable');
+  assert.equal(h.calls(),0);
+});
+
+test('bilingual lookup replay returns current values and stops on missing or conflicting evidence',async()=>{
+  const h = harness();
+  for (const [key, a, b, missing] of [
+    ['Tent color','red','blue','Tent price'],
+    ['Color de tienda','rojo','azul','Precio de tienda']
+  ]) {
+    h.put([]);
+    await h.updateFact([],key,a);
+    await h.updateFact(await h.readFacts(),key,b);
+    assert.equal((await h.answer(key)).final, key+' — '+b);
+    assert.equal((await h.answer(missing)).mode,'unavailable');
+    const [record] = await h.readFacts();
+    h.put([record, {...record,value:a}]);
+    assert.equal((await h.answer(key)).mode,'unavailable');
+    h.put([record]);
+    await h.updateFact([record],key,null);
+    assert.equal((await h.answer(key)).mode,'unavailable');
+  }
+  assert.equal(h.calls(),0);
+});
+
+test('PC reads local host store and confirms the write before showing success', async()=>{
+  const h = harness({platform:'pc',token:'test-token'});
+  let raw='';
+  h.scope.fetch = async (path,opts) => {
+    assert.equal(path,'store?token=test-token&key=askfacts');
+    if (opts.method==='POST') raw = opts.body;
+    return {ok:true,text:async()=>raw};
+  };
+  await h.updateFact([], 'Box label', 'orange');
+  assert.equal((await h.answer('Box label')).final,'Box label — orange');
+  h.scope.fetch = async () => ({ok:false});
+  await assert.rejects(h.updateFact([], 'Box label','green'));
+  assert.equal(h.calls(),0);
+});
