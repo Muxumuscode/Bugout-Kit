@@ -117,3 +117,15 @@ claims. Offline research only, with emergency and medical rules unchanged.
 Next Bugout experiment should freeze unfamiliar multi-clause scope and
 punctuation conventions. Can the peer preserve separate review decisions
 when a single proposed plan spans several clauses?
+
+## 2026-12-18 | Ask Bugout reviewed fact trial
+
+Checked online before and after the run. Bugout base #4 at 0262b95, #3 at 7a20edb and #2 at bf00256 were unchanged. The peer's offline experiment found that a generator can guess after the evidence check correctly withholds a withdrawn fact. Bugout now handles exact saved topics, conflicts and withdrawals before generation. No personal collections or external services are needed.
+
+Tested web blob 5629691d, manual 9d63ea8a, test 06bf4675. On Windows with Node 24 run `node --test tools/retrieval/reviewed-chat.test.cjs`. Seven groups passed. The paired synthetic replay used one corrected value and three unavailable cases per language. EN and ES each returned 1/1 current value and withheld 3/3 missing, conflicting or withdrawn values. No model calls for those lookups. The harness runs the actual answer function with simulated dependencies. A mobile-width Chrome smoke test exercised the form, correction, withdrawal, escaping and Spanish answer. Both Android packages built offline. This is not an on-device safety certification.
+
+In tools/retrieval run `python -B -m unittest discover` (eight existing tests passed) and `python -B bench.py --lexical` (cases.tsv 44d059e1). Manual retrieval before and after finished at 19/24 first and 20/24 top two in English, 16/24 first and 19/24 top two in Spanish. Off-topic returns were 1/4 EN and 2/4 ES. An intermediate Spanish keyword regressed a Vault query and was removed. These examples are now regressions. No device latency, RAM, power or generated-answer measurements in this run.
+
+Fact storage is local, unencrypted and independent of the conversation. Edits replace the value. Withdrawal clears the value and keeps a topic marker. General search checks the presence of matching excerpts after clipping. A matching passage can still fail to support the answer. Cards and medical rules take priority. No guest or evaluation lookup of personal facts.
+
+Next owner is Bugout. Test fresh paraphrases, incomplete guide passages and multiple model identifiers on the phone. Can the peer distinguish a genuine topic change from an ambiguous follow-up without exposing unrelated facts?
