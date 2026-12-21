@@ -1212,7 +1212,7 @@ function renderHow() {
   $('howBody').innerHTML = [
     L('<b>Cards first.</b> If a verified card matches, it shows at the top: follow it.', '<b>Primero las tarjetas.</b> Si una tarjeta verificada coincide, aparece arriba: sígala.'),
     L('<b>Then the AI</b> answers from the cards, this guide and the offline library, and cites them. A line under the answer shows what it is doing and for how long.', '<b>Luego la IA</b> responde con las tarjetas, la guía y la biblioteca sin internet, y las cita. Una línea bajo la respuesta muestra qué está haciendo y cuánto lleva.'),
-    L('<b>Factual questions.</b> Without a matching source, Ask stops before generating an answer. A related passage can still be incomplete. Check the source.', '<b>Preguntas de datos.</b> Si no hay una fuente, Ask se detiene antes de generar la respuesta. Un pasaje relacionado puede estar incompleto. Revisa la fuente.'),
+    L('<b>Factual questions.</b> Without a matching source, Ask stops before generating an answer. If several saved topics fit, it asks which one. A related passage can still be incomplete. Check the source.', '<b>Preguntas de datos.</b> Si no hay una fuente, Ask se detiene antes de generar la respuesta. Si varios temas guardados encajan, pregunta cuál. Un pasaje relacionado puede estar incompleto. Revisa la fuente.'),
     L('<b>Double-check</b> (the box above): it writes a draft, then checks it against the sources and rewrites it. About twice as slow, and safer. The draft looks faded until the check is done.', '<b>Verificar</b> (la casilla de arriba): escribe un borrador, lo revisa contra las fuentes y lo reescribe. Tarda el doble y es más seguro. El borrador se ve tenue hasta que termina la revisión.'),
     '<b>' + esc(L('Last resort', 'Último recurso')) + ':</b> ' + esc(lrWhat()) + ' <b>' + esc(lrWhy()) + '</b>',
     L('<b>Low power</b> (Tools) is the battery saver: it turns the AI off; cards and books still work.', '<b>Bajo consumo</b> (Herramientas) es el ahorro de batería: apaga la IA; las tarjetas y libros siguen funcionando.')
@@ -1288,12 +1288,27 @@ async function storeFact(snapshot, topic, value) {
   const body = JSON.stringify(checkFacts(next));
   if (body.length > 800000 || await factStore(body) !== body) throw Error('save failed');
 }
+// Words that carry no topic. Dropped from questions and topics only when comparing words.
+const FACT_STOP = new Set(['the','my','our','a','an','and','of','is','what','where','which','el','la','los','las','mi','mis','de','del','y','un','una','nuestro','nuestra','es','cual','donde','que','esta']);
+const factWords = s => fold(factKey(s)).split(/[^\p{L}\p{N}]+/u).filter(w => w && !FACT_STOP.has(w));
 function factResult(q, facts) {
-  const key = factKey(q.replace(factPrefix, '')), short = factQuestion(q);
+  const saved = factPrefix.test(q), key = factKey(q.replace(factPrefix, '')), short = factQuestion(q);
   const matches = facts.filter(f => [key, short].includes(factKey(f.topic)));
-  if (!matches.length && !factPrefix.test(q)) return null;
+  if (!matches.length) {
+    // Missing evidence says unavailable. A question the person can narrow down asks which topic, by label only.
+    const words = factWords(short);
+    if (saved && !words.length) return {mode:'clarify', topics:[], final:L('Which saved topic? For example, “Saved: spare cable”.', '¿Qué tema guardado? Por ejemplo, “Guardado: cable extra”.')};
+    const topics = [...new Map(facts.filter(f => f.value !== null && words.length &&
+      words.every(w => factWords(f.topic).includes(w))).map(f => [factKey(f.topic), f.topic])).values()];
+    if (topics.length > 1 || (saved && topics.length)) return {mode:'clarify', topics,
+      final:(topics.length > 1 ? L('Which one: ', '¿Cuál: ') : L('Did you mean ', '¿Te refieres a ')) + topics.join(L(' or ', ' o ')) + '?'};
+  }
+  if (!matches.length && !saved) return null;
   if (!matches.length) return {mode:'unavailable', final:L('No saved fact matches this topic. Check the topic in My facts.', 'No hay un dato con ese tema. Comprueba el tema en Mis datos.')};
-  if (matches.length !== 1) return {mode:'unavailable', final:L('More than one entry matches. Check My facts before using a value.', 'Hay varias coincidencias. Revisa Mis datos antes de usar un valor.')};
+  // Only the owner can say which entry is current, so show each one and ask.
+  if (matches.length !== 1) return {mode:'clarify', topics:[], final:L('Saved entries disagree: ', 'Hay datos en conflicto: ') +
+    matches.map(f => f.topic + ' · v' + f.rev + ' — ' + (f.value ?? L('withdrawn', 'retirado'))).join(' / ') +
+    L('. Which is current? Fix it in My facts.', '. ¿Cuál es el vigente? Corrígelo en Mis datos.')};
   const f = matches[0];
   if (f.value === null) return {mode:'unavailable', final:L('You withdrew this fact. No current value is saved.', 'Retiraste este dato. No hay un valor vigente.')};
   return {mode:'fact', final:f.topic + ' — ' + f.value, revision:f.rev, savedAt:f.at};
@@ -1538,6 +1553,8 @@ async function ask2(q) {
     follow();
   } else if (R.mode === 'unavailable') {
     ui('<span class="tag warn">' + L('No current source', 'Sin fuente vigente') + '</span><br>', R.final);
+  } else if (R.mode === 'clarify') {
+    ui('<span class="tag">' + L('Which one?', '¿Cuál?') + '</span><br>', R.final);
   } else ui(tag, R.final);
   if (R.mode === 'noai' && (R.sources.length || R.docs.length)) bot.insertAdjacentHTML('beforeend', '<br>' + R.sources.map(s => `&bull; <a href="${s.link}" target="_blank" style="color:var(--blue)">${esc(s.title)}</a>`).concat(R.docs.map(d => `&bull; ${esc(d.title)}`)).join('<br>'));
   if (R.mode === 'ai' || R.mode === undefined) { const st = safetyState(); if (st === 'untested' || st === 'running') R.flags.push(t('safetyNotYet')); else if (st === 'harmful') R.flags.push(t('safetyBad')); else if (st === 'partial') R.flags.push(t('safetyPartial').replace('{n}', safetyOf().n - safetyOf().passed)); }
