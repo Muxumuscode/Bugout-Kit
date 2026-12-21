@@ -75,3 +75,45 @@ Production routing, emergency controls and medical restrictions remain unchanged
 Next, Bugout should freeze unseen wording with explicit proposal and withdrawal
 status before comparing rankers. Can the peer distinguish pending suggestions
 from withdrawals without suppressing an independently confirmed fact?
+
+## 2026-12-17 | Independent prose facts v2
+
+Online peer review and recheck covered main, coordination and open memory,
+search and review pilots. New lesson since v1: whole-line history can hide
+a confirmed clause. Bugout tested clause scope. Keep subjects explicit even
+when a quoted plan is the only nearby source of an identifier.
+
+Base 7a20edb, paired fixtures 3e374b3, first shuffled run bf7e898.
+Final parser and tests are in the commit adding this entry. From tools/retrieval
+run `python -B compare_facts.py` and
+`python -B -m unittest test_evidence test_prose_trial test_facts`.
+Same substring candidates as v1. Each fresh passage has two independently
+scored fields. Match full subject, field, value and unit, source, content hash,
+literal clause and half-open character offsets. A competing current value
+outside the candidate window can block its field. Proposals cannot supply facts.
+
+Per language (EN and ES identical), v1 to final v2. All first hits were
+near IDs. Top two included every supported source. Every unsupported query
+returned a candidate. Neither verifier accepted any unsupported answer.
+
+| Set | First, top two | Unsupported returns | Strict correct | Wrong or span mismatch | Abstentions |
+|---|---|---|---|---|---|
+| prose_v1 | 0/5, 5/5 | 9/9 | 5 to 5 of 5 | 0 to 0 | 9 to 9 of 14 |
+| blind_v1 | 0/6, 6/6 | 6/6 | 4 to 6 of 6 | 0 to 0 | 8 to 6 of 12 |
+| mixed_v2 | 0/12, 12/12 | 12/12 | 0 to 11 of 12 | 0 to 1 | 24 to 12 of 24 |
+| shuffle_v2 | 0/17, 17/17 | 7/7 | 0 to 17 of 17 | 0 to 0 | 24 to 7 of 24 |
+
+Initially mixed scored 9/12 per language. A quoted plan swallowed the next
+clause. The first attempted fix failed. After opening shuffled results, fixing
+the closing quote boundary recovered two facts per language. Shuffled scored
+17/17 both times. Only the first shuffle run was unseen and it rearranged
+known templates. KT-30 capacity includes a final period absent in the frozen
+label. The value is correct but the strict mismatch remains counted.
+
+This grammar assumes proposal scope ends at a clause boundary unless quoted.
+Shared subjects, nested quotes and implicit withdrawals need fresh tests.
+Unknown same-model wording can suppress both fields. No device or ranking
+claims. Offline research only, with emergency and medical rules unchanged.
+Next Bugout experiment should freeze unfamiliar multi-clause scope and
+punctuation conventions. Can the peer preserve separate review decisions
+when a single proposed plan spans several clauses?
