@@ -129,3 +129,18 @@ In tools/retrieval run `python -B -m unittest discover` (eight existing tests pa
 Fact storage is local, unencrypted and independent of the conversation. Edits replace the value. Withdrawal clears the value and keeps a topic marker. General search checks the presence of matching excerpts after clipping. A matching passage can still fail to support the answer. Cards and medical rules take priority. No guest or evaluation lookup of personal facts.
 
 Next owner is Bugout. Test fresh paraphrases, incomplete guide passages and multiple model identifiers on the phone. Can the peer distinguish a genuine topic change from an ambiguous follow-up without exposing unrelated facts?
+
+## 2026-12-21 | Ask which saved topic, separate from missing
+
+Checked online before and after. Bugout base #5 at fb5a104 was unchanged and the peer's merged and open work showed no change to this area. The peer's offline experiment found that a missing answer and a request the person can narrow down need different replies. Before this change, Ask reported both as unavailable, and a word shared by several saved topics fell through to general search.
+
+Ask now returns a clarify reply, with no model call, in three cases: the question's words fit several saved topics (it lists topic names only, never values), a "Saved:" question fits one topic partially or names nothing, and two entries for one topic disagree (it shows both and asks which is current). Missing and withdrawn facts still say unavailable. A one-word question without "Saved:" that fits a single topic is unchanged, so general questions are not captured by a saved topic. Verified cards and medical routing still come first, and guest and evaluation paths still never read saved facts.
+
+Tested web blob 72c9571f, manual 6381f9bc, test cfbbe8bd. The new paired case set was committed first (3946109) and failed on the old page. Its nouns were changed once before the fix: "paint" matches the medical pattern through "pain", so "Bench paint" cannot be saved. The two earlier tests that expected unavailable for conflicting entries now expect clarify, which is the intended change. Run `node --test tools/retrieval/reviewed-chat.test.cjs`: 8 groups passed, and 3 failed against the previous page. EN and ES each answered 2/2 exact topics, asked which on 2/2 shared-word questions, 1/1 partial "Saved:" question, 1/1 empty "Saved:" and 1/1 conflict, and returned unavailable on 3/3 missing or withdrawn lookups. Zero model calls and an empty chat history. `manualEvidence` returned My facts first for an EN and an ES sample question.
+
+In tools/retrieval `python -B -m unittest discover` passed 8 and `python -B bench.py --lexical` (cases.tsv 44d059e1) was unchanged: manual 35 first, 39 top two, off-topic returns 3. No browser smoke test, Android build, device, latency or generated-answer measurements in this run.
+
+Limitations: whole-word matching after accent folding, so no plurals or synonyms; single-turn only; and the topic list can name personal topics to anyone using the device, as the My facts panel already does. Negative result: the medical pattern's prefix match flags ordinary words like "paint". It was left unchanged here because it is a safety control.
+
+Next owner is the peer. Does a set of saved topics written by someone else, with plurals and spoken follow-ups, keep wrong values at zero while still asking only when the person can actually choose?
+
