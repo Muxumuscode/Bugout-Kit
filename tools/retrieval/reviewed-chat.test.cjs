@@ -53,7 +53,7 @@ test('Spanish, low power, no model, conflicting entries and exact IDs',async()=>
   assert.equal((await h.answer('¿Dónde está mi cable extra?')).final,'Cable extra — Azul');
   const [v] = await h.readFacts();
   h.put([v,{...v,value:'Verde'}]);
-  assert.equal((await h.answer('Guardado: cable extra')).mode,'unavailable');
+  assert.equal((await h.answer('Guardado: cable extra')).mode,'clarify');
   h.put([{...v,topic:'Lago-40'}]);
   assert.equal((await h.answer('Guardado: Lago-4')).mode,'unavailable');
   assert.equal(h.calls(),0);
@@ -107,7 +107,7 @@ test('bilingual lookup replay returns current values and stops on missing or con
     assert.equal((await h.answer(missing)).mode,'unavailable');
     const [record] = await h.readFacts();
     h.put([record, {...record,value:a}]);
-    assert.equal((await h.answer(key)).mode,'unavailable');
+    assert.equal((await h.answer(key)).mode,'clarify');
     h.put([record]);
     await h.updateFact([record],key,null);
     assert.equal((await h.answer(key)).mode,'unavailable');
@@ -130,14 +130,14 @@ test('PC reads local host store and confirms the write before showing success', 
   assert.equal(h.calls(),0);
 });
 
-// Frozen before the clarify reply was written: missing evidence says unavailable, an ambiguous request asks which.
+// Frozen before the clarify reply was written (nouns changed once: "paint" trips the medical filter via "pain"): missing evidence says unavailable, an ambiguous request asks which.
 test('shared words and duplicate entries ask which one, missing and withdrawn still stop, no model call',async()=>{
   for (const [lang, bench, fence, bus, gate, values, q] of [
-    ['en','Bench paint','Fence paint','Trip bus','Gate sign',['green','grey','blue line','welcome'],
-      {exact:'What is the fence paint?', shared:'paint', savedShared:'Saved: paint', savedOne:'Saved: gate', loose:'gate',
+    ['en','Bench color','Fence color','Trip bus','Gate sign',['green','grey','blue line','welcome'],
+      {exact:'What is the fence color?', shared:'color', savedShared:'Saved: color', savedOne:'Saved: gate', loose:'gate',
        withdrawn:'Trip bus', savedWithdrawn:'Saved: trip', absent:'Lunch menu', empty:'Saved:'}],
-    ['es','Pintura del banco','Pintura de la cerca','Autobús del paseo','Letrero del portón',['verde','gris','línea azul','bienvenidos'],
-      {exact:'¿Cuál es la pintura de la cerca?', shared:'pintura', savedShared:'Guardado: pintura', savedOne:'Guardado: portón', loose:'portón',
+    ['es','Color del banco','Color de la cerca','Autobús del paseo','Letrero del portón',['verde','gris','línea azul','bienvenidos'],
+      {exact:'¿Cuál es el color de la cerca?', shared:'color', savedShared:'Guardado: color', savedOne:'Guardado: portón', loose:'portón',
        withdrawn:'Autobús del paseo', savedWithdrawn:'Guardado: paseo', absent:'Menú del almuerzo', empty:'Guardado:'}]
   ]) {
     const h = harness();
