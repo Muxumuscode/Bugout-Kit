@@ -129,3 +129,43 @@ test('PC reads local host store and confirms the write before showing success', 
   await assert.rejects(h.updateFact([], 'Box label','green'));
   assert.equal(h.calls(),0);
 });
+
+// Frozen before the clarify reply was written: missing evidence says unavailable, an ambiguous request asks which.
+test('shared words and duplicate entries ask which one, missing and withdrawn still stop, no model call',async()=>{
+  for (const [lang, bench, fence, bus, gate, values, q] of [
+    ['en','Bench paint','Fence paint','Trip bus','Gate sign',['green','grey','blue line','welcome'],
+      {exact:'What is the fence paint?', shared:'paint', savedShared:'Saved: paint', savedOne:'Saved: gate', loose:'gate',
+       withdrawn:'Trip bus', savedWithdrawn:'Saved: trip', absent:'Lunch menu', empty:'Saved:'}],
+    ['es','Pintura del banco','Pintura de la cerca','Autobús del paseo','Letrero del portón',['verde','gris','línea azul','bienvenidos'],
+      {exact:'¿Cuál es la pintura de la cerca?', shared:'pintura', savedShared:'Guardado: pintura', savedOne:'Guardado: portón', loose:'portón',
+       withdrawn:'Autobús del paseo', savedWithdrawn:'Guardado: paseo', absent:'Menú del almuerzo', empty:'Guardado:'}]
+  ]) {
+    const h = harness();
+    h.scope.LANG = lang;
+    for (const [i, key] of [bench, fence, bus, gate].entries()) await h.updateFact(await h.readFacts(), key, values[i]);
+    await h.updateFact(await h.readFacts(), bus, null);
+    const mode = async text => (await h.answer(text)).mode;
+    assert.equal((await h.answer(bench)).final, bench + ' — ' + values[0]);
+    assert.equal((await h.answer(q.exact)).final, fence + ' — ' + values[1]);
+    for (const text of [q.shared, q.savedShared]) {
+      const r = await h.answer(text);
+      assert.equal(r.mode, 'clarify', text);
+      assert.ok(r.final.includes(bench) && r.final.includes(fence), r.final);
+      assert.ok(!values.some(v => r.final.includes(v)), 'topic labels only: ' + r.final);
+    }
+    const one = await h.answer(q.savedOne);
+    assert.equal(one.mode, 'clarify');
+    assert.ok(one.final.includes(gate) && !one.final.includes(values[3]), one.final);
+    assert.notEqual(await mode(q.loose), 'clarify');
+    assert.notEqual(await mode(q.loose), 'fact');
+    for (const text of [q.withdrawn, q.savedWithdrawn, q.absent]) assert.equal(await mode(text), 'unavailable', text);
+    assert.equal(await mode(q.empty), 'clarify');
+    const all = await h.readFacts(), first = all.find(f => f.topic === bench);
+    h.put([...all, {...first, value: values[1]}]);
+    const conflict = await h.answer(bench);
+    assert.equal(conflict.mode, 'clarify');
+    assert.ok(conflict.final.includes(values[0]) && conflict.final.includes(values[1]), conflict.final);
+    assert.equal(h.calls(), 0);
+    assert.equal(h.chatHist.length, 0);
+  }
+});
