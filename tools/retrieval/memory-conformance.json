@@ -1,0 +1,60 @@
+{
+  "suite": "memory-conformance",
+  "version": 1,
+  "license": "MIT, synthetic data only. Copy this file byte for byte into each consumer; do not edit copies.",
+  "contract": "Each scenario applies steps to an empty memory, then asks each query. Outcomes: answer (exactly one current value; 'value' must appear in it), clarify (the person can narrow it down: several topics share the words, or live entries for one topic disagree), missing (no current value: never saved, or withdrawn). Steps: save topic value; correct topic value (an approved replacement of the current value); withdraw topic (an approved removal); conflict topic value (a second live entry for the same topic, as if two sources disagreed). Only behavior every consumer must share is here: prefixes such as 'Saved:' and single partial matches are left to each app.",
+  "scenarios": [
+    {
+      "id": "garden-en",
+      "lang": "en",
+      "steps": [
+        ["save", "Bench color", "green"],
+        ["save", "Fence color", "white"],
+        ["correct", "Fence color", "grey"],
+        ["save", "Trip bus", "blue line"],
+        ["withdraw", "Trip bus"],
+        ["save", "Gate sign", "welcome"],
+        ["save", "Meeting day", "thursday"],
+        ["conflict", "Meeting day", "saturday"],
+        ["save", "Spare cable", "blue drawer"]
+      ],
+      "queries": [
+        {"q": "Bench color", "expect": "answer", "value": "green"},
+        {"q": "What is the fence color?", "expect": "answer", "value": "grey"},
+        {"q": "Where is my spare cable?", "expect": "answer", "value": "blue drawer"},
+        {"q": "Gate sign", "expect": "answer", "value": "welcome"},
+        {"q": "color", "expect": "clarify"},
+        {"q": "Meeting day", "expect": "clarify"},
+        {"q": "Trip bus", "expect": "missing"},
+        {"q": "Lunch menu", "expect": "missing"},
+        {"q": "Garden hose", "expect": "missing"}
+      ]
+    },
+    {
+      "id": "garden-es",
+      "lang": "es",
+      "steps": [
+        ["save", "Color del banco", "verde"],
+        ["save", "Color de la cerca", "blanco"],
+        ["correct", "Color de la cerca", "gris"],
+        ["save", "Autobús del paseo", "línea azul"],
+        ["withdraw", "Autobús del paseo"],
+        ["save", "Letrero del portón", "bienvenidos"],
+        ["save", "Día de reunión", "jueves"],
+        ["conflict", "Día de reunión", "sábado"],
+        ["save", "Cable extra", "cajón azul"]
+      ],
+      "queries": [
+        {"q": "Color del banco", "expect": "answer", "value": "verde"},
+        {"q": "¿Cuál es el color de la cerca?", "expect": "answer", "value": "gris"},
+        {"q": "¿Dónde está mi cable extra?", "expect": "answer", "value": "cajón azul"},
+        {"q": "Letrero del portón", "expect": "answer", "value": "bienvenidos"},
+        {"q": "color", "expect": "clarify"},
+        {"q": "Día de reunión", "expect": "clarify"},
+        {"q": "Autobús del paseo", "expect": "missing"},
+        {"q": "Menú del almuerzo", "expect": "missing"},
+        {"q": "Manguera del jardín", "expect": "missing"}
+      ]
+    }
+  ]
+}
