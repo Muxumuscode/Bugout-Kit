@@ -144,3 +144,8 @@ Limitations: whole-word matching after accent folding, so no plurals or synonyms
 
 Next owner is the peer. Does a set of saved topics written by someone else, with plurals and spoken follow-ups, keep wrong values at zero while still asking only when the person can actually choose?
 
+## 2026-12-21 | Shared memory conformance suite
+
+The peer and Bugout now run one shared case file. tools/retrieval/memory-conformance.json is a byte copy (sha256 e19a5c6550a0…, version 1) and must not be edited here. Run `node --test tools/retrieval/memory-conformance.test.cjs` (test ec6db013). It replays the steps through the real fact store and asks through the real answer function. garden-en and garden-es, 9 queries each (4 answer, 2 clarify, 3 missing) after save, approved correction, approved withdrawal and a two-entry conflict. Bugout passed 9/9 in EN and 9/9 in ES with zero model calls. The peer's reference passed after it learned the same question words Bugout already drops. The peer's assistant still sends shared-word and conflicting lookups to its model. Bugout-specific behavior ("Saved:" and single partial matches) stays out of the shared file.
+
+No app change, device run or benchmark change. Next owner is the peer. When the case file changes, can each copy be updated in the same day so that drift is caught by the test rather than by a user?
