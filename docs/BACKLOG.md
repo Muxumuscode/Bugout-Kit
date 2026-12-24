@@ -5,7 +5,7 @@ Ideas and planned work that are not built yet. Each entry says its status and wh
 ## Bugout Ink: the kit on e-paper readers (idea, 2026-12-23; not started)
 
 The firmware half is in CrossMux, the e-reader firmware for the LilyGo T5-4.7 S3 (ESP32-S3, 8 MB PSRAM, touch, SD card):
-[Muxumuscode/CrossMux `docs/backlog/bugout-ink.md`](https://github.com/Muxumuscode/CrossMux/blob/main/docs/backlog/bugout-ink.md).
+[Muxumuscode/CrossMux `docs/BACKLOG.md`](https://github.com/Muxumuscode/CrossMux/blob/main/docs/BACKLOG.md), section "Bugout Ink".
 
 **Why e-paper.** An ESP32 cannot run Ask Bugout or open the Kiwix library, but the parts that matter most in an emergency
 are small text, and e-paper suits them better than a phone: the screen keeps its image with no power, so a dead battery
