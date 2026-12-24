@@ -29,8 +29,10 @@ function make(profile) {
     $: id => ({ checked: id === 'verify' ? !!profile.verify : false }),
     t: k => k, prof: () => profile.prof, checkCitations: text => ({ text, flags: [] }), factAccess: () => false,
     familyNotes: async () => '', indexDocs: async () => docIdx, searchLibrary: async () => [],
-    stream: async m => { calls.push(m); return 'stand-in draft'; },
+    fetch, TextDecoder, console,
   };
+  if (!profile.url) scope.stream = async m => { calls.push(m); return 'stand-in draft'; };
+  else scope.CFG.llama = profile.url;
   const code = [
     'let LANG = state.LANG; const getLang = () => LANG; const setLang = v => { LANG = v; };',
     line('const fold ='), block('const MED =', '\nconst REPAIR'), block('const STOP =', 'const clean ='), line('const L ='),
@@ -40,7 +42,8 @@ function make(profile) {
     block('function relevant(', '\n\n'), block('function manualEvidence(', '\n}\n') + '\n}', block('function kbEvidence(', '\nasync function familyNotes'),
     block('function searchDocs(', '\n}\n') + '\n}',
     block('async function answer(', '// Last resort: 3 independent'),
-    '({ answer, setLang, tok, fold, terms, matchCards, manualEvidence, kbEvidence, searchDocs, MED })',
+    ...(profile.url ? [line('const clean ='), block('async function llm(', 'async function complete('), block('async function stream(', '// The app manual'), block('function negated(', 'async function runEval(')] : []),
+    '({ score: typeof score === "function" ? score : null, answer, setLang, tok, fold, terms, matchCards, manualEvidence, kbEvidence, searchDocs, MED })',
   ].join('\n');
   const api = vm.runInNewContext(code, scope);
   return { api, calls, scope };
@@ -60,7 +63,8 @@ const items = [
   ...manualCases.flatMap(r => [{ kind: 'manual', id: r[0] + ' EN', q: r[1], section: r[0] }, { kind: 'manual', id: r[0] + ' ES', q: r[2], section: r[0] }]),
 ];
 
-(async () => {
+module.exports = { make, PROFILES, items, rd, evalQs };
+if (require.main === module) (async () => {
   const out = [];
   for (const P of PROFILES) {
     const h = make(P);
