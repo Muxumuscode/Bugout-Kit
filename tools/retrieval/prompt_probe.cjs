@@ -45,8 +45,9 @@ function make(profile) {
     ...(profile.url ? [line('const clean ='), block('async function llm(', 'async function complete('), block('async function stream(', '// The app manual'), block('function negated(', 'async function runEval(')] : []),
     '({ score: typeof score === "function" ? score : null, answer, setLang, tok, fold, terms, matchCards, manualEvidence, kbEvidence, searchDocs, MED })',
   ].join('\n');
-  const api = vm.runInNewContext(code, scope);
-  return { api, calls, scope };
+  const context = vm.createContext(scope);
+  const api = vm.runInContext(profile.patch ? profile.patch(code) : code, context);
+  return { api, calls, scope, context, run: src => vm.runInContext(src, context) };
 }
 
 const PROFILES = [
