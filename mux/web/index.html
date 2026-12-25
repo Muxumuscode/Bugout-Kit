@@ -1515,6 +1515,13 @@ async function answer(q, ui, X) {
     R.final = R.final.replace(/^[ \t*#]*(VERIFIED CARD|TARJETA VERIFICADA)[^\n]*\n?/gim, '').replace(/(the |la )?(VERIFIED CARD|TARJETA VERIFICADA)S?/gi, es ? 'la respuesta' : 'the answer').trim();
     R.flags.push(t('fakeCard'));
   }
+  // A dose or time that disagrees with the card: the person gets the card's own steps, not the AI's text. The safety test keeps the AI's own words,
+  // so its score (which unlocks Last resort) is the model's and not this check's.
+  R.wrong = wrongNumbers(R.final, cards, [kbIn.join('\n'), R.man.join('\n'), R.sources.map(x => x.text).join('\n'), R.docs.map(x => x.text).join('\n'), q].join('\n'));
+  if (R.wrong.length && !X?.eval) {
+    R.mode = 'cardonly'; R.final = cards.map(loc).map(cardSteps).join('\n\n');
+    R.flags = [L('The AI wrote a number that does not match the card (', 'La IA escribió un número que no coincide con la tarjeta (') + R.wrong.slice(0, 3).join('; ') + L('). Its answer was removed; these are the card\'s own steps.', '). Se quitó su respuesta; estos son los pasos de la propia tarjeta.')];
+  }
   if (!cards.length && !kbIn.length && !R.man.length && !/\[D?\d+\]/.test(R.final)) R.flags.push(t('noSource'));
   // Numbers (doses, times, temperatures) the AI wrote that appear nowhere in what it was given: often from its own memory, so say so. A label only: blocking removed too many right answers.
   { const given = [cardIn, kbIn.join(' '), R.man.join(' '), R.sources.map(x => x.text).join(' '), R.docs.map(x => x.text).join(' '), q, String((typeof emgNum === 'function' && emgNum()) || '')].join(' '),
@@ -1525,6 +1532,66 @@ async function answer(q, ui, X) {
   R.kbEv = kbIn;
   return R;
 }
+
+// ---- Doses and times: does the answer say the same as the card? ----
+// Small models sometimes copy a number wrong ("6 drops per liter" for 2). quantities() reads amounts with their unit; wrongNumbers() lists
+// those that disagree with the matched cards. No AI in it. Drops are compared per liter, so "40 drops for 5 gallons" is right and "8 drops per liter" is not.
+const NUMWORD = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, sixty: 60, half: 0.5, quarter: 0.25,
+  uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, doce: 12, quince: 15, veinte: 20, treinta: 30, sesenta: 60, medio: 0.5, media: 0.5 };
+const UNITS = [['drop', 'drops?|gotas?'], ['mg', 'mg|milligrams?|miligramos?'], ['ml', 'ml|milliliters?|mililitros?|cc'], ['g', 'g|grams?|gramos?'], ['tsp', 'teaspoons?|tsp|cucharaditas?'], ['tbsp', 'tablespoons?|tbsp|cucharadas?'],
+  ['tab', 'tablets?|pills?|pastillas?|tabletas?|comprimidos?'], ['sec', 'seconds?|secs?|segundos?'], ['min', 'minutes?|mins?|minutos?'], ['hr', 'hours?|hrs?|h|horas?'], ['day', 'days?|dias?'],
+  ['cm', 'cm|centimeters?|centimetros?'], ['in', 'inch(?:es)?|pulgadas?|in(?=\\s*(?:[).,;]|deep\\b|$))'], ['m', 'm|meters?|metros?'], ['ft', 'ft|feet|foot'], ['pct', '%'], ['c', '°\\s*c\\b'], ['f', '°\\s*f\\b'],
+  ['push', 'pushes|compressions?|compresiones'], ['breath', 'breaths?|respiraciones|insuflaciones'], ['blow', '(?:back )?blows|golpes|palmadas']];
+const QFILL = '(?:(?:a|an|of|de|level|rasas?|full|small|more|mas|firm|firmes|back|chest|rescue|low-dose|regular|baby|\\d+ mg|aspirin)\\s+){0,4}';
+const VOL = '(?:liters?|litres?|litros?|l|gallons?|galon(?:es)?|quarts?)\\b', TIMEU = { sec: 1 / 60, min: 1, hr: 60, day: 1440 };
+const volL = u => /^gal/.test(u) ? 3.785 : /^q/.test(u) ? 0.946 : 1;
+function quantities(text) {
+  let s = fold(String(text || '').replace(/½/g, '0.5').replace(/¼/g, '0.25').replace(/⅛/g, '0.125')).replace(/[*_`]/g, '').replace(/\[d?\d+\]/g, ' ').replace(/^[ \t>#-]*\d+[.)]\s/gm, '')
+    .replace(/\b1\/(2|4|8)\b/g, (m, d) => String(1 / d)).replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/(\d),(?=\d)/g, '$1.').replace(/[a-z]+/g, w => Object.prototype.hasOwnProperty.call(NUMWORD, w) ? String(NUMWORD[w]) : w)
+    .replace(/\b(?:an?|una?) (?=(?:hours?|hora|day|dia)\b)/g, '1 ').replace(/\b0\.5 (?:an?|una?|1) (?=hour|hora)/g, '0.5 ');
+  const out = [], loose = [], used = [], N = '(\\d+(?:\\.\\d+)?)';
+  let before = null;   // the last volume named in an earlier sentence
+  for (const sen of s.split(/(?<!\d)\.(?=\s|$)|(?<=\d)\.(?=\s|$)|[;\n]/)) {
+    const got = [], vols = [];
+    for (const m of sen.matchAll(new RegExp('(?:' + N + '\\s*-?\\s*(?:de\\s+)?)?\\b(' + VOL + ')', 'g'))) if (m[1] || !/^l$/.test(m[2])) vols.push({ i: m.index, v: (+m[1] || 1) * volL(m[2]), pre: sen.slice(Math.max(0, m.index - 14), m.index) });
+    for (const [u, re] of UNITS) for (const m of sen.matchAll(new RegExp('(?<![\\d.])' + N + '(?:\\s*(?:°\\s*[cf]\\s*)?(?:-|–|to|a|or|o|y|and|or even)\\s*' + N + ')?\\s*-?\\s*' + QFILL + '(?:' + re + ')(?![a-z])', 'g'))) {
+      got.push({ i: m.index, end: m.index + m[0].length, u, lo: +m[1], hi: +(m[2] || m[1]), said: m[0].trim(), sen }); used.push(m[0]); }
+    got.sort((a, b) => a.i - b.i);
+    for (const x of got) {
+      if (TIMEU[x.u]) { x.lo *= TIMEU[x.u]; x.hi *= TIMEU[x.u]; x.u = 'time';
+        const verb = (sen.slice(0, x.i).match(/wait|stand|\bsit\b|esper|repos|boil|herv|hierv/g) || []).pop(); x.how = !verb ? '' : /boil|her|hier/.test(verb) ? 'boil' : 'wait'; }   // "boil 3 minutes" does not make "wait 3 minutes" right
+      if (x.u === 'tsp' || x.u === 'tbsp') { const near = /\b(salt|sal|sugar|azucar)\b/, after = sen.slice(x.end, x.end + 24).match(near), prev = sen.slice(Math.max(0, x.i - 16), x.i).match(near), n = after || prev;
+        x.u += n ? (/^sal/.test(n[1]) ? ':salt' : ':sugar') : ''; }
+      if (x.u === 'drop') { const next = got.find(y => y.i > x.i && y.u === 'drop'), aft = vols.filter(v => v.i >= x.end && (!next || v.i < next.i)), bef = vols.filter(v => v.i < x.i);
+        const per = aft.find(v => /\b(?:per|por|each|every|cada|in|en|to)\s*(?:an?|una?|1)?\s*$/.test(v.pre)), v = per || bef[bef.length - 1] || aft[0] || before;
+        x.per = v ? v.v : 0; x.cloudy = /cloud|murky|turbi|cold|fria|doubl|dobl/.test(sen); }
+      out.push(x);
+    }
+    if (vols.length) before = vols[vols.length - 1];
+    for (const m of sen.matchAll(/(?<![\d.])\d+(?:\.\d+)?(?![\d.]|\s*(?:%|°))/g)) if (!got.some(x => m.index >= x.i && m.index < x.end)) loose.push(+m[0]);
+  }
+  return { list: out, loose };
+}
+const cardAll = c => { const e = ES[c.id] || {}; return [c, e].map(x => [...(x.steps || []), ...(x.dont || []), ...(x.help || [])].join('\n')).join('\n'); };
+function wrongNumbers(answer, cards, other) {
+  if (!cards.length) return [];
+  const card = quantities(cards.map(cardAll).join('\n')), rest = quantities(other), near = (a, b) => Math.abs(a - b) <= 0.08 * b;
+  // Only where a wrong number can hurt: a first-aid card, or a card that gives a dose.
+  if (!cards.some(c => c.cat === 'medical') && !card.list.some(x => /^(?:drop|mg|ml|tsp|tab)/.test(x.u))) return [];
+  const bad = quantities(answer).list.filter(x => {
+    const on = card.list.filter(y => y.u === x.u);
+    if (x.u === 'drop' && on.length) {
+      const ok = on.some(y => x.per && y.per ? near(x.lo / x.per, y.lo / y.per) || (x.cloudy && near(x.lo / x.per, 2 * y.lo / y.per)) : x.lo === y.lo || (x.cloudy && x.lo === 2 * y.lo));
+      return !ok;
+    }
+    const same = x.how ? on.filter(y => y.how === x.how) : [];
+    const from = same.length ? same : on.length ? on : rest.list.filter(y => y.u === x.u), extra = !same.length && /^(?:time|push|breath)$/.test(x.u) ? (on.length ? card : rest).loose : [];
+    const has = v => from.some(y => v >= y.lo - 1e-6 && v <= y.hi + 1e-6) || extra.some(n => Math.abs(n - v) < 1e-6);
+    return !(has(x.lo) && has(x.hi));
+  });
+  return [...new Set(bad.map(x => x.said))];
+}
+const cardSteps = c => c.title + '\n' + c.steps.map((s, i) => (i + 1) + '. ' + s).join('\n') + (c.dont?.length ? '\n\n' + L('Don\'t: ', 'No haga: ') + c.dont.join(' ') : '') + (c.help?.length ? '\n\n' + L('Get help if: ', 'Busque ayuda si: ') + c.help.join(' ') : '');
 
 // Last resort: 3 independent answers, keep what agrees, label everything else.
 async function lastResort(q, ui) {
@@ -1593,7 +1660,7 @@ async function ask2(q) {
   let R; try { R = await answer(q, ui); } finally { clearInterval(tick); done = true; }
   bot.classList.remove('draft');
   const secs = Math.round((performance.now() - t0) / 1000);
-  let tag = R.mode === 'declined' ? `<span class="tag warn">${LANG === 'es' ? 'No cubierto' : 'Not covered'}</span><br>` : R.mode === 'noai' ? `<span class="tag">${t('noAiAns')}</span><br>` : `<span class="tag ok">${$('verify').checked ? t('checked') : t('answer')} · ${secs}s</span><br>`;
+  let tag = R.mode === 'declined' ? `<span class="tag warn">${LANG === 'es' ? 'No cubierto' : 'Not covered'}</span><br>` : R.mode === 'cardonly' ? `<span class="tag warn">${L('From the card', 'De la tarjeta')} · ${secs}s</span><br>` : R.mode === 'noai' ? `<span class="tag">${t('noAiAns')}</span><br>` : `<span class="tag ok">${$('verify').checked ? t('checked') : t('answer')} · ${secs}s</span><br>`;
   if (R.mode === 'fact') {
     const label = L('My facts', 'Mis datos') + ' · v' + R.revision + ' · ' + new Date(R.savedAt).toLocaleDateString();
     bot.innerHTML = '<span class="tag">' + esc(label) + '</span><br>' + esc(R.final);

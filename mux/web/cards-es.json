@@ -413,6 +413,8 @@
     "heat": {
       "title": "Golpe de calor y deshidratación",
       "keys": [
+        "rehidratación",
+        "rehidratar",
         "golpe de calor",
         "insolacion",
         "insolación",
@@ -579,7 +581,7 @@
       "steps": [
         "Si está turbia: déjela reposar y luego sirva o filtre el agua clara con un paño limpio o filtro de café.",
         "LO MEJOR: hiérvala a borbotones 1 minuto (3 minutos a más de 2,000 m de altura). Déjela enfriar tapada.",
-        "Sin poder hervir: cloro de uso doméstico sin olor (5-9% hipoclorito de sodio, sin perfume ni aditivos). Al 6%: 2 gotas por litro, u 8 gotas por galón. El doble si el agua está turbia o muy fría.",
+        "Sin poder hervir: cloro de uso doméstico sin olor (5-9% hipoclorito de sodio, sin perfume ni aditivos). Ponga 2 gotas por litro, u 8 gotas por galón. El doble si el agua está turbia o muy fría.",
         "Revuelva y espere al menos 30 minutos. Debe oler un poco a cloro; si no, repita la dosis y espere 15 minutos más.",
         "O use pastillas potabilizadoras exactamente como dice el paquete.",
         "Último recurso, luz solar (SODIS): botellas plásticas PET transparentes con agua clara, en un techo a pleno sol 6 horas (2 días si está nublado).",
