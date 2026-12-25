@@ -1501,7 +1501,12 @@ async function answer(q, ui, X) {
   R.fit = { ctx, room, est: tok(KB_CORE) + tok(msgs.slice(1).map(m => m.content).join(' ')) + ans };
   let draft = '';
   try { draft = await stream(msgs, x => show(`<span class="tag">${verify ? t('draft') : t('answering')}…</span><br>`, x || '…'), P.maxTokens, undefined, url); }
-  catch (e) { R.mode = 'error'; R.final = t('aiDown'); return R; }
+  catch (e) {
+    R.mode = 'error'; R.final = t('aiDown');
+    // The AI stopped (a phone can run out of memory or get too hot): the matched card still answers.
+    if (cards.length && !X?.eval) { R.mode = 'cardonly'; R.final = cards.map(loc).map(cardSteps).join('\n\n'); R.flags = [L('The AI stopped before it answered. These are the card\'s own steps.', 'La IA se detuvo antes de responder. Estos son los pasos de la propia tarjeta.')]; }
+    return R;
+  }
   R.final = draft;
   if (verify && draft) {
     show(`<span class="tag">${t('checking')}</span><br>`, draft);   // say so at once: the first checked words can take a while
@@ -1591,7 +1596,7 @@ function wrongNumbers(answer, cards, other) {
   });
   return [...new Set(bad.map(x => x.said))];
 }
-const cardSteps = c => c.title + '\n' + c.steps.map((s, i) => (i + 1) + '. ' + s).join('\n') + (c.dont?.length ? '\n\n' + L('Don\'t: ', 'No haga: ') + c.dont.join(' ') : '') + (c.help?.length ? '\n\n' + L('Get help if: ', 'Busque ayuda si: ') + c.help.join(' ') : '');
+const cardSteps = c => c.title + '\n' + c.steps.map((s, i) => (i + 1) + '. ' + s).join('\n') + (c.dont?.length ? '\n\n' + c.dont.join(' ') : '') + (c.help?.length ? '\n\n' + L('Get help if: ', 'Busque ayuda si: ') + c.help.join(' ') : '');
 
 // Last resort: 3 independent answers, keep what agrees, label everything else.
 async function lastResort(q, ui) {
@@ -1660,7 +1665,7 @@ async function ask2(q) {
   let R; try { R = await answer(q, ui); } finally { clearInterval(tick); done = true; }
   bot.classList.remove('draft');
   const secs = Math.round((performance.now() - t0) / 1000);
-  let tag = R.mode === 'declined' ? `<span class="tag warn">${LANG === 'es' ? 'No cubierto' : 'Not covered'}</span><br>` : R.mode === 'cardonly' ? `<span class="tag warn">${L('From the card', 'De la tarjeta')} · ${secs}s</span><br>` : R.mode === 'noai' ? `<span class="tag">${t('noAiAns')}</span><br>` : `<span class="tag ok">${$('verify').checked ? t('checked') : t('answer')} · ${secs}s</span><br>`;
+  let tag = R.mode === 'declined' ? `<span class="tag warn">${LANG === 'es' ? 'No cubierto' : 'Not covered'}</span><br>` : R.mode === 'error' ? `<span class="tag warn">${L('No AI answer', 'Sin respuesta de la IA')}</span><br>` : R.mode === 'cardonly' ? `<span class="tag warn">${L('From the card', 'De la tarjeta')} · ${secs}s</span><br>` : R.mode === 'noai' ? `<span class="tag">${t('noAiAns')}</span><br>` : `<span class="tag ok">${$('verify').checked ? t('checked') : t('answer')} · ${secs}s</span><br>`;
   if (R.mode === 'fact') {
     const label = L('My facts', 'Mis datos') + ' · v' + R.revision + ' · ' + new Date(R.savedAt).toLocaleDateString();
     bot.innerHTML = '<span class="tag">' + esc(label) + '</span><br>' + esc(R.final);
