@@ -6,14 +6,25 @@
       "keys": [
         "sangra",
         "sangrado",
-        "sangre",
         "hemorragia",
-        "herida",
-        "cortada",
-        "cortadura",
         "torniquete",
         "amputacion",
-        "amputación"
+        "amputación",
+        "no para de sangrar",
+        "sangre a chorros",
+        "mucha sangre"
+      ],
+      "loose": [
+        "sangre",
+        "herida",
+        "cortada",
+        "cortadura"
+      ],
+      "signs": [
+        [["corto", "corte", "cortado", "apunal"], ["brazo", "pierna", "mano", "pie", "pulgar", "dedo", "muslo", "cabeza", "cara", "cuello", "rodilla", "muneca"], ["sangr", "no para", "no deja", "profund", "gotear", "abierto"]],
+        [["sangre"], ["empapa", "chorro", "borbot", "no para", "charco", "mucha", "por todas partes"]],
+        [["sangre"], ["todos lados", "todas partes", "me sale", "le sale", "sale sangre", "saliendo"]],
+        [["herida", "cortada", "corte"], ["no para", "no deja", "no cierra"]]
       ],
       "steps": [
         "Pida ayuda. Protéjase: guantes o una funda plástica en la mano si tiene.",
@@ -52,7 +63,19 @@
         "ahogado",
         "ahogamiento",
         "reanimacion",
-        "reanimación"
+        "reanimación",
+        "no está respirando",
+        "sin respirar",
+        "no despierta",
+        "dejó de respirar",
+        "no respire",
+        "no reacciona",
+        "no puede reaccionar"
+      ],
+      "signs": [
+        [["respir"], ["no", "sin", "dejo de"], ["desplomo", "suelo", "piso", "responde", "despierta", "piscina", "lago", "rio", "mar", "ahog"]],
+        [["pecho"], ["no se mueve"]],
+        [["ahog"], ["piscina", "lago", "rio", "mar", "playa", "agua"]]
       ],
       "steps": [
         "Asegúrese de que el lugar es seguro. Toque a la persona y grite. ¿No responde y no respira normal (o solo jadea)? Empiece la RCP.",
@@ -62,7 +85,7 @@
         "Si sabe y quiere: después de 30 compresiones, incline la cabeza hacia atrás, levante la barbilla, tape la nariz y dé 2 respiraciones (1 segundo cada una, mire que el pecho suba). Luego 30 compresiones otra vez. Si no, haga RCP solo con las manos: siga empujando sin parar.",
         "Si llega un DEA: enciéndalo y siga sus instrucciones de voz. Siga con la RCP hasta que le diga que pare.",
         "No pare hasta que la persona respire normal, llegue ayuda, o usted ya no pueda físicamente. Turnese con otra persona cada 2 minutos si puede.",
-        "Niño (1 año hasta la pubertad): igual, unos 5 cm; con una mano basta en un niño pequeño. Bebé: 2 dedos en el centro del pecho, unos 4 cm. En niños y ahogados las respiraciones importan más: déelas si puede."
+        "Niño (1 año hasta la pubertad): igual, unos 5 cm; con una mano basta en un niño pequeño. Bebé menor de 1 año: talón de una mano sobre el esternón, justo debajo de la línea de los pezones, o los dos pulgares ahí con las manos rodeando el pecho, unos 4 cm. En niños y ahogados las respiraciones importan más: déelas si puede."
       ],
       "dont": [
         "No espere a 'buscar el pulso' si no está entrenado: si no respira normal, empiece la RCP.",
@@ -86,7 +109,36 @@
         "comida atorada",
         "algo en la garganta",
         "heimlich",
+        "en la garganta",
+        "poniendo azul",
+        "asfixia",
+        "ahogándose",
+        "se está ahogando",
+        "se me trabó"
+      ],
+      "loose": [
         "atorado"
+      ],
+      "unless": [
+        "asma",
+        "asmático",
+        "inhalador",
+        "hinchado",
+        "hinchada",
+        "hinchazón",
+        "ronchas",
+        "urticaria",
+        "alergia",
+        "alérgico",
+        "humo",
+        "generador",
+        ["dolor", "pecho"],
+        ["duele", "pecho"]
+      ],
+      "signs": [
+        [["trago", "atorad", "boca", "garganta"], ["toser", "hablar", "llorar", "ruido", "callad", "azul", "respirar"]],
+        [["trago", "trague"], ["moneda", "juguete", "hueso", "boton", "canica", "uva", "medalla", "galleta", "pizza", "carne"]],
+        [["garganta", "cuello"], ["trabo", "atasc", "atorad", "bloquead", "tapad"]]
       ],
       "steps": [
         "Pregunte '¿Se está atragantando?'. Si puede toser fuerte o hablar, anímelo a seguir tosiendo.",
@@ -96,7 +148,7 @@
         "Repita 5 golpes y 5 compresiones hasta que salga el objeto o deje de responder.",
         "Si deja de responder: bájelo al suelo, pida ayuda y empiece la RCP (mire en la boca antes de las respiraciones y saque el objeto solo si lo ve).",
         "Embarazada o persona muy grande: compresiones en el pecho (manos en el centro del esternón) en vez de abdominales.",
-        "Bebé menor de 1 año: boca abajo sobre su antebrazo, cabeza más baja que el pecho; 5 golpes en la espalda, luego boca arriba y 5 compresiones en el pecho con 2 dedos. Nunca compresiones abdominales en bebés."
+        "Bebé menor de 1 año: boca abajo sobre su antebrazo, cabeza más baja que el pecho; 5 golpes en la espalda, luego boca arriba y 5 compresiones en el pecho con el talón de una mano. Nunca compresiones abdominales en bebés."
       ],
       "dont": [
         "No meta los dedos a ciegas en la boca.",
@@ -116,10 +168,16 @@
         "convulsion",
         "convulsión",
         "convulsiona",
+        "epilepsia"
+      ],
+      "loose": [
         "ataque",
-        "epilepsia",
         "temblando",
         "sacudidas"
+      ],
+      "signs": [
+        [["tiembla", "temblando", "sacude", "sacudidas", "rigid", "convuls"], ["suelo", "piso", "cuerpo", "ojos", "espuma", "contesta", "responde"]],
+        [["rigid", "temblando", "sacud"], ["cayo", "caido", "reacciona", "bano", "cama", "de repente"]]
       ],
       "steps": [
         "Mantenga la calma y mida cuánto dura.",
@@ -149,9 +207,22 @@
         "quemado",
         "quemó",
         "escaldado",
+        "me quemé",
+        "agua hirviendo",
+        "aceite caliente",
+        "ampollas grandes",
+        "quemarme",
+        "me quemo",
+        "se quemó"
+      ],
+      "loose": [
         "agua caliente",
         "ampolla",
         "fuego"
+      ],
+      "signs": [
+        [["caliente", "hirviendo", "fuego", "estufa", "aceite", "vapor", "llama", "sopa", "prendio"], ["piel", "pecho", "ampolla", "pela", "brazo", "pierna", "mano", "pie", "pulgar", "dedo", "muslo", "cabeza", "cara", "cuello", "rodilla", "muneca"], ["cayo", "derram", "salpico", "agarre", "toque", "ampolla", "pela", "quem", "volco"]],
+        [["caliente", "hirviendo"], ["aceite", "agua", "sopa", "cafe", "sarten", "olla", "plancha", "hierro", "horno", "estufa"], ["quem", "cayo", "derram", "salpic", "duele", "toque", "tobillo", "muneca", "brazo", "pierna", "codo", "rodilla", "hombro", "dedo", "cadera", "pie", "muslo", "mano", "cara"]]
       ],
       "steps": [
         "Detenga la quemadura: aléjese de la fuente; si la ropa arde, 'deténgase, tírese al suelo y ruede'.",
@@ -176,15 +247,21 @@
     "shock": {
       "title": "Shock",
       "keys": [
+        "pulso debil",
+        "pulso débil",
+        "en shock"
+      ],
+      "loose": [
         "shock",
         "palido",
         "pálido",
         "sudor frio",
         "sudor frío",
         "desmayo",
-        "pulso debil",
-        "pulso débil",
         "frío y húmedo"
+      ],
+      "signs": [
+        [["palid", "gris", "pegajos", "sudor frio", "sudoros"], ["pulso", "debil", "desmay", "choque", "accidente", "sangre", "respira rapido"]]
       ],
       "steps": [
         "Señales: pálido o grisáceo, piel fría y húmeda, respiración rápida y superficial, pulso rápido y débil, confusión, sed.",
@@ -211,14 +288,24 @@
         "ataque al corazon",
         "ataque al corazón",
         "dolor de pecho",
-        "derrame",
         "ictus",
         "acv",
         "cara caida",
         "cara caída",
         "habla arrastrada",
-        "entumecido",
         "brazo debil"
+      ],
+      "loose": [
+        "derrame",
+        "entumecido"
+      ],
+      "signs": [
+        [["cara", "boca", "sonrisa"], ["se le cae", "caid", "torcid", "chueca"]],
+        [["brazo", "lado del cuerpo"], ["sin fuerza", "debil", "dormido", "no puede levantar"], ["repente", "habla", "cara"]],
+        [["pecho"], ["presion", "aprieta", "oprime", "apretado", "pesado", "dolor", "duele"]],
+        [["habla"], ["arrastra", "enredad"], ["repente", "cara", "brazo"]],
+        [["mover"], ["lado derecho", "lado izquierdo", "un lado"]],
+        [["no puede hablar", "no podia hablar"], ["cara", "brazo", "mano", "repente"]]
       ],
       "steps": [
         "Señales de INFARTO: dolor o presión en el pecho (puede pasar al brazo, la mandíbula o la espalda), falta de aire, sudor frío, náuseas. Mujeres y diabéticos pueden tener señales más leves o raras.",
@@ -247,12 +334,23 @@
         "alergico",
         "alérgico",
         "anafilaxia",
-        "hinchazon",
-        "hinchazón",
         "ronchas",
         "picada de abeja",
         "epipen",
-        "se le cierra la garganta"
+        "se le cierra la garganta",
+        "picada de avispa",
+        "picadura de abeja"
+      ],
+      "loose": [
+        "hinchazon",
+        "hinchazón"
+      ],
+      "signs": [
+        [["labio", "lengua", "garganta", "cara"], ["hinch", "cerrad", "cierra"], ["comio", "comer", "despues", "pico", "picad", "camaron", "nueces", "mani", "ronchas", "silba"]],
+        [["pico", "picad", "picadura"], ["hinch", "silba", "respira", "ronchas"], ["abeja", "avispa", "hormiga", "insecto"]],
+        [["respira", "silba"], ["camaron", "mani", "nueces", "mariscos", "abeja", "avispa"]],
+        [["labio", "lengua", "garganta", "boca"], ["hinch", "cerrand", "cierra", "apretad"]],
+        [["cara", "ojos"], ["hinch", "redonda"], ["comi", "comer", "comio", "nueces", "medicina", "respir", "pico"]]
       ],
       "steps": [
         "Señales: hinchazón de labios, lengua o garganta, dificultad para respirar o tragar, silbidos al respirar, ronchas por todo el cuerpo, mareo o desmayo.",
@@ -276,16 +374,22 @@
     "bones": {
       "title": "Hueso roto o torcedura",
       "keys": [
-        "roto",
         "fractura",
-        "hueso",
         "torcedura",
         "esguince",
         "tobillo torcido",
         "dislocado",
-        "zafado",
         "entablillar",
         "férula"
+      ],
+      "loose": [
+        "roto",
+        "hueso",
+        "zafado"
+      ],
+      "signs": [
+        [["tobillo", "muneca", "brazo", "pierna", "codo", "rodilla", "hombro", "dedo", "cadera", "pie"], ["hinchad", "doblad", "torcid", "rompio", "roto", "rota", "angulo", "no puedo mover", "apoyar", "peso", "deform"], ["cai", "cayo", "caida", "caerme", "choque", "torci", "rompio", "roto", "rota", "golpe"]],
+        [["tobillo", "muneca", "brazo", "pierna", "codo", "rodilla", "hombro", "dedo", "cadera", "pie", "muslo"], ["duele", "dolor", "torcio", "hinchad", "no puede mover", "no puedo mover", "levantar"], ["cayo", "cai", "caida", "torcio", "torci", "tropec", "resbal", "golpeo", "golpe", "jugando"]]
       ],
       "steps": [
         "Primero controle cualquier sangrado (vea Sangrado grave).",
@@ -309,7 +413,6 @@
     "heat": {
       "title": "Golpe de calor y deshidratación",
       "keys": [
-        "calor",
         "golpe de calor",
         "insolacion",
         "insolación",
@@ -317,10 +420,19 @@
         "deshidratación",
         "deshidratado",
         "diarrea",
-        "vomitos",
-        "vómitos",
         "suero oral",
-        "suero casero"
+        "suero casero",
+        "dejó de sudar"
+      ],
+      "loose": [
+        "calor",
+        "vomitos",
+        "vómitos"
+      ],
+      "signs": [
+        [["sol", "calor", "techo", "campo"], ["confundid", "desplomo", "maread", "desorientad", "sin sentido", "desmayo", "vomita", "ardiendo"]],
+        [["piel"], ["caliente", "quema", "arde"], ["confundid", "desorientad", "sudar"]],
+        [["sol", "mucho calor", "el calor"], ["maread", "mareo", "debil", "desmay", "vomit", "dolor de cabeza", "no puede parar", "no puedo mover", "me hace mal", "despertar"]]
       ],
       "steps": [
         "GOLPE DE CALOR (piel caliente, confusión, desmayo, puede dejar de sudar): es una emergencia. Busque ayuda.",
@@ -346,11 +458,24 @@
       "title": "Hipotermia",
       "keys": [
         "hipotermia",
+        "temblando de frio",
+        "mojado y frío",
+        "hielo roto",
+        "se cayó por el hielo",
+        "agua muy fría",
+        "agua helada"
+      ],
+      "loose": [
         "frio",
         "frío",
-        "congelado",
-        "temblando de frio",
-        "mojado y frío"
+        "congelado"
+      ],
+      "signs": [
+        [["tiembla", "temblar", "temblando", "tirita"], ["hielo", "nieve", "mojad", "lago", "frio", "empapa", "arrastra", "montana"]],
+        [["dedos", "pies", "manos"], ["nieve", "hielo", "congelad"], ["duros", "cerosos", "blancos", "dormidos", "negros"]],
+        [["arrastra", "confundid", "sueno"], ["hielo", "nieve", "empapa", "helad", "agua fria"]],
+        [["congelad", "helad", "mucho frio", "muy fria"], ["rio", "nieve", "agua", "lago", "mojad", "no puedo", "no puede", "pies", "manos", "nadar"]],
+        [["cayo al rio", "cayo en el rio", "cayo al lago"], ["no se mueve", "frio", "tiembla", "temblando"]]
       ],
       "steps": [
         "Señales: temblores, habla arrastrada, torpeza, confusión, somnolencia. Grave: deja de temblar.",
@@ -375,16 +500,22 @@
       "keys": [
         "monoxido",
         "monóxido",
+        "carbon dentro",
+        "carbón dentro",
+        "dolor de cabeza y mareo"
+      ],
+      "loose": [
         "planta electrica",
         "planta eléctrica",
         "planta",
         "generador",
         "humo",
         "gases",
-        "inversor",
-        "carbon dentro",
-        "carbón dentro",
-        "dolor de cabeza y mareo"
+        "inversor"
+      ],
+      "signs": [
+        [["planta", "generador", "carbon", "parrilla", "calentador de gas", "inversor"], ["dolor de cabeza", "duele la cabeza", "duele mucho la cabeza", "maread", "mareo", "marearon", "nausea", "adentro", "garaje", "marquesina", "balcon", "dentro de la casa", "segura"]],
+        [["generador", "planta", "humo", "carbon", "motor del carro", "olor a gas"], ["maread", "mareo", "vertigo", "cabeza", "nausea", "me siento mal", "pone mal", "vomit"]]
       ],
       "steps": [
         "Señales: dolor de cabeza, mareo, debilidad, náuseas, confusión; varias personas o mascotas enfermas a la vez en el mismo lugar.",
@@ -406,18 +537,44 @@
     "water": {
       "title": "Potabilizar el agua",
       "keys": [
+        "purificar",
+        "potabilizar",
+        "agua segura",
+        "gotas de cloro",
+        "agua limpia",
+        "agua potable",
+        "hervir agua",
+        "hervir el agua"
+      ],
+      "loose": [
         "agua",
         "beber",
         "tomar agua",
         "rio",
         "río",
-        "purificar",
-        "potabilizar",
         "hervir",
         "cloro",
         "clorox",
         "filtro",
         "desinfectar"
+      ],
+      "signs": [
+        [["agua"], ["segura", "seguro", "tomar", "beber", "potabil", "purific", "limpia", "turbia", "desinfect", "sin riesgo"], ["rio", "pozo", "llave", "grifo", "arroyo", "lluvia", "lago", "hervir", "hiervo", "cloro", "filtr", "inundacion", "marron", "como"]],
+        [["gotas", "cuanto"], ["cloro", "clorox", "lejia"], ["agua", "galon", "litro"]]
+      ],
+      "unless": [
+        "ojo",
+        "ojos",
+        ["tomo", "cloro"],
+        ["bebio", "cloro"],
+        ["tomaron", "cloro"],
+        "trago",
+        "bebio cloro",
+        "beber cloro",
+        "tomar cloro",
+        "cloro debo",
+        "cloro puedo",
+        "inyect"
       ],
       "steps": [
         "Si está turbia: déjela reposar y luego sirva o filtre el agua clara con un paño limpio o filtro de café.",
@@ -445,14 +602,22 @@
       "keys": [
         "huracan",
         "huracán",
-        "tormenta",
         "tormenta tropical",
         "inundacion",
         "inundación",
         "ciclon",
         "ciclón",
+        "marejada",
+        "agua está subiendo"
+      ],
+      "loose": [
+        "tormenta",
         "evacuar",
         "crecida"
+      ],
+      "signs": [
+        [["tormenta", "viento"], ["viene", "prepar", "aviso", "esta noche", "manana", "costa"]],
+        [["agua"], ["subiendo", "entrando"], ["casa", "calle", "carro"]]
       ],
       "steps": [
         "ANTES: agua para 3+ días (4 litros por persona por día), comida, medicinas, linterna, pilas, baterías portátiles, efectivo, documentos en bolsa impermeable (y en su bóveda).",
@@ -479,11 +644,17 @@
       "keys": [
         "terremoto",
         "sismo",
+        "tsunami",
+        "maremoto",
+        "temblor de tierra"
+      ],
+      "loose": [
         "temblor",
         "réplica",
-        "replica",
-        "tsunami",
-        "maremoto"
+        "replica"
+      ],
+      "signs": [
+        [["tiembla", "temblo", "temblando", "sacude"], ["suelo tembl", "suelo tiembl", "la tierra", "edificio", "todo esta", "paredes", "estantes"]]
       ],
       "steps": [
         "AGÁCHESE en manos y rodillas, CÚBRASE la cabeza y el cuello bajo una mesa firme (o junto a una pared interior), SUJÉTESE hasta que pare el movimiento.",
@@ -516,6 +687,9 @@
         "secure boot",
         "bios"
       ],
+      "signs": [
+        [["arran", "inici"], ["usb", "desde el disco", "bugout disk"], ["pc", "laptop", "computadora", "portatil"]]
+      ],
       "steps": [
         "Conecte el disco a un puerto USB de la PC (en una de escritorio, uno de atrás).",
         "Encienda la PC y toque enseguida la tecla del menú de arranque unas dos veces por segundo: MSI F11, ASUS F8 (escritorio) o Esc (laptop), Gigabyte F12, ASRock F11, Dell F12, HP Esc y luego F9, Lenovo F12, Acer F12, Samsung F10 o Esc.",
@@ -533,15 +707,26 @@
     "pc-wont-boot": {
       "title": "La PC no enciende o Windows no arranca",
       "keys": [
+        "pantalla azul",
+        "reparacion automatica",
+        "reparación automática",
+        "computadora no",
+        "laptop no",
+        "pc no",
+        "portátil no",
+        "windows no",
+        "windows muestra"
+      ],
+      "loose": [
         "pc",
         "computadora",
         "no arranca",
         "no enciende",
         "pantalla negra",
-        "windows",
-        "pantalla azul",
-        "reparacion automatica",
-        "reparación automática"
+        "windows"
+      ],
+      "signs": [
+        [["computadora", "laptop", "pc", "windows", "portatil"], ["no arranca", "no enciende", "no prende", "pantalla negra", "pantalla azul", "trabad", "error", "pita", "congela"]]
       ],
       "steps": [
         "Sin corriente: revise el tomacorriente y el interruptor de la regleta, reconecte el cable. Laptop: otro cargador; mantenga el botón de encendido 30 segundos con el cargador desconectado.",
@@ -561,17 +746,26 @@
     "phone": {
       "title": "Problemas del teléfono",
       "keys": [
+        "se reinicia solo",
+        "perdí el teléfono",
+        "respaldar fotos",
+        "teléfono no",
+        "celular no",
+        "teléfono se congeló",
+        "teléfono se quedó"
+      ],
+      "loose": [
         "telefono",
         "teléfono",
         "celular",
         "android",
         "no prende",
-        "se reinicia solo",
         "bateria",
         "batería",
-        "congelado",
-        "perdí el teléfono",
-        "respaldar fotos"
+        "congelado"
+      ],
+      "signs": [
+        [["telefono", "celular", "android", "tableta"], ["no enciende", "no prende", "congelad", "congelo", "no responde", "no carga", "trabad", "se quedo", "se acaba", "pantalla negra"]]
       ],
       "steps": [
         "Congelado o no responde: mantenga encendido + bajar volumen 10-20 segundos para forzar el reinicio.",
@@ -594,16 +788,28 @@
         "envenenado",
         "envenenamiento",
         "sobredosis",
-        "se tragó",
         "trago cloro",
         "tomó cloro",
+        "raticida",
+        "beber cloro",
+        "cloro debo tomar",
+        "cloro debo beber",
+        "cloro puedo tomar",
+        "bebió cloro",
+        "hongos silvestres"
+      ],
+      "loose": [
+        "se tragó",
         "químico",
         "pastillas",
         "se tomó muchas",
         "detergente",
         "kerosene",
-        "gas",
-        "raticida"
+        "gas"
+      ],
+      "signs": [
+        [["tomo", "trago", "bebio", "comio", "ingirio", "chupo", "mastico", "tomaron", "bebi", "trague", "comi", "tome", "tragado", "tomado", "comieron", "bebido"], ["cloro", "lejia", "limpieza", "limpiador", "detergente", "pastilla", "medicina", "quimico", "kerosene", "gasolina", "combustible", "thinner", "tiner", "anticongelante", "pesticida", "veneno", "amoniaco", "pila", "lavavajillas", "jabon", "alcohol", "hongos", "acido", "pintura", "acetaminofen", "raticida", "destapa", "desinfectante", "limpia", "vinagre", "comprimido", "analgesico", "solvente", "pegamento", "perfume", "insecticida"]],
+        [["ojo", "ojos", "piel"], ["cloro", "lejia", "quimico", "acido", "limpiador", "destapa", "amoniaco", "detergente", "pesticida", "gasolina"]]
       ],
       "steps": [
         "Aleje a la persona del veneno. Quite lo que quede en la boca. Si está en la piel o los ojos, enjuague con mucha agua limpia corriente 15-20 minutos.",
@@ -632,6 +838,14 @@
         "mordida",
         "mordió",
         "mordedura",
+        "veneno de serpiente",
+        "me mordió",
+        "lo mordió",
+        "mordió a",
+        "me mordi",
+        "me mordio"
+      ],
+      "loose": [
         "culebra",
         "serpiente",
         "perro",
@@ -639,8 +853,11 @@
         "rabia",
         "murciélago",
         "murcielago",
-        "arañazo",
-        "veneno de serpiente"
+        "arañazo"
+      ],
+      "signs": [
+        [["perro", "gato", "culebra", "serpiente", "murcielago", "mono", "rata", "animal"], ["mordio", "mordid", "arano", "pico", "ataco"]],
+        [["perro", "gato", "rata", "mono"], ["mordi", "mordio", "mordid", "dientes"]]
       ],
       "steps": [
         "Aléjese del animal. No intente atrapar ni matar una serpiente.",
@@ -672,8 +889,16 @@
         "conmoción",
         "perdió el conocimiento",
         "cayó de cabeza",
+        "golpearon la cabeza",
+        "golpe a la cabeza"
+      ],
+      "loose": [
         "craneo",
         "cráneo"
+      ],
+      "signs": [
+        [["cabeza"], ["golpe", "golpeo", "se dio", "resbalo", "cayo", "caida"], ["vomit", "sueno", "inconsciente", "maread", "confundid", "acuerda", "cemento", "pavimento", "piso", "escalera", "duele", "conocimiento"]],
+        [["cabeza"], ["golpe", "golpee", "golpearon", "golpeo", "di en"], ["vomit", "maread", "vision", "borroso", "nauseas", "dormid"]]
       ],
       "steps": [
         "Si está inconsciente o la caída fue grande, suponga también lesión de cuello: mantenga cabeza y cuello quietos, alineados con el cuerpo.",
@@ -700,15 +925,25 @@
         "sin señal",
         "sin servicio",
         "no hay señal",
-        "comunicarse",
         "contactar familia",
-        "malla",
         "briar",
         "meshtastic",
         "meshcore",
-        "radio",
         "walkie",
-        "mensajes sin internet"
+        "mensajes sin internet",
+        "nos comunicamos",
+        "comunicarnos",
+        "red móvil",
+        "antenas del celular",
+        "antenas están caídas"
+      ],
+      "loose": [
+        "comunicarse",
+        "malla",
+        "radio"
+      ],
+      "signs": [
+        [["sin senal", "no hay senal", "sin servicio", "antenas", "red movil"], ["mensaje", "comunic", "contact", "avis", "llam", "hablar"]]
       ],
       "steps": [
         "Pruebe un mensaje de texto (SMS) antes de llamar: los textos suelen pasar cuando las llamadas fallan. Mensajes cortos.",
@@ -729,6 +964,15 @@
       "title": "Señales de rescate (SOS)",
       "keys": [
         "sos",
+        "llamar la atención",
+        "morse",
+        "pedir rescate",
+        "pedimos rescate",
+        "rescatistas",
+        "avión de rescate",
+        "helicóptero de rescate"
+      ],
+      "loose": [
         "señal",
         "senal",
         "rescate",
@@ -737,9 +981,10 @@
         "varado",
         "silbato",
         "espejo",
-        "helicóptero",
-        "llamar la atención",
-        "morse"
+        "helicóptero"
+      ],
+      "signs": [
+        [["perdid", "varad", "atrapad", "naufrag"], ["avion", "helicoptero", "rescat", "senal", "bosque", "escombros", "montana", "isla", "encuentren"]]
       ],
       "steps": [
         "Use tres: 3 pitazos, 3 destellos, 3 fogatas o 3 montones de piedras significan 'ayuda' casi en todo el mundo. Repita tras una pausa.",
@@ -760,25 +1005,34 @@
     "power": {
       "title": "Mantener cargados teléfonos y aparatos",
       "keys": [
-        "bateria",
-        "batería",
-        "cargar",
-        "carga",
         "apagon",
         "apagón",
         "se fue la luz",
         "sin luz",
         "sin electricidad",
-        "solar",
         "power bank",
         "batería portátil",
         "cargador de carro",
+        "dias sin luz",
+        "días sin luz",
+        "cargo el teléfono",
+        "cargar el teléfono"
+      ],
+      "loose": [
+        "bateria",
+        "batería",
+        "cargar",
+        "carga",
+        "solar",
         "inversor"
+      ],
+      "signs": [
+        [["telefono", "celular", "bateria", "power bank"], ["apagon", "sin luz", "sin electricidad", "se fue la luz", "solar"]]
       ],
       "steps": [
         "Primero ahorre: modo avión cuando no lo necesite, brillo al mínimo, ahorro de batería, cierre apps. En Bugout Kit active Bajo consumo (tarjetas y libros, IA apagada).",
         "Baterías portátiles: tenga 1-2 siempre cargadas; una de 10,000 mAh carga un teléfono unas 2 veces.",
-        "Carro: cargue con un adaptador USB con el MOTOR ENCENDIDO, al aire libre o con la puerta del garaje totalmente abierta. Encender el carro solo para cargar en un garaje cerrado puede matar (monóxido de carbono).",
+        "Carro: cargue con un adaptador USB con el MOTOR ENCENDIDO, solo al aire libre. Nunca encienda un carro en un garaje, ni con la puerta abierta: el monóxido de carbono puede matar.",
         "Solar: paneles plegables pequeños (20 W o más) cargan un teléfono en unas horas de sol directo; cargue una batería portátil de día y el teléfono de noche.",
         "Inversor o planta eléctrica: solo afuera, a 6 m de las ventanas (vea la tarjeta de la planta eléctrica).",
         "Las laptops pueden cargar teléfonos por USB incluso cerradas (muchas veces) y guardan bastante energía."
@@ -795,16 +1049,22 @@
     "mesh": {
       "title": "Radio mesh (Meshtastic): mensajes sin señal de celular",
       "keys": [
-        "malla",
         "radio mesh",
         "radio meshtastic",
         "sin señal",
         "sin cobertura",
         "radio de la familia",
+        "entre radios"
+      ],
+      "loose": [
+        "malla",
         "antena",
         "repetidor",
         "alcance",
         "nodo"
+      ],
+      "signs": [
+        [["radio", "radios", "lora"], ["mensaje", "escribimos", "texto"], ["entre", "lora", "salten", "familia", "malla"]]
       ],
       "steps": [
         "Encienda el radio (mantenga el botón unos 3 segundos hasta que suene o parpadee). Abra la app Meshtastic: si el radio ya estaba emparejado, se conecta solo por Bluetooth. La primera vez: toque +, elija el radio y escriba el PIN de su pantalla (123456 si no tiene pantalla).",

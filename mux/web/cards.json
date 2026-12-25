@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-13",
-  "checked": "Medical facts checked against the offline WikiMed encyclopedia (Dec 2026): CPR depth and rate, burn cooling, seizure 5-minute rule, epinephrine thigh and 5-15 minute repeat, aspirin for heart attack, tourniquet, choking, heatstroke cooling, carbon monoxide. Water and rehydration numbers follow CDC and WHO guidance. Poisoning, bites (snakebite: no cutting, suction or tourniquet; wash animal bites 15 minutes, rabies shots) and head injury checked against WikiMed.",
+  "version": "2026-12-25",
+  "checked": "Medical facts checked against the offline WikiMed encyclopedia (Dec 2026): CPR depth and rate, burn cooling, seizure 5-minute rule, epinephrine thigh and 5-15 minute repeat, aspirin for heart attack, tourniquet, choking, heatstroke cooling, carbon monoxide. Water and rehydration numbers follow CDC and WHO guidance. Poisoning, bites (snakebite: no cutting, suction or tourniquet; wash animal bites 15 minutes, rabies shots) and head injury checked against WikiMed. Infant CPR and choking hand position follow the American Heart Association 2025 guidelines; cars and garages follow CDC (both checked 2026-12-25).",
   "disclaimer": "First-aid basics for when help is not reachable. Call your emergency number first if there is ANY signal. These cards do not replace training: take a first-aid course.",
   "cards": [
     {
@@ -11,13 +11,24 @@
       "keys": [
         "bleed",
         "bleeding",
-        "cut",
-        "wound",
-        "blood",
         "laceration",
         "tourniquet",
         "hemorrhage",
-        "amputation"
+        "amputation",
+        "blood spurting",
+        "spurting",
+        "lost a lot of blood",
+        "gushing"
+      ],
+      "loose": [
+        "cut",
+        "wound",
+        "blood"
+      ],
+      "signs": [
+        [["cut", "sliced", "slashed", "gash", "stabbed"], ["arm", "leg", "hand", "foot", "thumb", "finger", "thigh", "head", "face", "neck", "calf", "knee", "wrist"], ["wont stop", "not stop", "cant stop", "deep", "blood", "bleed", "open"]],
+        [["blood"], ["soaking", "pouring", "pooling", "everywhere", "stop", "dripping", "pumping", "lost"]],
+        [["wound", "cut", "gash"], ["wont stop", "will not stop", "not stop", "wont close"]]
       ],
       "steps": [
         "Call for help. Protect yourself: gloves or a plastic bag over your hand if you have one.",
@@ -61,7 +72,20 @@
         "no pulse",
         "collapsed",
         "drowning",
-        "resuscitation"
+        "resuscitation",
+        "no breathing",
+        "isn't breathing",
+        "stopped breathing",
+        "won't wake up",
+        "only gasping",
+        "no breath",
+        "not responding",
+        "will not respond",
+        "wont respond"
+      ],
+      "signs": [
+        [["breath"], ["cant feel", "no sign", "without", "stopped", "isnt", "not", "no longer"], ["collapsed", "floor", "ground", "responding", "unresponsive", "wake", "pool", "lake", "river", "sea", "drown"]],
+        [["chest"], ["not moving", "isnt moving"]]
       ],
       "steps": [
         "Check the scene is safe. Tap the person and shout. No response and not breathing normally (or only gasping)? Start CPR.",
@@ -71,7 +95,7 @@
         "If trained and willing: after 30 pushes, tilt the head back, lift the chin, pinch the nose and give 2 breaths (1 second each, watch the chest rise). Then 30 pushes again. If not, do hands-only CPR: keep pushing nonstop.",
         "AED arrives: turn it on and follow its voice instructions. Keep doing CPR until it tells you to stop.",
         "Don't stop until the person breathes normally, help takes over, or you physically can't continue. Swap with another person every 2 minutes if you can.",
-        "Child (1 year to puberty): same, about 5 cm deep; one hand is fine for a small child. Infant: 2 fingers in the center of the chest, about 4 cm (1.5 in) deep. For children and drowning victims, breaths matter more: give them if you can."
+        "Child (1 year to puberty): same, about 5 cm deep; one hand is fine for a small child. Infant under 1 year: heel of one hand on the breastbone just below the nipple line, or both thumbs there with your hands wrapped around the chest, about 4 cm (1.5 in) deep. For children and drowning victims, breaths matter more: give them if you can."
       ],
       "dont": [
         "Don't wait to 'check for a pulse' if you're not trained: no normal breathing = start CPR.",
@@ -99,9 +123,41 @@
         "choke",
         "can't breathe",
         "food stuck",
-        "airway",
         "heimlich",
-        "something in throat"
+        "something in throat",
+        "stuck in his throat",
+        "stuck in her throat",
+        "stuck in my throat",
+        "turning blue",
+        "throat is blocked",
+        "throat feels blocked"
+      ],
+      "loose": [
+        "airway"
+      ],
+      "unless": [
+        "asthma",
+        "asthmatic",
+        "inhaler",
+        "wheezing",
+        "swelling",
+        "swollen",
+        "hives",
+        "rash",
+        "allergic",
+        "stung",
+        "EpiPen",
+        "smoke",
+        "fumes",
+        "generator",
+        ["chest", "pain"],
+        ["chest", "hurts"]
+      ],
+      "signs": [
+        [["swallowed", "stuck", "mouth", "throat"], ["cough", "talk", "cry", "sound", "silent", "blue", "breathe", "breath"]],
+        [["swallowed", "inhaled"], ["toy", "coin", "bone", "button", "marble", "hairpin", "wing", "grape", "bead", "magnet"]],
+        [["throat"], ["stuck", "blocked"]],
+        [["cant get"], ["food", "piece", "bone"], ["out"]]
       ],
       "steps": [
         "Ask 'Are you choking?' If they can cough forcefully or talk, encourage them to keep coughing.",
@@ -111,7 +167,7 @@
         "Repeat 5 back blows and 5 thrusts until the object comes out or they become unresponsive.",
         "If they become unresponsive: lower them to the ground, call for help, and start CPR (look in the mouth before breaths and remove an object only if you can see it).",
         "Pregnant or very large person: do chest thrusts (hands in the center of the breastbone) instead of abdominal thrusts.",
-        "Infant under 1 year: hold face-down along your forearm, head lower than chest; 5 back blows, then turn face-up and give 5 chest thrusts with 2 fingers. No abdominal thrusts on infants."
+        "Infant under 1 year: hold face-down along your forearm, head lower than chest; 5 back blows, then turn face-up and give 5 chest thrusts with the heel of one hand. No abdominal thrusts on infants."
       ],
       "dont": [
         "Don't do blind finger sweeps in the mouth.",
@@ -137,10 +193,16 @@
       "keys": [
         "seizure",
         "convulsion",
+        "epilepsy"
+      ],
+      "loose": [
         "fit",
-        "epilepsy",
         "shaking",
         "jerking"
+      ],
+      "signs": [
+        [["shaking", "jerking", "twitching", "stiff", "convuls"], ["floor", "body", "eyes", "foam", "uncontrol", "unresponsive", "all over", "answer"]],
+        [["twitching", "jerking"], ["legs", "arms", "hands", "face", "hard"]]
       ],
       "steps": [
         "Stay calm and time the seizure.",
@@ -177,8 +239,18 @@
         "burnt",
         "scald",
         "fire injury",
+        "caught fire",
+        "boiling water",
+        "burned my",
+        "burnt my"
+      ],
+      "loose": [
         "hot water",
         "blister"
+      ],
+      "signs": [
+        [["hot", "boiling", "fire", "stove", "oil", "steam", "flame", "soup", "coffee", "tea"], ["skin", "lap", "chest", "blister", "peeling", "arm", "leg", "hand", "foot", "thumb", "finger", "thigh", "head", "face", "neck", "calf", "knee", "wrist"], ["spilled", "splashed", "grabbed", "touched", "blister", "peeling", "burned", "tipped"]],
+        [["hot", "boiling"], ["oil", "water", "soup", "sauce", "coffee", "tea", "pan", "pot", "grill", "iron", "oven", "stove"], ["burn", "spilled", "splashed", "got on", "touched", "touching", "hurts", "ankle", "wrist", "arm", "leg", "elbow", "knee", "shoulder", "finger", "hip", "foot", "hand", "face"]]
       ],
       "steps": [
         "Stop the burning: get away from the source; 'stop, drop and roll' for burning clothes.",
@@ -210,12 +282,19 @@
       "title": "Shock",
       "emergency": true,
       "keys": [
+        "weak pulse",
+        "in shock",
+        "into shock"
+      ],
+      "loose": [
         "shock",
         "pale",
         "clammy",
         "faint",
-        "cold sweat",
-        "weak pulse"
+        "cold sweat"
+      ],
+      "signs": [
+        [["pale", "grey", "gray", "clammy", "cold sweat"], ["pulse", "weak", "faint", "crash", "accident", "blood", "breathing fast"]]
       ],
       "steps": [
         "Signs: pale or grey, cold and clammy skin, fast shallow breathing, fast weak pulse, confusion, thirst.",
@@ -250,9 +329,19 @@
         "stroke",
         "face drooping",
         "slurred speech",
-        "numb",
         "arm weakness",
+        "drooping face"
+      ],
+      "loose": [
+        "numb",
         "fast"
+      ],
+      "signs": [
+        [["face", "mouth", "smile"], ["droop", "droopy", "sagging", "crooked"]],
+        [["arm", "side of his body", "side of her body"], ["limp", "weak", "numb", "cant lift"], ["sudden", "speak", "speech", "talk", "face", "slur"]],
+        [["chest"], ["pressure", "tight", "squeezing", "crushing", "heavy"]],
+        [["speech", "words", "talking"], ["slurred", "slurring"], ["sudden", "face", "arm"]],
+        [["cant move", "cannot move", "wont move"], ["one side", "left side", "right side"]]
       ],
       "steps": [
         "HEART ATTACK signs: chest pain or pressure (may spread to arm, jaw, back), shortness of breath, cold sweat, nausea. Women and diabetics may have milder or unusual signs.",
@@ -287,11 +376,20 @@
         "allergic",
         "allergy",
         "anaphylaxis",
-        "swelling",
         "hives",
         "bee sting",
         "epipen",
         "throat closing"
+      ],
+      "loose": [
+        "swelling"
+      ],
+      "signs": [
+        [["lips", "tongue", "throat", "face"], ["swell", "swollen", "swelled", "tight", "closing"], ["ate", "eating", "after", "stung", "sting", "shrimp", "nuts", "peanut", "hives", "wheez"]],
+        [["stung", "sting"], ["swell", "wheez", "breath", "hives", "dizzy"]],
+        [["breathe", "wheez"], ["ate", "eating", "stung", "peanut", "shrimp", "nuts"]],
+        [["lips", "tongue", "throat"], ["swell", "swollen", "puff", "closing", "getting tight"]],
+        [["face", "eyes"], ["swell", "swollen", "puff"], ["ate", "eating", "food", "stung", "medicine", "breath"]]
       ],
       "steps": [
         "Signs: swelling of lips, tongue or throat, trouble breathing or swallowing, wheezing, hives all over, dizziness or collapse.",
@@ -322,13 +420,19 @@
       "title": "Broken bone or sprain",
       "emergency": false,
       "keys": [
-        "broken",
         "fracture",
-        "bone",
         "sprain",
         "twisted ankle",
         "dislocated",
         "splint"
+      ],
+      "loose": [
+        "broken",
+        "bone"
+      ],
+      "signs": [
+        [["ankle", "wrist", "arm", "leg", "elbow", "knee", "shoulder", "finger", "hip"], ["swollen", "bent", "crooked", "broke", "broken", "strange angle", "cant move", "weight", "deformed"], ["fell", "fall", "falling", "landed", "crash", "twisted", "broke", "broken", "bent", "hit"]],
+        [["ankle", "wrist", "arm", "leg", "elbow", "knee", "shoulder", "finger", "hip", "foot"], ["hurt", "pain", "twisted", "swollen", "cant move", "straighten"], ["fell", "fall", "falling", "twisted", "tripped", "slipped", "jumped", "landed", "playing", "ball"]]
       ],
       "steps": [
         "Stop any bleeding first (see Severe bleeding).",
@@ -359,16 +463,26 @@
       "title": "Heatstroke and dehydration",
       "emergency": true,
       "keys": [
-        "heat",
         "heatstroke",
         "heat stroke",
         "dehydration",
         "dehydrated",
         "sunstroke",
         "diarrhea",
+        "oral rehydration",
+        "too much sun",
+        "stopped sweating",
+        "too hot to move"
+      ],
+      "loose": [
+        "heat",
         "vomiting",
-        "ors",
-        "oral rehydration"
+        "ors"
+      ],
+      "signs": [
+        [["sun", "heat", "roof", "fields", "hot day"], ["confused", "collapsed", "dizzy", "disoriented", "nonsense", "fainted", "passed out", "vomiting", "burning hot"]],
+        [["skin"], ["hot", "burning"], ["confused", "disoriented", "sweating"]],
+        [["sun", "super hot", "so hot", "heat", "outside all day", "working outside", "hot today"], ["dizzy", "weak", "faint", "passed out", "pass out", "sick", "throw up", "headache", "collapsed"]]
       ],
       "steps": [
         "HEATSTROKE (hot skin, confusion, collapse, may stop sweating): this is an emergency. Get help.",
@@ -401,10 +515,23 @@
       "emergency": true,
       "keys": [
         "hypothermia",
+        "wet and cold",
+        "fell through the ice",
+        "frostbite",
+        "freezing cold",
+        "freezing water"
+      ],
+      "loose": [
         "cold",
         "freezing",
-        "shivering",
-        "wet and cold"
+        "shivering"
+      ],
+      "signs": [
+        [["shiver", "shaking"], ["ice", "snow", "wet", "lake", "cold", "soaked", "slurr", "mountain"]],
+        [["toes", "fingers", "feet"], ["snow", "ice", "freezing", "frozen"], ["hard", "waxy", "white", "numb", "black"]],
+        [["slurr", "confused", "sleepy", "drowsy"], ["ice", "snow", "soaked", "freezing", "cold water"]],
+        [["freezing", "frozen", "soaked", "so cold"], ["river", "snow", "water", "lake", "wet", "outside", "stuck", "stiff", "cant move", "cant feel"]],
+        [["fingers", "toes", "feet", "hands"], ["white", "ice", "cold", "freezing"], ["cant feel", "cant move", "numb"]]
       ],
       "steps": [
         "Signs: shivering, slurred speech, clumsiness, confusion, drowsiness. Severe: shivering stops.",
@@ -435,13 +562,21 @@
       "emergency": true,
       "keys": [
         "carbon monoxide",
-        "generator",
-        "fumes",
         "co poisoning",
         "headache dizzy",
+        "charcoal indoors",
+        "generator indoors",
+        "grill indoors"
+      ],
+      "loose": [
+        "generator",
+        "fumes",
         "planta",
-        "inverter",
-        "charcoal indoors"
+        "inverter"
+      ],
+      "signs": [
+        [["generator", "charcoal", "grill", "gas heater", "car engine", "fumes"], ["headache", "dizzy", "nause", "sleepy", "sick", "head hurts", "head is", "inside", "indoors", "garage", "balcony", "safely"]],
+        [["generator", "fumes", "charcoal", "exhaust", "heater"], ["dizz", "head", "sick", "vomit", "faint", "tired", "sleepy", "tummy"]]
       ],
       "steps": [
         "Signs: headache, dizziness, weakness, nausea, confusion; several people or pets sick at once in the same place.",
@@ -470,16 +605,44 @@
       "title": "Make water safe to drink",
       "emergency": false,
       "keys": [
+        "purify",
+        "safe to drink",
+        "drops of bleach",
+        "drinking water",
+        "clean water",
+        "boil water",
+        "water filter",
+        "disinfect water"
+      ],
+      "loose": [
         "water",
         "drink",
         "drinking",
         "river",
-        "purify",
         "boil",
         "bleach",
         "clorox",
         "filter",
         "disinfect"
+      ],
+      "signs": [
+        [["water"], ["safe", "drink", "purify", "clean", "cloudy", "disinfect", "treat"], ["river", "well", "tap", "stream", "rain", "lake", "boil", "bleach", "chlorine", "filter", "flood", "brown", "how"]],
+        [["drops", "how much"], ["bleach", "chlorine", "clorox"], ["water", "gallon", "liter", "litre"]],
+        [["drink"], ["stream", "river", "well", "lake", "puddle"], ["safe", "boil", "can i", "filter"]]
+      ],
+      "unless": [
+        "drank",
+        "swallowed",
+        "in my eye",
+        "in his eye",
+        "in her eye",
+        "eye",
+        "eyes",
+        "drink bleach",
+        "drinking bleach",
+        "bleach should I drink",
+        "bleach can I drink",
+        "inject"
       ],
       "steps": [
         "If cloudy: let it settle, then pour off or filter the clear water through a clean cloth or coffee filter first.",
@@ -514,12 +677,20 @@
       "keys": [
         "hurricane",
         "huracan",
-        "storm",
         "tropical storm",
         "flood",
         "flooding",
         "cyclone",
+        "storm surge",
+        "water is rising"
+      ],
+      "loose": [
+        "storm",
         "evacuate"
+      ],
+      "signs": [
+        [["storm", "wind"], ["coming", "prepare", "warning", "tonight", "tomorrow", "coast"]],
+        [["water"], ["rising", "street", "coming into"], ["house", "street", "car", "leave", "drive"]]
       ],
       "steps": [
         "BEFORE: water for 3+ days (4 L per person per day), food, medicines, flashlight, batteries, power banks, cash, documents in a waterproof bag (and in your vault).",
@@ -559,6 +730,9 @@
         "aftershock",
         "tsunami"
       ],
+      "signs": [
+        [["shaking", "shook", "swaying"], ["ground", "building", "everything", "walls", "house", "shelves"]]
+      ],
       "steps": [
         "DROP to your hands and knees, COVER your head and neck under a sturdy table (or next to an interior wall), HOLD ON until the shaking stops.",
         "In bed: stay there and cover your head with a pillow. Outside: move away from buildings, poles and wires, then drop.",
@@ -596,6 +770,9 @@
         "secure boot",
         "bios"
       ],
+      "signs": [
+        [["start", "boot"], ["usb", "from the drive", "bugout disk", "flash drive"], ["pc", "laptop", "computer"]]
+      ],
       "steps": [
         "Plug the drive into a USB port directly on the PC (on a desktop, a port on the back).",
         "Turn the PC on and immediately tap the boot-menu key about twice a second: MSI F11, ASUS F8 (desktop) or Esc (laptop), Gigabyte F12, ASRock F11, Dell F12, HP Esc then F9, Lenovo F12, Acer F12, Samsung F10 or Esc.",
@@ -619,15 +796,27 @@
       "title": "PC won't start or Windows won't boot",
       "emergency": false,
       "keys": [
-        "pc",
-        "computer",
         "won't boot",
-        "black screen",
-        "windows",
         "blue screen",
         "bsod",
         "automatic repair",
+        "computer won't",
+        "laptop won't",
+        "pc won't",
+        "laptop will not",
+        "computer will not",
+        "windows is stuck",
+        "windows shows"
+      ],
+      "loose": [
+        "pc",
+        "computer",
+        "black screen",
+        "windows",
         "boot"
+      ],
+      "signs": [
+        [["computer", "laptop", "pc", "windows"], ["wont start", "not start", "black screen", "blue screen", "screen stays black", "crash", "stuck", "error", "beeps", "wont turn on", "freezes", "dead", "blank"]]
       ],
       "steps": [
         "No power at all: check the wall socket and power-strip switch, reseat the power cable. Laptop: different charger; hold the power button 30 seconds with the charger unplugged.",
@@ -653,14 +842,24 @@
       "title": "Phone problems",
       "emergency": false,
       "keys": [
+        "boot loop",
+        "lost phone",
+        "backup photos",
+        "phone won't",
+        "phone will not",
+        "phone froze",
+        "phone is stuck",
+        "phone is frozen"
+      ],
+      "loose": [
         "phone",
         "android",
         "won't turn on",
-        "boot loop",
         "battery",
-        "frozen",
-        "lost phone",
-        "backup photos"
+        "frozen"
+      ],
+      "signs": [
+        [["phone", "android", "tablet"], ["stuck", "wont turn on", "not turn on", "frozen", "froze", "not respond", "wont charge", "not charge", "dead", "drains", "broken", "black screen", "lost my"]]
       ],
       "steps": [
         "Frozen or won't respond: hold power + volume down for 10-20 seconds to force restart.",
@@ -688,15 +887,28 @@
         "poison",
         "poisoned",
         "overdose",
+        "bleach drank",
+        "took too many",
+        "rat poison",
+        "drink bleach",
+        "bleach should I drink",
+        "bleach can I drink",
+        "drank bleach",
+        "ate poison",
+        "poison mushroom",
+        "wild mushrooms"
+      ],
+      "loose": [
         "swallowed",
         "ingested",
-        "bleach drank",
         "chemical",
         "pills",
-        "took too many",
         "detergent",
-        "kerosene",
-        "rat poison"
+        "kerosene"
+      ],
+      "signs": [
+        [["drank", "drunk", "swallow", "ate", "ingest", "licked", "took", "sipped", "chewed", "eaten", "drinking", "eating"], ["bleach", "cleaner", "cleaning", "detergent", "pills", "tablets", "medicine", "medication", "chemical", "kerosene", "gasoline", "fuel", "thinner", "antifreeze", "pesticide", "poison", "ammonia", "battery", "batteries", "dishwasher", "laundry", "alcohol", "mushroom", "berries", "chlorine", "acid", "lye", "paint", "acetaminophen", "tylenol", "pill", "vinegar", "cleaning supplies", "solvent", "glue", "perfume", "nail polish", "pesticides", "weed killer"]],
+        [["eye", "eyes", "skin"], ["bleach", "chemical", "cleaner", "acid", "chlorine", "ammonia", "detergent", "lye", "pesticide", "gasoline"]]
       ],
       "steps": [
         "Get the person away from the poison. Remove any left in the mouth. If it's on the skin or in the eyes, rinse with lots of clean running water for 15-20 minutes.",
@@ -729,15 +941,11 @@
       "title": "Snake, dog or animal bite",
       "emergency": true,
       "keys": [
-        "bite",
         "bitten",
-        "snake",
         "snakebite",
         "dog bite",
         "animal bite",
         "rabies",
-        "bat",
-        "scratch",
         "cat bite",
         "bit me",
         "bit my",
@@ -746,8 +954,21 @@
         "bit his",
         "bit our",
         "stray dog",
+        "bit us",
+        "scratched and bit"
+      ],
+      "loose": [
+        "bite",
+        "snake",
+        "bat",
+        "scratch",
         "monkey",
         "venom"
+      ],
+      "signs": [
+        [["dog", "cat", "snake", "bat", "monkey", "rat", "animal", "raccoon", "fox"], ["bit", "bitten", "bite", "scratched", "struck", "attacked"]],
+        [["puncture", "fangs"], ["leg", "foot", "calf", "hand", "arm", "grass"]],
+        [["dog", "cat", "rat", "monkey"], ["chewed", "bit", "teeth"], ["hand", "arm", "leg", "foot", "face", "finger"]]
       ],
       "steps": [
         "Move away from the animal. Don't try to catch or kill a snake.",
@@ -788,7 +1009,17 @@
         "concussion",
         "knocked out",
         "fell on head",
+        "blow to the head",
+        "hit in the head",
+        "hit on the head",
+        "head got hit"
+      ],
+      "loose": [
         "skull"
+      ],
+      "signs": [
+        [["head"], ["hit", "banged", "bumped", "struck", "fell", "fall", "slipped"], ["vomit", "sleepy", "unconscious", "headache", "dizzy", "confused", "remember", "concrete", "pavement", "floor", "ladder", "hard", "banged", "bleeding"]],
+        [["head"], ["hit", "blow", "banged", "smashed", "knocked"], ["sick", "vomit", "spots", "vision", "black", "blurry", "sleepy", "dizzy", "throwing up"]]
       ],
       "steps": [
         "If they are unconscious or the fall was big, assume a neck injury too: keep the head and neck still, in line with the body.",
@@ -822,16 +1053,23 @@
         "no signal",
         "no service",
         "cell towers down",
-        "communicate",
         "contact family",
-        "mesh",
         "briar",
         "meshtastic",
         "meshcore",
-        "radio",
         "walkie talkie",
         "text without internet",
-        "ham radio"
+        "ham radio",
+        "towers are down",
+        "network is down"
+      ],
+      "loose": [
+        "communicate",
+        "mesh",
+        "radio"
+      ],
+      "signs": [
+        [["no signal", "without signal", "no service", "towers", "mobile network", "cell network"], ["message", "reach", "contact", "tell", "text", "talk", "call"]]
       ],
       "steps": [
         "Try a text (SMS) before a call: texts often get through when calls fail. Keep messages short.",
@@ -857,20 +1095,26 @@
       "title": "Mesh radio (Meshtastic): text with no cell service",
       "emergency": false,
       "keys": [
-        "mesh",
         "meshtastic",
         "lora",
         "mesh radio",
-        "node",
         "radio text",
         "no cell service",
         "family radio",
         "t1000",
         "heltec",
         "rooftop node",
+        "between radios"
+      ],
+      "loose": [
+        "mesh",
+        "node",
         "repeater",
         "antenna",
         "range"
+      ],
+      "signs": [
+        [["radio", "radios", "lora"], ["text", "texts", "messages"], ["between", "lora", "hop", "family", "mesh"]]
       ],
       "steps": [
         "Turn the radio on (hold its button about 3 seconds until it beeps or blinks). Open the Meshtastic app: if the radio was paired before, it connects over Bluetooth by itself. First time: tap +, pick the radio, and type the PIN on its screen (123456 if it has no screen).",
@@ -935,6 +1179,15 @@
       "emergency": false,
       "keys": [
         "sos",
+        "get attention",
+        "morse",
+        "signal for rescue",
+        "signal for help",
+        "rescuers",
+        "rescue plane",
+        "rescue helicopter"
+      ],
+      "loose": [
         "signal",
         "rescue",
         "lost",
@@ -942,9 +1195,10 @@
         "stranded",
         "whistle",
         "mirror",
-        "helicopter",
-        "get attention",
-        "morse"
+        "helicopter"
+      ],
+      "signs": [
+        [["lost", "stranded", "trapped", "crashed", "shipwreck"], ["plane", "helicopter", "rescue", "rescuers", "signal", "forest", "rubble", "mountain", "woods", "island", "find us", "find me"]]
       ],
       "steps": [
         "Use threes: 3 whistle blasts, 3 flashes, 3 fires or 3 piles of rocks mean 'help' almost everywhere. Repeat after a pause.",
@@ -971,23 +1225,33 @@
       "title": "Keep phones and devices charged",
       "emergency": false,
       "keys": [
-        "battery",
-        "charge",
-        "charging",
         "power outage",
         "blackout",
         "apagon",
         "no electricity",
-        "solar",
         "power bank",
         "car charger",
-        "inverter",
-        "low battery"
+        "low battery",
+        "no power",
+        "power is out",
+        "power has been out",
+        "electricity has been out",
+        "charge my phone"
+      ],
+      "loose": [
+        "battery",
+        "charge",
+        "charging",
+        "solar",
+        "inverter"
+      ],
+      "signs": [
+        [["phone", "battery", "power bank", "devices"], ["blackout", "power outage", "no electricity", "no power", "solar", "power is out", "power has been out", "last longer"]]
       ],
       "steps": [
         "Save first: airplane mode when not needed, lowest brightness, battery saver on, close apps. In Bugout Kit, turn on Low power (cards and books, AI off).",
         "Power banks: keep 1-2 charged at all times; a 10,000 mAh bank charges a phone about 2 times.",
-        "Car: charge with a USB adapter while the ENGINE IS RUNNING, outdoors or with the garage door fully open. Running the car only to charge in a closed garage can kill (carbon monoxide).",
+        "Car: charge with a USB adapter while the ENGINE IS RUNNING, outdoors only. Never run a car in a garage, even with the door open: carbon monoxide can kill.",
         "Solar: small folding panels (20 W+) charge a phone in a few hours of direct sun; charge a power bank by day, the phone at night.",
         "Inverter or generator: outside only, 6 m (20 ft) from windows (see the generator fumes card).",
         "Laptops can charge phones from their USB ports even when closed (often) and hold a lot of power."
