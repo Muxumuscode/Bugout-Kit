@@ -8,7 +8,7 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ?
 const url = arg('url', 'http://127.0.0.1:8091'), ctx = +arg('ctx', 4096), repeats = +arg('repeats', 3), outdir = arg('outdir', 'res'), only = arg('only'), STATIC = process.argv.includes('--static');
 if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) throw Error('local servers only');
 const pool = JSON.parse(fs.readFileSync(arg('pool', 'pool.json'), 'utf8')).pool;
-const Qf = JSON.parse(fs.readFileSync(path.join(__dirname, 'library_questions.json'), 'utf8'));
+const Qf = JSON.parse(fs.readFileSync(path.join(__dirname, arg('questions', 'library_questions.json')), 'utf8'));
 const fold = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const ABST = new RegExp(Qf.abstain, 'i');
 const items = Qf.items.flatMap(it => ['en', 'es'].map(lg => ({ id: it.id + ' ' + lg.toUpperCase(), q: it[lg], lang: lg, kind: it.kind, must: it.kind === 'fact' ? (lg === 'en' ? it.mustEn : it.mustEs) : [] })));

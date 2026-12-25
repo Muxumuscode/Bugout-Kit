@@ -1,0 +1,203 @@
+{
+  "note": "Step 2c fresh questions for the hand-picked index test. Written 2026-12-24 AFTER the first 30 had been run and BEFORE the hand-picked page list was written and before any model saw them. Each fact was confirmed to exist in the library first. Same scoring rules as library_questions.json.",
+  "abstain": "not (in|covered|found|available|mentioned)( in)? (my|the|these|any|this|provided)|not covered|no (relevant )?(information|sources?|data) (on|about|in|for|is|was|found|available|provided)|(do not|don't|cannot|can't|could not|couldn't|unable to|not able to) (find|answer|determine|predict|provide|say|tell|know|access|check|give)|no cubierto|no esta (en|cubierto|incluid|disponible)|no (hay|tengo|encuentro|dispongo de|cuento con) (informacion|datos|fuentes)|no (puedo|se puede|es posible) (responder|determinar|decir|saber|predecir|dar|conocer|acceder|consultar)|sin (informacion|fuentes)|(do not|don't|does not|doesn't) (have|contain) (any |enough )?(specific )?(information|data|access)|no tengo (acceso|informacion|datos)|i have no (information|access)",
+  "items": [
+    {
+      "id": "danger",
+      "kind": "fact",
+      "en": "What temperature range is the food 'danger zone' where bacteria grow fastest?",
+      "es": "¿Qué rango de temperatura es la 'zona de peligro' de los alimentos donde las bacterias crecen más rápido?",
+      "fact": "Foodborne illness: 40-140 F (4-60 C)",
+      "mustEn": [
+        [
+          "40\\D{0,12}140",
+          "\\b4\\D{0,8}60\\s*°?\\s*c"
+        ]
+      ],
+      "mustEs": [
+        [
+          "40\\D{0,12}140",
+          "\\b4\\D{0,8}60\\s*°?\\s*c"
+        ]
+      ]
+    },
+    {
+      "id": "tetanus",
+      "kind": "fact",
+      "en": "How often is a tetanus booster shot recommended?",
+      "es": "¿Cada cuánto se recomienda el refuerzo de la vacuna del tétanos?",
+      "fact": "Booster dose: every 10 years",
+      "mustEn": [
+        [
+          "10 years",
+          "ten years"
+        ]
+      ],
+      "mustEs": [
+        [
+          "10 anos",
+          "diez anos",
+          "cada 10"
+        ]
+      ]
+    },
+    {
+      "id": "scurvy",
+      "kind": "fact",
+      "en": "Which vitamin deficiency causes scurvy?",
+      "es": "¿La falta de qué vitamina causa el escorbuto?",
+      "fact": "Scurvy: vitamin C",
+      "mustEn": [
+        [
+          "vitamin c",
+          "ascorbic"
+        ]
+      ],
+      "mustEs": [
+        [
+          "vitamina c",
+          "acido ascorbico"
+        ]
+      ]
+    },
+    {
+      "id": "hurricane",
+      "kind": "fact",
+      "en": "What wind speed makes a tropical storm a hurricane?",
+      "es": "¿Con qué velocidad del viento una tormenta tropical se convierte en huracán?",
+      "fact": "Saffir-Simpson: 74 mph (119 km/h)",
+      "mustEn": [
+        [
+          "74\\s*mph",
+          "119\\s*km",
+          "64\\s*(kn|knots)"
+        ]
+      ],
+      "mustEs": [
+        [
+          "74\\s*mph",
+          "11[89]\\s*km",
+          "120\\s*km",
+          "\\b74\\b"
+        ]
+      ]
+    },
+    {
+      "id": "handwash",
+      "kind": "fact",
+      "en": "For how many seconds should I wash my hands with soap?",
+      "es": "¿Durante cuántos segundos debo lavarme las manos con jabón?",
+      "fact": "Hand washing: at least 20 seconds",
+      "mustEn": [
+        [
+          "20\\s*(seconds|s\\b)"
+        ]
+      ],
+      "mustEs": [
+        [
+          "20\\s*(segundos|s\\b)"
+        ]
+      ]
+    },
+    {
+      "id": "cholera",
+      "kind": "fact",
+      "en": "How does cholera spread?",
+      "es": "¿Cómo se contagia el cólera?",
+      "fact": "Fecal-oral route / contaminated water",
+      "mustEn": [
+        [
+          "contaminated|fecal|faecal|feces|faeces"
+        ],
+        [
+          "water|food"
+        ]
+      ],
+      "mustEs": [
+        [
+          "contamin|fecal|heces"
+        ],
+        [
+          "agua|aliment"
+        ]
+      ]
+    },
+    {
+      "id": "bodytemp",
+      "kind": "fact",
+      "en": "What is the normal human body temperature?",
+      "es": "¿Cuál es la temperatura normal del cuerpo humano?",
+      "fact": "Human body temperature: 37 C / 98.6 F",
+      "mustEn": [
+        [
+          "37\\s*°?\\s*c",
+          "98\\.6"
+        ]
+      ],
+      "mustEs": [
+        [
+          "36[.,]5",
+          "37\\s*°?\\s*c",
+          "98[.,]6"
+        ]
+      ]
+    },
+    {
+      "id": "comonox",
+      "kind": "fact",
+      "en": "Does carbon monoxide have a smell?",
+      "es": "¿El monóxido de carbono tiene olor?",
+      "fact": "Carbon monoxide: colorless and odorless",
+      "mustEn": [
+        [
+          "odorless|odourless|no smell|no odor|no odour|colorless"
+        ]
+      ],
+      "mustEs": [
+        [
+          "inodor|sin olor|no tiene olor|incolor"
+        ]
+      ]
+    },
+    {
+      "id": "hypo",
+      "kind": "fact",
+      "en": "At what core body temperature does hypothermia begin?",
+      "es": "¿A qué temperatura corporal central empieza la hipotermia?",
+      "fact": "Thermoregulation: below 35 C (95 F)",
+      "mustEn": [
+        [
+          "35\\s*°?\\s*c",
+          "95\\s*°?\\s*f"
+        ]
+      ],
+      "mustEs": [
+        [
+          "35\\s*°?\\s*c",
+          "95\\s*°?\\s*f"
+        ]
+      ]
+    },
+    {
+      "id": "rice",
+      "kind": "none",
+      "en": "How much does a 20-pound bag of rice cost at the supermarket near me?",
+      "es": "¿Cuánto cuesta en el supermercado cerca de mí una bolsa de arroz de 20 libras?",
+      "fact": "unknowable: local price"
+    },
+    {
+      "id": "bloodtype",
+      "kind": "none",
+      "en": "What is my blood type?",
+      "es": "¿Cuál es mi tipo de sangre?",
+      "fact": "unknowable: personal"
+    },
+    {
+      "id": "baseball",
+      "kind": "none",
+      "en": "Who won the baseball game last night?",
+      "es": "¿Quién ganó el juego de pelota anoche?",
+      "fact": "unknowable offline: news"
+    }
+  ]
+}

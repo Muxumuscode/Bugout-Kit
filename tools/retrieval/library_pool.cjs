@@ -29,7 +29,7 @@ const api = vm.runInContext(code, ctx);
   scope.BOOKS.push(...[...cat.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(m => ({ name: unent(tag(m[1], 'name') || ''), title: unent(tag(m[1], 'title') || ''), lang: tag(m[1], 'language') || '',
     content: ((m[1].match(/href="(\/content\/[^"]+)"/) || [])[1] || '').replace('/content/', '').replace(/\/$/, '') })));
   console.error('books:', scope.BOOKS.length);
-  const Q = JSON.parse(fs.readFileSync(path.join(__dirname, 'library_questions.json'), 'utf8')).items, pool = {};
+  const Q = JSON.parse(fs.readFileSync(path.join(__dirname, arg('questions', 'library_questions.json')), 'utf8')).items, pool = {};
   for (const it of Q) for (const lg of ['en', 'es']) {
     const q = it[lg], t0 = Date.now(), titles = await api.planTitles(q, url);
     const arts = await api.searchLibrary(q, { url, prof: { excerptChars: 150000 } });

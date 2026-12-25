@@ -4,7 +4,7 @@ const dir = process.argv[2], md = process.argv.includes('--md');
 const order = c => (c.name === 'k0' ? 0 : c.name === 'today' ? 1 : 2 + (c.mode === 'best' ? 100 : 0) + c.k * 10 + c.L / 1000);
 const all = fs.readdirSync(dir).filter(f => f.endsWith('.json')).map(f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))).sort((a, b) => order(a.cond) - order(b.cond));
 const med = a => { a = a.slice().sort((x, y) => x - y); return a[a.length >> 1]; };
-const Qf = JSON.parse(fs.readFileSync(path.join(__dirname, 'library_questions.json'), 'utf8')), ABST = new RegExp(Qf.abstain, 'i'), RAW = process.argv.includes('--first-pass');
+const Qf = JSON.parse(fs.readFileSync(path.join(__dirname, (process.argv.includes('--questions') ? process.argv[process.argv.indexOf('--questions') + 1] : 'library_questions.json')), 'utf8')), ABST = new RegExp(Qf.abstain, 'i'), RAW = process.argv.includes('--first-pass');
 const fold = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const mustOf = id => { const [n, lg] = id.split(' '), it = Qf.items.find(x => x.id === n); return it.kind === 'fact' ? (lg === 'EN' ? it.mustEn : it.mustEs) : null; };
 const regrade = r => { if (RAW || r.status === 'ERROR') return r; const a = fold(r.answer || ''), must = mustOf(r.id), refused = r.mode === 'declined' || r.mode === 'unavailable';
