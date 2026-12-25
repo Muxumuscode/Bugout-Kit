@@ -11,7 +11,7 @@ const pool = JSON.parse(fs.readFileSync(arg('pool', 'pool.json'), 'utf8')).pool;
 const Qf = JSON.parse(fs.readFileSync(path.join(__dirname, arg('questions', 'library_questions.json')), 'utf8'));
 const fold = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const ABST = new RegExp(Qf.abstain, 'i');
-const items = Qf.items.flatMap(it => ['en', 'es'].map(lg => ({ id: it.id + ' ' + lg.toUpperCase(), q: it[lg], lang: lg, kind: it.kind, must: it.kind === 'fact' ? (lg === 'en' ? it.mustEn : it.mustEs) : [] })));
+const items = Qf.items.flatMap(it => ['en', 'es'].filter(lg => it[lg]).map(lg => ({ id: it.id + ' ' + lg.toUpperCase(), q: it[lg], lang: lg, kind: it.kind, must: it.kind === 'fact' ? (lg === 'en' ? it.mustEn : it.mustEs) : [] })));
 // ---- passages ----
 const STOPW = new Set('the and for are how what which long does that this with from your have has into per out when where who why not can may should would could about after before many much one two'.split(' '));
 const stems = q => [...new Set(fold(q).replace(/[^a-z0-9ñ\s-]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOPW.has(w)).map(w => w.slice(0, Math.max(4, w.length - 2))))];
