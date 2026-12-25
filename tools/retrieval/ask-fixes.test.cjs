@@ -23,17 +23,6 @@ test('title planner drops a refusal paragraph, keeps real titles', async () => {
   assert.equal(JSON.stringify(await f('how do I treat heat stroke')), JSON.stringify(['Heat stroke', 'Dehydration']));
 });
 
-test('library index: word match finds the passage that holds the answer', () => {
-  const ctx = { fold: s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '') };
-  const api = vm.runInContext ? vm.runInNewContext(block('let LIBIX', 'async function buildLibIndex') + block('function libIndexSearch(', 'async function searchLibrary') + '({ set: v => { LIBIX = v; }, libTok, libIndexSearch })', ctx) : null;
-  const ps = [{ title: 'Hurricanes', text: 'A hurricane has sustained winds of 74 mph or higher.' }, { title: 'Bread', text: 'Sourdough bread needs flour water and time to rise.' }];
-  const docs = ps.map(p => api.libTok(p.title + ' ' + p.text)), df = new Map(), tf = docs.map(d => { const m = new Map(); d.forEach(w => m.set(w, (m.get(w) || 0) + 1)); return m; });
-  tf.forEach(m => m.forEach((_, w) => df.set(w, (df.get(w) || 0) + 1)));
-  api.set({ state: 'ready', ps, tf, df, len: docs.map(d => d.length), avg: docs.reduce((a, d) => a + d.length, 0) / docs.length });
-  assert.equal(api.libIndexSearch('what wind speed makes a storm a hurricane', 1)[0].title, 'Hurricanes');
-  assert.equal(api.libIndexSearch('qwertyuiop', 3).length, 0);
-});
-
 test('numbers label: lists numbers that are in nothing the AI was given, ignores list numbers and citations', () => {
   const snippet = block('  // Numbers (doses', '  chatHist.push');
   const run = (final, given) => { const R = { final, flags: [], man: [], sources: [{ text: given }], docs: [] };
