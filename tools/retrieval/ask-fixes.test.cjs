@@ -9,7 +9,7 @@ const block = (a, b) => { const i = js.indexOf(a), j = js.indexOf(b, i + 1); ass
 
 test('possible cards: plain words find the card, unrelated questions get none', () => {
   const scope = { CARDS: JSON.parse(rd('mux/web/cards.json')).cards, ES: JSON.parse(rd('mux/web/cards-es.json')).cards };
-  const f = vm.runInNewContext([block('const fold =', '\n'), block('const CARD_STOP', '\n// ---------------- library'), '(q => possibleCards(q, [], 3).map(c => c.id))'].join('\n'), scope);
+  const f = vm.runInNewContext([block('const MED =', '\n'), block('const fold =', '\n// ---------------- library'), '(q => possibleCards(q, [], 3).map(c => c.id))'].join('\n'), scope);
   assert.ok(f('A kid fell on glass and there is blood spurting from his leg').includes('bleeding'));
   assert.ok(f('My little girl drank some cleaning liquid from under the sink').includes('poison'));
   assert.ok(f('Me salpicó aceite caliente en el brazo y la piel está roja y se pela').includes('burns'));
