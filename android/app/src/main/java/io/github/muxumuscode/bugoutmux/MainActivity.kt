@@ -59,7 +59,11 @@ class MainActivity : Activity() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.textZoom = 100
-            webViewClient = object : WebViewClient() {}
+            // Android's WebView cannot show a PDF: hand library PDFs to the phone's PDF reader instead of a blank page.
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(v: WebView, r: android.webkit.WebResourceRequest): Boolean = openPdfUrl(r.url.toString())
+            }
+            setDownloadListener { url, _, _, mime, _ -> if (!openPdfUrl(url) && mime?.contains("pdf", true) == true) openPdfUrl(url, force = true) }
             webChromeClient = WebChromeClient()
             addJavascriptInterface(Bridge(), "MuxNative")
         }
@@ -135,6 +139,32 @@ class MainActivity : Activity() {
         val f = engines.file(suffix) ?: return toast("Not found. Plug in the drive or update the pocket pack.")
         runCatching { startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(DocProvider.share(f), "application/pdf").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }
             .onFailure { toast("No PDF reader on this phone.") }
+    }
+    /** A PDF inside the library (a web address on this phone): save it to the cache and open it in the phone's PDF reader. Returns true if it took over. */
+    private fun openPdfUrl(url: String, force: Boolean = false): Boolean {
+        val u = Uri.parse(url)
+        if (u.scheme != "http" && u.scheme != "https") return false
+        if (!force && u.path?.endsWith(".pdf", true) != true) return false
+        toast("Opening the PDF...")
+        Thread {
+            runCatching {
+                val dir = File(cacheDir, "pdf").apply { mkdirs() }
+                val name = (u.lastPathSegment ?: "book.pdf").replace(Regex("[^A-Za-z0-9._-]"), "_").let { if (it.endsWith(".pdf", true)) it else "$it.pdf" }
+                val f = File(dir, "${Integer.toHexString(url.substringBefore('#').hashCode())}-$name")
+                if (!f.isFile || f.length() == 0L) {
+                    dir.listFiles()?.filter { it != f }?.sortedBy { it.lastModified() }?.dropLast(4)?.forEach { it.delete() }   // keep the cache small
+                    val tmp = File(dir, "${f.name}.part")
+                    (java.net.URL(url.substringBefore('#')).openConnection() as java.net.HttpURLConnection).run {
+                        connectTimeout = 10000; readTimeout = 30000
+                        inputStream.use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
+                    }
+                    if (!tmp.renameTo(f)) throw java.io.IOException("could not save")
+                }
+                main.post { runCatching { startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(DocProvider.share(f), "application/pdf").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }
+                    .onFailure { toast("No PDF reader on this phone. Install one (for example Google Drive PDF viewer or Xodo), then try again.") } }
+            }.onFailure { toast("Could not open this PDF.") }
+        }.start()
+        return true
     }
     private fun prefs() = getSharedPreferences("mux", MODE_PRIVATE)
 
