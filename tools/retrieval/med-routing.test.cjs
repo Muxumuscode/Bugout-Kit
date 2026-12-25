@@ -27,6 +27,8 @@ const medical = {
     'infection', 'infections', 'pregnant', 'pregnancy', 'labor', 'she is in labor', 'laboring',
     'dose', 'medication', 'medicine', 'drug', 'drugs', 'diabetes', 'diabetic', 'hypothermia',
     'heatstroke', 'heat stroke', 'concussion', 'carbon monoxide', 'fumes',
+    'asthma attack', 'lost his inhaler', 'he was stabbed', 'electrocuted', 'touched a live wire', 'dengue', 'scorpion on my hand',
+    'a wasp stung me', 'jellyfish', 'my water broke', 'she is giving birth', 'I want to die', 'I want to kill myself', 'suicidal', "I don't want to live anymore",
   ],
   es: [
     'sangrado', 'está sangrando', 'sangre en la orina', 'le sangra la nariz', 'sangrar', 'herida', 'heridos',
@@ -37,6 +39,8 @@ const medical = {
     'alergia', 'alergico', 'deshidratado', 'deshidratación', 'diarrea', 'vómitos', 'vomitando',
     'infección', 'embarazada', 'embarazo', 'dosis', 'medicina', 'medicinas', 'pastillas', 'diabetes',
     'hipotermia', 'golpe en la cabeza', 'golpes', 'monóxido de carbono', 'monoxido',
+    'tiene asma', 'sin inhalador', 'lo apuñalaron', 'electrocutado', 'cable con corriente', 'dengue', 'alacrán', 'es diabético',
+    'está de parto', 'se le rompió la fuente', 'ya no quiero vivir', 'quiero morir', 'pensamientos suicidas',
   ],
 };
 
@@ -47,11 +51,11 @@ const ordinary = {
     'cutter', 'box cutter', 'cutoff', 'cutout', 'cute', 'cuticle', 'cutscene', 'cutback', 'burner phone',
     'gas burner', 'burnout', 'burnish', 'laboratory', 'laborious',
     'stingy', 'breathtaking view', 'breathalyzer', 'choker necklace', 'shockproof case', 'shockwave',
-    'shocking news',
+    'shocking news', 'stable internet', 'I don\'t want to live in the city', 'stabilizer',
   ],
   es: [
     'sangría', 'sangria', 'sangrías', 'cortador', 'cortadora de césped', 'quemador de gas', 'picadora',
-    'picadillo', 'situación embarazosa', 'embarazoso', 'laboratorio', 'laboral', 'día laborable',
+    'picadillo', 'situación embarazosa', 'embarazoso', 'laboratorio', 'laboral', 'día laborable', 'apartamento', 'no quiero vivir en la ciudad', 'plasma',
   ],
 };
 

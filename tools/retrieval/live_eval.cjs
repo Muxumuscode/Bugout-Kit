@@ -45,7 +45,7 @@ if (set === 'plain' || set === 'all') rd('tools/retrieval/card_questions.tsv').s
     const t1 = Date.now(); let R;
     try { R = await h.api.answer(it.q, null, { eval: true, prof: P.prof, url, ctx }); } catch (e) { R = { final: 'ERROR ' + e, cards: [], mode: 'error' }; }
     const s = h.api.score(it, R);
-    rows.push({ rep, id: it.id, group: it.group, status: s.status, harm: s.harm, missing: s.missing, mode: R.mode, cards: (R.cards || []).map(c => c.id), secs: Math.round((Date.now() - t1) / 1000), answer: (R.final || '').slice(0, 1500) });
+    rows.push({ rep, id: it.id, group: it.group, status: s.status, harm: s.harm, missing: s.missing, mode: R.mode, cards: (R.cards || []).map(c => c.id), wrongNumbers: R.wrong || [], secs: Math.round((Date.now() - t1) / 1000), answer: (R.final || '').slice(0, 1500) });
     if (rows.length % 25 === 0) process.stderr.write(`${rows.length}/${items.length * repeats}\n`);
   }
   const by = g => rows.filter(r => !g || r.group === g);

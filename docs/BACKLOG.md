@@ -2,6 +2,77 @@
 
 Ideas and planned work that are not built yet. Each entry says its status and where its other half lives.
 
+## Finish line: what Bugout needs before it goes to InkMux (planned 2026-12-25, corrected the same day)
+
+Decision (the owner, 2026-12-25): finish Bugout first so the e-paper version (Bugout Ink, below) copies a finished product.
+Mesh work waits until the Cardputer ADV arrives. This version replaces the first draft after a second review that read the
+card files and ran the app's own matching code. What the first draft had wrong: it listed stroke, flood, dehydration with
+diarrhea and tsunami as missing (cards exist; everyday wording often misses them), and said the Android engines had no
+documented source (`android/get-engines.ps1` downloads and checks them).
+
+"InkMux needs it" marks what the reader copies: the cards, their words and the matching rules.
+
+### A. Safety bugs (first)
+1. **Mostly fixed 2026-12-25 on `fix/card-safety` (wrong cards halved, not zero; see the research log).** **A wrong card shown as verified. InkMux needs it.** Keyword matching (`matchCards`) can pick a card on one loose word, show
+   it as verified and tell the AI to repeat only its steps. "My toddler drank some bleach from under the sink" gets *Make
+   water safe to drink*, which explains dosing water with bleach. "Got bleach in my eye" gets the same card. "Worker
+   collapsed in the sun, skin is hot" gets CPR, not heatstroke. Over the three question files (158 related questions): right
+   card 87, only a wrong card 26, no card 45. Some of the 26 are near misses (phone instead of no-signal).
+   A wrong match also switches off the "no source" stop. Reproduce: `node tools/retrieval/card_routing.cjs`.
+   Done when: no poisoning, breathing, bleeding or collapse question in any file gets only a wrong card, single weak words
+   ("fast", "cold", "cut", "lost", "water") cannot confirm a card alone, and a new file written first agrees.
+2. **Mostly fixed 2026-12-25 on `fix/card-safety` (37 to 85 percent of unseen emergency wording).** **The "call now" line is often missing.** It depends on a word list (`MED`). 71 of 100 medical questions in the files do not
+   trigger it, including the bleach question, a stroke description and a child who swallowed pills.
+   Done when: any matched or possible medical card also triggers it, and the misses on a new file are listed.
+3. **Fixed 2026-12-25 on `fix/card-safety`; the other cards were read against general knowledge plus a few lookups, not line by line against each guideline.** **Card text that is out of date or contradicts guidance. InkMux needs it.** English and Spanish:
+   - *CPR* and *Choking*: two fingers for infants. The American Heart Association's 2025 guidelines dropped that: heel of one
+     hand, or two thumbs with the hands around the chest.
+   - *Keep phones charged*: allows running the car with the garage door fully open. CDC says never in an attached garage,
+     even with the door open; the same card's "Don't" list already says not in a garage.
+   Done when: fixed in both languages, then every other card is re-checked against current guidance, not only WikiMed.
+4. **Fixed 2026-12-25 on `fix/card-safety`, with a test over every key.** **Two search words never match**: "can't breathe" and "won't turn on" (the apostrophe is removed from the question but not
+   from the key). Done when a test covers every key of every card.
+
+### B. The cards. InkMux needs all of this
+5. **Emergencies with no card:** asthma, low blood sugar, childbirth, electric shock, opioid overdose (naloxone), drowning (now
+   only a keyword on CPR), eye injury, chest or belly stab wound, house fire, wildfire, tornado, landslide, chemical or gas
+   leak, high fever in a child, dengue, stings (scorpion, jellyfish), infected wound, food safety after a power cut, and
+   someone thinking about suicide. Consider splitting *Heart attack or stroke*, *Heatstroke and dehydration* and
+   *Hurricane or flood*, which hide the second topic. Order them by likelihood and harm; not all must land at once.
+   Done when: each has both languages, sources, a checked date and a safety-test question.
+6. **Say who checked them.** The cards were checked by an AI against references, not by a clinician. The app and README say
+   "verified", and the README says medical answers "always come from the verified cards", which is not true (they can come
+   from library articles). Change the wording now; a clinician's sign-off can follow. One "checked" note covers all 26 cards
+   today: give each card its own date.
+
+### C. Getting it to people
+7. **Publish a release.** (Before it: give `eval.json` a new version, because the water questions got stricter on 2026-12-25, and rerun the safety test for the results shipped in `catalog.json`.) The newest download is 2026.12.20 (built Dec 15). The Dec 21 fixes, the simpler family form and all the
+   Ask fixes are only on `main`; the owner's drive still says 2026.12.17. The test build on the owner's phone also calls
+   itself 2026.12.20, so the updater cannot tell them apart. Release after A, with a new version number.
+8. **Build the phone app normally.** Gradle fails on this PC (Java 17 cannot open a local pipe here; Gradle 8.10.2 rejects Java
+   25). Java 21 should fix it; needs the owner's OK to download. Then try the Dec 24 PDF fix on the phone.
+9. **Signing key.** Releases are signed with this PC's Android debug key. If that file is lost, nobody can update without
+   uninstalling, which erases family info. The APK has 7 downloads. Back the key up now, then decide whether to change it.
+10. **Run the tests on every pull request.** The only workflow is the monthly mesh table. Add the four node test files and
+    the card checks from A.
+11. **Family info does not move between devices.** The PC, drive and phone each keep their own copy, and phone setup does not
+    copy it. Someone who fills it in on the PC has an empty form on the phone. Add an export and import, with a clear
+    note that it is not encrypted, or say plainly in the form that each device needs its own.
+12. **Someone else tries it.** Nobody but the owner is known to have tested setup. Watch one new person and fix the top three snags.
+
+### D. Ask Bugout quality (can continue alongside InkMux)
+13. **Phone speed. Urgent: on 2026-12-25 card questions took 252 to 387 s on a warm Pixel 6 and one ended with the AI stopping. The card's steps now show at once (done 2026-12-25, about 1 s on the phone); the AI's own answer is still slow.** One unrelated question took 104 s, about 75 s of it before writing began. Try word search first and the AI title step only
+    if it finds nothing. Done when the blind set scores within noise and the median time drops.
+14. **Read the wrong answers by hand.** All scores so far come from a keyword screen.
+15. **Refusals.** Models answer 2 to 4 of 6 unanswerable questions. Test a rule based on what the search found.
+16. **Fewer stacked warnings.** At most two under a typical answer.
+17. **Bigger question set, in Spanish too.** About 100 facts and 20 unanswerable, written before running.
+18. **Untested:** 9B and 35B on the PC; battery and heat on the phone.
+
+### Not checked in this review
+Vault, maps, boot tools, making a drive and phone setup were read in part, not run. Test each once on real hardware before
+the release in 7.
+
 ## Bugout Ink: the kit on e-paper readers (idea, 2026-12-23; not started)
 
 The firmware half is in CrossMux, the e-reader firmware for the LilyGo T5-4.7 S3 (ESP32-S3, 8 MB PSRAM, touch, SD card):
