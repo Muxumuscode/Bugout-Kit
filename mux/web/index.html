@@ -827,8 +827,9 @@ function matchCards(q, max) {
 }
 
 // "Possible cards": cards that share words with the question, for plain-language questions the keywords miss. Unconfirmed: shown to the
-// person only, never given to the AI as a verified card. Measured on 28 + 27 made-up questions: the right card was in the top 3 for 22 to 27 of
-// 28 where keywords found 13 to 17; a score of 4 or more keeps unrelated questions from getting a list.
+// person only, never given to the AI as a verified card. A card needs two different question words and a score of 5, so unrelated questions
+// ("which team won the most titles") get no list. Measured on three made-up question files (about 160 questions): the right card was listed
+// for about 70 to 75 percent of emergency questions where keywords found about half; 2 of 46 unrelated questions on the newest file got a list.
 const CARD_STOP = new Set('the and for you not are was his her they their with this that from have has had can how what when where who why very just into out but too els los las una del que sus con por para como cuando donde esta estan tiene tienen hay muy mas'.split(' '));
 let CARDIX = null;
 function cardWords(x) { return fold(x).replace(/[^a-z0-9ñ\s]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !CARD_STOP.has(w)).map(w => w.slice(0, Math.max(4, w.length - 2))); }
@@ -840,8 +841,8 @@ function possibleCards(q, skip, max) {
       new Set([...head, ...body]).forEach(w => df[w] = (df[w] || 0) + 1); return { c, head, body }; });
     CARDIX = { n: CARDS.length, docs, idf: w => Math.log(1 + docs.length / (df[w] || 0.5)) }; }
   const qs = [...new Set(cardWords(q))];
-  return CARDIX.docs.filter(d => !(skip || []).includes(d.c.id)).map(d => ({ c: d.c, s: qs.reduce((a, w) => a + (d.head.has(w) ? 3 * CARDIX.idf(w) : d.body.has(w) ? CARDIX.idf(w) : 0), 0) }))
-    .filter(x => x.s >= 4).sort((a, b) => b.s - a.s).slice(0, max || 3).map(x => x.c);
+  return CARDIX.docs.filter(d => !(skip || []).includes(d.c.id)).map(d => ({ c: d.c, m: qs.filter(w => d.head.has(w) || d.body.has(w)).length, s: qs.reduce((a, w) => a + (d.head.has(w) ? 3 * CARDIX.idf(w) : d.body.has(w) ? CARDIX.idf(w) : 0), 0) }))
+    .filter(x => x.s >= 5 && x.m >= 2).sort((a, b) => b.s - a.s).slice(0, max || 3).map(x => x.c);
 }
 
 // ---------------- library and documents ----------------

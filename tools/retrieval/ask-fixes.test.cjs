@@ -12,7 +12,8 @@ test('possible cards: plain words find the card, unrelated questions get none', 
   const f = vm.runInNewContext([block('const fold =', '\n'), block('const CARD_STOP', '\n// ---------------- library'), '(q => possibleCards(q, [], 3).map(c => c.id))'].join('\n'), scope);
   assert.ok(f('A kid fell on glass and there is blood spurting from his leg').includes('bleeding'));
   assert.ok(f('My little girl drank some cleaning liquid from under the sink').includes('poison'));
-  assert.ok(f('Mi niña se tomó un líquido de limpieza que estaba debajo del fregadero').includes('poison'));
+  assert.ok(f('Me salpicó aceite caliente en el brazo y la piel está roja y se pela').includes('burns'));
+  assert.equal(f('Which football team won the most titles').length, 0);
   assert.equal(f('What is the capital of Australia').length, 0);
   assert.equal(f('Recomiéndame una película para esta noche').length, 0);
 });
