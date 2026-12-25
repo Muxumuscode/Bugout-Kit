@@ -453,3 +453,22 @@ Summed over the 46 fact questions: 2B 32.3 to 35.0 right, wrong 11.0 to 10.4; 4B
 GPU note: no repeat of the earlier GPU dropout after the reboot. All runs 0 errors except one 4B blind run where the server was not ready (102 error rows, set aside as INVALID and rerun).
 
 Next question: is the 2B-versus-4B answer quality worth the remaining effort, or should the next step be a real phone run (speed, memory, battery) of the branch? Open: more plain-language card keys under review, a refusal approach that does not need the model to decide, a larger blind question set.
+
+## 2026-12-25 (evening) | First phone run of the Ask fixes (Pixel 6, Qwen3.5-4B)
+
+Phone: Pixel 6, Android app 2026.12.20 with the merged main web files (repackaged from the installed APK and re-signed with the same debug key, so the update kept the phone's data; the Kotlin PDF-reader change of 2026-12-24 is not in this build because Gradle fails on this PC's Java 17, "Unable to establish loopback connection"). The phone has the 4B, WikiMed English, Wikipedia Medica Spanish, Water Treatment, Medical Library, Food for Preppers and Knots; it has no Ready.gov and no iFixit. 3 questions typed by hand over adb, one run each, charger attached (the phone warned of slow charging), battery 48 to 50 percent. This is a smoke test, not a benchmark.
+
+| Question | What happened |
+|---|---|
+| "My little girl drank some cleaning liquid from under the sink" | "Cards that may fit": Poisoning or overdose (correct). The answer itself was the "No current source" refusal. |
+| "How long will a full freezer keep its temperature when the power is out" | Answer in 52 s: 48 hours, correct, but no source (the phone has no Ready.gov), and the numbers label fired on "48" as designed. The cards list showed Keep phones charged, CPR and Start a PC from the Bugout Disk. |
+| "Which football team won the most titles" | Correct refusal ("No current source"), but the cards list showed "PC won't start" and "Phone problems". |
+
+Findings:
+- Possible cards work on the phone and the label renders. A correct card appeared for the plain-language emergency.
+- The list is noisy when the question is unrelated or only loosely related: 2 of 3 phone questions got irrelevant cards. This matches the offline measure (1 of 8 and 3 of 10 unrelated questions got a list), but on a phone it looked worse than that number suggests. Requiring two matching words removes the football list but loses 1 to 4 right cards per 27 or 28 (27/28 to 23/28 English dev, 23/27 to 22/27 and 22/27 to 19/27 on the fresh file), so it was not changed. Open: tune on a bigger question set, or show the list only when the question looks like an emergency.
+- The numbers label was correct here (48 came from the model's memory), which suits the unanswerable-question use it was kept for.
+- Speed: 52 s for a 3-line answer from the 4B with no library excerpts, on a phone that was charging.
+- The title filter, duplicate removal and library paths could not be tested: this phone's library has no Ready.gov and the freezer question never reached an excerpt.
+
+Next: test a library question the phone's books cover (WikiMed), the Spanish path, and the Android PDF change after a proper build (a newer Java is needed for Gradle on this PC).
