@@ -195,3 +195,12 @@ test('the AI stops before answering: the matched card still answers; with no car
   assert.equal(r.mode,'cardonly'); assert.match(r.final,/Boil it for 1 minute/); assert.equal(r.flags.length,1);
   assert.equal((await h.answer('water',null,{eval:true})).mode,'error');
 });
+
+test('a card about suicide stands alone: no AI, no library; a first-aid card gets the short answer, "Look further" the long one', async () => {
+  const h = harness(); h.scope.cards.push({ id: 's', cat: 'medical', cardOnly: true, title: 'Alone', steps: ['Tell someone'] });
+  const r = await h.answer('anything'); assert.equal(r.mode, 'cardonly'); assert.match(r.final, /Tell someone/); assert.equal(h.calls(), 0);
+  h.scope.cards.length = 0; h.scope.cards.push({ id: 'b', cat: 'medical', title: 'Bleeding', steps: ['Press hard'] });
+  assert.equal((await h.answer('bleeding')).brief, true);
+  assert.equal((await h.answer('bleeding', null, { full: true })).brief, false);
+  assert.equal((await h.answer('bleeding', null, { eval: true })).brief, false);
+});

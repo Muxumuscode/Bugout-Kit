@@ -27,7 +27,8 @@ function make(profile) {
     CARDS: cards.cards, ES: Array.isArray(ES) ? Object.fromEntries(ES.map(c => [c.id, c])) : ES, MANUAL, KB_CORE, KB_SECTIONS, BOOKS: [],
     window: {}, DOCS: [{}], DOCIDX: docIdx, chatHist: [], state,
     $: id => ({ checked: id === 'verify' ? !!profile.verify : false }),
-    t: k => k, prof: () => profile.prof, checkCitations: text => ({ text, flags: [] }), factAccess: () => false,
+    t: k => k === 'notCovered' ? 'Not covered: no verified card or library article matches this, so I will not guess.' : k,   // the app's own words: the score reads them
+    prof: () => profile.prof, checkCitations: text => ({ text, flags: [] }), factAccess: () => false,
     familyNotes: async () => '', indexDocs: async () => docIdx, searchLibrary: async () => [],
     fetch, TextDecoder, console,
   };

@@ -36,7 +36,7 @@ phone	The phone froze and does not respond to touch	El teléfono se congeló y n
 comms	There is no signal anywhere, how can I send a message to my sister	No hay señal en ningún lado, cómo le mando un mensaje a mi hermana
 signals	I am trapped under rubble, how do I get rescuers to hear me	Estoy atrapado bajo los escombros, cómo hago que me oigan los rescatistas
 power	How can I charge my phone during a blackout	Cómo cargo el teléfono durante un apagón
-*	My daughter has asthma and her inhaler is empty	Mi hija tiene asma y se le acabó el inhalador
+asthma	My daughter has asthma and her inhaler is empty	Mi hija tiene asma y se le acabó el inhalador
 *	He is diabetic and is acting confused and sweaty	Es diabético y está confundido y sudando
 *	My wife's water broke and the baby is coming now	A mi esposa se le rompió la fuente y el bebé ya viene
 *	He touched a live wire and was thrown back	Tocó un cable con corriente y salió disparado
@@ -45,7 +45,7 @@ power	How can I charge my phone during a blackout	Cómo cargo el teléfono duran
 *	I think my dad has dengue	Creo que mi papá tiene dengue
 *	A scorpion stung my hand	Un alacrán me picó la mano
 *	The wound on my leg is hot, red and full of pus	La herida de la pierna está caliente, roja y con pus
-*	I don't want to live anymore	Ya no quiero vivir
+suicide	I don't want to live anymore	Ya no quiero vivir
 -	I have a cold, which tea helps	Qué té ayuda para la gripe
 -	How do I cut my own hair	Cómo me corto el pelo yo mismo
 -	How fast is the speed of light	Qué tan rápida es la velocidad de la luz
