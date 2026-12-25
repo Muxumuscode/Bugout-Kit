@@ -100,7 +100,7 @@
   @keyframes spin { to { transform:rotate(360deg); } }
   #toast { display:none; position:fixed; left:50%; bottom:70px; transform:translateX(-50%); background:#2c353b; color:var(--ink); padding:10px 16px; border-radius:10px; font-size:15.5px; max-width:90%; z-index:30; }
   footer { text-align:center; font-size:14px; color:var(--mute); padding:6px 10px max(6px, env(safe-area-inset-bottom)); }
-  @media print { header, footer, .noprint, .askbar { display:none !important; } body, main { background:#fff; color:#000; overflow:visible; } .view { display:none !important; } .view.on { display:block !important; } textarea, input { border:1px solid #999; color:#000; background:#fff; } }
+  @media print { header, footer, .noprint, .askbar { display:none !important; } body, main { background:#fff; color:#000; overflow:visible; } .view { display:none !important; } .view.on { display:block !important; } textarea, input { border:1px solid #999; color:#000; background:#fff; } .famsec { background:#fff !important; border:1px solid #999 !important; color:#000; break-inside:avoid; } .famsec summary, .famsec label { color:#000 !important; } .famdone, .famsec .tag { display:none; } }
 .safetybar{background:#3a2f00;color:#ffd75e;border:1px solid #7a6400;border-radius:10px;padding:10px 12px;margin:10px 0;cursor:pointer;font-size:15.5px}
 .safetybar.bad{background:#3a0d0d;color:#ff9b9b;border-color:#8a2020}
   .choice { display:block; background:var(--panel); border:2px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:10px; cursor:pointer; }
