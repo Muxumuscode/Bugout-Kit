@@ -463,6 +463,9 @@
       "title": "Heatstroke and dehydration",
       "emergency": true,
       "keys": [
+        "rehydration",
+        "rehydrate",
+        "electrolyte drink",
         "heatstroke",
         "heat stroke",
         "dehydration",
@@ -647,7 +650,7 @@
       "steps": [
         "If cloudy: let it settle, then pour off or filter the clear water through a clean cloth or coffee filter first.",
         "BEST: boil it at a rolling boil for 1 minute (3 minutes above 2,000 m / 6,500 ft). Let it cool covered.",
-        "No way to boil: plain unscented household bleach (5-9% sodium hypochlorite, no scent or additives). 6%: 2 drops per liter, or 8 drops per gallon (4 L). Double it if the water is cloudy or very cold.",
+        "No way to boil: plain unscented household bleach (5-9% sodium hypochlorite, no scent or additives). Add 2 drops per liter, or 8 drops per gallon (4 L). Double it if the water is cloudy or very cold.",
         "Stir and wait at least 30 minutes. It should smell slightly of chlorine; if not, repeat the dose and wait another 15 minutes.",
         "Or use water purification tablets exactly as their packet says.",
         "Last resort, sunlight (SODIS): clear plastic PET bottles of clear water, on a roof in full sun for 6 hours (2 days if cloudy).",

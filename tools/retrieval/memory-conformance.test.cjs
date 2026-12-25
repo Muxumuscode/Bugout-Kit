@@ -17,7 +17,7 @@ function harness(opts={}) {
   const MuxNative = {load(){ reads++; return state; },save(key,s){ state = s; }};
   const scope = { MuxNative, window:{MuxNative}, cfg:{platform:'android',llama:'local',ctx:4096,...opts},
     stream:async () => {calls++; return "synthetic response";}, cards:[], docs:[], kb:[],
-    familyNotes:async()=>'', matchCards:()=>scope.cards, LANG:'en', t:key=>key,
+    familyNotes:async()=>'', matchCards:()=>scope.cards, LANG:'en', ES:{}, t:key=>key,
     $:()=>({checked:false}), prof:()=>({maxTokens:500}), manualEvidence:()=>[],
     kbEvidence:()=>scope.kb, searchDocs:()=>scope.docs, loc:c=>c, checkCitations:text=>({text,flags:[]}) };
   const run = vm.runInNewContext([

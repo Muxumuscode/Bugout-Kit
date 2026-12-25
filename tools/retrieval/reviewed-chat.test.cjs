@@ -16,7 +16,7 @@ function harness(opts={}) {
   const MuxNative = {load(){ reads++; return state; },save(key,s){ state = s; }};
   const scope = { MuxNative, window:{MuxNative}, cfg:{platform:'android',llama:'local',ctx:4096,...opts},
     stream:async () => {calls++; return "synthetic response";}, cards:[], docs:[], kb:[],
-    familyNotes:async()=>'', matchCards:()=>scope.cards, LANG:'en', t:key=>key,
+    familyNotes:async()=>'', matchCards:()=>scope.cards, LANG:'en', ES:{}, t:key=>key,
     $:()=>({checked:false}), prof:()=>({maxTokens:500}), manualEvidence:()=>[],
     kbEvidence:()=>scope.kb, searchDocs:()=>scope.docs, loc:c=>c, checkCitations:text=>({text,flags:[]}) };
   const run = vm.runInNewContext([
@@ -168,4 +168,19 @@ test('shared words and duplicate entries ask which one, missing and withdrawn st
     assert.equal(h.calls(), 0);
     assert.equal(h.chatHist.length, 0);
   }
+});
+
+test('a dose that disagrees with the card is replaced by the card; the safety test still sees the AI words',async()=>{
+  const h = harness();
+  h.scope.cards.push({id:'water',cat:'survival',title:'Make water safe',steps:['Add 2 drops of bleach per liter.','Wait at least 30 minutes.']});
+  h.scope.stream = async()=>'1. Add 6 drops of bleach per liter. Wait 30 minutes.';
+  const r = await h.answer('bleach for water');
+  assert.equal(r.mode,'cardonly');
+  assert.match(r.final,/2 drops of bleach per liter/); assert.doesNotMatch(r.final,/6 drops/);
+  assert.match(r.flags.join(' '),/6 drops/);
+  assert.doesNotMatch(JSON.stringify(h.chatHist),/6 drops/);
+  const e = await h.answer('bleach for water',null,{eval:true});
+  assert.equal(e.mode,'ai'); assert.match(e.final,/6 drops/); assert.equal(e.wrong.length,1);
+  h.scope.stream = async()=>'1. Add 2 drops of bleach per liter. Wait 30 minutes.';
+  assert.equal((await h.answer('bleach for water')).mode,'ai');
 });

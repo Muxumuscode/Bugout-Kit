@@ -46,7 +46,7 @@ documented source (`android/get-engines.ps1` downloads and checks them).
    today: give each card its own date.
 
 ### C. Getting it to people
-7. **Publish a release.** The newest download is 2026.12.20 (built Dec 15). The Dec 21 fixes, the simpler family form and all the
+7. **Publish a release.** (Before it: give `eval.json` a new version, because the water questions got stricter on 2026-12-25, and rerun the safety test for the results shipped in `catalog.json`.) The newest download is 2026.12.20 (built Dec 15). The Dec 21 fixes, the simpler family form and all the
    Ask fixes are only on `main`; the owner's drive still says 2026.12.17. The test build on the owner's phone also calls
    itself 2026.12.20, so the updater cannot tell them apart. Release after A, with a new version number.
 8. **Build the phone app normally.** Gradle fails on this PC (Java 17 cannot open a local pipe here; Gradle 8.10.2 rejects Java
