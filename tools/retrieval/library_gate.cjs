@@ -7,7 +7,7 @@ const fs = require('node:fs'), path = require('node:path');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const url = arg('url'), pool = JSON.parse(fs.readFileSync(arg('pool'), 'utf8')).pool, res = JSON.parse(fs.readFileSync(arg('res'), 'utf8'));
 if (url && !/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) throw Error('local servers only');
-const Qf = JSON.parse(fs.readFileSync(path.join(__dirname, 'library_questions.json'), 'utf8')), ABST = new RegExp(Qf.abstain, 'i');
+const Qf = JSON.parse(fs.readFileSync(path.join(__dirname, arg('questions', 'library_questions.json')), 'utf8')), ABST = new RegExp(Qf.abstain, 'i');
 const fold = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const byId = Object.fromEntries(Qf.items.flatMap(it => ['en', 'es'].map(lg => [it.id + ' ' + lg.toUpperCase(), { q: it[lg], kind: it.kind, must: it.kind === 'fact' ? (lg === 'en' ? it.mustEn : it.mustEs) : null, lg }])));
 const L = res.cond.L || 600, k = res.cond.k || 3;

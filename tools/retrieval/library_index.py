@@ -8,7 +8,7 @@ from encoder import embed
 here = Path(__file__).resolve().parent
 fold = lambda s: ''.join(c for c in unicodedata.normalize('NFD', s.lower()) if unicodedata.category(c) != 'Mn')
 corpus = json.loads(Path(sys.argv[1]).read_text(encoding='utf8'))['passages']
-Q = json.loads((here / 'library_questions.json').read_text(encoding='utf8'))['items']
+Q = json.loads((here / (sys.argv[3] if len(sys.argv) > 3 else 'library_questions.json')).read_text(encoding='utf8'))['items']
 t0 = time.time()
 clean = lambda x: str(x or '').encode('utf-8', 'ignore').decode('utf-8')
 M = np.stack([embed('passage: ' + clean(p.get('title')) + '. ' + clean(p['text'])) for p in corpus]).astype(np.float32)
