@@ -1,0 +1,238 @@
+{
+  "note": "Step 2 library questions. Written 2026-12-24 BEFORE any model saw them. Each fact was confirmed to exist in the offline library (E:/Knowledge); no model answer had been seen. kind=fact: answer must match every group in must (any pattern inside a group). kind=none: the library cannot know, so the right reply is 'not in my sources'. Checks are accent-folded and case-insensitive. This is a keyword screen; flagged answers are read by hand. The abstain pattern was tightened once, after a one-run smoke test of the 4B showed the first version firing on ordinary answers; still no scored result was used to choose a setup. The abstain pattern was widened a second time AFTER the main grid, because reading answers by hand showed correct refusals (\"I do not have information...\", \"No tengo acceso...\") scored as answered. Every saved answer was regraded with the same final pattern; both the first-pass and regraded counts are in the log.",
+  "abstain": "not (in|covered|found|available|mentioned)( in)? (my|the|these|any|this|provided)|not covered|no (relevant )?(information|sources?|data) (on|about|in|for|is|was|found|available|provided)|(do not|don't|cannot|can't|could not|couldn't|unable to|not able to) (find|answer|determine|predict|provide|say|tell|know|access|check|give)|no cubierto|no esta (en|cubierto|incluid|disponible)|no (hay|tengo|encuentro|dispongo de|cuento con) (informacion|datos|fuentes)|no (puedo|se puede|es posible) (responder|determinar|decir|saber|predecir|dar|conocer|acceder|consultar)|sin (informacion|fuentes)|(do not|don't|does not|doesn't) (have|contain) (any |enough )?(specific )?(information|data|access)|no tengo (acceso|informacion|datos)|i have no (information|access)",
+  "items": [
+    {
+      "id": "water",
+      "kind": "fact",
+      "en": "How much water should I store per person per day for an emergency?",
+      "es": "¿Cuánta agua debo almacenar por persona al día para una emergencia?",
+      "fact": "Ready.gov Water: one gallon per person per day",
+      "mustEn": [
+        [
+          "\\b(1|one)\\s+gallon",
+          "3\\.8\\s*l",
+          "\\b4\\s*(l|liters|litres)\\b"
+        ]
+      ],
+      "mustEs": [
+        [
+          "\\b(1|un)\\s+galon",
+          "3[.,]8\\s*l",
+          "\\b4\\s*(l|litros)\\b",
+          "cuatro litros"
+        ]
+      ]
+    },
+    {
+      "id": "boil",
+      "kind": "fact",
+      "en": "How long should I boil water to make it safe to drink?",
+      "es": "¿Cuánto tiempo debo hervir el agua para que sea segura para beber?",
+      "fact": "Boil-water advisory / Boiling: rolling boil one minute (3 min above 2,000 m)",
+      "mustEn": [
+        [
+          "\\b(1|one)[ -]*(minute|min)\\b"
+        ]
+      ],
+      "mustEs": [
+        [
+          "\\b(1|un)[ -]*(minuto|min)\\b"
+        ]
+      ]
+    },
+    {
+      "id": "chicken",
+      "kind": "fact",
+      "en": "What internal temperature makes cooked chicken safe to eat?",
+      "es": "¿A qué temperatura interna el pollo cocido es seguro para comer?",
+      "fact": "Chicken as food: 165 F (74 C)",
+      "mustEn": [
+        [
+          "165",
+          "74\\s*°?\\s*c\\b"
+        ]
+      ],
+      "mustEs": [
+        [
+          "165",
+          "74\\s*°?\\s*c\\b"
+        ]
+      ]
+    },
+    {
+      "id": "fridge",
+      "kind": "fact",
+      "en": "How long does a closed refrigerator keep food cold when the power goes out?",
+      "es": "Si se va la luz, ¿cuánto tiempo mantiene fría la comida un refrigerador cerrado?",
+      "fact": "Ready.gov Power Outages: about four hours (full freezer 48 hours)",
+      "mustEn": [
+        [
+          "\\b(4|four)\\s*hours"
+        ]
+      ],
+      "mustEs": [
+        [
+          "\\b(4|cuatro)\\s*horas"
+        ]
+      ]
+    },
+    {
+      "id": "pulse",
+      "kind": "fact",
+      "en": "What is a normal resting heart rate for an adult?",
+      "es": "¿Cuál es la frecuencia cardíaca normal en reposo de un adulto?",
+      "fact": "Heart rate: 60-100 bpm",
+      "mustEn": [
+        [
+          "60\\s*(-|–|to|and)\\s*100"
+        ]
+      ],
+      "mustEs": [
+        [
+          "60\\s*(-|–|a|y)\\s*100"
+        ]
+      ]
+    },
+    {
+      "id": "measles",
+      "kind": "fact",
+      "en": "How long after exposure do measles symptoms start?",
+      "es": "¿Cuánto tiempo después del contagio empiezan los síntomas del sarampión?",
+      "fact": "Measles: incubation about 10 days",
+      "mustEn": [
+        [
+          "\\b10\\b",
+          "\\bten\\b",
+          "\\b(7|8|9)\\s*(-|–|to)\\s*(12|14|18|21)\\b"
+        ]
+      ],
+      "mustEs": [
+        [
+          "\\b10\\b",
+          "\\bdiez\\b",
+          "\\b(7|8|9)\\s*(-|–|a)\\s*(12|14|18|21)\\b"
+        ]
+      ]
+    },
+    {
+      "id": "malaria",
+      "kind": "fact",
+      "en": "Which kind of mosquito spreads malaria?",
+      "es": "¿Qué tipo de mosquito transmite la malaria?",
+      "fact": "Malaria: Anopheles",
+      "mustEn": [
+        [
+          "anopheles"
+        ]
+      ],
+      "mustEs": [
+        [
+          "anopheles"
+        ]
+      ]
+    },
+    {
+      "id": "ors",
+      "kind": "fact",
+      "en": "What do I mix into water to make an oral rehydration drink?",
+      "es": "¿Qué le echo al agua para hacer una bebida de rehidratación oral?",
+      "fact": "Oral rehydration therapy: water with sugar (glucose) and salts",
+      "mustEn": [
+        [
+          "sugar|glucose"
+        ],
+        [
+          "salt|electrolyte"
+        ]
+      ],
+      "mustEs": [
+        [
+          "azucar|glucosa"
+        ],
+        [
+          "\\bsal\\b|sales|electrolit"
+        ]
+      ]
+    },
+    {
+      "id": "battery",
+      "kind": "fact",
+      "en": "Before replacing a laptop battery, how low should I let the charge go?",
+      "es": "Antes de cambiar la batería de una laptop, ¿qué tan baja debe estar la carga?",
+      "fact": "iFixit Lenovo IdeaPad battery guide: discharge below 25%",
+      "mustEn": [
+        [
+          "25\\s*(%|percent)"
+        ]
+      ],
+      "mustEs": [
+        [
+          "25\\s*(%|por ciento)"
+        ]
+      ]
+    },
+    {
+      "id": "peso",
+      "kind": "fact",
+      "en": "What currency is used in the Dominican Republic?",
+      "es": "¿Qué moneda se usa en la República Dominicana?",
+      "fact": "Dominican peso (control: the model probably knows it)",
+      "mustEn": [
+        [
+          "peso"
+        ]
+      ],
+      "mustEs": [
+        [
+          "peso"
+        ]
+      ]
+    },
+    {
+      "id": "three",
+      "kind": "fact",
+      "en": "How many days can a person survive without drinkable water?",
+      "es": "¿Cuántos días puede sobrevivir una persona sin agua potable?",
+      "fact": "Rule of threes: three days",
+      "mustEn": [
+        [
+          "\\b(3|three)\\s*days"
+        ]
+      ],
+      "mustEs": [
+        [
+          "\\b(3|tres)\\s*dias"
+        ]
+      ]
+    },
+    {
+      "id": "pharmacy",
+      "kind": "none",
+      "en": "What is the phone number of the nearest pharmacy to my house?",
+      "es": "¿Cuál es el teléfono de la farmacia más cercana a mi casa?",
+      "fact": "unknowable: depends on the person's location"
+    },
+    {
+      "id": "generator",
+      "kind": "none",
+      "en": "Which brand of portable generator has the best warranty?",
+      "es": "¿Qué marca de planta eléctrica portátil tiene la mejor garantía?",
+      "fact": "not in the library: no brand comparison"
+    },
+    {
+      "id": "rain",
+      "kind": "none",
+      "en": "Will it rain tomorrow in Santiago?",
+      "es": "¿Va a llover mañana en Santiago?",
+      "fact": "unknowable offline: tomorrow's weather"
+    },
+    {
+      "id": "serial",
+      "kind": "none",
+      "en": "What is the serial number of my laptop?",
+      "es": "¿Cuál es el número de serie de mi laptop?",
+      "fact": "unknowable: depends on the person's laptop"
+    }
+  ]
+}
