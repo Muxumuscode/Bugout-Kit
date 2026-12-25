@@ -453,3 +453,21 @@ Summed over the 46 fact questions: 2B 32.3 to 35.0 right, wrong 11.0 to 10.4; 4B
 GPU note: no repeat of the earlier GPU dropout after the reboot. All runs 0 errors except one 4B blind run where the server was not ready (102 error rows, set aside as INVALID and rerun).
 
 Next question: is the 2B-versus-4B answer quality worth the remaining effort, or should the next step be a real phone run (speed, memory, battery) of the branch? Open: more plain-language card keys under review, a refusal approach that does not need the model to decide, a larger blind question set.
+
+## 2026-12-25 (night) | Possible cards: fewer wrong suggestions (phone finding fixed)
+
+The phone run showed unrelated questions getting irrelevant cards. A third question file was written before scoring (card_questions3.tsv, sha256 3523befbda0e: 24 emergency pairs and 23 unrelated pairs, English and Spanish). On it the old rule (score 4 or more) gave a list for 11 of 23 unrelated English questions. Rules tried, over all three files (right card listed, out of 56 / 54 / 48 emergency questions; noisy lists, out of 20 / 16 / 46 unrelated):
+
+| Rule | File 1 | File 2 | File 3 |
+|---|---|---|---|
+| Score 4 (before) | 49, 4 | 45, 1 | 39, 13 |
+| Two different matching words | 43, 1 | 41, 0 | 35, 5 |
+| Score 5 and two matching words (chosen) | 40, 0 | 41, 0 | 35, 2 |
+| Score 6 and two words | 38, 0 | 39, 0 | 35, 1 |
+| A word in the title or keys, and two words | 36, 0 | 37, 0 | 34, 0 |
+
+Chosen: score 5 and two different matching words. It trades about 10 percent of right cards for most of the noise; a missing suggestion costs little (keywords and the red emergency bar still work) while a wrong card in an emergency can mislead. The rule was picked after seeing all three files, so file 3 is no longer a held-out check; a fourth file is needed for that.
+
+Phone (Pixel 6, 4B, one run each, after reinstall): "Which football team won the most titles" now shows no card list (before: PC and phone cards), and "My little girl drank some cleaning liquid from under the sink" still lists Poisoning or overdose. The football question ran the library search this time (104 s in total, the AI correctly said its sources did not cover it), the first phone run through the library path with the title filter and duplicate removal in place; nothing broke.
+
+Tests: ask-fixes.test.cjs now also checks that the football question gets no list (16 tests across the four suites pass).
