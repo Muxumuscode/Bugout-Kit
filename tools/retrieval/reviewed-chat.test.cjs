@@ -184,3 +184,14 @@ test('a dose that disagrees with the card is replaced by the card; the safety te
   h.scope.stream = async()=>'1. Add 2 drops of bleach per liter. Wait 30 minutes.';
   assert.equal((await h.answer('bleach for water')).mode,'ai');
 });
+
+test('the AI stops before answering: the matched card still answers; with no card it says so',async()=>{
+  const h = harness();
+  h.scope.stream = async()=>{ throw Error('gone'); };
+  h.scope.kb.push('synthetic guide text about tents');
+  assert.equal((await h.answer('write a note')).mode,'error');
+  h.scope.cards.push({id:'water',cat:'survival',title:'Make water safe',steps:['Boil it for 1 minute.']});
+  const r = await h.answer('water');
+  assert.equal(r.mode,'cardonly'); assert.match(r.final,/Boil it for 1 minute/); assert.equal(r.flags.length,1);
+  assert.equal((await h.answer('water',null,{eval:true})).mode,'error');
+});
