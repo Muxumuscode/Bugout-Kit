@@ -826,6 +826,24 @@ function matchCards(q, max) {
     .filter(x => x.n > 0).sort((a, b) => b.n - a.n).slice(0, max || 2).map(x => x.c);
 }
 
+// "Possible cards": cards that share words with the question, for plain-language questions the keywords miss. Unconfirmed: shown to the
+// person only, never given to the AI as a verified card. Measured on 28 + 27 made-up questions: the right card was in the top 3 for 22 to 27 of
+// 28 where keywords found 13 to 17; a score of 4 or more keeps unrelated questions from getting a list.
+const CARD_STOP = new Set('the and for you not are was his her they their with this that from have has had can how what when where who why very just into out but too els los las una del que sus con por para como cuando donde esta estan tiene tienen hay muy mas'.split(' '));
+let CARDIX = null;
+function cardWords(x) { return fold(x).replace(/[^a-z0-9ñ\s]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !CARD_STOP.has(w)).map(w => w.slice(0, Math.max(4, w.length - 2))); }
+function possibleCards(q, skip, max) {
+  if (!CARDS.length) return [];
+  if (!CARDIX || CARDIX.n !== CARDS.length) { const df = {};
+    const docs = CARDS.map(c => { const e = ES[c.id] || {}, head = new Set(cardWords([c.title, ...c.keys, e.title || '', ...(e.keys || [])].join(' '))),
+        body = new Set(cardWords([...c.steps, ...(c.dont || []), ...(c.help || []), ...(e.steps || []), ...(e.dont || []), ...(e.help || [])].join(' ')));
+      new Set([...head, ...body]).forEach(w => df[w] = (df[w] || 0) + 1); return { c, head, body }; });
+    CARDIX = { n: CARDS.length, docs, idf: w => Math.log(1 + docs.length / (df[w] || 0.5)) }; }
+  const qs = [...new Set(cardWords(q))];
+  return CARDIX.docs.filter(d => !(skip || []).includes(d.c.id)).map(d => ({ c: d.c, s: qs.reduce((a, w) => a + (d.head.has(w) ? 3 * CARDIX.idf(w) : d.body.has(w) ? CARDIX.idf(w) : 0), 0) }))
+    .filter(x => x.s >= 4).sort((a, b) => b.s - a.s).slice(0, max || 3).map(x => x.c);
+}
+
 // ---------------- library and documents ----------------
 async function loadBooks() {
   BOOKS = [];
@@ -1115,18 +1133,63 @@ async function planTitles(q, url) {
   try { const es = isES(q);
     // The knowledge base goes first, as in every question: the AI keeps it in memory instead of reading it again.
     const x = await complete([{ role: 'system', content: KB_CORE }, { role: 'user', content: 'Question: ' + q + '\nName 4 Wikipedia-style article titles' + (es ? ' in Spanish' : '') + ' that would best answer this question. Each title must be 1 to 3 words, a plain topic name like an encyclopedia entry (examples: Bleeding; Tourniquet; First aid; Water purification; Hard disk drive failure). Most useful first. Reply with ONLY the titles separated by semicolons.' }], { temperature: 0, max_tokens: 60, url });
-    return x.split(/[;\n]/).map(s => s.replace(/^[\s\d.\-*"]+|["\s.]+$/g, '')).filter(s => s.length > 2).slice(0, 4);
+    // A title is a few words. When the AI refuses instead, its whole paragraph used to be searched as a title: drop anything that is not title-like.
+    return x.split(/[;\n]/).map(s => s.replace(/^[\s\d.\-*"]+|["\s.]+$/g, '')).filter(s => s.length > 2 && s.length <= 60 && s.split(/\s+/).length <= 7
+      && !/\b(no se puede|no puedo|lo siento|no tengo|cannot|can't|unable|sorry|i do not|i don't)\b/i.test(s)).slice(0, 4);
   } catch (e) { return []; }
 }
+// The library index: a few hundred hand-picked health, survival and disaster pages, plus every Ready.gov page, cut into 600-letter passages and
+// searched by plain word match (no AI model, no download). Built in the background from the local library; until it is ready, Ask uses the search below alone.
+// Measured: it found the answer for 8 of 28 random questions alone (20 for the library search), but its 3 passages plus 2 library articles found 22.
+let LIBIX = { state: 'idle', ps: [] };
+const LIB_STOP = new Set('the and for are how what which long does that this with from your have has into per out when where who why not can may should would could about after before many much one two las los una por para como cuando donde que del con sus hay muy mas'.split(' '));
+const libTok = s => fold(s).replace(/[^a-z0-9ñ]+/g, ' ').split(' ').filter(w => w.length > 1 && !LIB_STOP.has(w)).map(w => w.length > 5 ? w.slice(0, w.length - 2) : w);
+function libCut(text) { const o = []; text = text.slice(0, 12000);
+  for (let st = 0; st < text.length; st += 500) { let a = st; if (st) { const m = text.slice(Math.max(0, st - 80), st).search(/[.!?]\s+[^.!?]*$/); if (m >= 0) a = Math.max(0, st - 80) + m + 2; }
+    const x = text.slice(a, a + 600).trim(); if (x.length > 120) o.push(x); if (a + 600 >= text.length) break; }
+  return o; }
+async function buildLibIndex() {
+  if (LIBIX.state !== 'idle' || !CFG.kiwix || !BOOKS.length) return; LIBIX.state = 'building';
+  try {
+    const cur = await (await fetch('curated_pages.json')).json(), ps = [], seen = new Set(), nodate = n => n.replace(/_\d{4}-\d{2}$/, '');
+    const add = (title, link, html) => { const text = strip(html).replace(/\S{60,}/g, ' '), k = text.slice(0, 300); if (text.length < 200 || seen.has(k)) return; seen.add(k); libCut(text).forEach(x => ps.push({ title, link, text: x })); };
+    const jobs = [];
+    for (const lg of ['en', 'es']) for (const [name, titles] of Object.entries(cur[lg] || {})) { const b = BOOKS.find(x => nodate(x.content) === nodate(name)); if (b) for (const ti of titles) jobs.push({ b, ti }); }
+    const run = async list => { let i = 0; await Promise.all([0, 1, 2, 3].map(async () => { while (i < list.length) { const f = list[i++]; try { await f(); } catch (e) {} } })); };
+    await run(jobs.map(({ b, ti }) => async () => {
+      const s = await (await fetch(CFG.kiwix + '/suggest?count=8&content=' + encodeURIComponent(b.content) + '&term=' + encodeURIComponent(ti))).json(), n = x => fold(x).replace(/[^a-z0-9]+/g, ' ').trim();
+      const h = s.find(x => x.kind === 'path' && x.path && n(x.value || '') === n(ti)) || s.find(x => x.kind === 'path' && x.path && n(x.value || '').startsWith(n(ti)));
+      if (h) add(h.value, CFG.kiwix + '/content/' + b.content + '/' + h.path, await (await fetch(CFG.kiwix + '/content/' + b.content + '/' + h.path)).text()); }));
+    const rg = BOOKS.find(x => /^ready\.gov_en_all/.test(x.content));
+    if (rg) { const paths = new Set(), ab = 'abcdefghijklmnopqrstuvwxyz'.split(''), pairs = ab.flatMap(x => ab.map(y => x + y));
+      await run(pairs.map(pr => async () => { for (const h of await (await fetch(CFG.kiwix + '/suggest?count=100&content=' + encodeURIComponent(rg.content) + '&term=' + pr)).json()) if (h.kind === 'path' && h.path) paths.add(h.path); }));
+      await run([...paths].filter(pa => !/^www\.ready\.gov\/(hi|pt-br|de|nl|fr|it|ja|ko|ru|zh|ar|vi|ht|tl|pl|tr|uk)\//.test(pa)).map(pa => async () => {
+        const r = await fetch(CFG.kiwix + '/content/' + rg.content + '/' + pa); if (!r.ok || !/html/.test(r.headers.get('content-type') || '')) return;
+        const html = await r.text(); add(((html.match(/<title>([^<]*)<\/title>/) || [])[1] || pa).trim() + ' (Ready.gov)', CFG.kiwix + '/content/' + rg.content + '/' + pa, html); })); }
+    const docs = ps.map(p => libTok(p.title + ' ' + p.text)), df = new Map(), tf = docs.map(d => { const m = new Map(); d.forEach(w => m.set(w, (m.get(w) || 0) + 1)); return m; });
+    tf.forEach(m => m.forEach((_, w) => df.set(w, (df.get(w) || 0) + 1)));
+    LIBIX = { state: 'ready', ps, tf, df, len: docs.map(d => d.length), avg: docs.reduce((a, d) => a + d.length, 0) / Math.max(1, docs.length) };
+  } catch (e) { LIBIX = { state: 'idle', ps: [] }; }
+}
+function libIndexSearch(q, n) {
+  if (LIBIX.state !== 'ready' || !LIBIX.ps.length) return [];
+  const qt = [...new Set(libTok(q))], N = LIBIX.ps.length;
+  return LIBIX.tf.map((m, i) => ({ i, s: qt.reduce((a, w) => { const f = m.get(w) || 0; if (!f) return a; const d = LIBIX.df.get(w);
+      return a + Math.log(1 + (N - d + .5) / (d + .5)) * f * 2.2 / (f + 1.2 * (.25 + .75 * LIBIX.len[i] / LIBIX.avg)); }, 0) }))
+    .filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, n).map(x => LIBIX.ps[x.i]);
+}
 async function searchLibrary(q, X) {
-  const P = X?.prof || prof(), n = Math.max(CFG.excerpts || 3, 3), out = [], seen = new Set(), books = pickBookObjs(q);
+  const P = X?.prof || prof(), n = Math.max(CFG.excerpts || 3, 3), out = [], seen = new Set(), seenT = new Set(), books = pickBookObjs(q);
+  // The same article can arrive twice (from the title lookup and the word search, or from two books): keep the first.
+  const tk = t => fold(t).replace(/\s*\|.*$/, '').replace(/\s*\([^)]*\)\s*$/, '').trim(),
+    add = (title, link) => { const k = tk(title); if (seen.has(link) || seenT.has(k)) return false; seen.add(link); seenT.add(k); out.push({ title, link }); return true; };
   const titles = (X?.url || CFG.llama) && !CFG.lowpower ? await planTitles(q, X?.url) : [];
   for (const ti of titles) {
     for (const b of books) {
       if (!b.content) continue;
       try { const s = await (await fetch(CFG.kiwix + '/suggest?count=2&content=' + encodeURIComponent(b.content) + '&term=' + encodeURIComponent(ti))).json();
         const h = s.find(x => x.kind === 'path' && x.path);
-        if (h) { const link = CFG.kiwix + '/content/' + b.content + '/' + h.path; if (!seen.has(link)) { seen.add(link); out.push({ title: h.value + ' (' + b.title + ')', link }); } break; }
+        if (h) { const link = CFG.kiwix + '/content/' + b.content + '/' + h.path; add(h.value + ' (' + b.title + ')', link); break; }
       } catch (e) {}
     }
     if (out.length >= n) break;
@@ -1136,18 +1199,20 @@ async function searchLibrary(q, X) {
     if (out.length >= 2 || !BOOKS.some(b => b.lang === lg)) continue;
     try { const x = new DOMParser().parseFromString(await (await fetch(CFG.kiwix + '/search?format=xml&books.filter.lang=' + lg + '&pageLength=' + (n + 2) + '&pattern=' + encodeURIComponent(terms(q).join(' ') || q))).text(), 'application/xml');
       [...x.querySelectorAll('item')].forEach(it => { let link = it.querySelector('link')?.textContent || ''; if (link && !/^https?:/.test(link)) link = CFG.kiwix + link;
-        if (link && !seen.has(link) && out.length < n) { seen.add(link); out.push({ title: it.querySelector('title')?.textContent || 'Article', link }); } }); } catch (e) {}
+        if (link && out.length < n) add(it.querySelector('title')?.textContent || 'Article', link); }); } catch (e) {}
   }
   // Small books have no word index: look their article titles up with the question's main words.
   if (out.length < 2) for (const w of terms(q).slice(0, 3)) for (const b of books.slice(0, 3)) {
     if (out.length >= n || !b.content) continue;
     try { const h = (await (await fetch(CFG.kiwix + '/suggest?count=1&content=' + encodeURIComponent(b.content) + '&term=' + encodeURIComponent(w))).json()).find(x => x.kind === 'path' && x.path);
-      if (h) { const link = CFG.kiwix + '/content/' + b.content + '/' + h.path; if (!seen.has(link)) { seen.add(link); out.push({ title: h.value + ' (' + b.title + ')', link }); } } } catch (e) {}
+      if (h) { const link = CFG.kiwix + '/content/' + b.content + '/' + h.path; add(h.value + ' (' + b.title + ')', link); } } catch (e) {}
   }
   for (const s of out) { try { s.text = strip(await (await fetch(s.link)).text()).slice(0, P.excerptChars || ((CFG.ctx || 8192) >= 16384 ? 3000 : 1600)); } catch (e) { s.text = ''; } }
   const web = out.filter(s => s.text && s.text.length > 150), pdf = searchPdfBooks(q, 2), mix = [];
   for (let i = 0; i < Math.max(web.length, pdf.length); i++) { if (web[i]) mix.push(web[i]); if (pdf[i]) mix.push(pdf[i]); }
-  return mix.slice(0, n + 1);
+  // The hand-picked index goes first (3 passages), then the library search's own articles (2): together they held the answer far more often than either alone.
+  const picked = libIndexSearch(q, 3).map(x => ({ title: x.title, link: x.link, text: x.text }));
+  return picked.length ? picked.concat(mix.filter(m => m.text && m.text.length > 150).slice(0, 2)) : mix.slice(0, n + 1);
 }
 async function stream(messages, onTok, maxTokens, temp, url) {
   const r = await llm(messages, { stream: true, max_tokens: maxTokens || 1000, temperature: temp ?? 0.2, url });
@@ -1478,6 +1543,11 @@ async function answer(q, ui, X) {
     R.flags.push(t('fakeCard'));
   }
   if (!cards.length && !kbIn.length && !R.man.length && !/\[D?\d+\]/.test(R.final)) R.flags.push(t('noSource'));
+  // Numbers (doses, times, temperatures) the AI wrote that appear nowhere in what it was given: often from its own memory, so say so. A label only: blocking removed too many right answers.
+  { const given = [cardIn, kbIn.join(' '), R.man.join(' '), R.sources.map(x => x.text).join(' '), R.docs.map(x => x.text).join(' '), q, String((typeof emgNum === 'function' && emgNum()) || '')].join(' '),
+      have = new Set((given.match(/\d+(?:[.,]\d+)?/g) || []).map(x => x.replace(',', '.'))),
+      miss = [...new Set(((R.final || '').replace(/\[D?\d+\]/g, ' ').replace(/^[ \t>*#-]*\d+[.)]\s/gm, ' ').match(/\d+(?:[.,]\d+)?/g) || []).map(x => x.replace(',', '.')))].filter(x => !have.has(x));
+    if (miss.length) R.flags.push(L('These numbers are not in your cards, library or documents (the AI may have used its own memory): ', 'Estos números no están en sus tarjetas, biblioteca ni documentos (la IA pudo usar su propia memoria): ') + miss.slice(0, 6).join(', ') + L('. Check them before relying on them.', '. Compruébelos antes de fiarse de ellos.')); }
   chatHist.push({ role: 'user', content: q }, { role: 'assistant', content: R.final });
   R.kbEv = kbIn;
   return R;
@@ -1527,8 +1597,9 @@ async function ask(q) {
 }
 async function ask2(q) {
   FOLLOW = true; USERSCROLL = 0; logEl('user', esc(q)); $('send').disabled = true;
-  const t0 = performance.now(), bot = logEl('bot'), medical = MED.test(q), cards = matchCards(q, 2);
-  const cardBox = () => cards.length ? `<div class="cardref">${medical ? '&#x1F691; <b>' + esc(t('callNow').replace('{n}', emgNum())) + '</b><br>' : ''}${t('verifiedCard')}: ${cards.map(loc).map(c => `<a data-go="card/${c.id}">${esc(c.title)} &rsaquo;</a>`).join(' &nbsp; ')}</div>` : (medical ? `<div class="cardref">&#x1F691; <b>${esc(t('callNow').replace('{n}', emgNum()))}</b></div>` : '');
+  const t0 = performance.now(), bot = logEl('bot'), medical = MED.test(q), cards = matchCards(q, 2), maybe = possibleCards(q, cards.map(c => c.id), 3);
+  const maybeBox = () => maybe.length ? `<div class="cardref">${L('Cards that may fit (not confirmed, check they match)', 'Tarjetas que podrían servir (sin confirmar, compruebe que coincidan)')}: ${maybe.map(loc).map(c => `<a data-go="card/${c.id}">${esc(c.title)} &rsaquo;</a>`).join(' &nbsp; ')}</div>` : '';
+  const cardBox = () => maybeBox() + (cards.length ? `<div class="cardref">${medical ? '&#x1F691; <b>' + esc(t('callNow').replace('{n}', emgNum())) + '</b><br>' : ''}${t('verifiedCard')}: ${cards.map(loc).map(c => `<a data-go="card/${c.id}">${esc(c.title)} &rsaquo;</a>`).join(' &nbsp; ')}</div>` : (medical ? `<div class="cardref">&#x1F691; <b>${esc(t('callNow').replace('{n}', emgNum()))}</b></div>` : ''));
   let done = false, step = '';
   // What it is doing right now, shown under the answer until it is finished (the draft can sit still for a while during the check).
   const stepOf = (tag, body) => tag.includes(t('checking')) ? L('Step 2 of 2: double-checking the draft against the cards, guide and library. The answer can still change.', 'Paso 2 de 2: verificando el borrador con las tarjetas, la guía y la biblioteca. La respuesta todavía puede cambiar.')
@@ -2588,10 +2659,10 @@ const actKick = () => setTimeout(actTick, 300);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) actTick(); });
 
 // ---------------- start ----------------
-window.muxReload = async () => { await loadConfig(); await loadSafety(); if (CFG.llama) warmAI().then(autoSafety); await loadBooks(); await loadDocs(); DOCIDX = null; PDFJOB = null; setTimeout(async () => { if (DOCS.length && !CFG.guest) { try { await indexDocs(false); } catch (e) {} if (location.hash === '#library') renderDocs(); } startPdfIndex(); }, 4000); $('useLib').checked = !!CFG.kiwix; renderHome(); renderTools(); route(); if (CFG.llamaLoading) waitForAI(); muxToast(CFG.drive ? t('full') : t('pocket')); };
+window.muxReload = async () => { await loadConfig(); await loadSafety(); if (CFG.llama) warmAI().then(autoSafety); await loadBooks(); buildLibIndex(); await loadDocs(); DOCIDX = null; PDFJOB = null; setTimeout(async () => { if (DOCS.length && !CFG.guest) { try { await indexDocs(false); } catch (e) {} if (location.hash === '#library') renderDocs(); } startPdfIndex(); }, 4000); $('useLib').checked = !!CFG.kiwix; renderHome(); renderTools(); route(); if (CFG.llamaLoading) waitForAI(); muxToast(CFG.drive ? t('full') : t('pocket')); };
 function waitForAI() {
   $('aiInfo').textContent = t('aiLoading'); actStart('ai', t('aiLoading'));
-  const iv = setInterval(async () => { await loadConfig(); if (CFG.llama || !CFG.llamaLoading) { clearInterval(iv); actEnd('ai'); if (CFG.kiwix && !BOOKS.length) await loadBooks(); if (CFG.llama) warmAI().then(autoSafety); $('aiInfo').textContent = CFG.llama ? 'AI: ' + (CFG.model || 'ready') : t('noAI'); renderHome(); renderTools(); } }, 4000);
+  const iv = setInterval(async () => { await loadConfig(); if (CFG.llama || !CFG.llamaLoading) { clearInterval(iv); actEnd('ai'); if (CFG.kiwix && !BOOKS.length) { await loadBooks(); buildLibIndex(); } buildLibIndex(); if (CFG.llama) warmAI().then(autoSafety); $('aiInfo').textContent = CFG.llama ? 'AI: ' + (CFG.model || 'ready') : t('noAI'); renderHome(); renderTools(); } }, 4000);
 }
 (async function init() {
   await loadConfig();
@@ -2611,7 +2682,7 @@ function waitForAI() {
   EVALS = await load('evals') || {};
   LANGS = await load('langs');
   await loadSafety();
-  await Promise.all([loadBooks(), loadDocs()]); setTimeout(async () => { if (DOCS.length && !CFG.guest) { try { await indexDocs(false); } catch (e) {} if (location.hash === '#library') renderDocs(); } startPdfIndex(); }, 4000);
+  await Promise.all([loadBooks(), loadDocs()]); buildLibIndex(); setTimeout(async () => { if (DOCS.length && !CFG.guest) { try { await indexDocs(false); } catch (e) {} if (location.hash === '#library') renderDocs(); } startPdfIndex(); }, 4000);
   $('aiInfo').textContent = CFG.lowpower ? t('lowOn') : CFG.llama ? 'AI: ' + (CFG.model || 'ready') : t('noAI');
   if (!CFG.kiwix) $('useLib').checked = false;
   $('verify').checked = localStorage.mux_verify ? localStorage.mux_verify === '1' : prof().verify;

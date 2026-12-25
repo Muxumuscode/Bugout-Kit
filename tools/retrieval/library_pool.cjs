@@ -18,17 +18,19 @@ const tag = (x, t) => (x.match(new RegExp('<' + t + '[^>]*>([\\s\\S]*?)</' + t +
 const unent = s => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 const DOMParser = function () { this.parseFromString = x => ({ querySelectorAll: sel => sel === 'item' ? [...x.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(m => ({ querySelector: t => { const v = tag(m[1], t); return v == null ? null : { textContent: unent(v) }; } })) : [] }); };
 const strip = h => unent(h.replace(/<(script|style|nav|table|sup)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
-const scope = { CFG: { platform: 'pc', kiwix, excerpts: 5, ctx: 6144, llama: url, lowpower: false }, KB_CORE, BOOKS: [], DOMParser, fetch, console, strip, searchPdfBooks: () => [] };
+const realFetch = fetch, shimFetch = (u, o) => u === 'curated_pages.json' ? Promise.resolve({ json: async () => JSON.parse(fs.readFileSync(path.join(root, 'mux/web/curated_pages.json'), 'utf8')) }) : realFetch(u, o);
+const scope = { CFG: { platform: 'pc', kiwix, excerpts: 5, ctx: 6144, llama: url, lowpower: false }, KB_CORE, BOOKS: [], DOMParser, fetch: shimFetch, console, strip, searchPdfBooks: () => [] };
 const ctx = vm.createContext(scope);
 const code = [line('const fold ='), block('const MED =', '\nconst STOP'), block('const STOP =', 'const clean ='), line('const clean ='),
-  block('function pickBookObjs(', '// Settings per kind'), block('async function llm(', 'async function stream('),
-  '({ searchLibrary, planTitles, pickBookObjs, isES })'].join('\n');
+  block('function pickBookObjs(', '// Settings per kind'), block('// The library index:', 'async function searchLibrary('), block('async function llm(', '// The library index:'), block('async function searchLibrary(', 'async function stream('),
+  '({ searchLibrary, planTitles, pickBookObjs, isES, buildLibIndex })'].join('\n');
 const api = vm.runInContext(code, ctx);
 (async () => {
   const cat = await (await fetch(kiwix + '/catalog/v2/entries?count=200')).text();
   scope.BOOKS.push(...[...cat.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(m => ({ name: unent(tag(m[1], 'name') || ''), title: unent(tag(m[1], 'title') || ''), lang: tag(m[1], 'language') || '',
     content: ((m[1].match(/href="(\/content\/[^"]+)"/) || [])[1] || '').replace('/content/', '').replace(/\/$/, '') })));
   console.error('books:', scope.BOOKS.length);
+  if (!process.argv.includes('--no-index')) { const t0 = Date.now(); await api.buildLibIndex(); console.error('library index built in', Math.round((Date.now() - t0) / 1000), 's,', vm.runInContext('LIBIX.state + " " + LIBIX.ps.length', ctx), 'passages'); }
   const Q = JSON.parse(fs.readFileSync(path.join(__dirname, arg('questions', 'library_questions.json')), 'utf8')).items, pool = {};
   for (const it of Q) for (const lg of ['en', 'es']) {
     if (!it[lg]) continue; const q = it[lg], t0 = Date.now(), titles = await api.planTitles(q, url);
