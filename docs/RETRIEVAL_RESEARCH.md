@@ -423,3 +423,33 @@ The graphics card was back after a reboot (RTX 3070 reported normally), so the 4
 | Index first, then today's search | **23.3 (2.3)**, runs 23/23/24 | 2.7 | 14.3 (3.0), runs 14/15/14 | 0.0 |
 
 Findings: the blind-set gain holds on the 4B with three runs (23.3 against 20.0 right, wrong 2.3 against 6.3), and unanswerable questions are not answered more often (2.7, same as today). On the fresh Step 2c set the union is slightly below today's search (14.3 against 15.7 right, 1 to 2 questions, within run-to-run spread of about 1); that set had the topics I had picked myself, so the two-stage design is not hurt there but not helped either. The 2B showed the same pattern (13.7 against 14.0 on fresh, 22.7 against 19.0 blind). The candidate decision above stands: build the two-stage search in Bugout, with the index grown from real questions. Still open: read the wrong answers by hand, a larger blind set, and phone memory and speed.
+
+## 2026-12-25 (day) | Ask fixes built and tested: possible cards, title filter, duplicates, hand-picked index, numbers label
+
+Peer: MiniMux has no open work on this (its PR was closed, the results live here). Bugout main 9a2d4a2, only open PR is #10 (this research). Code is on branch `feature/ask-library-fixes` (stacked on #10), commit 7cef340 plus the removal below. Tests: `node --test tools/retrieval/ask-fixes.test.cjs` and the three older suites, 16 passing.
+
+**1. Possible cards (shipped in the branch).** `possibleCards()` ranks cards by shared word stems over title, keys and steps (no AI model, no download) and shows up to 3 under the answer as "Cards that may fit (not confirmed)". They are never given to the AI as verified cards; the keyword path is unchanged. A score of 4 or more is required, picked on the first question file and checked on a fresh one.
+
+| Question file | Language | Right card in the list | Keywords today (top 2) | Unrelated questions given a list |
+|---|---|---|---|---|
+| card_questions.tsv (401a9fc1e265, seen before, 28 + 10) | EN / ES | 27 / 22 of 28 | 16 / 17 | 3 / 1 of 10 |
+| card_questions2.tsv (25a3e935a35c, written before scoring, 27 + 8) | EN / ES | 23 / 22 of 27 | 14 / 13 | 1 / 0 of 8 |
+
+The earlier meaning-search (E5) top 3 was 25 / 25 of 28 on the first file but could not be cut off by score (it returned a card for every unrelated question). Word match is a little lower on Spanish (22 against 25) and has a working cutoff. Misses are vocabulary gaps ("tragó" for choking, "tiembla" for a seizure, "hielo", "marejada", "antenas"). Adding plain-language keys would help, but keys also feed the verified-card path, so they were not changed without a separate review.
+
+**2. Title filter and duplicate articles (in the branch).** The title planner no longer searches a refusal paragraph (9 of the old titles were such paragraphs or over 7 words); the same article arriving twice (11 of 120 before) is kept once. Measured effect: none that can be told from noise. Static answer-in-text count 20 of 28 (blind) and 10 of 18 (fresh), the same as before; 4B right 19.7 against 20.0 (blind) and 16.0 against 15.7 (fresh); 2B 17.3 against 19.0 and 15.0 against 14.0. These are correctness fixes, not accuracy gains.
+
+**3. Hand-picked index plus library search: built, measured, and removed.** Built in the app (curated pages plus every Ready.gov page, 11,323 passages in 4 to 11 s from the local library, plain word match), 3 index passages first then 2 library articles. Three runs each, new code with and without the index (right, wrong; of 28 blind, of 18 fresh):
+
+| | 2B blind | 2B fresh | 4B blind | 4B fresh |
+|---|---|---|---|---|
+| Without index | 17.3 (8.7) | 15.0 (2.3) | 19.7 (6.3) | 16.0 (1.7) |
+| With index | 21.7 (5.7) | 13.3 (4.7) | 22.0 (4.7) | 13.3 (4.3) |
+
+Summed over the 46 fact questions: 2B 32.3 to 35.0 right, wrong 11.0 to 10.4; 4B 35.7 to 35.3 right, wrong 8.0 to 9.0. It helps on random questions and hurts on questions about the pages I had picked, because three short passages replace long article openings, and it adds a build step. The plan's stop rule (keep the simpler setup unless it beats the baseline without raising wrong answers) applies, so the index was taken out of the app. The scripts stay in tools/retrieval. The earlier E5 version (23.3 right on the 4B blind set) is the best single number but needs the 135 MB model.
+
+**4. Numbers label (in the branch).** When the answer has numbers found in none of the cards, manual, guide, library excerpts or documents, a warning lists them. Replayed on 348 saved answers (approximate: sent text rebuilt from the pool): the label fires on 19 percent of right answers (39 of 204), 19 percent of wrong ones (11 of 57), 5 percent of abstentions (3 of 65) and 50 percent of answered unanswerable questions (11 of 22). It does not separate right from wrong; it does single out answers invented for unanswerable questions. Kept as a label only; revisit if it feels noisy on a phone.
+
+GPU note: no repeat of the earlier GPU dropout after the reboot. All runs 0 errors except one 4B blind run where the server was not ready (102 error rows, set aside as INVALID and rerun).
+
+Next question: is the 2B-versus-4B answer quality worth the remaining effort, or should the next step be a real phone run (speed, memory, battery) of the branch? Open: more plain-language card keys under review, a refusal approach that does not need the model to decide, a larger blind question set.

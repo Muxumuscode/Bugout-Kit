@@ -49,3 +49,6 @@ Questions whose sources are loosely related or do not answer them. Decision: whe
 - Plain-language emergencies sometimes get no card or the wrong card (stroke, heat, bleach cases); meaning search finds the right card in the top three for 25/28 per language but cannot refuse.
 - The "not in my sources" check is nearly inactive for ordinary questions.
 - Library excerpts are the start of an article, not the passage that answers.
+
+## Fixes step [done 2026-12-25]
+Built on branch feature/ask-library-fixes: possible cards (kept), title filter and duplicate removal (kept), numbers label (kept, label only), hand-picked index plus search (built, removed: net zero on 46 fact questions). See the log entry of that date.
