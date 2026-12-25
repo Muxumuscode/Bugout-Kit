@@ -2,6 +2,57 @@
 
 Ideas and planned work that are not built yet. Each entry says its status and where its other half lives.
 
+## Finish line: what Bugout needs before it goes to InkMux (planned 2026-12-25)
+
+Decision (the owner, 2026-12-25): finish Bugout first so the e-paper version (Bugout Ink, below) copies a finished product.
+Mesh work waits until the Cardputer ADV arrives and is not part of this list. Items are in the order to do them. Each one
+is done when its "done when" line is true and the result is in `docs/RETRIEVAL_RESEARCH.md` or the commit.
+
+### A. The cards (the part that must be right)
+1. **Missing emergencies.** 26 cards today, 3 or so for disasters. Add: stroke, drowning, low blood sugar, asthma,
+   electric shock, childbirth, eye injury, dehydration with diarrhea, flood, fire and wildfire, tornado, chemical spill,
+   food safety after a power cut. The library already holds the material (WikiMed, Ready.gov on the PC).
+   Done when: each has an English and Spanish card with `keys`, `dont`, `help`, `sources` and a checked date, and the
+   safety test (`eval.json`) has questions for them.
+2. **Plain-language `keys`.** Cards are found by keywords and by the "Cards that may fit" word match. Add the words a
+   frightened person would use ("face drooping", "my kid swallowed something"). Done when the card question files score
+   at least as well as now and a fourth, unseen file (written first) confirms it.
+3. **A named reviewer.** The cards were checked by Claude against WikiMed and CDC/WHO text, not by a clinician. Either get a
+   qualified person to sign off (name and date on each card) or change the wording in the app and README from "verified"
+   to what is true. Done when the app says exactly what was checked and by whom.
+
+### B. Ask Bugout
+4. **Phone speed.** On the Pixel 6 an unrelated question took 104 s, about 75 s of it the library search (the AI first
+   names article titles). Test word search first and the title step only when it finds nothing, on phones only. Done when
+   the same 28-question blind set scores within noise and the median phone time drops.
+5. **Read the wrong answers by hand.** All scoring so far is a keyword screen. Read every WRONG and every answered
+   unanswerable question from the 2B and 4B runs and write down what kind of mistake each is. Done when the list is in the log.
+6. **Refusals that do not depend on the model.** Models still answer 2 to 4 of 6 unanswerable questions. Try a rule on the
+   retrieval score (no relevant passage means "Not covered") and measure it. Done when it beats today's count on a fresh set.
+7. **Warnings.** Several labels can stack under one answer (safety-test banner, numbers not in sources, cards that may
+   fit). Review them together with a few real answers and cut or merge. Done when a typical answer carries at most two.
+8. **Spanish.** The 2B is weaker in Spanish. Run the blind set in Spanish for both models and log it. Done when we know the
+   numbers and the README limitation says them.
+9. **Bigger blind set.** 28 facts and 6 unanswerable is small. Grow to about 100 and 20, written before running. Done when
+   one run of 2B and 4B on it is logged with hashes.
+10. **Untested models and phones.** 9B and 35B on the PC, battery and heat on the phone over a 20-question run. Done when logged.
+
+### C. Release and testing hygiene
+11. **Run the tests on every pull request.** `.github/workflows` only has the mesh-table check. Add the node tests
+    (`tools/retrieval/*.test.cjs`). Done when a pull request shows them.
+12. **Build the phone app the normal way.** Gradle fails on this PC (Java 17 cannot open a local pipe; Java 25 works but
+    Gradle 8.10.2 rejects it). A Java 21 install fixes it and needs the owner's permission to download. Then
+    `android/engines` needs a documented source (the `.so` files were taken from the installed app). Done when
+    `gradle assembleRelease` works from a clean clone and the Dec 24 PDF-reader fix is tried on the phone.
+13. **Signing key.** The installed app and the Gradle release config use Android's debug key. Check whether the real signing
+    key in the private workbench is meant to be used, and settle it before anyone else installs the app, because changing
+    the key later forces an uninstall (and loses app data).
+14. **Someone else tries it.** The setup screens and first run have been used only by the owner. Watch one new person set it
+    up from the USB drive and the phone and write down where they stop. Done when the top three snags are fixed.
+
+### Not in this list
+Mesh radio (waits for the Cardputer). Everything for InkMux is in the next section.
+
 ## Bugout Ink: the kit on e-paper readers (idea, 2026-12-23; not started)
 
 The firmware half is in CrossMux, the e-reader firmware for the LilyGo T5-4.7 S3 (ESP32-S3, 8 MB PSRAM, touch, SD card):
