@@ -551,3 +551,25 @@ Once, opened seconds after an install, the app found neither the AI nor the libr
 Not tested on the phone: the 2B, Spanish answers from the AI, the screen in Spanish. Tests: 29 pass in six suites.
 
 Next question: show the card at once and skip the library when a card is confirmed? Measure time and wrong numbers with the library on.
+
+## 2026-12-25 (night, later) | The card's steps show at once, the AI's answer comes under them
+
+Peer check: main unchanged (5fbbaa6), no open pull requests.
+
+Change in `mux/web/index.html`, display only: when a card is confirmed, its steps, "Don't" and "Get help" lists are drawn before the AI is called and stay in place. A second confirmed card is folded. The view stays at step 1. For first-aid cards and cards with doses the AI's text is hidden until the number check is done, so a wrong dose no longer flashes while it is being written. If the AI is off, stops, or gets a number wrong, only a short note is added under the steps. Matching, prompts, checks and the safety test path are unchanged, so the safety test was not rerun.
+
+| Check | Result |
+|---|---|
+| PC page, 4B, river water | Card drawn 17 ms after asking; AI answer 4 s, right dose; its text hidden until checked |
+| PC page, planted AI replies, 8 cases | Wrong dose (English, Spanish), AI stopping, two cards, possible card only, no card (2), AI off: all as intended |
+| Pixel 6, 4B, library on, "My toddler drank some bleach from under the sink", 1 run | All steps on screen in a screenshot 1.4 s after the tap (upper limit, includes the screenshot). AI answer after 169 s, agrees with the card, no wrong number |
+
+The AI is not faster: 169 s is one run, on another question than the 252 to 463 s runs, so it is not a speedup. Battery 25 to 22 percent while plugged in, 38 C. Low battery kept this to one AI question on the phone.
+
+Cost: the AI's answer mostly repeats the card. Text also showed through a gap under the question box; fixed and checked on the phone with a second question (severe bleeding, asked while the AI was still loading: steps shown).
+
+Not tested on the phone: Spanish, two cards, a wrong number under the new layout.
+
+Tests: 31 pass in six suites.
+
+Next question: when a card is confirmed, should the AI answer only what the card leaves out, without the library? Measure time, wrong numbers and usefulness against today's answer.

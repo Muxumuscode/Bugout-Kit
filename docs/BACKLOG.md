@@ -61,7 +61,7 @@ documented source (`android/get-engines.ps1` downloads and checks them).
 12. **Someone else tries it.** Nobody but the owner is known to have tested setup. Watch one new person and fix the top three snags.
 
 ### D. Ask Bugout quality (can continue alongside InkMux)
-13. **Phone speed. Urgent: on 2026-12-25 card questions took 252 to 387 s on a warm Pixel 6 and one ended with the AI stopping. Consider showing the card's steps at once and letting the AI add to them.** One unrelated question took 104 s, about 75 s of it before writing began. Try word search first and the AI title step only
+13. **Phone speed. Urgent: on 2026-12-25 card questions took 252 to 387 s on a warm Pixel 6 and one ended with the AI stopping. The card's steps now show at once (done 2026-12-25, about 1 s on the phone); the AI's own answer is still slow.** One unrelated question took 104 s, about 75 s of it before writing began. Try word search first and the AI title step only
     if it finds nothing. Done when the blind set scores within noise and the median time drops.
 14. **Read the wrong answers by hand.** All scores so far come from a keyword screen.
 15. **Refusals.** Models answer 2 to 4 of 6 unanswerable questions. Test a rule based on what the search found.

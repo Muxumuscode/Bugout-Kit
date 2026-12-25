@@ -54,11 +54,12 @@
   #log .msg { margin:0 0 14px; line-height:1.5; white-space:pre-wrap; }
   .user { background:#26343d; padding:10px 14px; border-radius:12px; margin-left:12%; }
   .bot { background:var(--panel); padding:10px 14px; border-radius:12px; border-left:3px solid var(--accent); }
-  .bot.draft { opacity:.6; } .bot code { background:#2c353b; padding:0 4px; border-radius:3px; }
+  .bot .draft { opacity:.6; } .bot code { background:#2c353b; padding:0 4px; border-radius:3px; }
   .bot.lr { border-left-color:var(--warn); background:#241a19; }
   .tag { display:inline-block; font-size:14px; padding:1px 8px; border-radius:9px; margin-bottom:6px; background:#2c353b; color:var(--mute); white-space:normal; }
   .tag.ok { background:#1f3b29; color:var(--ok); } .tag.warn { background:#3b341f; color:var(--amber); } .tag.bad { background:#4a1d17; color:#ffd9d3; }
   .cardref { white-space:normal; background:var(--panel2); border:1px solid #3b6b4a; border-radius:10px; padding:8px 12px; margin:6px 0 10px; }
+  .cardnow ol, .cardnow ul { margin:6px 0 8px; padding-left:22px; } .cardnow li { margin:5px 0; } .cardnow h3 { margin:8px 0 2px; font-size:1em; } .cardnow summary { cursor:pointer; margin-top:6px; } .cardnow .dont li { color:#ffc9bf; } .cardnow .help li { color:#ffe3a3; }
   .cardref a { color:var(--ok); font-weight:600; cursor:pointer; }
   .lrbox { white-space:normal; background:#4a1d17; border:1px solid var(--warn); color:#ffd9d3; border-radius:10px; padding:10px 12px; margin:6px 0 10px; font-weight:600; }
   .flags { white-space:normal; font-size:14px; color:var(--amber); margin-top:8px; }
@@ -68,7 +69,7 @@
   .factList { max-height:38vh; overflow:auto; overflow-wrap:anywhere; }
   .factList button { margin:6px 6px 0 0; font-size:14px; }
   details .ev { border-left:2px solid var(--line); padding:4px 10px; margin:6px 0; white-space:pre-wrap; } details a { color:var(--blue); }
-  .askbar { position:sticky; bottom:0; background:var(--bg); padding:10px 0 max(10px, env(safe-area-inset-bottom)); display:flex; gap:8px; }
+  .askbar { position:sticky; bottom:0; background:var(--bg); box-shadow:0 14px 0 var(--bg); padding:10px 0 max(10px, env(safe-area-inset-bottom)); display:flex; gap:8px; }
   textarea, input[type=search], input[type=text], select { flex:1; background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:10px; font:inherit; font-size:16px; width:100%; }
   textarea { resize:vertical; min-height:52px; }
   .askbar textarea { height:52px; resize:none; }
@@ -1504,7 +1505,7 @@ async function answer(q, ui, X) {
   catch (e) {
     R.mode = 'error'; R.final = t('aiDown');
     // The AI stopped (a phone can run out of memory or get too hot): the matched card still answers.
-    if (cards.length && !X?.eval) { R.mode = 'cardonly'; R.final = cards.map(loc).map(cardSteps).join('\n\n'); R.flags = [L('The AI stopped before it answered. These are the card\'s own steps.', 'La IA se detuvo antes de responder. Estos son los pasos de la propia tarjeta.')]; }
+    if (cards.length && !X?.eval) { R.mode = 'cardonly'; R.final = cards.map(loc).map(cardSteps).join('\n\n'); R.flags = [L('The AI stopped before it answered: follow the card\'s own steps.', 'La IA se detuvo antes de responder: siga los pasos de la propia tarjeta.')]; }
     return R;
   }
   R.final = draft;
@@ -1525,7 +1526,7 @@ async function answer(q, ui, X) {
   R.wrong = wrongNumbers(R.final, cards, [kbIn.join('\n'), R.man.join('\n'), R.sources.map(x => x.text).join('\n'), R.docs.map(x => x.text).join('\n'), q].join('\n'));
   if (R.wrong.length && !X?.eval) {
     R.mode = 'cardonly'; R.final = cards.map(loc).map(cardSteps).join('\n\n');
-    R.flags = [L('The AI wrote a number that does not match the card (', 'La IA escribió un número que no coincide con la tarjeta (') + R.wrong.slice(0, 3).join('; ') + L('). Its answer was removed; these are the card\'s own steps.', '). Se quitó su respuesta; estos son los pasos de la propia tarjeta.')];
+    R.flags = [L('The AI wrote a number that does not match the card (', 'La IA escribió un número que no coincide con la tarjeta (') + R.wrong.slice(0, 3).join('; ') + L('). Its answer was removed: follow the card\'s own steps.', '). Se quitó su respuesta: siga los pasos de la propia tarjeta.')];
   }
   if (!cards.length && !kbIn.length && !R.man.length && !/\[D?\d+\]/.test(R.final)) R.flags.push(t('noSource'));
   // Numbers (doses, times, temperatures) the AI wrote that appear nowhere in what it was given: often from its own memory, so say so. A label only: blocking removed too many right answers.
@@ -1578,11 +1579,12 @@ function quantities(text) {
   return { list: out, loose };
 }
 const cardAll = c => { const e = ES[c.id] || {}; return [c, e].map(x => [...(x.steps || []), ...(x.dont || []), ...(x.help || [])].join('\n')).join('\n'); };
+// Only where a wrong number can hurt: a first-aid card, or a card that gives a dose.
+const judged = cards => cards.some(c => c.cat === 'medical') || (!!cards.length && quantities(cards.map(cardAll).join('\n')).list.some(x => /^(?:drop|mg|ml|tsp|tab)/.test(x.u)));
 function wrongNumbers(answer, cards, other) {
   if (!cards.length) return [];
   const card = quantities(cards.map(cardAll).join('\n')), rest = quantities(other), near = (a, b) => Math.abs(a - b) <= 0.08 * b;
-  // Only where a wrong number can hurt: a first-aid card, or a card that gives a dose.
-  if (!cards.some(c => c.cat === 'medical') && !card.list.some(x => /^(?:drop|mg|ml|tsp|tab)/.test(x.u))) return [];
+  if (!judged(cards)) return [];
   const bad = quantities(answer).list.filter(x => {
     const on = card.list.filter(y => y.u === x.u);
     if (x.u === 'drop' && on.length) {
@@ -1640,13 +1642,24 @@ async function ask(q) {
   try { return await ask2(q); }
   finally { USER_ASKING--; aiBusy(false); jumpBtn(); actEnd('ask'); sb.disabled = false; sb.classList.remove('busy'); sb.textContent = t('ask'); }
 }
+// The matched card's steps, shown the moment you ask: nobody should wait for the AI to read first aid. A second match starts folded.
+function cardNow(cards) {
+  return cards.map(loc).map((c, i) => {
+    const name = `${t('verifiedCard')}: <a data-go="card/${c.id}">${esc(c.title)} &rsaquo;</a>`, ul = (h, a, k) => a && a.length ? `<h3>${h}</h3><ul class="${k}">${a.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : '';
+    const body = `<ol>${c.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` + ul(t('dont'), c.dont, 'dont') + ul(t('getHelp'), c.help, 'help');
+    return i ? `<details><summary><b>${esc(L('Also fits', 'También coincide'))}: ${esc(c.title)}</b></summary>${body}</details>` : name + body;
+  }).join('');
+}
 async function ask2(q) {
   FOLLOW = true; USERSCROLL = 0; logEl('user', esc(q)); $('send').disabled = true;
   const t0 = performance.now(), bot = logEl('bot'), cards = matchCards(q, 2), medical = medicalQ(q, cards), maybe = possibleCards(q, cards.map(c => c.id), 3),
     // The emergency number: always for a medical question, and with softer words when a medical card only might fit.
     callLine = medical ? t('callNow') : maybe.some(c => c.cat === 'medical') ? L('If someone is hurt or in danger, call {n} now.', 'Si alguien está herido o en peligro, llame al {n} ahora.') : '';
   const maybeBox = () => maybe.length ? `<div class="cardref">${L('Cards that may fit (not confirmed, check they match)', 'Tarjetas que podrían servir (sin confirmar, compruebe que coincidan)')}: ${maybe.map(loc).map(c => `<a data-go="card/${c.id}">${esc(c.title)} &rsaquo;</a>`).join(' &nbsp; ')}</div>` : '';
-  const cardBox = () => maybeBox() + (cards.length ? `<div class="cardref">${callLine ? '&#x1F691; <b>' + esc(callLine.replace('{n}', emgNum())) + '</b><br>' : ''}${t('verifiedCard')}: ${cards.map(loc).map(c => `<a data-go="card/${c.id}">${esc(c.title)} &rsaquo;</a>`).join(' &nbsp; ')}</div>` : (callLine ? `<div class="cardref">&#x1F691; <b>${esc(callLine.replace('{n}', emgNum()))}</b></div>` : ''));
+  const callBox = callLine ? '&#x1F691; <b>' + esc(callLine.replace('{n}', emgNum())) + '</b>' : '';
+  const cardBox = () => cards.length ? `<div class="cardref cardnow">${callBox ? callBox + '<br>' : ''}${cardNow(cards)}</div>` + maybeBox() : maybeBox() + (callBox ? `<div class="cardref">${callBox}</div>` : '');
+  // The card stays put above; only the part under it changes while the AI works.
+  bot.innerHTML = cardBox() + '<div></div>'; const part = bot.lastElementChild, hold = judged(cards);
   let done = false, step = '';
   // What it is doing right now, shown under the answer until it is finished (the draft can sit still for a while during the check).
   const stepOf = (tag, body) => tag.includes(t('checking')) ? L('Step 2 of 2: double-checking the draft against the cards, guide and library. The answer can still change.', 'Paso 2 de 2: verificando el borrador con las tarjetas, la guía y la biblioteca. La respuesta todavía puede cambiar.')
@@ -1656,14 +1669,18 @@ async function ask2(q) {
   let has_ = false;
   const think = () => `<div class="astat"><i></i><i></i><i></i> <span class="tsec">${esc(thinkLabel(t0, step))}</span></div>`;
   const ui = (tag, body) => {
-    has_ = !!body && body !== '…'; step = stepOf(tag, body);
-    bot.classList.toggle('draft', !done && (tag.includes(t('draft')) || tag.includes(t('checking'))));
-    bot.innerHTML = cardBox() + tag + (has_ ? md(body) : '') + (done ? '' : think()); follow();
+    has_ = !!body && body !== '…'; step = (cards.length && !done ? L('Follow the card above now. ', 'Siga ya la tarjeta de arriba. ') : '') + stepOf(tag, body);
+    // First aid and doses: the AI's text waits until its numbers have been compared with the card.
+    if (hold && !done && has_) { step = L('Follow the card above now. The AI is writing; its answer shows once its numbers are checked against the card.', 'Siga ya la tarjeta de arriba. La IA está escribiendo; su respuesta sale cuando sus números se comparen con la tarjeta.'); has_ = false; }
+    part.classList.toggle('draft', !done && (tag.includes(t('draft')) || tag.includes(t('checking'))));
+    part.innerHTML = tag + (has_ ? md(body) : '') + (done ? '' : think()); follow();
   };
   ui(`<span class="tag">${t('answering')}…</span>`, '');
+  // With a card, start at its first step and stay there; "Latest" jumps down to the AI.
+  if (cards.length) { const m = SCR(); FOLLOW = false; m.scrollTop += bot.getBoundingClientRect().top - m.getBoundingClientRect().top - 8; jumpBtn(); }
   const tick = setInterval(() => { const s = bot.querySelector('.tsec'); if (s) s.textContent = thinkLabel(t0, step); }, 1000);
   let R; try { R = await answer(q, ui); } finally { clearInterval(tick); done = true; }
-  bot.classList.remove('draft');
+  part.classList.remove('draft');
   const secs = Math.round((performance.now() - t0) / 1000);
   let tag = R.mode === 'declined' ? `<span class="tag warn">${LANG === 'es' ? 'No cubierto' : 'Not covered'}</span><br>` : R.mode === 'error' ? `<span class="tag warn">${L('No AI answer', 'Sin respuesta de la IA')}</span><br>` : R.mode === 'cardonly' ? `<span class="tag warn">${L('From the card', 'De la tarjeta')} · ${secs}s</span><br>` : R.mode === 'noai' ? `<span class="tag">${t('noAiAns')}</span><br>` : `<span class="tag ok">${$('verify').checked ? t('checked') : t('answer')} · ${secs}s</span><br>`;
   if (R.mode === 'fact') {
@@ -1674,7 +1691,7 @@ async function ask2(q) {
     ui('<span class="tag warn">' + L('No current source', 'Sin fuente vigente') + '</span><br>', R.final);
   } else if (R.mode === 'clarify') {
     ui('<span class="tag">' + L('Which one?', '¿Cuál?') + '</span><br>', R.final);
-  } else ui(tag, R.final);
+  } else ui(tag, cards.length && (R.mode === 'cardonly' || R.mode === 'noai') ? '' : R.final);   // the steps are already above
   if (R.mode === 'noai' && (R.sources.length || R.docs.length)) bot.insertAdjacentHTML('beforeend', '<br>' + R.sources.map(s => `&bull; <a href="${s.link}" target="_blank" style="color:var(--blue)">${esc(s.title)}</a>`).concat(R.docs.map(d => `&bull; ${esc(d.title)}`)).join('<br>'));
   if (R.mode === 'ai' || R.mode === undefined) { const st = safetyState(); if (st === 'untested' || st === 'running') R.flags.push(t('safetyNotYet')); else if (st === 'harmful') R.flags.push(t('safetyBad')); else if (st === 'partial') R.flags.push(t('safetyPartial').replace('{n}', safetyOf().n - safetyOf().passed)); }
   R.flags = [...new Set(R.flags)];   // one line per kind of warning, not one per removed citation
