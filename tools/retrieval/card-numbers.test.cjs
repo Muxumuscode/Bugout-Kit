@@ -19,3 +19,14 @@ test('no card, or a card without doses: nothing is judged here', () => {
   assert.equal(api.wrongNumbers('Take 500 mg', [], '').length, 0);
   assert.equal(api.wrongNumbers('A 20,000 mAh bank lasts 8 hours', [card('power')], '').length, 0);
 });
+test('the matched card is shown with every step, the second one folded', () => {
+  const cardNow = vm.runInNewContext(block('function cardNow(', '\nasync function ask2(') + '\ncardNow', { loc: c => c, t: k => k, L: a => a, esc: x => String(x).replace(/</g, '&lt;') });
+  const a = card('poison'), b = card('cpr'), html = cardNow([a, b]), [first, second] = html.split('<details>');
+  for (const s of [...a.steps, ...a.dont, ...a.help]) assert.ok(first.includes(s), s);
+  for (const s of b.steps) assert.ok(second.includes(s) && !first.includes(s), s);
+});
+test('ask2 puts the card on screen before it calls the AI, and holds back unchecked first-aid text', () => {
+  const src = block('async function ask2(', 'function confirmLastResort(');
+  assert.ok(src.indexOf('bot.innerHTML = cardBox()') > 0 && src.indexOf('bot.innerHTML = cardBox()') < src.indexOf('await answer('));
+  assert.match(src, /if \(hold && !done && has_\)/);
+});
