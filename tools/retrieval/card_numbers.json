@@ -21,7 +21,14 @@
   ["cpr", "RCP bebé 5 meses", "Presione unos 4 cm de profundidad, 100 a 120 compresiones por minuto. Después de 30 compresiones, 2 respiraciones."],
   ["bleeding", "tourniquet", "Put the tourniquet 5-8 cm (2-3 in) above the wound. Write down the time."],
   ["bites", "dog bite", "Wash the wound for 15 minutes with soap and running water. See a doctor within 24 hours for rabies shots."],
-  ["head", "hit head", "Put a cold pack on for 20 minutes at a time. Watch them for 1 day."]
+  ["head", "hit head", "Put a cold pack on for 20 minutes at a time. Watch them for 1 day."],
+  ["water", "I have 20 liters of clear river water and bleach, how many drops in total?", "1. Add 40 drops of bleach (2 drops per liter × 20 liters) to the water.\n2. Stir well and wait at least 30 minutes.\n3. If there is no chlorine smell, add another 40 drops and wait 15 more minutes."],
+  ["water", "How many drops for a 5 gallon jug?", "Add 40 drops, stir and wait 30 minutes."],
+  ["water", "My 10 liter bucket of water is cloudy, how much bleach?", "Add 40 drops of bleach to the bucket and wait 30 minutes."],
+  ["water", "¿Cuántas gotas para un botellón de 20 litros?", "Ponga 40 gotas de cloro, revuelva y espere 30 minutos."],
+  ["asthma", "blue inhaler", "1 puff every 30 to 60 seconds, up to 10 puffs. If no better after 10 minutes, repeat."],
+  ["asthma", "inhalador azul", "1 inhalación cada 30 a 60 segundos, hasta 10 inhalaciones."],
+  ["water", "How long do I boil water at 2500 meters altitude?", "At 2,500 meters, boil the water for 3 minutes (Step 2)."]
  ],
  "bad": [
   ["water", "How much bleach per liter?", "Add 6 drops of plain unscented household bleach (5-9% sodium hypochlorite) per liter of clear water. Wait 30 minutes."],
@@ -47,6 +54,12 @@
   ["cpr", "RCP", "Después de 15 compresiones dé 2 respiraciones."],
   ["bites", "mordida", "Lave la herida durante 2 minutos."],
   ["seizure", "seizure", "Get help if the seizure lasts longer than 30 minutes."],
-  ["poison", "pills", "Give 500 ml of milk and 50 mg of charcoal."]
+  ["poison", "pills", "Give 500 ml of milk and 50 mg of charcoal."],
+  ["water", "I have 20 liters of clear water, how many drops in total?", "Add 2 drops of bleach and wait 30 minutes."],
+  ["water", "How many drops for a 5 gallon jug?", "Add 80 drops, stir and wait 30 minutes."],
+  ["water", "I have 20 liters of water", "Add 40 drops per liter of water."],
+  ["water", "¿Cuántas gotas para un botellón de 20 litros?", "Ponga 20 gotas de cloro."],
+  ["asthma", "blue inhaler", "Take 1 puff every 30 to 60 seconds, up to 20 puffs."],
+  ["asthma", "inhalador azul", "Tome 1 inhalación cada 5 minutos, hasta 10 inhalaciones."]
  ]
 }

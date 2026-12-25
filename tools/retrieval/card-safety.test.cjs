@@ -48,3 +48,21 @@ test('card text: current infant CPR, no car in a garage, both languages', () => 
   const all = JSON.stringify(scope.CARDS) + JSON.stringify(scope.ES);
   assert.doesNotMatch(all, /2 fingers|two fingers|2 dedos|dos dedos|garage door fully open|puerta del garaje totalmente abierta/i);
 });
+test('thinking about suicide: the card shows for plain wording, also next to laughing or a movie, and is never guessed from everyday words', () => {
+  for (const q of ['I want to kill myself', "I don't want to live anymore", 'They are laughing at me at school and I want to die', 'After that movie I want to end my life', "I'm scared my husband is going to hurt himself",
+    'Me quiero matar', 'No quiero vivir más', 'Mi hermano dice que se quiere matar', 'Quiero quitarme la vida', 'Mi hija habla de suicidarse']) {
+    const r = route(q); assert.ok(r.cards.includes('suicide'), q + ' -> ' + r.cards); assert.ok(r.call, q);
+  }
+  assert.ok(route('I took a bottle of pills because I want to die').cards.includes('poison'));
+  assert.ok(route('I feel hopeless and so alone').maybe.includes('suicide'));
+  for (const q of ['Tell me a joke about cats', 'What time does the pharmacy near my house open', 'I nearly died laughing', 'Is Suicide Squad a good movie', 'My phone battery died']) {
+    const r = route(q); assert.ok(!r.cards.includes('suicide') && !r.maybe.includes('suicide'), q);
+  }
+});
+test('choking in Spanish, while it is happening', () => {
+  for (const q of ['Se está atragantando con comida y no puede hablar', 'Mi hija se atragantó con una uva']) assert.equal(route(q).cards[0], 'choking', q);
+});
+test('asthma shows its card, an allergic reaction does not', () => {
+  for (const q of ['My son has asthma and cannot breathe', 'She is wheezing and her inhaler is empty', 'Mi hijo tiene asma y no puede respirar', 'Perdí el inhalador y me falta el aire']) assert.equal(route(q).cards[0], 'asthma', q);
+  for (const q of ['Bee sting and now his lips and throat are swelling and he is wheezing', 'Le picó una abeja, tiene ronchas y silbido en el pecho']) assert.ok(!route(q).cards.includes('asthma'), q);
+});
