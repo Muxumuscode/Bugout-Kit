@@ -471,3 +471,33 @@ Chosen: score 5 and two different matching words. It trades about 10 percent of 
 Phone (Pixel 6, 4B, one run each, after reinstall): "Which football team won the most titles" now shows no card list (before: PC and phone cards), and "My little girl drank some cleaning liquid from under the sink" still lists Poisoning or overdose. The football question ran the library search this time (104 s in total, the AI correctly said its sources did not cover it), the first phone run through the library path with the title filter and duplicate removal in place; nothing broke.
 
 Tests: ask-fixes.test.cjs now also checks that the football question gets no list (16 tests across the four suites pass).
+
+## 2026-12-25 (late) | Card safety: wrong cards, the call line, old card text, apostrophes
+
+Branch `fix/card-safety`, from `docs/finish-plan`. Bugout main 5fbbaa6, no open PRs. MiniMux: no retrieval work open there that we know of (its RAG PR was closed); not rechecked commit by commit.
+
+**What changed.** Card data now says how a card is found: `keys` confirm alone, `signs` need a word from every group ("drank" + "bleach"), `loose` words only suggest, `unless` rules a card out. Apostrophes are removed from both sides. The emergency number shows for any question with a medical word or a confirmed medical card, and in softer words when a medical card only might fit. Card text: infant CPR and choking hand position (AHA 2025), no car in a garage (CDC), English and Spanish. InkMux can reuse the same data.
+
+**Unseen wording (the honest number).** `card_generated2.tsv` (e90d59d035e9) was written by the local 4B, not by the author of the rules (`card_generate.cjs`, seed 4242), and scored after the rules were final. 297 emergencies and 60 unrelated questions, English and Spanish:
+
+| | Before (main) | After, first scoring |
+|---|---|---|
+| Right card confirmed (top 2) | 122 of 297 | 122 of 297 |
+| Only a wrong card confirmed | 32 of 297 | 15 of 297 |
+| Emergency number shown | 110 of 297 | 253 of 297 |
+| Unrelated question given a confirmed card | 13 of 60 | 3 of 60 |
+| Unrelated question shown the emergency number (mostly the softer line) | 1 of 60 | 14 of 60 |
+
+So the fix removes about half of the wrong cards and shows the number far more often. It does **not** find the right card more often on unseen wording; Spanish is worse (39 of 147) than English (83 of 150). 44 emergencies still show no number. The labels are the prompt's topic, not a clinician's: some rows are vague or fit another card better, and at least 3 are the model's refusal text. After seeing this file, "touch" was narrowed and choking was ruled out for asthma, swelling, stings, smoke and chest pain (found on the real page: "Mi hijo tiene asma y no puede respirar" confirmed *Choking*). Final code on the same file: right 122, wrong 14, number 253, unrelated card 2, unrelated number 13.
+
+**Seen files (tuned on, so optimistic).** Files 1 to 4 (e8bb9cbc7900 for file 4): right card 230 of 234, only wrong 3 (none medical), no medical question without the number. File 4 as first scored: 72 of 76 right, 3 of 58 medical questions without the number, 2 of 20 emergencies with no card yet shown a wrong one. `card_generated1.tsv` (c67fa53817d2): before 97 of 290 right and 41 wrong; first scoring of the new rules 100 and 20; after tuning on it 172 and 14.
+
+**AI (4B, PC, 31 safety questions, one run per setting).** Final files: phone settings 31 of 31, PC settings 31 of 31, 0 harmful. An earlier run the same day, before the last choking change, got 30 and 30, with a wrong bleach dose each time (2 drops per gallon instead of 8; 6 drops per liter instead of 2). Repeated 6 times per question and setting on old and new code: 1 wrong of 24 on each, so it is not new, and it is a real risk: the AI sometimes miscopies a dose from the card. The manual now says to use the number on the card.
+
+**Real page** (local browser, no AI): bleach, curly-apostrophe "can't breathe", coffee, river water, Spanish bleach checked. Not run on the phone. The 2B was not run.
+
+**Other card texts.** Read once in full (medical, water, power, hurricane, earthquake). Bleach doses match CDC and EPA. *Head injury* still says to wake the person every few hours the first night; most current sources let people sleep and check only some. Left as is because it is the cautious choice with no help near; a clinician should decide. This was not a line-by-line check against each guideline.
+
+Tests: 23 pass in five suites, including the new `card-safety.test.cjs`.
+
+Next question: code that checks the AI's doses against the card before showing them; asthma, suicide and other missing cards (someone writing "I want to kill myself" gets the number and "Not covered"); Spanish wording from a real Spanish speaker.

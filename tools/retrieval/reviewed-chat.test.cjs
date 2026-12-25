@@ -20,7 +20,7 @@ function harness(opts={}) {
     $:()=>({checked:false}), prof:()=>({maxTokens:500}), manualEvidence:()=>[],
     kbEvidence:()=>scope.kb, searchDocs:()=>scope.docs, loc:c=>c, checkCitations:text=>({text,flags:[]}) };
   const run = vm.runInNewContext([
-    line('const fold ='),line('const MED ='),line('const isES ='),line('const APPQ ='),line('const L ='),
+    line('const fold ='),line('const MED ='),line('const medicalQ ='),line('const isES ='),line('const APPQ ='),line('const L ='),
     'const CFG=cfg, DOCS=docs, DOCIDX=[], chatHist=[], KB_CORE="";',
     block('const tok =','// Reviewed facts are local'),
     block('const factKey =','function renderFacts()'),

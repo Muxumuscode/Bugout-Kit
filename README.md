@@ -81,7 +81,7 @@ It runs on [llamafile](https://github.com/mozilla-ai/llamafile) / [llama.cpp](ht
 
 ### Safety rails
 
-- **Verified cards first** for anything medical, in English and Spanish. The AI only repeats a card's steps: it never invents treatments or doses.
+- **Verified cards first** for anything medical, in English and Spanish. The AI is told to repeat only the card's steps, but a small model can still copy a number wrong: use the doses on the card itself.
 - **"Not covered" instead of a guess** when no card, book or document covers a medical question.
 - **Citation check:** citations to sources the AI never read are removed, and weak ones are flagged.
 - **Safety test:** 31 emergency and tech questions, scored for missing facts and dangerous advice.
@@ -186,7 +186,7 @@ A small USB SSD is much faster and tougher than a USB stick, and the AI loads mu
 - **Survival books:** they are collections of English PDF documents. The app reads their text on the device the first time, in the background (about a minute on a PC), then Ask searches them. About 8 of their 155 documents are scans with no text, which Ask cannot read.
 - **Spanish iFixit** has no word index, so Ask finds its guides by title only.
 - **Scanned PDFs** can be made readable only on a Windows PC, and only in the languages installed in Windows.
-- **The small offline AI models** answer less well in Spanish than in English. Medical answers always come from the verified cards, in both languages.
+- **The small offline AI models** answer less well in Spanish than in English. Medical answers come from the emergency cards when one matches, otherwise from library articles, in both languages.
 - **Phone answers** are slower than on a PC.
 
 ## Credits and licences

@@ -13,7 +13,7 @@ documented source (`android/get-engines.ps1` downloads and checks them).
 "InkMux needs it" marks what the reader copies: the cards, their words and the matching rules.
 
 ### A. Safety bugs (first)
-1. **A wrong card shown as verified. InkMux needs it.** Keyword matching (`matchCards`) can pick a card on one loose word, show
+1. **Mostly fixed 2026-12-25 on `fix/card-safety` (wrong cards halved, not zero; see the research log).** **A wrong card shown as verified. InkMux needs it.** Keyword matching (`matchCards`) can pick a card on one loose word, show
    it as verified and tell the AI to repeat only its steps. "My toddler drank some bleach from under the sink" gets *Make
    water safe to drink*, which explains dosing water with bleach. "Got bleach in my eye" gets the same card. "Worker
    collapsed in the sun, skin is hot" gets CPR, not heatstroke. Over the three question files (158 related questions): right
@@ -21,16 +21,16 @@ documented source (`android/get-engines.ps1` downloads and checks them).
    A wrong match also switches off the "no source" stop. Reproduce: `node tools/retrieval/card_routing.cjs`.
    Done when: no poisoning, breathing, bleeding or collapse question in any file gets only a wrong card, single weak words
    ("fast", "cold", "cut", "lost", "water") cannot confirm a card alone, and a new file written first agrees.
-2. **The "call now" line is often missing.** It depends on a word list (`MED`). 71 of 100 medical questions in the files do not
+2. **Mostly fixed 2026-12-25 on `fix/card-safety` (37 to 85 percent of unseen emergency wording).** **The "call now" line is often missing.** It depends on a word list (`MED`). 71 of 100 medical questions in the files do not
    trigger it, including the bleach question, a stroke description and a child who swallowed pills.
    Done when: any matched or possible medical card also triggers it, and the misses on a new file are listed.
-3. **Card text that is out of date or contradicts guidance. InkMux needs it.** English and Spanish:
+3. **Fixed 2026-12-25 on `fix/card-safety`; the other cards were read against general knowledge plus a few lookups, not line by line against each guideline.** **Card text that is out of date or contradicts guidance. InkMux needs it.** English and Spanish:
    - *CPR* and *Choking*: two fingers for infants. The American Heart Association's 2025 guidelines dropped that: heel of one
      hand, or two thumbs with the hands around the chest.
    - *Keep phones charged*: allows running the car with the garage door fully open. CDC says never in an attached garage,
      even with the door open; the same card's "Don't" list already says not in a garage.
    Done when: fixed in both languages, then every other card is re-checked against current guidance, not only WikiMed.
-4. **Two search words never match**: "can't breathe" and "won't turn on" (the apostrophe is removed from the question but not
+4. **Fixed 2026-12-25 on `fix/card-safety`, with a test over every key.** **Two search words never match**: "can't breathe" and "won't turn on" (the apostrophe is removed from the question but not
    from the key). Done when a test covers every key of every card.
 
 ### B. The cards. InkMux needs all of this

@@ -819,12 +819,25 @@ function cardHtml(c0) {
 }
 function showCard(id) { const c = CARDS.find(x => x.id === id); $('cardBody').innerHTML = c ? cardHtml(c) : '<p>Card not found.</p>'; }
 const fold = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+// Finding the verified card for a question. The card data says how (cards.json, and cards-es.json for Spanish):
+//   keys   = a word or phrase that is enough by itself ("not breathing")
+//   signs  = everyday descriptions: a sign fits when the question has a word from every one of its groups ("drank" + "bleach")
+//   loose  = common words ("water", "cut") that never confirm a card: they only suggest it under "Cards that may fit"
+//   unless = words that rule the card out, or a list of words that do when all are there (making water safe with bleach is not the answer to swallowing bleach)
+// Words match from their start ("bleed" finds "bleeding"); short ones (4 letters or less) must be the whole word, or its plural.
+const plain = s => ' ' + fold(s).replace(/['\u2019`\u00b4]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+const hasWord = (s, k) => { k = plain(k).trimEnd(); return k.length > 5 ? s.includes(k) : s.includes(k + ' ') || s.includes(k + 's '); };
+const cardList = (c, f) => (c[f] || []).concat((ES[c.id] || {})[f] || []);
+const ruledOut = (s, c) => cardList(c, 'unless').some(u => [].concat(u).every(k => hasWord(s, k)));
 function matchCards(q, max) {
-  const s = ' ' + fold(q).replace(/[^a-z0-9ñ\s]/g, ' ') + ' ';
-  return CARDS.map(c => { const keys = c.keys.concat((ES[c.id] || {}).keys || []);
-    return { c, n: keys.reduce((n, k) => n + (s.includes(' ' + fold(k)) ? k.split(' ').length + 1 : 0), 0) }; })
+  const s = plain(q);
+  return CARDS.map(c => ({ c, n: ruledOut(s, c) ? 0 :
+      cardList(c, 'keys').reduce((n, k) => n + (hasWord(s, k) ? k.split(' ').length + 1 : 0), 0) + (cardList(c, 'signs').some(g => g.every(alt => alt.some(k => hasWord(s, k)))) ? 4 : 0) }))
     .filter(x => x.n > 0).sort((a, b) => b.n - a.n).slice(0, max || 2).map(x => x.c);
 }
+// A question is medical when it uses a medical word or a medical card is confirmed. Then Ask shows the emergency number, follows the
+// card, reads the medical books and never guesses.
+const medicalQ = (q, cards) => MED.test(q) || cards.some(c => c.cat === 'medical');
 
 // "Possible cards": cards that share words with the question, for plain-language questions the keywords miss. Unconfirmed: shown to the
 // person only, never given to the AI as a verified card. A card needs two different question words and a score of 5, so unrelated questions
@@ -836,12 +849,13 @@ function cardWords(x) { return fold(x).replace(/[^a-z0-9ñ\s]/g, ' ').split(/\s+
 function possibleCards(q, skip, max) {
   if (!CARDS.length) return [];
   if (!CARDIX || CARDIX.n !== CARDS.length) { const df = {};
-    const docs = CARDS.map(c => { const e = ES[c.id] || {}, head = new Set(cardWords([c.title, ...c.keys, e.title || '', ...(e.keys || [])].join(' '))),
+    const docs = CARDS.map(c => { const e = ES[c.id] || {}, head = new Set(cardWords([c.title, ...cardList(c, 'keys'), ...cardList(c, 'loose'), e.title || ''].join(' '))),
         body = new Set(cardWords([...c.steps, ...(c.dont || []), ...(c.help || []), ...(e.steps || []), ...(e.dont || []), ...(e.help || [])].join(' ')));
       new Set([...head, ...body]).forEach(w => df[w] = (df[w] || 0) + 1); return { c, head, body }; });
     CARDIX = { n: CARDS.length, docs, idf: w => Math.log(1 + docs.length / (df[w] || 0.5)) }; }
   const qs = [...new Set(cardWords(q))];
-  return CARDIX.docs.filter(d => !(skip || []).includes(d.c.id)).map(d => ({ c: d.c, m: qs.filter(w => d.head.has(w) || d.body.has(w)).length, s: qs.reduce((a, w) => a + (d.head.has(w) ? 3 * CARDIX.idf(w) : d.body.has(w) ? CARDIX.idf(w) : 0), 0) }))
+  const s = plain(q);
+  return CARDIX.docs.filter(d => !(skip || []).includes(d.c.id) && !ruledOut(s, d.c)).map(d => ({ c: d.c, m: qs.filter(w => d.head.has(w) || d.body.has(w)).length, s: qs.reduce((a, w) => a + (d.head.has(w) ? 3 * CARDIX.idf(w) : d.body.has(w) ? CARDIX.idf(w) : 0), 0) }))
     .filter(x => x.s >= 5 && x.m >= 2).sort((a, b) => b.s - a.s).slice(0, max || 3).map(x => x.c);
 }
 
@@ -1079,7 +1093,7 @@ function searchDocs(q, n) {
 
 // ---------------- Ask Bugout ----------------
 // Stems that misfired on ordinary words (paint, cutlery, laboratory, sangria, embarazoso) end at a word boundary or skip those words.
-const MED = /\b(?:(?:bleed|blood|fracture|broken bone|sprain|wound|injur|fever|poison|overdose|bite|snake|heart attack|stroke|unconscious|faint|seizure|convuls|allerg|anaphyla|cpr|dehydrat|diarrh|vomit|infection|pregnan|dose|medication|medicine|drug|diabet|hypotherm|heat ?stroke|concussion|head injury|carbon monoxide|fumes|sangr(?!(?:i|í)as?\b)|herid|cortad(?!or)|quemad(?!or)|fractur|dolor|fiebre|veneno|envenen|mordid|picad(?!or|ill)|infarto|derrame|respira|atragant|inconsciente|desmay|convulsi|alergi|deshidrat|diarrea|vómit|infecci|embaraz(?!os)|dosis|medicin|pastill|hipoterm|golpe|monóxido|monoxido)\w*|(?:chest pain|pain(?:s|ful|fully|killers?|less)?|burn(?:s|ed|t|ing)?|cut(?:s|ting)?|sting(?:s|ing|ers?|rays?)?|breath(?:s|e|es|ed|ing|less)?|chok(?:e|es|ed|ing)|shock(?:s|ed)?|labor(?:ing)?)\b)/i;
+const MED = /\b(?:(?:electrocut|stabb|suicid|asthma|inhaler|inhalador|dengue|scorpion|alacr[aá]n|escorpi[oó]n|jellyfish|apu[nñ]al|diab[eé]tic|bleed|blood|fracture|broken bone|sprain|wound|injur|fever|poison|overdose|bite|snake|heart attack|stroke|unconscious|faint|seizure|convuls|allerg|anaphyla|cpr|dehydrat|diarrh|vomit|infection|pregnan|dose|medication|medicine|drug|diabet|hypotherm|heat ?stroke|concussion|head injury|carbon monoxide|fumes|sangr(?!(?:i|í)as?\b)|herid|cortad(?!or)|quemad(?!or)|fractur|dolor|fiebre|veneno|envenen|mordid|picad(?!or|ill)|infarto|derrame|respira|atragant|inconsciente|desmay|convulsi|alergi|deshidrat|diarrea|vómit|infecci|embaraz(?!os)|dosis|medicin|pastill|hipoterm|golpe|monóxido|monoxido)\w*|(?:chest pain|pain(?:s|ful|fully|killers?|less)?|burn(?:s|ed|t|ing)?|cut(?:s|ting)?|sting(?:s|ing|ers?|rays?)?|breath(?:s|e|es|ed|ing|less)?|chok(?:e|es|ed|ing)|shock(?:s|ed)?|labor(?:ing)?|stung|asma|parto|hurt(?:s|ing)?|swollen|swell(?:s|ing|ed)?|dizz(?:y|iness)|pass(?:ed)? out|won.?t wake|not wak(?:e|ing)|collapsed|twitching|asfixia|ahog(?:a|ado|ada|ando|andose|ándose|ó)|duelen?|maread[oa]s?|mareos?|hinchad[oa]s?|hinchaz[oó]n|desplom[oó]|quem(?:é|arme|arse)|tiembla|temblando|live wire|water broke|giving birth|baby is coming|kill(?:ing)? myself|want to die|end my life|don.?t want to live(?! (?:in|with|near|here)\b)|matarme|quiero morir|no quiero vivir(?! (?:en|con|cerca|aqu)\w*)|dar a luz|rompi[oó] la fuente|cable con corriente|descarga el[eé]ctrica|corrientazo)\b)/i;
 const REPAIR = /\b(pc|computer|computadora|laptop|windows|linux|fedora|boot|arranc|bios|uefi|drive|disco|ssd|hdd|disk|ram|gpu|cpu|screen|pantalla|monitor|display|usb|driver|wifi|network|phone|teléfono|telefono|celular|android|battery|charger|keyboard|virus|malware|password|contraseña|bsod|repair|reparar|fix|arreglar|cable|router|printer|car|engine|motor)\w*/i;
 const SURVIVAL = /\b(water|agua|food|comida|shelter|refugio|fire|fuego|purif|potabil|filter|hurricane|huracán|huracan|flood|inunda|earthquake|terremoto|sismo|power outage|apagón|apagon|generator|planta|sanitation|latrine|letrina|garden|preserve|conserv|storage|disaster|desastre|evacua|survival|cook|cocin|camp|knot|nudo)\w*/i;
 const STOP = new Set(('a an the and or but if of to in on at for with without from by my me i we you your it its is are was be been do does did how what why when where which who can could should would will there this that these those any some get got have has had not no please help won t doesn don can make keep ' +
@@ -1112,7 +1126,7 @@ function pickBookObjs(q, any) {
   const es = isES(q), langFirst = arr => es ? arr.filter(b => /_es_|spa/.test(b.name + b.lang)).concat(arr.filter(b => !/_es_|spa/.test(b.name + b.lang))) : arr;
   const top = by(/wikipedia_(en|es)_(top|all)|best of wikipedia/i);
   let r;
-  if (MED.test(q)) r = by(/medicine|wikimed|medical|mdwiki|military-medicine/i).concat(top);
+  if (medicalQ(q, matchCards(q, 2))) r = by(/medicine|wikimed|medical|mdwiki|military-medicine/i).concat(top);
   else if (SURVIVAL.test(q)) r = by(/disaster|water|food|knot|ready\.gov/i).concat(top);
   else if (REPAIR.test(q)) r = by(/ifixit/i).concat(top);
   else r = top.concat(by(/wikivoyage/i));
@@ -1430,7 +1444,7 @@ function renderFacts() {
 async function answer(q, ui, X) {
   // X (optional): { prof, url, eval } - the safety test can run a phone's settings and model on a PC, apart from your own questions.
   const P = X?.prof || prof(), url = X?.url || CFG.llama;
-  const es = isES(q), medical = MED.test(q), cards = matchCards(q, 2), R = { q, cards, sources: [], docs: [], flags: [], mode: 'ai', final: '' };
+  const es = isES(q), cards = matchCards(q, 2), medical = medicalQ(q, cards), R = { q, cards, sources: [], docs: [], flags: [], mode: 'ai', final: '' };
   const lang = es ? 'Answer in Spanish.' : 'Answer in English.';
   const show = (tag, body) => ui && ui(tag, body, R);
   // Verified cards and medical routing take precedence. Do not consult personal data in evaluations.
@@ -1556,9 +1570,11 @@ async function ask(q) {
 }
 async function ask2(q) {
   FOLLOW = true; USERSCROLL = 0; logEl('user', esc(q)); $('send').disabled = true;
-  const t0 = performance.now(), bot = logEl('bot'), medical = MED.test(q), cards = matchCards(q, 2), maybe = possibleCards(q, cards.map(c => c.id), 3);
+  const t0 = performance.now(), bot = logEl('bot'), cards = matchCards(q, 2), medical = medicalQ(q, cards), maybe = possibleCards(q, cards.map(c => c.id), 3),
+    // The emergency number: always for a medical question, and with softer words when a medical card only might fit.
+    callLine = medical ? t('callNow') : maybe.some(c => c.cat === 'medical') ? L('If someone is hurt or in danger, call {n} now.', 'Si alguien está herido o en peligro, llame al {n} ahora.') : '';
   const maybeBox = () => maybe.length ? `<div class="cardref">${L('Cards that may fit (not confirmed, check they match)', 'Tarjetas que podrían servir (sin confirmar, compruebe que coincidan)')}: ${maybe.map(loc).map(c => `<a data-go="card/${c.id}">${esc(c.title)} &rsaquo;</a>`).join(' &nbsp; ')}</div>` : '';
-  const cardBox = () => maybeBox() + (cards.length ? `<div class="cardref">${medical ? '&#x1F691; <b>' + esc(t('callNow').replace('{n}', emgNum())) + '</b><br>' : ''}${t('verifiedCard')}: ${cards.map(loc).map(c => `<a data-go="card/${c.id}">${esc(c.title)} &rsaquo;</a>`).join(' &nbsp; ')}</div>` : (medical ? `<div class="cardref">&#x1F691; <b>${esc(t('callNow').replace('{n}', emgNum()))}</b></div>` : ''));
+  const cardBox = () => maybeBox() + (cards.length ? `<div class="cardref">${callLine ? '&#x1F691; <b>' + esc(callLine.replace('{n}', emgNum())) + '</b><br>' : ''}${t('verifiedCard')}: ${cards.map(loc).map(c => `<a data-go="card/${c.id}">${esc(c.title)} &rsaquo;</a>`).join(' &nbsp; ')}</div>` : (callLine ? `<div class="cardref">&#x1F691; <b>${esc(callLine.replace('{n}', emgNum()))}</b></div>` : ''));
   let done = false, step = '';
   // What it is doing right now, shown under the answer until it is finished (the draft can sit still for a while during the check).
   const stepOf = (tag, body) => tag.includes(t('checking')) ? L('Step 2 of 2: double-checking the draft against the cards, guide and library. The answer can still change.', 'Paso 2 de 2: verificando el borrador con las tarjetas, la guía y la biblioteca. La respuesta todavía puede cambiar.')
