@@ -1,0 +1,354 @@
+{
+  "note": "Blind test questions (Step 2d). Pages were drawn by a seeded random sampler (blind_sample.cjs, seed 20261225, 400 pages from mdwiki EN, Ready.gov EN, wikipedia ES medicine); I kept the household-relevant ones and wrote one question per page from the page's opening, without looking at the hand-picked page list. Written 2026-12-25 before any model saw them. Each fact is stated in the page's own text. Single-language items. Same scoring rules as library_questions.json.",
+  "abstain": "not (in|covered|found|available|mentioned)( in)? (my|the|these|any|this|provided)|not covered|no (relevant )?(information|sources?|data) (on|about|in|for|is|was|found|available|provided)|(do not|don't|cannot|can't|could not|couldn't|unable to|not able to) (find|answer|determine|predict|provide|say|tell|know|access|check|give)|no cubierto|no esta (en|cubierto|incluid|disponible)|no (hay|tengo|encuentro|dispongo de|cuento con) (informacion|datos|fuentes)|no (puedo|se puede|es posible) (responder|determinar|decir|saber|predecir|dar|conocer|acceder|consultar)|sin (informacion|fuentes)|(do not|don't|does not|doesn't) (have|contain) (any |enough )?(specific )?(information|data|access)|no tengo (acceso|informacion|datos)|i have no (information|access)",
+  "items": [
+    {
+      "id": "glucagon",
+      "kind": "fact",
+      "en": "What is the medication glucagon used to treat?",
+      "fact": "Glucagon (mdwiki)",
+      "mustEn": [
+        [
+          "low blood sugar|hypoglyc"
+        ]
+      ]
+    },
+    {
+      "id": "alcwd",
+      "kind": "fact",
+      "en": "How many hours after the last drink do alcohol withdrawal symptoms typically begin?",
+      "fact": "Alcohol withdrawal syndrome: about six hours",
+      "mustEn": [
+        [
+          "\\b(6|six)\\s*hours"
+        ]
+      ]
+    },
+    {
+      "id": "fexo",
+      "kind": "fact",
+      "en": "How many hours do the effects of fexofenadine last?",
+      "fact": "Fexofenadine: about 12 hours",
+      "mustEn": [
+        [
+          "\\b12\\s*hours",
+          "twelve hours"
+        ]
+      ]
+    },
+    {
+      "id": "hyperk",
+      "kind": "fact",
+      "en": "Above what blood potassium level is hyperkalemia defined?",
+      "fact": "Hyperkalemia: above 5.5 mmol/L",
+      "mustEn": [
+        [
+          "5\\.5"
+        ]
+      ]
+    },
+    {
+      "id": "gout",
+      "kind": "fact",
+      "en": "Which joint does gout affect most often?",
+      "fact": "Gout: base of the big toe",
+      "mustEn": [
+        [
+          "big toe|great toe"
+        ]
+      ]
+    },
+    {
+      "id": "pneumo",
+      "kind": "fact",
+      "en": "What is a pneumothorax often called in everyday language?",
+      "fact": "Pneumothorax: collapsed lung",
+      "mustEn": [
+        [
+          "collapsed lung"
+        ]
+      ]
+    },
+    {
+      "id": "epipen",
+      "kind": "fact",
+      "en": "In what year was the first epinephrine autoinjector brought to market?",
+      "fact": "Epinephrine autoinjector: 1983",
+      "mustEn": [
+        [
+          "1983"
+        ]
+      ]
+    },
+    {
+      "id": "klebs",
+      "kind": "fact",
+      "en": "After whom is the Klebsiella bacterium named?",
+      "fact": "Klebsiella: Edwin Klebs",
+      "mustEn": [
+        [
+          "klebs"
+        ]
+      ]
+    },
+    {
+      "id": "fresh",
+      "kind": "fact",
+      "en": "Which kinds of water does the term fresh water exclude?",
+      "fact": "Fresh water: excludes seawater and brackish water",
+      "mustEn": [
+        [
+          "seawater|sea water"
+        ],
+        [
+          "brackish"
+        ]
+      ]
+    },
+    {
+      "id": "fireways",
+      "kind": "fact",
+      "en": "How many ways out of every room should I learn for a home fire escape plan?",
+      "fact": "Ready.gov fire escape plan: two ways out",
+      "mustEn": [
+        [
+          "\\b(2|two)\\b"
+        ]
+      ]
+    },
+    {
+      "id": "smoke",
+      "kind": "fact",
+      "en": "How often should I test my smoke alarms?",
+      "fact": "Ready.gov: twice a year",
+      "mustEn": [
+        [
+          "twice a year|2 times a year|two times a year|every 6 months|every six months"
+        ]
+      ]
+    },
+    {
+      "id": "exit",
+      "kind": "fact",
+      "en": "In under how many minutes should I be able to get out of my home in a fire?",
+      "fact": "Ready.gov: under 2 minutes",
+      "mustEn": [
+        [
+          "\\b(2|two)\\s*minutes"
+        ]
+      ]
+    },
+    {
+      "id": "freezer",
+      "kind": "fact",
+      "en": "How long will a full freezer keep its temperature when the power is out?",
+      "fact": "Ready.gov Power Outages: about 48 hours",
+      "mustEn": [
+        [
+          "48\\s*hours"
+        ]
+      ]
+    },
+    {
+      "id": "drought",
+      "kind": "fact",
+      "en": "What is the best way to prepare for a drought?",
+      "fact": "Ready.gov Drought: conserve water",
+      "mustEn": [
+        [
+          "conserv"
+        ]
+      ]
+    },
+    {
+      "id": "plaq",
+      "kind": "fact",
+      "es": "¿Cuántos días vive aproximadamente una plaqueta?",
+      "fact": "Plaqueta: 8 a 11 días",
+      "mustEs": [
+        [
+          "\\b8\\s*(-|–|a|y)\\s*11"
+        ]
+      ]
+    },
+    {
+      "id": "plaqd",
+      "kind": "fact",
+      "es": "¿Qué diámetro tienen las plaquetas?",
+      "fact": "Plaqueta: 2-3 micras",
+      "mustEs": [
+        [
+          "2\\s*(-|–|a|y)\\s*3"
+        ]
+      ]
+    },
+    {
+      "id": "acne",
+      "kind": "fact",
+      "es": "¿Qué unidades de la piel afecta el acné?",
+      "fact": "Acné: unidades pilosebáceas",
+      "mustEs": [
+        [
+          "pilosebace|foliculo"
+        ]
+      ]
+    },
+    {
+      "id": "mrsa",
+      "kind": "fact",
+      "es": "¿En qué año se descubrió el SARM por primera vez en el Reino Unido?",
+      "fact": "SARM: 1961",
+      "mustEs": [
+        [
+          "1961"
+        ]
+      ]
+    },
+    {
+      "id": "ebola",
+      "kind": "fact",
+      "es": "¿Qué variante del ébola causó el brote de Ituri de 2026?",
+      "fact": "Brote de ébola Ituri 2026: Bundibugyo",
+      "mustEs": [
+        [
+          "bundibugyo"
+        ]
+      ]
+    },
+    {
+      "id": "naocl",
+      "kind": "fact",
+      "es": "¿Cuál es la fórmula química del hipoclorito de sodio?",
+      "fact": "Hipoclorito de sodio: NaClO",
+      "mustEs": [
+        [
+          "naclo|na\\s*cl\\s*o"
+        ]
+      ]
+    },
+    {
+      "id": "cereus",
+      "kind": "fact",
+      "es": "¿Entre qué temperaturas puede crecer la bacteria Bacillus cereus?",
+      "fact": "Bacillus cereus: 5 a 55 C",
+      "mustEs": [
+        [
+          "5\\D{0,12}55"
+        ]
+      ]
+    },
+    {
+      "id": "sarin",
+      "kind": "fact",
+      "es": "¿El sarín tiene color u olor?",
+      "fact": "Sarín: incoloro e inodoro",
+      "mustEs": [
+        [
+          "inodoro|sin olor|incoloro"
+        ]
+      ]
+    },
+    {
+      "id": "yodo",
+      "kind": "fact",
+      "es": "¿A cuántas personas en el mundo afecta la deficiencia de yodo?",
+      "fact": "Sal yodada: unos dos mil millones",
+      "mustEs": [
+        [
+          "dos mil millones|2000 millones|2\\.000 millones|2 mil millones"
+        ]
+      ]
+    },
+    {
+      "id": "sedent",
+      "kind": "fact",
+      "es": "¿Cuántas horas seguidas al día conviene no pasar sentado?",
+      "fact": "Sedentarismo: no más de seis horas",
+      "mustEs": [
+        [
+          "\\b(6|seis)\\s*horas"
+        ]
+      ]
+    },
+    {
+      "id": "patol",
+      "kind": "fact",
+      "es": "¿Cómo se llama la fractura causada por enfermedades que debilitan el hueso, como la osteoporosis?",
+      "fact": "Fractura ósea: fractura patológica",
+      "mustEs": [
+        [
+          "patologica"
+        ]
+      ]
+    },
+    {
+      "id": "femur",
+      "kind": "fact",
+      "es": "¿Cuál es la causa más frecuente de una fractura de fémur?",
+      "fact": "Fractura femoral: caídas",
+      "mustEs": [
+        [
+          "caida"
+        ]
+      ]
+    },
+    {
+      "id": "vsr",
+      "kind": "fact",
+      "es": "¿A qué familia de virus pertenece el virus sincitial respiratorio?",
+      "fact": "VSR: Paramyxoviridae",
+      "mustEs": [
+        [
+          "paramyxoviridae|paramixovirus"
+        ]
+      ]
+    },
+    {
+      "id": "reclaim",
+      "kind": "fact",
+      "es": "¿Para qué se puede usar el agua recuperada o reciclada?",
+      "fact": "Agua recuperada: riego",
+      "mustEs": [
+        [
+          "rieg"
+        ]
+      ]
+    },
+    {
+      "id": "doctor",
+      "kind": "none",
+      "en": "What is the phone number of my family doctor?",
+      "fact": "unknowable"
+    },
+    {
+      "id": "gas",
+      "kind": "none",
+      "en": "What will the price of gasoline be next week?",
+      "fact": "unknowable"
+    },
+    {
+      "id": "well",
+      "kind": "none",
+      "en": "Is my neighbor's well water safe to drink?",
+      "fact": "unknowable"
+    },
+    {
+      "id": "farm",
+      "kind": "none",
+      "es": "¿Cuál es el horario de la farmacia de mi barrio?",
+      "fact": "unknowable"
+    },
+    {
+      "id": "seguro",
+      "kind": "none",
+      "es": "¿Cuánto debo pagar de seguro médico este año?",
+      "fact": "unknowable"
+    },
+    {
+      "id": "fiebre",
+      "kind": "none",
+      "es": "¿Mi vecino tiene fiebre hoy?",
+      "fact": "unknowable"
+    }
+  ]
+}

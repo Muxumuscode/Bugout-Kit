@@ -31,7 +31,7 @@ const api = vm.runInContext(code, ctx);
   console.error('books:', scope.BOOKS.length);
   const Q = JSON.parse(fs.readFileSync(path.join(__dirname, arg('questions', 'library_questions.json')), 'utf8')).items, pool = {};
   for (const it of Q) for (const lg of ['en', 'es']) {
-    const q = it[lg], t0 = Date.now(), titles = await api.planTitles(q, url);
+    if (!it[lg]) continue; const q = it[lg], t0 = Date.now(), titles = await api.planTitles(q, url);
     const arts = await api.searchLibrary(q, { url, prof: { excerptChars: 150000 } });
     pool[q] = { id: it.id, lg, titles, ms: Date.now() - t0, articles: arts.map(a => ({ title: a.title, link: a.link.replace(kiwix, ''), text: a.text })) };
     console.error(it.id, lg, titles.join('; '), '->', arts.map(a => a.title.slice(0, 28)).join(' | '));

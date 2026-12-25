@@ -18,6 +18,7 @@ def has(groups, texts): t = fold(' '.join(texts)); return all(any(re.search(r, t
 rows = {'en': [0, 0, 0, 0], 'es': [0, 0, 0, 0]}; pool = {}; per = []
 for it in Q:
     for lg in ('en', 'es'):
+        if lg not in it: continue
         q = it[lg]; sc = M @ embed('query: ' + q); order = (-sc).argsort(kind='stable')[:5]
         pool[q] = {'id': it['id'], 'lg': lg, 'titles': [], 'articles': [{'title': corpus[i]['title'], 'link': corpus[i]['link'], 'text': corpus[i]['text']} for i in order]}
         if it['kind'] != 'fact': per.append((it['id'], lg, 'none', round(float(sc[order[0]]), 3))); continue
