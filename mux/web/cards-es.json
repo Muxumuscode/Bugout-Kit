@@ -20,6 +20,7 @@
         "cortada",
         "cortadura"
       ],
+      "unless": ["azúcar en la sangre", "azúcar en sangre", "azúcar en mis niveles"],
       "signs": [
         [["corto", "corte", "cortado", "apunal"], ["brazo", "pierna", "mano", "pie", "pulgar", "dedo", "muslo", "cabeza", "cara", "cuello", "rodilla", "muneca"], ["sangr", "no para", "no deja", "profund", "gotear", "abierto"]],
         [["sangre"], ["empapa", "chorro", "borbot", "no para", "charco", "mucha", "por todas partes"]],
@@ -52,7 +53,7 @@
     "cpr": {
       "title": "No respira: RCP",
       "keys": [
-        "rcp",
+        "casi no respira", "no se despierta", "rcp",
         "no respira",
         "inconsciente",
         "no responde",
@@ -60,8 +61,6 @@
         "paro cardíaco",
         "sin pulso",
         "se desplomó",
-        "ahogado",
-        "ahogamiento",
         "reanimacion",
         "reanimación",
         "no está respirando",
@@ -73,9 +72,8 @@
         "no puede reaccionar"
       ],
       "signs": [
-        [["respir"], ["no", "sin", "dejo de"], ["desplomo", "suelo", "piso", "responde", "despierta", "piscina", "lago", "rio", "mar", "ahog"]],
-        [["pecho"], ["no se mueve"]],
-        [["ahog"], ["piscina", "lago", "rio", "mar", "playa", "agua"]]
+        [["respir"], ["no", "sin", "dejo de"], ["desplomo", "suelo", "piso", "responde", "despierta", "piscina", "lago", "rio", "mar", "ahoga", "ahogo", "ahogu"]],
+        [["pecho"], ["no se mueve"]]
       ],
       "steps": [
         "Asegúrese de que el lugar es seguro. Toque a la persona y grite. ¿No responde y no respira normal (o solo jadea)? Empiece la RCP.",
@@ -133,7 +131,8 @@
         "humo",
         "generador",
         ["dolor", "pecho"],
-        ["duele", "pecho"], ["pecho", "apretado"]
+        ["duele", "pecho"], ["pecho", "apretado"],
+        ["ahoga", "piscina"], ["ahogo", "piscina"], ["ahoga", "mar"], ["ahogo", "mar"], ["ahoga", "playa"], ["ahogo", "playa"], ["ahoga", "rio"], ["ahogo", "rio"], ["ahoga", "lago"], ["ahogo", "lago"], ["ahoga", "presa"], ["ahogo", "presa"], ["ahoga", "nadando"], ["ahogo", "nadando"], ["ahoga", "olas"], ["ahogo", "olas"], ["ahoga", "en el agua"], ["ahogo", "en el agua"]
       ],
       "signs": [
         [["trago", "atorad", "boca", "garganta"], ["toser", "hablar", "llorar", "ruido", "callad", "azul", "respirar"]],
@@ -1127,7 +1126,7 @@
         [
           ["pecho"],
           ["apret", "se me cierra", "se le cierra"],
-          ["respir", "aire", "ahog"]
+          ["respir", "aire", "ahoga", "ahogo", "ahogu"]
         ]
       ],
       "steps": [
@@ -1176,6 +1175,106 @@
         "Ahora, si hay un plan, tiene a mano con qué hacerlo o ya se hizo daño.",
         "Pronto, para cualquiera que tenga estos pensamientos, aunque se le pasen."
       ]
+    },
+    "hypo": {
+      "title": "Azúcar baja en la sangre (diabetes)",
+      "keys": ["le bajó el azúcar", "le bajó la azúcar", "se le cayó el azúcar", "azúcar baja", "azúcar está baja", "azúcar muy baja", "azúcar bajita", "azúcar por el piso", "se le bajó el azúcar", "se me bajó el azúcar", "se le bajó la azúcar", "se me bajó la azúcar", "se le baja el azúcar", "le baja el azúcar", "bajón de azúcar", "baja de azúcar", "hipoglucemia", "hipoglicemia", "demasiada insulina", "mucha insulina", "glucagón"],
+      "loose": ["diabético", "diabética", "insulina", "temblando y sudando", "sudando y temblando", "mareada y sudando", "mareado y sudando"],
+      "unless": ["cómo bajo", "cómo me bajo", "cómo le bajo", "cómo se baja", "cómo bajar", "bajar el azúcar", "bajar la azúcar", "qué baja", "qué le baja", "para que le baja", "mucha azúcar en", "mucho azúcar en", "azúcar alta", "azúcar está alta", "azúcar muy alta", "subió el azúcar", "subió la azúcar", "cetoacidosis"],
+      "signs": [
+        [["azucar", "falta glucosa"], ["tembl", "tiembla", "sudando", "desmay", "no despierta", "no se despierta", "sin despertar", "no reacciona", "no responde", "confundid", "confuso", "inconsciente", "palid"]], [
+          ["diabetic", "diabetes", "insulina", "glucosa"],
+          ["tembl", "tiembla", "sudando", "suda", "sudor", "confundid", "mareo", "maread", "palid", "desmay", "inconsciente", "no despierta", "no reacciona", "no ha comido", "no he comido", "no comio", "sin comer", "se salto", "raro", "rara", "incoher", "convuls", "debil", "sueno", "borracho", "se desplomo", "baja"]
+        ]
+      ],
+      "steps": [
+        "Señales: temblor, sudor, palidez, mucha hambre, confusión, mal humor o parecer borracho. Le pasa sobre todo a quien usa insulina o pastillas para la diabetes. Si puede medirla, menos de 70 mg/dL (4 mmol/L) es baja.",
+        "Si está despierto y puede tragar: dé azúcar rápida ya. Media taza (120 ml) de jugo de fruta o refresco normal (no de dieta), o 1 cucharada de azúcar o miel, o 4 tabletas de glucosa. Un niño pequeño necesita menos: un tercio de taza (80 ml) de jugo o refresco, o 2 cucharaditas de azúcar.",
+        "¿No puede medirla o no sabe si está baja o alta? Dé el azúcar igual: si está baja puede salvarle la vida, y si está alta una sola dosis hace poco daño.",
+        "Espere 15 minutos y mida otra vez. Si sigue baja o sigue mal: dé la misma cantidad de nuevo.",
+        "Cuando mejore: que coma algo que dure, como pan, galletas o una comida. Quédese con la persona.",
+        "Si no puede tragar, no despierta o está convulsionando: NO ponga NADA en la boca. Llame a una ambulancia y póngalo de lado.",
+        "Si tiene un kit de glucagón (inyección o aerosol nasal), úselo ya siguiendo sus instrucciones. Cuando esté despierto y pueda tragar, dé azúcar.",
+        "Si deja de respirar normal: empiece la RCP."
+      ],
+      "dont": [
+        "No dé comida ni bebida a alguien que no está bien despierto: puede ahogarse.",
+        "No ponga insulina: baja todavía más el azúcar.",
+        "No use bebidas de dieta: no tienen azúcar.",
+        "No dé miel a un bebé menor de 1 año.",
+        "No lo deje solo ni lo deje manejar."
+      ],
+      "help": [
+        "Siempre si se desmaya, convulsiona o no puede tragar, si no hay glucagón o no despierta 10 minutos después de usarlo, si ha tomado alcohol, o si no mejora después de dar azúcar dos veces.",
+        "Alguien sin diabetes con estas señales debe ver a un médico."
+      ],
+      "library": ["Hipoglucemia"]
+    },
+    "opioid": {
+      "title": "Sobredosis de opioides (heroína, fentanilo, calmantes fuertes)",
+      "keys": ["opioide", "opioides", "opiáceo", "fentanilo", "heroína", "naloxona", "narcan", "oxicodona", "morfina", "metadona", "sobredosis de droga", "sobredosis de drogas"],
+      "loose": ["sobredosis"],
+      "unless": [],
+      "signs": [
+        [["jeringa", "se inyecto"], ["sin responder", "sin respuesta", "no se despierta", "no despierta", "no se mueve", "no reacciona", "esta fria", "esta frio", "piel azul", "no respira"]],
+        [["sobredosis"], ["calmante", "droga", "dolor", "parche", "jeringa"]], [
+          ["sobredosis", "droga", "drogas", "drogado", "drogada", "calmantes", "pastillas para el dolor", "jeringa", "se inyecto", "se metio", "tramadol", "codeina", "parche para el dolor"],
+          ["no despierta", "no reacciona", "no responde", "no respira", "casi no respira", "respira lento", "respira muy lento", "respira despacio", "azul", "morad", "ronca", "ronquido", "gorgoteo", "inconsciente", "desmay", "pupilas"]
+        ]
+      ],
+      "steps": [
+        "Señales: no despierta, respira muy lento o no respira, ronca o hace gorgoteo, pupilas muy pequeñas, labios azules o grises. Grite su nombre y frote fuerte con los nudillos el centro del pecho.",
+        "Si no responde: llame a una ambulancia en altavoz. Diga 'no respira' o 'no despierta' y dónde está.",
+        "Dé naloxona (Narcan) si hay. Aerosol nasal: póngalo boca arriba, incline la cabeza hacia atrás, meta la boquilla hasta el fondo en un lado de la nariz y apriete el émbolo del todo. Inyección: siga sus instrucciones.",
+        "Si no respira o solo jadea: empiece la RCP ya, con respiraciones si puede (vea la tarjeta de RCP). No espere a que la naloxona haga efecto.",
+        "Si todavía respira pero muy lento o muy débil: incline la cabeza hacia atrás, levante la barbilla, tape la nariz y dé 1 respiración cada 5 segundos, mirando que el pecho suba.",
+        "Si no mejora en 2 a 3 minutos: dé otra dosis con un aerosol nuevo en el otro lado de la nariz. Repita cada 2 a 3 minutos mientras tenga dosis.",
+        "Si respira solo: póngalo de lado. Vigílelo hasta que llegue ayuda, al menos 2 horas después de la última dosis: el efecto de la naloxona puede pasar antes que el de la droga, y la sobredosis puede volver.",
+        "¿No está seguro de que sean opioides? Dé naloxona igual: no le hace daño a quien no los ha tomado."
+      ],
+      "dont": [
+        "No lo deje solo ni deje que 'se le pase durmiendo'.",
+        "No lo haga vomitar ni le dé comida o bebida.",
+        "No le inyecte nada que no sea naloxona.",
+        "No deje que tome más droga para sentirse mejor: cuando se pase la naloxona, las dos se suman."
+      ],
+      "help": ["Siempre, aunque despierte y diga que está bien."],
+      "library": ["Sobredosis de opioides", "Naloxona"]
+    },
+    "drowning": {
+      "title": "Ahogamiento en el agua",
+      "keys": ["ahogado", "ahogada", "ahogamiento", "se ahogó en", "casi se ahoga", "lo sacaron del agua", "la sacaron del agua", "lo sacamos del agua", "la sacamos del agua", "saqué del agua", "debajo del agua mucho"],
+      "loose": ["ahogando"],
+      "unless": ["ahogado en deudas", "ahogada en deudas", "ahogado de trabajo", "ahogada de trabajo", "ahogado en trabajo"],
+      "signs": [
+        [["en el agua", "bajo el agua", "debajo del agua", "hundi"], ["nino", "nina", "hijo", "hija", "bebe", "hombre", "mujer", "alguien", "persona", "amigo", "hermano", "hermana"]], [
+          ["ahoga", "ahogo", "ahogu"],
+          ["piscina", "lago", "rio", "mar", "playa", "presa", "canal", "olas", "bañera", "tina", "pozo", "cisterna", "tanque", "nadando", "corriente", "en el agua", "inundacion", "balneario"]
+        ],
+        [
+          ["piscina", "lago", "rio", "mar", "playa", "presa", "canal", "olas", "bañera", "cisterna", "pozo", "corriente", "del agua", "en el agua", "bajo el agua", "boca abajo"],
+          ["no respira", "inconsciente", "no responde", "no reacciona", "no se mueve", "se hundio", "se esta hundiendo", "se cayo", "cayo", "lo saque", "la saque", "sacamos", "sacaron", "labios azules", "se puso azul", "poniendo azul", "morad", "flotando", "no sabe nadar", "se lo lleva", "se la lleva", "trago mucha agua", "trago agua", "tosiendo agua"]
+        ]
+      ],
+      "steps": [
+        "Si sigue en el agua: grite pidiendo ayuda y llame a una ambulancia. Alcáncele un palo, una rama o una toalla, o lance una cuerda o algo que flote, y jálelo. Entre solo si está entrenado y es seguro: los rescatistas también se ahogan.",
+        "Fuera del agua: póngalo boca arriba sobre algo firme. Tóquelo y grite. Si no responde y no respira normal: empiece la RCP de inmediato. Después de un ahogamiento, las respiraciones son lo más importante.",
+        "Incline la cabeza hacia atrás, levante la barbilla, tape la nariz y dé 2 respiraciones de 1 segundo, mirando que el pecho suba. (Algunos cursos enseñan 5 respiraciones al inicio: también está bien.)",
+        "Luego 30 compresiones fuertes y rápidas en el centro del pecho y otra vez 2 respiraciones. Siga así: 30 y 2. La tarjeta de RCP dice la profundidad y cómo hacerlo en niños y bebés.",
+        "Si no puede o no quiere dar respiraciones: empuje fuerte y rápido sin parar. Es mucho mejor que nada.",
+        "Si vomita, que es común: póngalo de lado, limpie la boca, vuelva a ponerlo boca arriba y siga. Un DEA se puede usar cuando ya está fuera del agua, pero empiece antes la RCP.",
+        "Si vuelve a respirar: póngalo de lado, quítele la ropa mojada, tápelo y manténgalo caliente. Vigile su respiración hasta que llegue ayuda: puede parar otra vez."
+      ],
+      "dont": [
+        "No se tire detrás de la persona si no está entrenado.",
+        "No le apriete la barriga ni lo cuelgue boca abajo para sacar el agua: pierde tiempo y lo hace vomitar.",
+        "No retrase la RCP por buscar un DEA."
+      ],
+      "help": [
+        "Siempre si necesitó respiraciones o RCP, o se desmayó: necesita un hospital aunque ahora se vea bien.",
+        "Quien tosió, se atragantó o respiró con dificultad después de estar bajo el agua debe verlo un médico el mismo día, aunque se vea bien: los problemas de los pulmones pueden venir después. No lo deje dormir sin vigilarlo antes de eso. Vaya de inmediato si tose más, respira rápido o con esfuerzo, o está muy somnoliento o confundido."
+      ],
+      "library": ["Ahogamiento", "Reanimación cardiopulmonar"]
     }
   }
 }

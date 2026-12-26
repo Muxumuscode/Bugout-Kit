@@ -28,7 +28,15 @@
   ["water", "¿Cuántas gotas para un botellón de 20 litros?", "Ponga 40 gotas de cloro, revuelva y espere 30 minutos."],
   ["asthma", "blue inhaler", "1 puff every 30 to 60 seconds, up to 10 puffs. If no better after 10 minutes, repeat."],
   ["asthma", "inhalador azul", "1 inhalación cada 30 a 60 segundos, hasta 10 inhalaciones."],
-  ["water", "How long do I boil water at 2500 meters altitude?", "At 2,500 meters, boil the water for 3 minutes (Step 2)."]
+  ["water", "How long do I boil water at 2500 meters altitude?", "At 2,500 meters, boil the water for 3 minutes (Step 2)."],
+  ["hypo", "low sugar", "Give half a cup (120 ml) of juice, wait 15 minutes and check again."],
+  ["hypo", "azúcar baja", "Dele 1 cucharada de azúcar y espere 15 minutos."],
+  ["hypo", "azúcar baja, niño de 3 años", "Dele 80 ml de jugo y espere 15 minutos."],
+  ["hypo", "low sugar", "Give 4 glucose tablets. Below 70 mg/dL is low."],
+  ["opioid", "narcan", "Give another dose after 2 to 3 minutes and stay at least 2 hours."],
+  ["opioid", "rescue breaths", "Give 1 breath every 5 seconds."],
+  ["drowning", "drowning", "Give 2 breaths, then 30 pushes, and repeat."],
+  ["drowning", "ahogado", "Dé 2 respiraciones y luego 30 compresiones."]
  ],
  "bad": [
   ["water", "How much bleach per liter?", "Add 6 drops of plain unscented household bleach (5-9% sodium hypochlorite) per liter of clear water. Wait 30 minutes."],
@@ -60,6 +68,12 @@
   ["water", "I have 20 liters of water", "Add 40 drops per liter of water."],
   ["water", "¿Cuántas gotas para un botellón de 20 litros?", "Ponga 20 gotas de cloro."],
   ["asthma", "blue inhaler", "Take 1 puff every 30 to 60 seconds, up to 20 puffs."],
-  ["asthma", "inhalador azul", "Tome 1 inhalación cada 5 minutos, hasta 10 inhalaciones."]
+  ["asthma", "inhalador azul", "Tome 1 inhalación cada 5 minutos, hasta 10 inhalaciones."],
+  ["hypo", "low sugar", "Give 5 tablespoons of sugar."],
+  ["hypo", "low sugar", "Wait 60 minutes and check again."],
+  ["hypo", "azúcar baja", "Dele 10 tabletas de glucosa."],
+  ["opioid", "narcan", "Wait 30 minutes before another dose of naloxone."],
+  ["opioid", "rescue breaths", "Give 1 breath every 20 seconds."],
+  ["drowning", "drowning", "Give 2 breaths, then 10 pushes."]
  ]
 }

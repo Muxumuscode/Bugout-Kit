@@ -66,3 +66,30 @@ test('asthma shows its card, an allergic reaction does not', () => {
   for (const q of ['My son has asthma and cannot breathe', 'She is wheezing and her inhaler is empty', 'Mi hijo tiene asma y no puede respirar', 'Perdí el inhalador y me falta el aire']) assert.equal(route(q).cards[0], 'asthma', q);
   for (const q of ['Bee sting and now his lips and throat are swelling and he is wheezing', 'Le picó una abeja, tiene ronchas y silbido en el pecho']) assert.ok(!route(q).cards.includes('asthma'), q);
 });
+test('low blood sugar: the card shows for plain wording; asking how to LOWER sugar never shows a card that says to eat sugar', () => {
+  for (const q of ['My dad is diabetic and he is shaking and sweating', 'I took too much insulin', 'Her blood sugar is low what do I give her', 'Diabetic, passed out and wont wake up', 'My sugar is too low and I feel weird',
+    'Mi papá es diabético y está sudando y temblando', 'Se le bajó el azúcar', 'Me puse demasiada insulina', 'Es diabética y no despierta', 'Tiene el azúcar baja']) { const r = route(q); assert.ok(r.cards.includes('hypo'), q + ' -> ' + r.cards); assert.ok(r.call, q); }
+  for (const q of ['How do I lower my blood sugar', 'My blood sugar is too high', 'What foods lower blood sugar', 'Best low sugar recipe for cookies', 'How do I keep my blood sugar low', '¿Cómo bajo el azúcar?', '¿Cómo me bajo el azúcar?', 'Cómo bajar el azúcar en la sangre', 'Tengo el azúcar alta', 'Qué comida baja el azúcar', 'Tengo mucha azúcar en la sangre']) assert.ok(!route(q).cards.includes('hypo'), q + ' -> ' + route(q).cards);
+  for (const q of ['Tengo mucha azúcar en la sangre', 'My blood sugar is too high']) assert.ok(!route(q).cards.includes('bleeding'), q);
+});
+test('opioid overdose shows its card, other poisonings do not', () => {
+  for (const q of ['My brother overdosed on heroin and is barely breathing', 'How do I use narcan', 'He took fentanyl and wont wake up', 'She took too many painkillers and is unconscious', 'His lips are blue and there is a needle next to him',
+    'Mi hermano se metió heroína y no despierta', 'Cómo se usa la naloxona', 'Tiene una sobredosis de droga y casi no respira', 'Juan está sin responder y tiene una jeringa en la mano']) { const r = route(q); assert.ok(r.cards.includes('opioid'), q + ' -> ' + r.cards); assert.ok(r.call, q); }
+  for (const q of ['He drank bleach', 'My son swallowed 10 tylenol', 'Where do I buy sewing needles', 'Mi abuela se inyectó la insulina y está bien', 'Mi hija se tragó cloro']) assert.ok(!route(q).cards.includes('opioid'), q);
+});
+test('drowning: water, not food, and not being busy', () => {
+  for (const q of ['My son was pulled out of the pool and is not breathing', 'Someone is drowning in the lake', 'A kid fell in the river and cannot swim', 'My baby went under in the bathtub', 'He swallowed a lot of water swimming and is coughing',
+    'Sacaron a un niño de la piscina y no respira', 'Alguien se está ahogando en el mar', 'Mi hijo casi se ahoga en la playa', 'Se cayó al río y no sabe nadar']) { const r = route(q); assert.ok(r.cards.includes('drowning'), q + ' -> ' + r.cards); assert.ok(!r.cards.includes('choking'), q + ' -> ' + r.cards); assert.ok(r.call, q); }
+  for (const q of ['I am drowning in work', 'We are drowning in debt', 'How deep should a pool be', 'Se está ahogando con comida', 'Mi hija se atragantó con una uva']) assert.ok(!route(q).cards.includes('drowning'), q + ' -> ' + route(q).cards);
+  assert.equal(route('Se está ahogando con comida').cards[0], 'choking');
+});
+test('a sugar reading: low numbers show the card, high ones never do, and ages or recipes do not count', () => {
+  for (const q of ['Her blood sugar is like 30', 'blood glucose meter says 42', 'Mi azúcar está en 45', 'His sugar is 3.1 mmol']) assert.ok(route(q).cards.includes('hypo'), q);
+  for (const q of ['His blood sugar is 300 and he is 60 years old', 'My blood sugar is 250, I am 45', 'Mi azúcar está en 320 y tengo 50 años', 'He is diabetic and sweating and his sugar is 400', 'The recipe says sugar is 50 grams', 'My blood sugar is 20 mmol', 'My blood sugar is 95'])
+    assert.ok(!route(q).cards.includes('hypo'), q + ' -> ' + route(q).cards);
+  assert.ok(route('He swallowed fentanyl and is not breathing').cards.includes('opioid'));
+});
+test('overdose and drowning come before the CPR card, which stays second; other emergencies keep CPR first', () => {
+  for (const [q, id] of [['My friend took fentanyl and is barely breathing', 'opioid'], ['We pulled a girl from the pool, she is not breathing', 'drowning'], ['Sacaron a un niño de la piscina y no respira', 'drowning'], ['Se metió heroína y no respira', 'opioid']]) assert.equal(route(q).cards.join(), id + ',cpr', q);
+  assert.equal(route('He is diabetic, collapsed and is not breathing').cards[0], 'cpr');
+});
