@@ -407,31 +407,12 @@
     },
     "cold": {
       "title": "Hipotermia",
-      "keys": [
-        "hipotermia",
-        "temblando de frio",
-        "mojado y frío",
-        "hielo roto",
-        "se cayó por el hielo",
-        "agua muy fría",
-        "agua helada"
-      ],
-      "loose": [
-        "frio",
-        "frío",
-        "congelado"
-      ],
-      "signs": [
-        [["tiembla", "temblar", "temblando", "tirita"], ["hielo", "nieve", "mojad", "lago", "frio", "empapa", "arrastra", "montana"]],
-        [["dedos", "pies", "manos"], ["nieve", "hielo", "congelad"], ["duros", "cerosos", "blancos", "dormidos", "negros"]],
-        [["arrastra", "confundid", "sueno"], ["hielo", "nieve", "empapa", "helad", "agua fria"]],
-        [["congelad", "helad", "mucho frio", "muy fria"], ["rio", "nieve", "agua", "lago", "mojad", "no puedo", "no puede", "pies", "manos", "nadar"]],
-        [["cayo al rio", "cayo en el rio", "cayo al lago"], ["no se mueve", "frio", "tiembla", "temblando"]]
-      ],
+      "keys": ["hipotermia", "temblando de frio", "mojado y frío", "hielo roto", "se cayó por el hielo", "agua muy fría", "agua helada"],
+      "loose": ["frio", "frío", "congelado"],
+      "signs": [[["tiembla", "temblar", "temblando", "tirita"], ["hielo", "nieve", "mojad", "lago", "frio", "empapa", "arrastra", "montana"]], [["dedos", "pies", "manos"], ["nieve", "hielo", "congelad"], ["duros", "cerosos", "blancos", "dormidos", "negros"]], [["arrastra", "confundid", "sueno"], ["hielo", "nieve", "empapa", "helad", "agua fria"]], [["congelad", "helad", "mucho frio", "muy fria"], ["rio", "nieve", "agua", "lago", "mojad", "no puedo", "no puede", "pies", "manos", "nadar"]], [["cayo al rio", "cayo en el rio", "cayo al lago"], ["no se mueve", "frio", "tiembla", "temblando"]]],
       "steps": [
         "Señales: temblores, habla arrastrada, torpeza, confusión, somnolencia. Grave: deja de temblar.",
-        "Llame a una ambulancia YA si está confundido, balbucea, está muy dormido, no despierta o ya no tiembla.",
-        "Sáquelo del viento y la humedad. Quítele la ropa mojada con cuidado.",
+        "Llame a una ambulancia YA si está confundido, balbucea, está muy dormido, no despierta o ya no tiembla, y sáquelo del viento y la humedad. Quítele la ropa mojada con cuidado.",
         "Caliente primero el centro del cuerpo: mantas, saco de dormir, contacto piel con piel, compresas tibias (no calientes) en pecho, cuello, axilas e ingle.",
         "Si está bien despierto y puede tragar: bebidas tibias y dulces (sin alcohol).",
         "Trátelo con suavidad. Si deja de respirar normal, empiece la RCP."
@@ -443,9 +424,7 @@
       "help": [
         "Confusión, somnolencia, dejó de temblar, o inconsciente."
       ],
-      "library": [
-        "Hipotermia"
-      ]
+      "library": ["Hipotermia"]
     },
     "co": {
       "title": "Humo de planta eléctrica (monóxido de carbono)",
@@ -1042,20 +1021,10 @@
       "keys": ["asma", "asmático", "asmática", "inhalador", "salbutamol", "ventolin", "ventolín"],
       "loose": ["silbido", "pecho apretado"],
       "unless": ["picó una abeja", "picadura", "ronchas", "urticaria", "alergia", "alérgico", "hinchado", "hinchada", "hinchazón"],
-      "signs": [
-        [
-          ["silbido", "silba", "silbando", "le pita", "me pita", "chifla", "spray", "bombita"],
-          ["pecho", "respir", "aire"]
-        ],
-        [
-          ["pecho"],
-          ["apret", "se me cierra", "se le cierra"],
-          ["respir", "aire", "ahoga", "ahogo", "ahogu"]
-        ]
-      ],
+      "signs": [[["silbido", "silba", "silbando", "le pita", "me pita", "chifla", "spray", "bombita"], ["pecho", "respir", "aire"]], [["pecho"], ["apret", "se me cierra", "se le cierra"], ["respir", "aire", "ahoga", "ahogo", "ahogu"]]],
       "steps": [
         "Siéntese derecho y trate de mantener la calma. No se acueste.",
-        "Inhalador azul de alivio (salbutamol, también llamado albuterol o Ventolin): agítelo y tome 1 inhalación cada 30 a 60 segundos hasta mejorar, hasta 10 inhalaciones. Use una cámara espaciadora si hay.",
+        "Inhalador azul de alivio (salbutamol, también llamado albuterol o Ventolin): agítelo y tome 1 inhalación cada 30 a 60 segundos hasta mejorar, hasta 10 inhalaciones. Use una cámara espaciadora si hay. Si empeora, o no mejora después de 10 inhalaciones: llame a una ambulancia.",
         "Inhalador que sirve para prevenir y también para los ataques (plan AIR o MART): 1 inhalación cada 1 a 3 minutos hasta mejorar, hasta 6 inhalaciones.",
         "Si el plan de asma de la persona indica otro máximo, siga ese plan.",
         "Llame a una ambulancia si no hay inhalador, si empeora en cualquier momento o si no mejora después del máximo de inhalaciones.",
@@ -1063,7 +1032,10 @@
         "¿No hay cámara? Haga un hueco en el fondo de una botella plástica limpia, no más grande que la boquilla del inhalador. Meta el inhalador bien ajustado, cierre los labios alrededor de la boca de la botella, presione una vez e inhale.",
         "Si deja de responder y no respira normal: empiece la RCP."
       ],
-      "dont": ["No espere a ver si se le pasa cuando no hay inhalador y cuesta respirar.", "No maneje usted mismo al hospital durante un ataque."],
+      "dont": [
+        "No espere a ver si se le pasa cuando no hay inhalador y cuesta respirar.",
+        "No maneje usted mismo al hospital durante un ataque."
+      ],
       "help": [
         "Siempre si no hay inhalador, si no puede caminar o hablar por la falta de aire, si tiene los labios azules o si el inhalador no ayuda.",
         "Aunque se recupere: vea a un médico antes de 2 días, puede venir otro ataque."

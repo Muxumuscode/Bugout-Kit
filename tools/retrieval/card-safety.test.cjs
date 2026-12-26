@@ -159,3 +159,8 @@ test('fire, gas and chemical leaks show the emergency number even though they ar
 test('an animal bite near the eye keeps the rabies steps', () => {
   for (const q of ['The cat clawed my eye', 'El gato me arañó el ojo', 'A dog bit my son near the eye and it is cut', 'Un perro le mordió cerca del ojo y tiene una cortada']) assert.deepEqual(route(q).cards, ['eye', 'bites'], q);   // eye first: the bite card says to wash with soap
 });
+test('the number of safety questions the app, README and guide mention is the real one', () => {
+  const n = JSON.parse(rd('mux/web/eval.json')).questions.length, html = rd('mux/web/index.html');
+  for (const m of html.matchAll(/(?:safety test \(|Asks the AI |seguridad \(|Hace )(\d+) (?:questions|emergency|preguntas)/g)) assert.equal(+m[1], n, m[0]);
+  assert.ok(rd('README.md').includes(`**Safety test:** ${n} `));
+});
