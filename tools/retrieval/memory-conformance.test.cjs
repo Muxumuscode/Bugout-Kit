@@ -25,6 +25,7 @@ function harness(opts={}) {
     'const CFG=cfg, DOCS=docs, DOCIDX=[], chatHist=[], KB_CORE="";',
     block('const tok =','// Reviewed facts are local'),
     block('const factKey =','function renderFacts()'),
+    block('function nothingAsked(', '// "Possible cards"'),
     block('async function answer(', '// Last resort: 3 independent'),
     '({answer,readFacts,updateFact,chatHist})'
   ].join('\n'),scope);

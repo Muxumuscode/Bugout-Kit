@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-25f",
+  "version": "2026-12-26d",
   "checked": "Medical facts checked against the offline WikiMed encyclopedia (Dec 2026): CPR depth and rate, burn cooling, seizure 5-minute rule, epinephrine thigh and 5-15 minute repeat, aspirin for heart attack, tourniquet, choking, heatstroke cooling, carbon monoxide. Water and rehydration numbers follow CDC and WHO guidance. Poisoning, bites (snakebite: no cutting, suction or tourniquet; wash animal bites 15 minutes, rabies shots) and head injury checked against WikiMed. Infant CPR and choking hand position follow the American Heart Association 2025 guidelines; cars and garages follow CDC (both checked 2026-12-25). Asthma follows the NHS and Asthma + Lung UK; suicide follows the US National Institute of Mental Health, the NHS and WHO (2026-12-25). Low and high blood sugar follow the NHS, the US NIDDK, the American Diabetes Association and the Red Cross; opioid overdose follows the US National Institute on Drug Abuse, MedlinePlus and the Red Cross; drowning follows the American Heart Association 2024 update and St John Ambulance (2026-12-25).",
   "disclaimer": "First-aid basics for when help is not reachable. Call your emergency number first if there is ANY signal. These cards do not replace training: take a first-aid course.",
   "cards": [
@@ -206,7 +206,7 @@
         [["twitching", "jerking"], ["legs", "arms", "hands", "face", "hard"]]
       ],
       "steps": [
-        "Stay calm and time the seizure.",
+        "Look at the clock and time the seizure. Longer than 5 minutes, or another one starts: call for an ambulance NOW.",
         "Move hard or sharp objects away. Cushion the head with something soft.",
         "Loosen anything tight around the neck. Remove glasses.",
         "When the jerking stops, roll them onto their side (recovery position) to keep the airway clear.",
@@ -489,9 +489,9 @@
         [["sun", "super hot", "so hot", "heat", "outside all day", "working outside", "hot today"], ["dizzy", "weak", "faint", "passed out", "pass out", "sick", "throw up", "headache", "collapsed"]]
       ],
       "steps": [
-        "HEATSTROKE (hot skin, confusion, collapse, may stop sweating): this is an emergency. Get help.",
+        "HEATSTROKE (hot skin, confusion, collapse, may stop sweating): this is an emergency. Call for an ambulance NOW, and cool them while you wait.",
         "Move them to shade. Cool them FAST: soak with water and fan, ice packs or wet cloths on neck, armpits and groin. Cold-water immersion is best if possible.",
-        "If awake and able to swallow: sips of cool water.",
+        "Fully awake, not confused and able to swallow: sips of cool water.",
         "DEHYDRATION (thirst, dark urine, dizziness, diarrhea or vomiting): give oral rehydration solution in small, frequent sips.",
         "Homemade oral rehydration solution: 1 liter of clean water + 6 level teaspoons of sugar + half a level teaspoon of salt. Stir until dissolved."
       ],
@@ -523,7 +523,7 @@
         "fell through the ice",
         "frostbite",
         "freezing cold",
-        "freezing water"
+        "freezing water", "icy water", "icy lake", "icy river", "ice cold water"
       ],
       "loose": [
         "cold",
@@ -539,9 +539,10 @@
       ],
       "steps": [
         "Signs: shivering, slurred speech, clumsiness, confusion, drowsiness. Severe: shivering stops.",
+        "Call for an ambulance NOW if they are confused, mumbling, very sleepy, won't wake up, or no longer shivering.",
         "Get them out of wind and wet. Remove wet clothes gently.",
         "Warm the core first: blankets, sleeping bag, skin-to-skin contact, warm (not hot) packs on chest, neck, armpits, groin.",
-        "If awake: warm sweet drinks (no alcohol).",
+        "Fully awake and able to swallow: warm sweet drinks (no alcohol).",
         "Handle gently. If they stop breathing normally, start CPR."
       ],
       "dont": [
@@ -942,63 +943,30 @@
     {
       "id": "bites",
       "cat": "medical",
-      "title": "Snake, dog or animal bite",
+      "title": "Dog, cat or other animal bite",
       "emergency": true,
-      "keys": [
-        "bitten",
-        "snakebite",
-        "dog bite",
-        "animal bite",
-        "rabies",
-        "cat bite",
-        "bit me",
-        "bit my",
-        "bit him",
-        "bit her ",
-        "bit his",
-        "bit our",
-        "stray dog",
-        "bit us",
-        "scratched and bit"
-      ],
-      "loose": [
-        "bite",
-        "snake",
-        "bat",
-        "scratch",
-        "monkey",
-        "venom"
-      ],
-      "signs": [
-        [["dog", "cat", "snake", "bat", "monkey", "rat", "animal", "raccoon", "fox"], ["bit", "bitten", "bite", "scratched", "struck", "attacked"]],
-        [["puncture", "fangs"], ["leg", "foot", "calf", "hand", "arm", "grass"]],
-        [["dog", "cat", "rat", "monkey"], ["chewed", "bit", "teeth"], ["hand", "arm", "leg", "foot", "face", "finger"]]
-      ],
+      "keys": ["bitten", "dog bite", "animal bite", "rabies", "cat bite", "bit me", "bit my", "bit him", "bit her ", "bit his", "bit our", "stray dog", "bit us", "scratched and bit"],
+      "loose": ["bite", "bat", "scratch", "monkey"],
+      "signs": [[["dog", "cat", "bat", "monkey", "rat", "animal", "raccoon", "fox"], ["bit", "bitten", "bite", "scratched", "struck", "attacked"]], [["dog", "cat", "rat", "monkey"], ["chewed", "bit", "teeth"], ["hand", "arm", "leg", "foot", "face", "finger"]]],
       "steps": [
-        "Move away from the animal. Don't try to catch or kill a snake.",
-        "ANY animal bite or scratch: wash the wound for 15 minutes with soap and running water. This lowers the risk of rabies and infection.",
+        "Move away from the animal. A snake? See the snake bite card.",
+        "Wash the wound for 15 minutes with soap and running water, even if it is only a scratch. This lowers the risk of rabies and infection.",
         "Control bleeding with firm pressure, then cover with a clean dressing.",
-        "SNAKE BITE: keep the person still and calm, lying down. Keep the bitten limb still, like a broken bone (splint it), at about heart level. Remove rings, watches and tight clothing before swelling starts.",
-        "Note the time and what the snake looked like (a photo from a safe distance helps). Get to medical care: antivenom is the real treatment.",
-        "Dog, cat, bat, monkey or wild animal: see a doctor within a day for rabies shots. Rabies is almost always fatal once symptoms start, and shots after the bite prevent it."
+        "Heavy bleeding, a deep bite, or a bite on the face, neck or hand: go to a hospital now.",
+        "Any other bite or scratch from a dog, cat, bat, monkey or wild animal: see a doctor within a day for rabies shots. Rabies is almost always fatal once symptoms start, and shots after the bite prevent it."
       ],
       "dont": [
-        "Don't cut the bite, suck out venom, use a tourniquet or put ice on a snake bite.",
-        "Don't give alcohol or caffeine.",
-        "Don't skip rabies shots because the wound looks small."
+        "Don't skip rabies shots because the wound looks small.",
+        "Don't try to catch the animal. Note what it looked like and where it went."
       ],
       "help": [
-        "Any snake bite, any bite from a bat or wild animal, deep or face/hand bites, or signs of infection (redness spreading, fever)."
+        "Any bite from a bat or wild animal, deep or face/hand bites, or signs of infection (redness spreading, fever)."
       ],
       "sources": [
-        "WHO snakebite and rabies guidance",
-        "WikiMed: Snakebite; Rabies"
+        "WHO rabies guidance",
+        "WikiMed: Rabies"
       ],
-      "library": [
-        "Snakebite",
-        "Rabies",
-        "Dog bite"
-      ]
+      "library": ["Rabies", "Dog bite"]
     },
     {
       "id": "head",
@@ -1424,7 +1392,7 @@
       "steps": [
         "Signs: very thirsty, peeing a lot, very tired, blurry vision. High sugar usually builds up over hours or days; low sugar comes on in minutes. Above 240 mg/dL (13.3 mmol/L) needs action.",
         "DANGER signs: vomiting, belly pain, fast or deep breathing, breath that smells fruity, very sleepy or confused. Call for an ambulance or get them to a hospital now, whatever the number is. They must not drive.",
-        "Measured high: do NOT give sugar. Can't measure, and they are shaky, sweaty or confused but awake? Treat it as low: see the low blood sugar card.",
+        "Measured high: do NOT give sugar, even if they are shaky, sweaty or confused. Only if there is NO way to measure and they are shaky, sweaty or confused but awake: see the low blood sugar card.",
         "Awake and able to swallow: give water or other drinks without sugar, often. An adult needs about 3 liters over the day. If it is hard to keep down, small sips every 15 minutes.",
         "They should take their own diabetes medicine as their doctor's plan says. If they are sick, they still need it: don't skip insulin without asking. Insulin has run out? Don't wait for symptoms: get to a hospital, clinic or pharmacy now.",
         "Have ketone strips or a ketone meter? Test. Blood ketones of 1.6 mmol/L or more, or urine strips showing 2+ or more: get to a hospital now.",
@@ -1464,8 +1432,7 @@
       ],
       "steps": [
         "Signs: won't wake up, breathing very slowly or not at all, snoring or gurgling sounds, very small pupils, blue or gray lips. Shout their name and rub your knuckles hard on the middle of their chest.",
-        "No answer: call for an ambulance on speaker phone. Say 'not breathing' or 'won't wake up' and where you are.",
-        "Give naloxone (Narcan) if there is any. Nose spray: lay them on their back, tilt the head back, put the nozzle all the way into one nostril and press the plunger to the end. Injection: follow its instructions.",
+        "No answer: call for an ambulance on speaker phone, say 'not breathing' or 'won't wake up' and where you are. At the same time give naloxone (Narcan) if there is any. Nose spray: lay them on their back, tilt the head back, put the nozzle all the way into one nostril and press the plunger to the end. Injection: follow its instructions.",
         "Not breathing, or only gasping: start CPR now, with breaths if you can (see the CPR card). Don't wait for the naloxone to work.",
         "Still breathing but very slowly or weakly: tilt the head back, lift the chin, pinch the nose and give 1 breath every 5 seconds, watching the chest rise.",
         "No better after 2 to 3 minutes: give another dose with a new spray in the other nostril. Repeat every 2 to 3 minutes while you have doses.",
@@ -1732,6 +1699,40 @@
         "WikiMed: Neonatal resuscitation"
       ],
       "library": ["Neonatal resuscitation", "Cardiopulmonary resuscitation"]
+    },
+    {
+      "id": "snake",
+      "instead": ["bites"],
+      "cat": "medical",
+      "title": "Snake bite",
+      "emergency": true,
+      "keys": ["snakebite", "snake bite", "bitten by a snake", "bit by a snake", "rattlesnake bite"],
+      "loose": ["snake", "venom"],
+      "unless": ["snake plant", "toy snake"],
+      "signs": [[["snake", "rattlesnake", "rattler", "viper", "cobra", "copperhead", "cottonmouth", "mamba"], ["bit", "bitten", "bite", "struck", "attacked", "got me", "got my", "got him", "got her"]], [["fangs", "fang marks", "puncture marks"], ["leg", "foot", "calf", "hand", "arm", "ankle", "finger", "grass"]]],
+      "steps": [
+        "Move away from the snake. Call for an ambulance or get to a hospital NOW, even if it looks small and does not hurt: some venoms take hours to show. Antivenom at a hospital is the real treatment.",
+        "Keep the person still and calm. Don't let them walk or drive if you can carry them or bring a car close.",
+        "Take off rings, bracelets, watches and tight clothes near the bite before it swells.",
+        "Keep the bitten arm or leg still with a loose splint, like a broken bone, at about heart level.",
+        "While you wait and on the way: lay them on their LEFT side with the mouth turned down, not flat on the back. They may vomit or their throat may go weak, and that blocks the breathing.",
+        "Watch the breathing all the time. If they stop breathing normally: start CPR (see the CPR card).",
+        "Note the time of the bite and what the snake looked like. Take a photo only from a safe distance. For pain, only acetaminophen (paracetamol), at the label dose."
+      ],
+      "dont": [
+        "Don't cut the bite or suck out the venom.",
+        "Don't use a tourniquet, and don't put ice on it or soak it in water.",
+        "No aspirin or ibuprofen: they can make bleeding worse. No alcohol.",
+        "Don't try to catch or kill the snake. Even a dead snake can bite."
+      ],
+      "help": [
+        "Always, for any snake bite, even with no pain or swelling. Children are in more danger."
+      ],
+      "sources": [
+        "WHO: Snakebite treatment; MedlinePlus: Snake bites; NHS: Snake bites. Checked 2026-12-26",
+        "WikiMed: Snakebite"
+      ],
+      "library": ["Snakebite"]
     }
   ]
 }

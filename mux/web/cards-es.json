@@ -179,7 +179,7 @@
         [["rigid", "temblando", "sacud"], ["cayo", "caido", "reacciona", "bano", "cama", "de repente"]]
       ],
       "steps": [
-        "Mantenga la calma y mida cuánto dura.",
+        "Mire el reloj y mida cuánto dura. Si pasa de 5 minutos, o empieza otra: llame a una ambulancia YA.",
         "Aparte objetos duros o filosos. Ponga algo suave bajo la cabeza.",
         "Afloje lo que apriete el cuello. Quítele los lentes.",
         "Cuando paren las sacudidas, póngalo de lado (posición de recuperación) para mantener libre la vía aérea.",
@@ -299,7 +299,7 @@
         "entumecido"
       ],
       "signs": [
-        [["cara", "boca", "sonrisa"], ["se le cae", "caid", "torcid", "chueca"]],
+        [["cara", "boca", "sonrisa"], ["se le cae", "caid", "torcid", "torcio", "viro", "virad", "chueca"]],
         [["brazo", "lado del cuerpo"], ["sin fuerza", "debil", "dormido", "no puede levantar"], ["repente", "habla", "cara"]],
         [["pecho"], ["presion", "aprieta", "oprime", "apretado", "pesado", "dolor", "duele"]],
         [["habla"], ["arrastra", "enredad"], ["repente", "cara", "brazo"]],
@@ -436,9 +436,9 @@
         [["sol", "mucho calor", "el calor"], ["maread", "mareo", "debil", "desmay", "vomit", "dolor de cabeza", "no puede parar", "no puedo mover", "me hace mal", "despertar"]]
       ],
       "steps": [
-        "GOLPE DE CALOR (piel caliente, confusión, desmayo, puede dejar de sudar): es una emergencia. Busque ayuda.",
+        "GOLPE DE CALOR (piel caliente, confusión, desmayo, puede dejar de sudar): es una emergencia. Llame a una ambulancia YA y enfríelo mientras espera.",
         "Llévelo a la sombra. Enfríelo RÁPIDO: mójelo con agua y abaníquelo, compresas frías o paños mojados en cuello, axilas e ingle. Sumergirlo en agua fría es lo mejor si se puede.",
-        "Si está despierto y puede tragar: sorbos de agua fresca.",
+        "Si está bien despierto, sin confusión y puede tragar: sorbos de agua fresca.",
         "DESHIDRATACIÓN (sed, orina oscura, mareo, diarrea o vómitos): dé suero oral en sorbos pequeños y frecuentes.",
         "Suero oral casero: 1 litro de agua limpia + 6 cucharaditas rasas de azúcar + media cucharadita rasa de sal. Revuelva hasta disolver."
       ],
@@ -480,9 +480,10 @@
       ],
       "steps": [
         "Señales: temblores, habla arrastrada, torpeza, confusión, somnolencia. Grave: deja de temblar.",
+        "Llame a una ambulancia YA si está confundido, balbucea, está muy dormido, no despierta o ya no tiembla.",
         "Sáquelo del viento y la humedad. Quítele la ropa mojada con cuidado.",
         "Caliente primero el centro del cuerpo: mantas, saco de dormir, contacto piel con piel, compresas tibias (no calientes) en pecho, cuello, axilas e ingle.",
-        "Si está despierto: bebidas tibias y dulces (sin alcohol).",
+        "Si está bien despierto y puede tragar: bebidas tibias y dulces (sin alcohol).",
         "Trátelo con suavidad. Si deja de respirar normal, empiece la RCP."
       ],
       "dont": [
@@ -834,52 +835,25 @@
       ]
     },
     "bites": {
-      "title": "Mordida de serpiente, perro u otro animal",
-      "keys": [
-        "mordida",
-        "mordió",
-        "mordedura",
-        "veneno de serpiente",
-        "me mordió",
-        "lo mordió",
-        "mordió a",
-        "me mordi",
-        "me mordio"
-      ],
-      "loose": [
-        "culebra",
-        "serpiente",
-        "perro",
-        "gato",
-        "rabia",
-        "murciélago",
-        "murcielago",
-        "arañazo"
-      ],
-      "signs": [
-        [["perro", "gato", "culebra", "serpiente", "murcielago", "mono", "rata", "animal"], ["mordio", "mordid", "arano", "pico", "ataco"]],
-        [["perro", "gato", "rata", "mono"], ["mordi", "mordio", "mordid", "dientes"]]
-      ],
+      "title": "Mordida de perro, gato u otro animal",
+      "keys": ["mordida", "mordió", "mordedura", "me mordió", "lo mordió", "mordió a", "me mordi", "me mordio"],
+      "loose": ["perro", "gato", "rabia", "murciélago", "murcielago", "arañazo"],
+      "signs": [[["perro", "gato", "murcielago", "mono", "rata", "animal"], ["mordio", "mordid", "arano", "pico", "ataco"]], [["perro", "gato", "rata", "mono"], ["mordi", "mordio", "mordid", "dientes"]]],
       "steps": [
-        "Aléjese del animal. No intente atrapar ni matar una serpiente.",
-        "CUALQUIER mordida o arañazo de animal: lave la herida 15 minutos con agua corriente y jabón. Esto baja el riesgo de rabia e infección.",
+        "Aléjese del animal. ¿Fue una serpiente? Vea la tarjeta de mordida de serpiente.",
+        "Lave la herida 15 minutos con agua corriente y jabón, aunque sea solo un arañazo. Esto baja el riesgo de rabia e infección.",
         "Controle el sangrado con presión firme y cubra con un apósito limpio.",
-        "MORDIDA DE SERPIENTE: mantenga a la persona quieta y tranquila, acostada. Mantenga quieto el miembro mordido, como un hueso roto (entablíllelo), a la altura del corazón más o menos. Quite anillos, relojes y ropa apretada antes de que se hinche.",
-        "Anote la hora y cómo era la serpiente (una foto desde lejos ayuda). Vaya a un centro médico: el antiveneno es el tratamiento real.",
-        "Perro, gato, murciélago, mono o animal salvaje: vea a un médico dentro de un día para las vacunas contra la rabia. La rabia casi siempre es mortal una vez que aparecen síntomas, y las vacunas después de la mordida la previenen."
+        "Sangrado fuerte, mordida profunda, o en la cara, el cuello o la mano: vaya a un hospital ya.",
+        "Cualquier otra mordida o arañazo de perro, gato, murciélago, mono o animal salvaje: vea a un médico dentro de un día para las vacunas contra la rabia. La rabia casi siempre es mortal una vez que aparecen síntomas, y las vacunas después de la mordida la previenen."
       ],
       "dont": [
-        "No corte la mordida, no chupe el veneno, no use torniquete ni ponga hielo en una mordida de serpiente.",
-        "No dé alcohol ni cafeína.",
-        "No se salte las vacunas de la rabia porque la herida se ve pequeña."
+        "No se salte las vacunas de la rabia porque la herida se ve pequeña.",
+        "No intente atrapar al animal. Anote cómo era y para dónde se fue."
       ],
       "help": [
-        "Cualquier mordida de serpiente, de murciélago o animal salvaje, mordidas profundas o en cara o manos, o señales de infección (enrojecimiento que se extiende, fiebre)."
+        "Cualquier mordida de murciélago o animal salvaje, mordidas profundas o en cara o manos, o señales de infección (enrojecimiento que se extiende, fiebre)."
       ],
-      "library": [
-        "Mordedura de serpiente",
-        "Rabia"
-      ]
+      "library": ["Rabia"]
     },
     "head": {
       "title": "Golpe en la cabeza",
@@ -1227,7 +1201,7 @@
       "steps": [
         "Señales: mucha sed, orinar mucho, mucho cansancio, visión borrosa. El azúcar alta suele aparecer en horas o días; la baja, en minutos. Más de 240 mg/dL (13.3 mmol/L) requiere actuar.",
         "Señales de PELIGRO: vómitos, dolor de barriga, respiración rápida o profunda, aliento con olor a fruta, mucho sueño o confusión. Llame a una ambulancia o llévelo a un hospital ya, sea cual sea el número. No debe manejar.",
-        "Si midió y está alta: NO dé azúcar. ¿No puede medir y tiembla, suda o está confundido pero despierto? Trátelo como azúcar baja: vea la tarjeta de azúcar baja.",
+        "Si midió y está alta: NO dé azúcar, aunque tiemble, sude o esté confundido. Solo si NO hay cómo medir y tiembla, suda o está confundido pero despierto: vea la tarjeta de azúcar baja.",
         "Si está despierto y puede tragar: dé agua u otras bebidas sin azúcar, seguido. Un adulto necesita unos 3 litros en el día. Si le cuesta retenerla, sorbos pequeños cada 15 minutos.",
         "Debe tomar su propia medicina para la diabetes según el plan de su médico. Si está enfermo, todavía la necesita: no se salte la insulina sin preguntar. ¿Se acabó la insulina? No espere a tener síntomas: vaya ya a un hospital, una clínica o una farmacia.",
         "¿Tiene tiras o medidor de cetonas? Mida. Cetonas en sangre de 1.6 mmol/L o más, o tiras de orina con 2+ o más: vaya a un hospital ya.",
@@ -1260,8 +1234,7 @@
       ],
       "steps": [
         "Señales: no despierta, respira muy lento o no respira, ronca o hace gorgoteo, pupilas muy pequeñas, labios azules o grises. Grite su nombre y frote fuerte con los nudillos el centro del pecho.",
-        "Si no responde: llame a una ambulancia en altavoz. Diga 'no respira' o 'no despierta' y dónde está.",
-        "Dé naloxona (Narcan) si hay. Aerosol nasal: póngalo boca arriba, incline la cabeza hacia atrás, meta la boquilla hasta el fondo en un lado de la nariz y apriete el émbolo del todo. Inyección: siga sus instrucciones.",
+        "Si no responde: llame a una ambulancia en altavoz, diga 'no respira' o 'no despierta' y dónde está. Al mismo tiempo dé naloxona (Narcan) si hay. Aerosol nasal: póngalo boca arriba, incline la cabeza hacia atrás, meta la boquilla hasta el fondo en un lado de la nariz y apriete el émbolo del todo. Inyección: siga sus instrucciones.",
         "Si no respira o solo jadea: empiece la RCP ya, con respiraciones si puede (vea la tarjeta de RCP). No espere a que la naloxona haga efecto.",
         "Si todavía respira pero muy lento o muy débil: incline la cabeza hacia atrás, levante la barbilla, tape la nariz y dé 1 respiración cada 5 segundos, mirando que el pecho suba.",
         "Si no mejora en 2 a 3 minutos: dé otra dosis con un aerosol nuevo en el otro lado de la nariz. Repita cada 2 a 3 minutos mientras tenga dosis.",
@@ -1470,6 +1443,32 @@
         "Siempre: un bebé que necesitó ayuda para respirar necesita un hospital ya, aunque se vea bien."
       ],
       "library": ["Reanimación neonatal", "Reanimación cardiopulmonar"]
+    },
+    "snake": {
+      "title": "Mordida de serpiente (culebra)",
+      "keys": ["mordida de serpiente", "mordida de culebra", "mordedura de serpiente", "mordedura de culebra", "veneno de serpiente"],
+      "loose": ["culebra", "serpiente"],
+      "unless": ["culebra de juguete", "serpiente de juguete"],
+      "signs": [[["culebra", "serpiente", "vibora", "cobra", "cascabel"], ["mordio", "mordid", "mordedura", "mordisco", "mordi", "muerde", "pico", "picada", "ataco"]], [["colmillos"], ["pierna", "pie", "mano", "brazo", "tobillo", "dedo"]]],
+      "steps": [
+        "Aléjese de la serpiente. Llame a una ambulancia o vaya a un hospital YA, aunque se vea pequeña y no duela: algunos venenos tardan horas en notarse. El antiveneno del hospital es el tratamiento real.",
+        "Mantenga a la persona quieta y tranquila. No la deje caminar ni manejar si puede cargarla o acercar un carro.",
+        "Quite anillos, pulseras, relojes y ropa apretada cerca de la mordida antes de que se hinche.",
+        "Mantenga quieto el brazo o la pierna con una tablilla floja, como un hueso roto, más o menos a la altura del corazón.",
+        "Mientras espera y en el camino: acuéstela sobre el lado IZQUIERDO con la boca hacia abajo, no boca arriba. Puede vomitar o debilitársele la garganta, y eso tapa la respiración.",
+        "Vigile la respiración todo el tiempo. Si deja de respirar normal: empiece la RCP (vea la tarjeta de RCP).",
+        "Anote la hora de la mordida y cómo era la serpiente. Tome una foto solo desde lejos. Para el dolor, solo acetaminofén (paracetamol), con la dosis de la etiqueta."
+      ],
+      "dont": [
+        "No corte la mordida ni chupe el veneno.",
+        "No use torniquete, no ponga hielo ni la meta en agua.",
+        "Nada de aspirina ni ibuprofeno: pueden empeorar el sangrado. Nada de alcohol.",
+        "No intente atrapar ni matar la serpiente. Hasta una serpiente muerta puede morder."
+      ],
+      "help": [
+        "Siempre, con cualquier mordida de serpiente, aunque no duela ni se hinche. Los niños corren más peligro."
+      ],
+      "library": ["Mordedura de serpiente"]
     }
   }
 }

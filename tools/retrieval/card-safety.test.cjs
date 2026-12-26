@@ -124,3 +124,23 @@ test('bleeding after a birth shows its own card first, never the wound card; a w
 test('a baby or an adult who stops breathing long after a birth does not get the newborn card', () => {
   for (const q of ['My 5 year old son is not breathing', 'Mi hijo de 5 años no respira', 'My baby is choking', 'My wife is not breathing']) assert.ok(!route(q).cards.includes('newborn'), q);
 });
+
+test('emergency cards say to call for help inside their steps, not only under "get help if"', () => {
+  for (const c of scope.CARDS.filter(c => c.cat === 'medical' && c.emergency)) {
+    assert.match(c.steps.join(' '), /ambulance|911|emergency (number|services)|hospital|call for help/i, c.id);
+    assert.match(scope.ES[c.id].steps.join(' '), /ambulancia|911|emergencias?|hospital|pida ayuda|llame/i, c.id + ' es');
+  }
+  assert.equal(route('My friend fell in icy water, he is shivering and mumbling').cards[0], 'cold');
+});
+
+test('a snake bite shows only the snake card, other animals only the bites card', () => {
+  for (const q of ['A snake bit my foot', 'I got bitten by a snake while hiking', 'Una culebra me picó en el pie', 'La serpiente mordió a mi hijo']) assert.equal(route(q).cards.join(), 'snake', q);
+  for (const q of ['A stray dog bit my hand', 'My cat scratched and bit me', 'Un perro me mordió', 'A bat bit my son']) assert.equal(route(q).cards.join(), 'bites', q);
+  assert.ok(!route('There is a snake in my yard').cards.includes('snake'));
+  assert.doesNotMatch(scope.CARDS.find(c => c.id === 'snake').steps.join(' '), /wash/i);
+});
+
+test('a twisted face in Spanish finds the stroke card, a twisted ankle does not', () => {
+  for (const q of ['Se le torció la cara y habla raro', 'A mi papá se le viró la boca']) assert.equal(route(q).cards[0], 'heart', q);
+  assert.ok(!route('Me torcí el tobillo').cards.includes('heart'));
+});
