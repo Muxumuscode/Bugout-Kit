@@ -62,6 +62,8 @@ class MainActivity : Activity() {
             // Android's WebView cannot show a PDF: hand library PDFs to the phone's PDF reader instead of a blank page.
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(v: WebView, r: android.webkit.WebResourceRequest): Boolean = openPdfUrl(r.url.toString())
+                // The survival books list their PDFs in boxes where only the small icon is a link: make the whole box open the document.
+                override fun onPageFinished(v: WebView, url: String) { if (url.contains("/content/zimgit-")) v.evaluateJavascript(BOX_TAP, null) }
             }
             setDownloadListener { url, _, _, mime, _ -> if (!openPdfUrl(url) && mime?.contains("pdf", true) == true) openPdfUrl(url, force = true) }
             webChromeClient = WebChromeClient()
@@ -140,6 +142,9 @@ class MainActivity : Activity() {
         runCatching { startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(DocProvider.share(f), "application/pdf").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }
             .onFailure { toast("No PDF reader on this phone.") }
     }
+    private val BOX_TAP = "if(!window.muxBoxTap){window.muxBoxTap=1;document.addEventListener('click',function(e){" +
+        "if(e.target.closest('a,button,input'))return;var li=e.target.closest('#doc-list li'),a=li&&li.querySelector('a[href]');if(a)a.click();});}"
+
     /** A PDF inside the library (a web address on this phone): save it to the cache and open it in the phone's PDF reader. Returns true if it took over. */
     private fun openPdfUrl(url: String, force: Boolean = false): Boolean {
         val u = Uri.parse(url)

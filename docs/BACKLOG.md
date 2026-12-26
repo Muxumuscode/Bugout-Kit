@@ -49,11 +49,12 @@ documented source (`android/get-engines.ps1` downloads and checks them).
 7. **Publish a release.** (Before it: give `eval.json` a new version, because the water questions got stricter on 2026-12-25, and rerun the safety test for the results shipped in `catalog.json`.) The newest download is 2026.12.20 (built Dec 15). The Dec 21 fixes, the simpler family form and all the
    Ask fixes are only on `main`; the owner's drive still says 2026.12.17. The test build on the owner's phone also calls
    itself 2026.12.20, so the updater cannot tell them apart. Release after A, with a new version number.
-8. **Build the phone app normally.** Gradle fails on this PC (Java 17 cannot open a local pipe here; Gradle 8.10.2 rejects Java
-   25). Java 21 should fix it; needs the owner's OK to download. Then try the Dec 24 PDF fix on the phone.
+8. **Build the phone app normally.** Done 2026-12-25: it builds with the Java 17 already on the PC once Java's local pipe files go to a
+   short folder (see README, For developers). The Dec 24 PDF fix had never been on the owner's phone, only web pages were replaced there;
+   it is now, and the whole box in the PDF books opens the document (before, only the small icon was a link).
 8b. **The AI can stay off after an update.** If the app is opened twice at once (seen 2026-12-25 right after an install), both screens start the AI, one fails
    to get the port, the other is closed, and nothing tries again. Workaround: close the app fully and open it. Done when `onResume` restarts an AI that has
-   died and only one copy can start it (`MainActivity.kt`, `Engines.kt`). Needs 8.
+   died and only one copy can start it (`MainActivity.kt`, `Engines.kt`). Can be built now.
 9. **Signing key.** Releases are signed with this PC's Android debug key. If that file is lost, nobody can update without
    uninstalling, which erases family info. The APK has 7 downloads. Back the key up now, then decide whether to change it.
 10. **Run the tests on every pull request.** The only workflow is the monthly mesh table. Add the four node test files and

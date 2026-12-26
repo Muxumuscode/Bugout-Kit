@@ -175,7 +175,7 @@ A small USB SSD is much faster and tougher than a USB stick, and the AI loads mu
 
 ## For developers
 
-- **Phone app:** `android/` (run `get-engines.ps1`, then `gradle assembleRelease`).
+- **Phone app:** `android/` (run `get-engines.ps1`, then `gradle assembleRelease`, with Gradle 8.10.2 and Java 17). If Java 17 on Windows says it cannot establish a loopback connection, set `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=C:\some\short\folder` first.
 - **Windows app zip:** `mux\pc\make-app-zip.ps1`.
 - **Download list:** `mux/web/catalog.json` lists every collection and where it comes from. The app always downloads the newest edition.
 - **Releases:** to publish an app update, raise `$appVersion` in `mux\pc\bugout-mux.ps1` and the version in `android/app/build.gradle.kts`, then make a GitHub release tagged `v<version>` with the zip and the APK attached.
