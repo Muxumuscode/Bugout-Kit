@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-25b",
-  "checked": "Medical facts checked against the offline WikiMed encyclopedia (Dec 2026): CPR depth and rate, burn cooling, seizure 5-minute rule, epinephrine thigh and 5-15 minute repeat, aspirin for heart attack, tourniquet, choking, heatstroke cooling, carbon monoxide. Water and rehydration numbers follow CDC and WHO guidance. Poisoning, bites (snakebite: no cutting, suction or tourniquet; wash animal bites 15 minutes, rabies shots) and head injury checked against WikiMed. Infant CPR and choking hand position follow the American Heart Association 2025 guidelines; cars and garages follow CDC (both checked 2026-12-25). Asthma follows the NHS and Asthma + Lung UK; suicide follows the US National Institute of Mental Health, the NHS and WHO (2026-12-25).",
+  "version": "2026-12-25d",
+  "checked": "Medical facts checked against the offline WikiMed encyclopedia (Dec 2026): CPR depth and rate, burn cooling, seizure 5-minute rule, epinephrine thigh and 5-15 minute repeat, aspirin for heart attack, tourniquet, choking, heatstroke cooling, carbon monoxide. Water and rehydration numbers follow CDC and WHO guidance. Poisoning, bites (snakebite: no cutting, suction or tourniquet; wash animal bites 15 minutes, rabies shots) and head injury checked against WikiMed. Infant CPR and choking hand position follow the American Heart Association 2025 guidelines; cars and garages follow CDC (both checked 2026-12-25). Asthma follows the NHS and Asthma + Lung UK; suicide follows the US National Institute of Mental Health, the NHS and WHO (2026-12-25). Low and high blood sugar follow the NHS, the US NIDDK, the American Diabetes Association and the Red Cross; opioid overdose follows the US National Institute on Drug Abuse, MedlinePlus and the Red Cross; drowning follows the American Heart Association 2024 update and St John Ambulance (2026-12-25).",
   "disclaimer": "First-aid basics for when help is not reachable. Call your emergency number first if there is ANY signal. These cards do not replace training: take a first-aid course.",
   "cards": [
     {
@@ -25,6 +25,7 @@
         "wound",
         "blood"
       ],
+      "unless": ["blood sugar", "sugar in my blood"],
       "signs": [
         [["cut", "sliced", "slashed", "gash", "stabbed"], ["arm", "leg", "hand", "foot", "thumb", "finger", "thigh", "head", "face", "neck", "calf", "knee", "wrist"], ["wont stop", "not stop", "cant stop", "deep", "blood", "bleed", "open"]],
         [["blood"], ["soaking", "pouring", "pooling", "everywhere", "stop", "dripping", "pumping", "lost"]],
@@ -63,7 +64,7 @@
       "title": "Not breathing: CPR",
       "emergency": true,
       "keys": [
-        "cpr",
+        "barely breathing", "hardly breathing", "not waking up", "cpr",
         "not breathing",
         "unconscious",
         "unresponsive",
@@ -71,7 +72,6 @@
         "heart stopped",
         "no pulse",
         "collapsed",
-        "drowning",
         "resuscitation",
         "no breathing",
         "isn't breathing",
@@ -136,7 +136,7 @@
         "airway"
       ],
       "unless": [
-        "asthma",
+        ["swallowed", "fentanyl"], ["swallowed", "heroin"], ["swallowed", "opioid"], ["swallowed", "morphine"], ["swallowed", "methadone"], ["swallowed", "water"], ["swallowed", "pool"], ["swallowed", "swimming"], "asthma",
         "asthmatic",
         "inhaler",
         "wheezing",
@@ -903,7 +903,7 @@
         "wild mushrooms"
       ],
       "loose": [
-        "swallowed",
+        "cleaning liquid", "swallowed",
         "ingested",
         "chemical",
         "pills",
@@ -1358,6 +1358,171 @@
         "Crisis lines: 988 (US, Canada), Samaritans 116 123 (UK), Cuida tu Salud Mental 711 (Dominican Republic, Presidency website). Checked 2026-12-25"
       ],
       "library": []
+    },
+    {
+      "id": "hypo",
+      "cat": "medical",
+      "title": "Low blood sugar (diabetes)",
+      "emergency": true,
+      "keys": ["diabetic crisis", "having a low", "diabetic low", "diabetic emergency", "sugar is like zero", "low blood sugar", "blood sugar is low", "sugar is low", "sugar is too low", "sugar got low", "sugar dropped", "sugar is dropping", "blood sugar low", "sugar crash", "hypoglycemia", "hypoglycaemia", "hypoglycemic", "insulin shock", "too much insulin", "glucagon"],
+      "loose": ["diabetic", "insulin", "shaking and sweating", "shaky and sweaty", "sweaty and confused", "sweating and confused", "shaking and confused"],
+      "unless": ["fruity", "highsugarreading", "blood sugar stays low", "keep my blood sugar low", "low sugar diet", "lower my blood sugar", "lower blood sugar", "lower my sugar", "bring down my sugar", "high blood sugar", "sugar is high", "sugar is too high", "sugar is very high", "ketoacidosis"],
+      "signs": [
+        [["lowsugarreading"]], [["sugar"], ["shaking", "shaky", "trembling", "sweating", "sweaty", "confused", "pale", "passed out", "unconscious", "wont wake", "not waking", "collapsed", "fainted"]], [["sugar"], ["too low", "super low", "very low", "really low", "so low", "was low", "going low", "crashed", "keeps dropping"]], [
+          ["diabetic", "diabetes", "insulin", "blood sugar", "glucose"],
+          ["shaky", "shaking", "shakes", "trembling", "sweaty", "sweating", "sweats", "confused", "confusion", "dizzy", "faint", "fainted", "pale", "clammy", "passed out", "unconscious", "wont wake", "not waking", "slurring", "acting strange", "acting weird", "acting drunk", "weird", "skipped", "hasnt eaten", "havent eaten", "didnt eat", "forgot to eat", "missed lunch", "missed a meal", "collapsed", "seizure", "sleepy", "drowsy", "weak", "cranky", "low"]
+        ]
+      ],
+      "steps": [
+        "Signs: shaky, sweaty, pale, very hungry, confused, cranky or acting drunk. It mostly happens to people who use insulin or diabetes pills. If you can check, below 70 mg/dL (4 mmol/L) is low.",
+        "Awake and able to swallow: give fast sugar now. Half a cup (120 ml) of fruit juice or regular soda (not diet), or 1 tablespoon of sugar or honey, or 4 glucose tablets. A small child needs less: a third of a cup (80 ml) of juice or soda, or 2 teaspoons of sugar.",
+        "Can't check, or not sure if it is low or high? Give the sugar anyway: if it is low it can save their life, and if it is high one dose does little harm.",
+        "Wait 15 minutes and check again. Still low or still unwell: give the same amount again.",
+        "Once they feel better: have them eat something that lasts, such as bread, crackers or a meal. Stay with them.",
+        "Can't swallow, won't wake up or having a seizure: put NOTHING in the mouth. Call for an ambulance and lay them on their side.",
+        "If they have a glucagon kit (injection or nose spray), give it now, following its instructions. When they are awake and can swallow, give sugar.",
+        "If they stop breathing normally: start CPR."
+      ],
+      "dont": [
+        "Don't give food or drink to someone who is not fully awake: they can choke.",
+        "Don't give insulin: it lowers the sugar even more.",
+        "Don't use diet drinks: they have no sugar.",
+        "Don't give honey to a baby under 1 year.",
+        "Don't leave them alone or let them drive."
+      ],
+      "help": [
+        "Always if they pass out, have a seizure or can't swallow, if there is no glucagon or they are not awake 10 minutes after it, if they have been drinking alcohol, or if they are no better after sugar twice.",
+        "Someone without diabetes who has these signs should see a doctor."
+      ],
+      "sources": [
+        "NHS: Low blood sugar; US National Institute of Diabetes (NIDDK); American Diabetes Association; American Red Cross: Diabetic emergencies. Checked 2026-12-25",
+        "WikiMed: Hypoglycemia"
+      ],
+      "library": ["Hypoglycemia", "Diabetic hypoglycemia"]
+    },
+    {
+      "id": "hyper",
+      "cat": "medical",
+      "title": "High blood sugar (diabetes)",
+      "emergency": true,
+      "keys": ["high blood sugar", "blood sugar is high", "blood sugar is too high", "blood sugar too high", "blood sugar is very high", "my sugar is high", "his sugar is high", "her sugar is high", "sugar is too high", "sugar is very high", "sugar is really high", "sugar wont come down", "hyperglycemia", "hyperglycaemia", "ketoacidosis", "ketones", "diabetic coma", "lower my blood sugar", "lower blood sugar", "lower his blood sugar", "lower her blood sugar", "lower my sugar", "bring down my sugar", "bring down blood sugar", "ran out of insulin", "out of insulin", "no insulin left", "missed my insulin", "missed his insulin", "missed her insulin", "meter says HI"],
+      "loose": ["diabetic", "insulin"],
+      "unless": ["recipe"],
+      "signs": [
+        [
+          ["highsugarreading"]
+        ],
+        [
+          ["blood sugar", "glucose", "my sugar", "his sugar", "her sugar"],
+          ["sky high", "through the roof", "spiked", "spiking", "very high", "so high", "super high", "keeps going up", "goes up", "went up", "too high", "over 200", "over 300", "over 400"]
+        ],
+        [
+          ["diabetic", "diabetes"],
+          ["thirsty", "peeing", "pees", "urinating", "vomiting", "throwing up", "fruity", "breathing fast", "breathing deep", "belly pain", "stomach pain", "blurry"]
+        ]
+      ],
+      "steps": [
+        "Signs: very thirsty, peeing a lot, very tired, blurry vision. High sugar usually builds up over hours or days; low sugar comes on in minutes. Above 240 mg/dL (13.3 mmol/L) needs action.",
+        "DANGER signs: vomiting, belly pain, fast or deep breathing, breath that smells fruity, very sleepy or confused. Call for an ambulance or get them to a hospital now, whatever the number is. They must not drive.",
+        "Measured high: do NOT give sugar. Can't measure, and they are shaky, sweaty or confused but awake? Treat it as low: see the low blood sugar card.",
+        "Awake and able to swallow: give water or other drinks without sugar, often. An adult needs about 3 liters over the day. If it is hard to keep down, small sips every 15 minutes.",
+        "They should take their own diabetes medicine as their doctor's plan says. If they are sick, they still need it: don't skip insulin without asking. Insulin has run out? Don't wait for symptoms: get to a hospital, clinic or pharmacy now.",
+        "Have ketone strips or a ketone meter? Test. Blood ketones of 1.6 mmol/L or more, or urine strips showing 2+ or more: get to a hospital now.",
+        "Check the sugar again every 2 to 4 hours, and watch for the danger signs.",
+        "Won't wake up: NOTHING in the mouth, call for an ambulance, lay them on their side. If they stop breathing normally: start CPR."
+      ],
+      "dont": [
+        "Don't give sugar, juice or regular soda when a meter shows it is high.",
+        "Don't guess an extra insulin dose or use someone else's insulin: too much can drop the sugar dangerously low.",
+        "Don't have them exercise to bring it down if it is above 240 mg/dL and they have ketones, can't test for them, or feel sick."
+      ],
+      "help": [
+        "Now: any danger sign, high ketones, can't keep liquids down, or they use insulin and have none left.",
+        "The same day: above 240 mg/dL (13.3 mmol/L) for more than 1 day, or it does not come down with their usual medicine.",
+        "Someone without diabetes who is very thirsty and pees a lot should see a doctor soon; go now if there is any danger sign."
+      ],
+      "sources": [
+        "NHS: High blood sugar, Diabetic ketoacidosis; American Diabetes Association: Hyperglycemia, DKA, Sick days; MedlinePlus: Diabetes when you are sick, Diabetic ketoacidosis, Hyperosmolar syndrome. Checked 2026-12-25",
+        "WikiMed: Hyperglycemia"
+      ],
+      "library": ["Hyperglycemia", "Diabetic ketoacidosis"]
+    },
+    {
+      "id": "opioid",
+      "over": ["cpr"],
+      "cat": "medical",
+      "title": "Opioid overdose (heroin, fentanyl, strong painkillers)",
+      "emergency": true,
+      "keys": ["narcotic", "narcotics", "oxys", "opioid", "opioids", "opiate", "opiates", "fentanyl", "heroin", "naloxone", "narcan", "oxycodone", "oxycontin", "percocet", "morphine", "methadone", "hydrocodone", "vicodin", "overdosed on drugs", "drug overdose", "overdosing"],
+      "loose": ["overdose", "overdosed"],
+      "unless": ["poppy seed"],
+      "signs": [
+        [["meds", "pills", "drug", "drugs", "painkiller", "painkillers", "medication"], ["barely breathing", "hardly breathing", "stopped breathing", "not breathing", "wont wake", "not waking", "cant wake", "wake him up", "wake her up", "stopped moving"]], [["too much", "too many"], ["painkiller", "painkillers", "pain pills", "tramadol", "codeine"]], [["overdose", "overdosed", "overdosing"], ["painkiller", "painkillers", "pain pills", "drugs", "needle", "patch", "street"]], [
+          ["overdose", "overdosed", "drugs", "painkillers", "pain pills", "pain patch", "needle", "syringe", "shot up", "used again", "relapsed", "tramadol", "codeine", "got high", "is high", "an addict"],
+          ["wont wake", "not waking", "cant wake", "not breathing", "barely breathing", "stopped breathing", "breathing slow", "slow breathing", "blue", "gurgling", "snoring", "tiny pupils", "pinpoint", "unconscious", "passed out", "unresponsive", "not responding", "limp"]
+        ]
+      ],
+      "steps": [
+        "Signs: won't wake up, breathing very slowly or not at all, snoring or gurgling sounds, very small pupils, blue or gray lips. Shout their name and rub your knuckles hard on the middle of their chest.",
+        "No answer: call for an ambulance on speaker phone. Say 'not breathing' or 'won't wake up' and where you are.",
+        "Give naloxone (Narcan) if there is any. Nose spray: lay them on their back, tilt the head back, put the nozzle all the way into one nostril and press the plunger to the end. Injection: follow its instructions.",
+        "Not breathing, or only gasping: start CPR now, with breaths if you can (see the CPR card). Don't wait for the naloxone to work.",
+        "Still breathing but very slowly or weakly: tilt the head back, lift the chin, pinch the nose and give 1 breath every 5 seconds, watching the chest rise.",
+        "No better after 2 to 3 minutes: give another dose with a new spray in the other nostril. Repeat every 2 to 3 minutes while you have doses.",
+        "Breathing by themselves: lay them on their side. Watch them until help takes over, at least 2 hours after the last dose: naloxone can wear off before the drug does, and the overdose can come back.",
+        "Not sure it is opioids? Give naloxone anyway: it does no harm to someone who has not taken them."
+      ],
+      "dont": [
+        "Don't leave them alone or let them 'sleep it off'.",
+        "Don't make them vomit or give them food or drink.",
+        "Don't inject anything except naloxone.",
+        "Don't let them take more drugs to feel better: when the naloxone wears off, both add up."
+      ],
+      "help": ["Always, even if they wake up and say they are fine."],
+      "sources": [
+        "US National Institute on Drug Abuse: Naloxone; MedlinePlus: Naloxone nasal spray; American Red Cross: Opioid overdose; National Harm Reduction Coalition (rescue breaths); WHO: Opioid overdose. Checked 2026-12-25",
+        "WikiMed: Opioid overdose"
+      ],
+      "library": ["Opioid overdose", "Naloxone"]
+    },
+    {
+      "id": "drowning",
+      "over": ["cpr"],
+      "cat": "medical",
+      "title": "Drowning",
+      "emergency": true,
+      "keys": ["pulled from the sea", "pulled from the lake", "pulled from the river", "pulled from the bathtub", "pulled out of the river", "pulled out of the lake", "pulled out of the sea", "pulled out of the bathtub", "drowning", "drowned", "drown", "nearly drowned", "almost drowned", "pulled from the water", "pulled out of the water", "pulled from the pool", "pulled out of the pool", "under water too long", "underwater too long"],
+      "loose": ["almost under water"],
+      "unless": ["drowning in laundry", "drowning in homework", "drowning in debt", "drowning in work", "drowning in emails", "drowning in paperwork", "drowning in homework", "drowning my", "drowning out", "drown out"],
+      "signs": [
+        [["underwater", "under water", "submerged", "sinking", "floated out", "float away", "floating away"], ["boy", "girl", "kid", "child", "baby", "son", "daughter", "man", "woman", "someone", "person", "friend", "brother", "sister", "he", "she"]], [["deep water", "pool", "lake", "river", "sea", "bathtub", "beach"], ["slipped", "gasping", "cant get him", "cant get her", "went missing"]], [
+          ["pool", "lake", "river", "sea", "ocean", "beach", "bathtub", "bath", "tub", "pond", "waves", "swimming", "swam", "canal", "well", "flood", "current", "underwater", "under the water", "under water", "face down"],
+          ["not breathing", "isnt breathing", "stopped breathing", "unconscious", "not responding", "unresponsive", "not moving", "isnt moving", "went under", "going under", "pulled him", "pulled her", "pulled out", "fell in", "fell into", "turning blue", "turned blue", "lips are blue", "blue lips", "barely breathing", "barely alive", "limp", "floating face", "face down", "cant swim", "swallowed a lot of water", "coughing water", "coughing up water", "swept away", "struggling"]
+        ]
+      ],
+      "steps": [
+        "Still in the water: shout for help and call for an ambulance. Reach out with a pole, branch or towel, or throw a rope or something that floats, and pull them in. Go in only if you are trained and sure it is safe: rescuers drown too.",
+        "Out of the water: lay them on their back on something firm. Tap and shout. Not responding and not breathing normally: start CPR at once. After drowning, breaths matter most.",
+        "Tilt the head back, lift the chin, pinch the nose and give 2 breaths, 1 second each, watching the chest rise. (Some courses teach 5 first breaths: that is fine too.)",
+        "Then 30 hard, fast pushes in the center of the chest, then 2 breaths. Keep going: 30 and 2. The CPR card has the depth and the way to do it for children and babies.",
+        "Can't or won't give breaths: push hard and fast without stopping. It is much better than nothing.",
+        "If they vomit, which is common: roll them on their side, clear the mouth, roll them back and go on. An AED can be used once they are out of the water, but start CPR first.",
+        "Breathing again: lay them on their side, take off wet clothes, cover them and keep them warm. Watch their breathing until help comes: it can stop again."
+      ],
+      "dont": [
+        "Don't jump in after them if you are not trained.",
+        "Don't push on the belly or hang them upside down to get the water out: it wastes time and makes them vomit.",
+        "Don't delay CPR to look for an AED."
+      ],
+      "help": [
+        "Always if they needed breaths or CPR, or passed out: they need a hospital even if they look fine now.",
+        "Anyone who coughed, choked or had trouble breathing after being under water should be checked by a doctor the same day, even if they look fine: lung problems can come later. Don't let them sleep unwatched before that. Go at once if they cough more, breathe fast or hard, or get very sleepy or confused."
+      ],
+      "sources": [
+        "American Heart Association and American Academy of Pediatrics: drowning update 2024; St John Ambulance: Drowning; MedlinePlus: Non-fatal drowning. Checked 2026-12-25",
+        "WikiMed: Drowning"
+      ],
+      "library": ["Drowning", "Cardiopulmonary resuscitation"]
     }
   ]
 }

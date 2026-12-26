@@ -6,7 +6,7 @@
 
 Bugout Kit is one app, with the same screens on Windows and Android, in English and Spanish:
 
-- **Verified emergency cards** for first aid: bleeding, CPR, choking, asthma, burns, seizures, stroke, thinking about suicide and more. They open instantly and work with no AI.
+- **Verified emergency cards** for first aid: bleeding, CPR, choking, drowning, asthma, low and high blood sugar, opioid overdose, burns, seizures, stroke, thinking about suicide and more. They open instantly and work with no AI.
 - **Ask Bugout**, an AI that runs entirely on your device. It answers from the cards, the library and your own documents, shows the passages it used, and double-checks itself.
 - **An offline library**: Wikipedia, medical encyclopedias, MedlinePlus, iFixit repair guides, Ready.gov, survival books and travel guides, from a few GB up to all of Wikipedia.
 - **Your own documents**, an encrypted **vault**, offline **maps**, **family emergency info**, a **go-bag checklist**, **mesh radio** texting with no cell towers, and tools to **fix a PC**.
@@ -175,7 +175,7 @@ A small USB SSD is much faster and tougher than a USB stick, and the AI loads mu
 
 ## For developers
 
-- **Phone app:** `android/` (run `get-engines.ps1`, then `gradle assembleRelease`).
+- **Phone app:** `android/` (run `get-engines.ps1`, then `gradle assembleRelease`, with Gradle 8.10.2 and Java 17). If Java 17 on Windows says it cannot establish a loopback connection, set `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=C:\some\short\folder` first.
 - **Windows app zip:** `mux\pc\make-app-zip.ps1`.
 - **Download list:** `mux/web/catalog.json` lists every collection and where it comes from. The app always downloads the newest edition.
 - **Releases:** to publish an app update, raise `$appVersion` in `mux\pc\bugout-mux.ps1` and the version in `android/app/build.gradle.kts`, then make a GitHub release tagged `v<version>` with the zip and the APK attached.
