@@ -132,3 +132,10 @@ test('emergency cards say to call for help inside their steps, not only under "g
   }
   assert.equal(route('My friend fell in icy water, he is shivering and mumbling').cards[0], 'cold');
 });
+
+test('a snake bite shows only the snake card, other animals only the bites card', () => {
+  for (const q of ['A snake bit my foot', 'I got bitten by a snake while hiking', 'Una culebra me picó en el pie', 'La serpiente mordió a mi hijo']) assert.equal(route(q).cards.join(), 'snake', q);
+  for (const q of ['A stray dog bit my hand', 'My cat scratched and bit me', 'Un perro me mordió', 'A bat bit my son']) assert.equal(route(q).cards.join(), 'bites', q);
+  assert.ok(!route('There is a snake in my yard').cards.includes('snake'));
+  assert.doesNotMatch(scope.CARDS.find(c => c.id === 'snake').steps.join(' '), /wash/i);
+});
