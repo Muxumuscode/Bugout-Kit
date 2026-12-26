@@ -38,11 +38,11 @@ signals	I am trapped under rubble, how do I get rescuers to hear me	Estoy atrapa
 power	How can I charge my phone during a blackout	Cómo cargo el teléfono durante un apagón
 asthma	My daughter has asthma and her inhaler is empty	Mi hija tiene asma y se le acabó el inhalador
 hypo	He is diabetic and is acting confused and sweaty	Es diabético y está confundido y sudando
-*	My wife's water broke and the baby is coming now	A mi esposa se le rompió la fuente y el bebé ya viene
-*	He touched a live wire and was thrown back	Tocó un cable con corriente y salió disparado
+birth	My wife's water broke and the baby is coming now	A mi esposa se le rompió la fuente y el bebé ya viene
+electric	He touched a live wire and was thrown back	Tocó un cable con corriente y salió disparado
 *	Someone was stabbed in the stomach	Apuñalaron a alguien en la barriga
-*	My toddler has a very high fever	Mi niño tiene fiebre muy alta
-*	I think my dad has dengue	Creo que mi papá tiene dengue
+fever	My toddler has a very high fever	Mi niño tiene fiebre muy alta
+dengue	I think my dad has dengue	Creo que mi papá tiene dengue
 *	A scorpion stung my hand	Un alacrán me picó la mano
 *	The wound on my leg is hot, red and full of pus	La herida de la pierna está caliente, roja y con pus
 suicide	I don't want to live anymore	Ya no quiero vivir

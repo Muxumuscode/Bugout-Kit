@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-25d",
+  "version": "2026-12-25f",
   "checked": "Medical facts checked against the offline WikiMed encyclopedia (Dec 2026): CPR depth and rate, burn cooling, seizure 5-minute rule, epinephrine thigh and 5-15 minute repeat, aspirin for heart attack, tourniquet, choking, heatstroke cooling, carbon monoxide. Water and rehydration numbers follow CDC and WHO guidance. Poisoning, bites (snakebite: no cutting, suction or tourniquet; wash animal bites 15 minutes, rabies shots) and head injury checked against WikiMed. Infant CPR and choking hand position follow the American Heart Association 2025 guidelines; cars and garages follow CDC (both checked 2026-12-25). Asthma follows the NHS and Asthma + Lung UK; suicide follows the US National Institute of Mental Health, the NHS and WHO (2026-12-25). Low and high blood sugar follow the NHS, the US NIDDK, the American Diabetes Association and the Red Cross; opioid overdose follows the US National Institute on Drug Abuse, MedlinePlus and the Red Cross; drowning follows the American Heart Association 2024 update and St John Ambulance (2026-12-25).",
   "disclaimer": "First-aid basics for when help is not reachable. Call your emergency number first if there is ANY signal. These cards do not replace training: take a first-aid course.",
   "cards": [
@@ -1523,6 +1523,215 @@
         "WikiMed: Drowning"
       ],
       "library": ["Drowning", "Cardiopulmonary resuscitation"]
+    },
+    {
+      "id": "birth",
+      "over": ["cpr"],
+      "instead": ["bleeding", "shock"],
+      "cat": "medical",
+      "title": "Childbirth with no help (baby coming now)",
+      "emergency": true,
+      "keys": ["childbirth", "giving birth", "gave birth", "give birth", "in labor", "in labour", "going into labor", "went into labor", "water broke", "waters broke", "her contractions", "having contractions", "contractions are", "baby is coming", "baby coming now", "baby is crowning", "crowning", "deliver a baby", "deliver the baby", "deliver my baby", "delivering a baby", "baby is being born", "baby was born", "baby was just born", "just had the baby", "umbilical cord", "placenta", "afterbirth"],
+      "loose": ["pregnant", "labor", "midwife", "contractions"],
+      "unless": ["labor day", "labour day", "puppies", "puppy", "kittens", "kitten", "my cat", "my dog", "our cat", "our dog", "cow", "goat", "mare", "labor cost", "labor law", "birthday", "power cord", "phone cord", "extension cord", "charging cord", "years old", "year old", "works in labor", "work in labor", "labor and delivery", "works in labour"],
+      "signs": [[["pregnant", "wife", "she", "sister", "girlfriend", "daughter", "neighbor", "woman", "lady", "friend"], ["urge to push", "needs to push", "wants to push", "ready to push", "started pushing", "starting to push", "see the head", "see the babys head", "head is showing", "head is coming out", "having the baby", "having her baby", "about to have the baby"]], [["newborn", "just born", "was born", "new baby"], ["not breathing", "isnt breathing", "not crying", "isnt crying", "wont cry", "blue", "limp", "not moving", "not cry", "will not cry"]], [["baby", "babies"], ["coming out", "feet first", "foot first", "bottom first", "feet are out", "shoulders are stuck", "shoulder is stuck", "head is out"]], [["had a baby", "had the baby", "had her baby", "having a baby", "having her baby", "having the baby", "baby is born", "delivered a baby", "delivered the baby", "just delivered", "after birth", "after giving", "after the birth", "after delivery"], ["bleed", "blood", "not crying", "isnt crying", "quiet", "not breathing", "isnt breathing", "blue", "limp", "cord", "in shock", "dizzy", "faint", "at home", "in the car", "no hospital", "no ambulance", "no doctor", "head is stuck", "trouble", "not cry", "will not cry"]], [["cord"], ["neck", "baby", "cut"]], [["baby", "son", "daughter"], ["not crying", "isnt crying", "wont cry", "head is stuck", "not making any noise", "not making a sound", "no breathing", "not cry", "will not cry"], ["born", "birth", "delivered", "just had", "had a baby", "yard", "home"]], [["bleed", "blood"], ["after her baby", "after the baby", "after having the baby", "after having a baby", "since the birth"]], [["babys head"], ["see", "showing", "coming", "out", "visible"]]],
+      "steps": [
+        "Strong urge to push, or you can see the baby's head: the baby is coming now. Call for an ambulance on speaker and stay where you are. Wash your hands, get clean towels, warm the room.",
+        "Let her take the position she likes: on her side, on hands and knees, or half sitting. Keep her low, with towels under her so the baby can't fall. Not on the toilet.",
+        "DANGER: a loop of cord, a hand, a foot or the bottom comes out first. Go to a hospital now if there is any way. Cord first: she kneels with her chest on the floor and her hips up. If the body is already coming, support it and don't pull.",
+        "Head showing: she should pant and push gently, so it comes out slowly. Support the head with your hands. Cord around the neck, which is common: slip it over the head, or loosen it so the body can pass through. The shoulders come with the next push.",
+        "Head out for 1 minute and the shoulders won't come: she lies on her back, pulls both knees hard up to her chest and pushes. Never pull the head.",
+        "Baby is out (slippery!): lay the baby on her bare chest, dry the baby and the head well, take away the wet towel, cover them both with something dry. Cover the baby's head, not the face.",
+        "Baby not breathing or crying: rub the back and the soles of the feet with a towel. Still not breathing after 30 seconds: lay the baby flat on the back, head level, not tipped far back. Cover the mouth AND nose with your mouth and give 5 breaths: small puffs, 2 to 3 seconds each, just enough to see the chest rise. Still not breathing: start baby CPR with breaths (see the CPR card).",
+        "Leave the cord alone: it does not need to be cut. Only if no help can come for hours: wait until it stops pulsing, tie it very tightly in two places, 15 and 20 cm (6 and 8 in) from the baby, and cut between the ties with a boiled blade.",
+        "The placenta comes out by itself, usually within 60 minutes. Never pull the cord. Keep the placenta in a bag for the hospital. Then rub her lower belly firmly, below the navel, until it feels hard, and let the baby breastfeed: both slow the bleeding.",
+        "Heavy bleeding (it pours, it soaks one pad after another, or she is pale, dizzy or faint) can kill in minutes. Get an ambulance or a hospital now. Until then keep rubbing the lower belly firmly, press a clean cloth on any tear outside, lay her flat and keep her warm."
+      ],
+      "dont": [
+        "Don't pull the baby, the head or the cord.",
+        "Don't cut the cord in a hurry, and never cut a cord you have not tied.",
+        "Don't put anything inside the vagina to stop bleeding.",
+        "Don't bathe the baby: it gets cold fast.",
+        "Don't try to stop the birth or hold her legs together."
+      ],
+      "help": [
+        "Always: mother and baby both need a hospital or a midwife, even if they look fine.",
+        "Now: heavy bleeding, a seizure, very bad headache, the baby was born more than 3 weeks early, breathes badly, is blue, limp or cold, or the placenta is not out after 60 minutes."
+      ],
+      "sources": [
+        "WA Country Health Service (Australia): Imminent unplanned birth; ACT Ambulance Service: Unscheduled normal field birth; Resuscitation Council UK 2025: Newborn resuscitation; Ohio State Health and UT Southwestern: Birth before the hospital; Cleveland Clinic: Postpartum hemorrhage. Checked 2026-12-25",
+        "WikiMed: Emergency childbirth"
+      ],
+      "library": ["Emergency childbirth", "Postpartum bleeding"]
+    },
+    {
+      "id": "electric",
+      "over": ["cpr", "burns", "seizure", "shock"],
+      "instead": ["drowning"],
+      "cat": "medical",
+      "title": "Electric shock",
+      "emergency": true,
+      "keys": ["electric shock", "electrical shock", "electrocuted", "electrocution", "electrocute", "got shocked", "was shocked by", "shocked himself", "shocked herself", "shocked myself", "touched a live wire", "live wire", "downed power line", "fallen power line", "power line fell", "power line on", "hit by lightning", "struck by lightning", "got zapped", "was zapped", "got electrocuted"],
+      "loose": ["electricity", "power line", "shocked"],
+      "unless": ["shocked by the news", "shocked at the price", "shocked by the price", "shocked at how", "was a joke", "shock collar", "electric bill", "cable tv"],
+      "signs": [[["wire", "outlet", "socket", "plug", "power line", "cable", "electric fence", "breaker", "generator", "appliance", "extension cord", "electricity", "current", "radiator", "antenna", "car antenna", "metal pole", "light switch", "lamp", "fuse box", "electric", "battery", "high voltage", "voltage"], ["shocked", "shock", "zapped", "jolt", "stuck to", "cant let go", "thrown", "grabbed", "touched", "stuck a", "stuck his", "stuck her", "put a fork", "put a key", "unconscious", "burned", "collapsed", "hit the high voltage", "injured"]], [["power line", "electric line", "electrical line", "cable", "electric wire", "wires"], ["fell on", "on my car", "on the car", "on the ground", "in the street", "in the road", "in the water", "down in", "yard", "tree fell", "hanging", "sparking", "sparks"]], [["lightning"], ["got hit", "hit him", "hit her", "hit me", "was hit", "been hit", "struck him", "struck her", "struck me", "was struck", "got struck", "hit my", "struck my"]]],
+      "steps": [
+        "Do NOT touch the person while they are still touching the source: you would be shocked too. Cut the power first: switch off the main breaker, pull the fuse or unplug the cord. Turning off the appliance is not enough.",
+        "House current and you can't cut it: stand on something dry (rubber mat, thick pile of newspaper) and push them away from the source with something dry that is not metal: a broom, a wooden chair. Never with your hands, and nothing wet.",
+        "Power line or high voltage: stay at least 10 meters (35 ft) away, and keep others away, even if someone is hurt. Don't try to push them free. Call emergency services and the power company, and wait until they say it is off.",
+        "Line on your car: stay inside, don't touch metal, call for help. Only if it catches fire: jump out with both feet together, without touching the car and the ground at the same time, and shuffle away with small steps.",
+        "Away from the source: call for an ambulance. Not responding and not breathing normally: start CPR at once (see the CPR card). Lightning: the person carries no charge, touch them and start right away, if you are safe from the storm.",
+        "Breathing: don't move the head or neck if they fell or were thrown. Cool burns with cool running water, only once they are away from the source. Look for two burns: where the current went in and where it came out."
+      ],
+      "dont": [
+        "Don't touch them, or water or metal near them, until the power is off.",
+        "Don't go near a fallen line, even if it looks dead.",
+        "Don't trust a small burn: the damage inside can be much worse."
+      ],
+      "help": [
+        "Now: high voltage or lightning, passed out, chest pain, a heartbeat that feels wrong, trouble breathing, a seizure, burns, weak or numb limbs, confusion, or the person is pregnant.",
+        "A child who bit a cord, or anyone with a burn mark or who still feels bad, needs a hospital even if it looks small.",
+        "A brief shock at home with no mark and no symptoms: call a doctor and watch for the signs above."
+      ],
+      "sources": [
+        "MedlinePlus: Electrical injury; Electrical Safety Foundation and US power companies: Downed power lines. Checked 2026-12-25",
+        "WikiMed: Electrical injury"
+      ],
+      "library": ["Electrical injury", "Lightning injury"]
+    },
+    {
+      "id": "fever",
+      "cat": "medical",
+      "title": "Fever in a child",
+      "emergency": false,
+      "keys": ["child has a fever", "kid has a fever", "baby has a fever", "son has a fever", "daughter has a fever", "toddler has a fever", "fever in a child", "fever in children", "fever in a baby", "febrile seizure"],
+      "loose": ["fever", "high temperature"],
+      "unless": ["cabin fever", "hay fever", "yellow fever", "dog", "puppy", "cat", "kitten"],
+      "signs": [[["child", "kid", "baby", "babies", "toddler", "infant", "newborn", "son", "daughter", "boy", "girl", "little one", "grandson", "granddaughter", "niece", "nephew", "month old", "months old", "year old", "yr old"], ["fever", "feverish", "temp of", "temp is", "temperature is", "temperature of", "temperature over", "temperature keeps", "temperature went", "his temperature", "her temperature", "high temperature", "has a temperature", "running a temperature", "burning up", "had a temperature", "high temp", "has a temp", "had a temp", "really high temp"]], [["childage"], ["fever", "feverish", "temp of", "temp is", "temperature is", "temperature of", "temperature over", "temperature keeps", "temperature went", "his temperature", "her temperature", "high temperature", "has a temperature", "running a temperature", "burning up", "had a temperature", "high temp", "has a temp", "had a temp", "really high temp"]]],
+      "steps": [
+        "Fever is 38 °C (100.4 °F) or more. It is usually the body fighting an infection. How the child looks and acts matters more than the number.",
+        "GO NOW, whatever the number: hard to wake, very floppy, trouble breathing, stiff neck, blue or gray skin, a seizure, or a rash that does not fade when you press a clear glass on it.",
+        "Younger than 3 months with 38 °C (100.4 °F) or more: see a doctor now, even if the baby looks fine. From 3 to 6 months: the same day at 39 °C (102.2 °F) or more.",
+        "Give small drinks often: breast milk or formula for babies, water or rehydration drink for older children. Check for pee: few wet diapers, no tears or sunken eyes mean dehydration.",
+        "Light clothes, a comfortable room, rest. Don't wake a child who sleeps well just to give medicine.",
+        "Upset or in pain: acetaminophen (paracetamol) made for children. Use the dose on its label for the child's weight or age, at least 4 hours apart, and not more than 4 times in 24 hours. Not under 3 months without a doctor.",
+        "Mosquitoes and dengue where you are? Don't give ibuprofen: see the dengue card.",
+        "Seizure with the fever: lay the child on the side, nothing in the mouth, time it. Call an ambulance if it is the first one or lasts more than 5 minutes."
+      ],
+      "dont": [
+        "Don't give aspirin to anyone under 16.",
+        "Don't use cold baths, ice or alcohol rubs.",
+        "Don't bundle the child up.",
+        "Don't give two medicines that both contain acetaminophen (many cold syrups do).",
+        "No ibuprofen for babies under 6 months, or for a child who is dehydrated or has chickenpox."
+      ],
+      "help": [
+        "Now: any sign in step 2, a baby under 3 months, a first seizure, or it keeps going above 40 °C (104 °F).",
+        "The same day: fever for more than 24 hours under 2 years old, or more than 3 days in an older child; signs of dehydration; ear pain, pain when peeing, a new rash; a long-term illness; or you are worried."
+      ],
+      "sources": [
+        "NHS: High temperature in children, Febrile seizures, Paracetamol for children; American Academy of Pediatrics: When to call the pediatrician; MedlinePlus: Fever. Checked 2026-12-25",
+        "WikiMed: Fever"
+      ],
+      "library": ["Fever", "Febrile seizure"]
+    },
+    {
+      "id": "dengue",
+      "over": ["fever"],
+      "cat": "medical",
+      "title": "Dengue",
+      "emergency": false,
+      "keys": ["dengue", "breakbone fever", "break bone fever", "mosquito virus", "pain behind the eyes", "pain behind my eyes", "pain behind his eyes", "pain behind her eyes"],
+      "loose": ["mosquito"],
+      "signs": [[["fever", "high temperature", "temperature is up"], ["mosquito", "behind the eyes", "behind my eyes", "behind his eyes", "behind her eyes", "behind eyes", "mosquitoes"]], [["fever"], ["worse when it goes away", "worse when the fever", "worse after the fever", "worse now that the fever", "fever went away and", "fever is gone but", "fever broke but"]], [["fever"], ["goes away", "goes down", "went down", "went away", "dropped", "came down"], ["worse", "very sick", "weak", "bleed", "vomiting", "belly pain", "stomach pain"]]],
+      "steps": [
+        "Signs: sudden high fever with headache, pain behind the eyes, sore muscles and joints, nausea or a rash. See a doctor or clinic for a test if you can.",
+        "DANGER signs, most often in the 1 to 2 days AFTER the fever goes away: strong belly pain, vomiting 3 or more times in 24 hours, bleeding from the nose or gums, blood in vomit or stool, very tired, restless or irritable, fast breathing, cold or clammy skin. Any one of them: go to a hospital now.",
+        "So when the fever drops, don't relax: watch closely for 2 more days.",
+        "Drink a lot, in small amounts and often: rehydration drink, water, soup, juice. Peeing much less than normal means more is needed, or a hospital.",
+        "Fever and pain: only acetaminophen (paracetamol). Follow the label dose, at least 6 hours apart, not more than 4 times in 24 hours.",
+        "High fever: sponge the skin with lukewarm water, not cold.",
+        "Rest under a mosquito net, day and night: a mosquito that bites the sick person can carry it to the family. Empty anything that holds standing water."
+      ],
+      "dont": [
+        "NO aspirin, ibuprofen, naproxen or diclofenac: they can cause bleeding.",
+        "Don't think it is over because the fever is gone.",
+        "Don't take more acetaminophen than the label says: it damages the liver."
+      ],
+      "help": [
+        "Now: any danger sign, passing out, or they can't keep liquids down.",
+        "See a doctor early, even without danger signs: babies, pregnant women, older people, anyone who had dengue before, or who has diabetes, heart, kidney or blood problems."
+      ],
+      "sources": [
+        "WHO and PAHO: Dengue and severe dengue; CDC: Manage dengue; NHS: Dengue; MedlinePlus: Dengue. Checked 2026-12-25",
+        "WikiMed: Dengue fever"
+      ],
+      "library": ["Dengue fever"]
+    },
+    {
+      "id": "birthbleed",
+      "over": ["birth", "cpr"],
+      "instead": ["bleeding", "shock"],
+      "cat": "medical",
+      "title": "Heavy bleeding after giving birth",
+      "emergency": true,
+      "keys": ["postpartum hemorrhage", "postpartum bleeding", "bleeding after birth", "bleeding after giving birth", "bleeding after childbirth", "bleeding after delivery"],
+      "unless": ["puppies", "kittens", "my cat", "my dog", "our cat", "our dog", "cow", "goat", "mare"],
+      "signs": [[["gave birth", "given birth", "giving birth", "had the baby", "had a baby", "had her baby", "had my baby", "after the birth", "after birth", "after childbirth", "after her baby", "after the baby", "after having the baby", "after having a baby", "since the birth", "after delivery", "after delivering", "just delivered", "delivered the baby", "delivered a baby", "baby was born", "baby is born", "placenta"], ["bleed", "blood", "hemorrhage", "haemorrhage"]]],
+      "steps": [
+        "Too much: it pours, it soaks one pad after another, clots bigger than a golf ball, or she is pale, dizzy or faint. It can kill in minutes. Call for an ambulance or go to a hospital NOW.",
+        "At once, and while you wait: rub her lower belly firmly, just below the navel, in circles, until you feel the womb get hard like a ball. If it goes soft again, rub again. It hurts, but it slows the bleeding.",
+        "Put the baby to the breast, or have her rub her nipples: this tightens the womb too.",
+        "Placenta not out yet: let her push it out. Never pull the cord.",
+        "Bleeding from a tear you can see outside: press a clean cloth on it firmly.",
+        "Lay her flat, cover her and keep her warm. Don't leave her alone.",
+        "She passes out and is not breathing normally: start CPR (see the CPR card)."
+      ],
+      "dont": [
+        "Don't wait to see if it stops.",
+        "Don't put cloth or anything else inside the vagina.",
+        "Don't pull the cord or the placenta."
+      ],
+      "help": [
+        "Always. She needs a hospital even if the bleeding slows down.",
+        "Heavy bleeding can also start days or weeks after the birth: get help the same way."
+      ],
+      "sources": [
+        "Cleveland Clinic: Postpartum hemorrhage; Ohio State Health: Birth before the hospital; WA Country Health Service (Australia): Imminent unplanned birth. Checked 2026-12-25",
+        "WikiMed: Postpartum bleeding"
+      ],
+      "library": ["Postpartum bleeding", "Emergency childbirth"]
+    },
+    {
+      "id": "newborn",
+      "over": ["birth", "cpr"],
+      "cat": "medical",
+      "title": "Newborn not breathing or crying",
+      "emergency": true,
+      "keys": ["newborn not breathing", "newborn isnt breathing", "newborn is not breathing", "newborn is not crying", "newborn isnt crying", "newborn wont cry"],
+      "unless": ["years old", "year old", "puppies", "puppy", "kittens", "kitten"],
+      "signs": [[["newborn", "just born", "was born", "is born", "baby born", "just gave birth", "gave birth", "had the baby", "had a baby", "had her baby", "delivered", "being born"], ["baby", "newborn", "son", "daughter", "boy", "girl"], ["not breathing", "isnt breathing", "no breathing", "not crying", "isnt crying", "wont cry", "not cry", "blue", "limp", "not moving"]]],
+      "steps": [
+        "Dry the baby fast with a towel and rub the back and the soles of the feet, for 30 seconds. Someone else calls for an ambulance. Don't stop to cut the cord.",
+        "Still not breathing: lay the baby flat on the back on something firm and warm, head level, not tipped far back and not bent forward. Wipe away any fluid you can see in the mouth and nose.",
+        "Cover the mouth AND nose with your mouth. Give 5 breaths: small puffs, 2 to 3 seconds each, only enough to see the chest rise.",
+        "The chest does not rise: move the head a little, lift the chin, and give the 5 breaths again. Air is what a newborn needs most.",
+        "The chest rises but the baby still does not breathe or move: start baby CPR. Both thumbs on the breastbone just below the nipple line, hands around the chest: 30 fast pushes, about 4 cm (1.5 in) deep, then 2 small breaths. Don't stop until the baby breathes or help takes over.",
+        "The baby breathes or cries: lay the baby on the mother's bare chest, cover them both with something dry, also the baby's head but not the face. Keep watching the breathing."
+      ],
+      "dont": [
+        "Don't slap the baby or hold it upside down.",
+        "Don't use cold water.",
+        "Don't blow hard: the lungs are tiny."
+      ],
+      "help": [
+        "Always: a baby who needed help to breathe needs a hospital now, even if it looks fine."
+      ],
+      "sources": [
+        "Resuscitation Council UK 2025: Newborn resuscitation; Ohio State Health: Birth before the hospital; pushes as on the CPR card. Checked 2026-12-25",
+        "WikiMed: Neonatal resuscitation"
+      ],
+      "library": ["Neonatal resuscitation", "Cardiopulmonary resuscitation"]
     }
   ]
 }

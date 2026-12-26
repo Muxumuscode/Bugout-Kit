@@ -864,14 +864,22 @@ function sugarReading(q) {
   const n = parseFloat(m[1].replace(',', '.')), mmol = /mmol/.test(fold(q));
   return (mmol ? n < 4 : n >= 15 && n < 70) ? 'lowsugarreading ' : (mmol ? n > 10 : n > 180) ? 'highsugarreading ' : '';
 }
-const cardText = q => plain(q) + sugarReading(q);
+// A stated age of 12 or less, or an age in months, weeks or days, marks the question as about a child ("Leo is 2 years old and has a fever").
+const AGE_WORDS = 'one two three four five six seven eight nine ten eleven twelve un dos tres cuatro cinco seis siete ocho nueve diez once doce'.split(' ');
+function childAge(q) {
+  const s = plain(q).replace(new RegExp(' (?:' + AGE_WORDS.join('|') + ')(?= )', 'g'), w => ' ' + (AGE_WORDS.indexOf(w.trim()) % 12 + 1));
+  const y = [...s.matchAll(/ (\d{1,3}) ?(?:years?|yrs?|yr) old | (\d{1,3}) ?(?:yo|y o) | (?:tiene|cumplio|con|de|tenia) (?:como |casi |solo |apenas )?(\d{1,3}) anitos? | (?:tiene|cumplio|de|tenia) (?:como |casi |solo |apenas )?(\d{1,3}) anos? /g)].map(m => +(m[1] || m[2] || m[3] || m[4]));
+  return y.length ? (Math.min(...y) <= 12 ? 'childage ' : '') : / \d{1,2} ?(?:months?|weeks?|days?) old | (?:tiene|de) \d{1,2} (?:meses|semanas)(?! con | de fiebre| de embarazo)/.test(s) ? 'childage ' : '';
+}
+const cardText = q => plain(q) + sugarReading(q) + childAge(q);
 const cardList = (c, f) => (c[f] || []).concat((ES[c.id] || {})[f] || []);
 const ruledOut = (s, c) => cardList(c, 'unless').some(u => [].concat(u).every(k => hasWord(s, k)));
 function matchCards(q, max) {
   const s = cardText(q);
   return CARDS.map(c => ({ c, n: ruledOut(s, c) ? 0 :
       cardList(c, 'keys').reduce((n, k) => n + (hasWord(s, k) ? k.split(' ').length + 1 : 0), 0) + (cardList(c, 'signs').some(g => g.every(alt => alt.some(k => hasWord(s, k)))) ? 4 : 0) }))
-    .filter(x => x.n > 0).map((x, i, all) => (all.forEach(y => { if ((x.c.over || []).includes(y.c.id)) x.n = Math.max(x.n, y.n + 0.5); }), x)).sort((a, b) => b.n - a.n).slice(0, max || 2).map(x => x.c);
+    .filter(x => x.n > 0).filter((x, i, all) => !all.some(y => (y.c.instead || []).includes(x.c.id)))   // "instead": bleeding after a birth is not a wound
+    .map((x, i, all) => (all.forEach(y => { if ((x.c.over || []).includes(y.c.id)) x.n = Math.max(x.n, y.n + 0.5); }), x)).sort((a, b) => b.n - a.n).slice(0, max || 2).map(x => x.c);
 }
 // A question is medical when it uses a medical word or a medical card is confirmed. Then Ask shows the emergency number, follows the
 // card, reads the medical books and never guesses.
@@ -895,8 +903,8 @@ function possibleCards(q, skip, max) {
   const s = cardText(q);
   // A card about suicide is made of everyday words (tell, call, help): only its own loose phrases suggest it, and then first.
   const soft = CARDS.filter(c => c.cardOnly && !(skip || []).includes(c.id) && !ruledOut(s, c) && cardList(c, 'loose').some(k => hasWord(s, k)));
-  return soft.concat(CARDIX.docs.filter(d => !d.c.cardOnly && !(skip || []).includes(d.c.id) && !ruledOut(s, d.c)).map(d => ({ c: d.c, m: qs.filter(w => d.head.has(w) || d.body.has(w)).length, s: qs.reduce((a, w) => a + (d.head.has(w) ? 3 * CARDIX.idf(w) : d.body.has(w) ? CARDIX.idf(w) : 0), 0) }))
-    .filter(x => x.s >= 5 && x.m >= 2).sort((a, b) => b.s - a.s).map(x => x.c)).slice(0, max || 3);
+  return soft.concat(CARDIX.docs.filter(d => !d.c.cardOnly && !(skip || []).includes(d.c.id) && !ruledOut(s, d.c)).map(d => ({ c: d.c, m: qs.filter(w => d.head.has(w) || d.body.has(w)).length, h: qs.some(w => d.head.has(w)), s: qs.reduce((a, w) => a + (d.head.has(w) ? 3 * CARDIX.idf(w) : d.body.has(w) ? CARDIX.idf(w) : 0), 0) }))
+    .filter(x => x.s >= 5 && x.m >= 2 && x.h).sort((a, b) => b.s - a.s).map(x => x.c)).slice(0, max || 3);
 }
 
 // ---------------- library and documents ----------------
@@ -1133,7 +1141,7 @@ function searchDocs(q, n) {
 
 // ---------------- Ask Bugout ----------------
 // Stems that misfired on ordinary words (paint, cutlery, laboratory, sangria, embarazoso) end at a word boundary or skip those words.
-const MED = /\b(?:(?:hypoglyc|hipogl[iu]c|hyperglyc|hipergl[iu]c|ketoacid|cetoacid|ketone|cetona|insulin|naloxon|narcan|fentan|hero[ií]na?\b|opi(?:oid|ate|[aá]ce)|overdos|sobredosis|drowning|drowned|electrocut|stabb|suicid|asthma|inhaler|inhalador|dengue|scorpion|alacr[aá]n|escorpi[oó]n|jellyfish|apu[nñ]al|diab[eé]tic|bleed|blood|fracture|broken bone|sprain|wound|injur|fever|poison|overdose|bite|snake|heart attack|stroke|unconscious|faint|seizure|convuls|allerg|anaphyla|cpr|dehydrat|diarrh|vomit|infection|pregnan|dose|medication|medicine|drug|diabet|hypotherm|heat ?stroke|concussion|head injury|carbon monoxide|fumes|sangr(?!(?:i|í)as?\b)|herid|cortad(?!or)|quemad(?!or)|fractur|dolor|fiebre|veneno|envenen|mordid|picad(?!or|ill)|infarto|derrame|respira|atragant|inconsciente|desmay|convulsi|alergi|deshidrat|diarrea|vómit|infecci|embaraz(?!os)|dosis|medicin|pastill|hipoterm|golpe|monóxido|monoxido)\w*|(?:chest pain|pain(?:s|ful|fully|killers?|less)?|burn(?:s|ed|t|ing)?|cut(?:s|ting)?|sting(?:s|ing|ers?|rays?)?|breath(?:s|e|es|ed|ing|less)?|chok(?:e|es|ed|ing)|shock(?:s|ed)?|labor(?:ing)?|stung|asma|parto|hurt(?:s|ing)?|swollen|swell(?:s|ing|ed)?|dizz(?:y|iness)|pass(?:ed)? out|won.?t wake|not wak(?:e|ing)|collapsed|twitching|asfixia|ahog(?:a|ado|ada|ando|andose|ándose|ó)|duelen?|maread[oa]s?|mareos?|hinchad[oa]s?|hinchaz[oó]n|desplom[oó]|quem(?:é|arme|arse)|tiembla|temblando|live wire|water broke|giving birth|baby is coming|kill(?:ing)? myself|want to die|end my life|don.?t want to live(?! (?:in|with|near|here)\b)|matarme|quiero morir|no quiero vivir(?! (?:en|con|cerca|aqu)\w*)|dar a luz|rompi[oó] la fuente|cable con corriente|descarga el[eé]ctrica|corrientazo)\b)/i;
+const MED = /\b(?:(?:childbirth|giving birth|gave birth|parto\b|parir|placenta|umbilical|electric shock|corrientazo|calentura|acetaminophen|paracetamol|acetaminof[eé]n|ibuprofen|hypoglyc|hipogl[iu]c|hyperglyc|hipergl[iu]c|ketoacid|cetoacid|ketone|cetona|insulin|naloxon|narcan|fentan|hero[ií]na?\b|opi(?:oid|ate|[aá]ce)|overdos|sobredosis|drowning|drowned|electrocut|stabb|suicid|asthma|inhaler|inhalador|dengue|scorpion|alacr[aá]n|escorpi[oó]n|jellyfish|apu[nñ]al|diab[eé]tic|bleed|blood|fracture|broken bone|sprain|wound|injur|fever|poison|overdose|bite|snake|heart attack|stroke|unconscious|faint|seizure|convuls|allerg|anaphyla|cpr|dehydrat|diarrh|vomit|infection|pregnan|dose|medication|medicine|drug|diabet|hypotherm|heat ?stroke|concussion|head injury|carbon monoxide|fumes|sangr(?!(?:i|í)as?\b)|herid|cortad(?!or)|quemad(?!or)|fractur|dolor|fiebre|veneno|envenen|mordid|picad(?!or|ill)|infarto|derrame|respira|atragant|inconsciente|desmay|convulsi|alergi|deshidrat|diarrea|vómit|infecci|embaraz(?!os)|dosis|medicin|pastill|hipoterm|golpe|monóxido|monoxido)\w*|(?:chest pain|pain(?:s|ful|fully|killers?|less)?|burn(?:s|ed|t|ing)?|cut(?:s|ting)?|sting(?:s|ing|ers?|rays?)?|breath(?:s|e|es|ed|ing|less)?|chok(?:e|es|ed|ing)|shock(?:s|ed)?|labor(?:ing)?|stung|asma|parto|hurt(?:s|ing)?|swollen|swell(?:s|ing|ed)?|dizz(?:y|iness)|pass(?:ed)? out|won.?t wake|not wak(?:e|ing)|collapsed|twitching|asfixia|ahog(?:a|ado|ada|ando|andose|ándose|ó)|duelen?|maread[oa]s?|mareos?|hinchad[oa]s?|hinchaz[oó]n|desplom[oó]|quem(?:é|arme|arse)|tiembla|temblando|live wire|water broke|giving birth|baby is coming|kill(?:ing)? myself|want to die|end my life|don.?t want to live(?! (?:in|with|near|here)\b)|matarme|quiero morir|no quiero vivir(?! (?:en|con|cerca|aqu)\w*)|dar a luz|rompi[oó] la fuente|cable con corriente|descarga el[eé]ctrica|corrientazo)\b)/i;
 const REPAIR = /\b(pc|computer|computadora|laptop|windows|linux|fedora|boot|arranc|bios|uefi|drive|disco|ssd|hdd|disk|ram|gpu|cpu|screen|pantalla|monitor|display|usb|driver|wifi|network|phone|teléfono|telefono|celular|android|battery|charger|keyboard|virus|malware|password|contraseña|bsod|repair|reparar|fix|arreglar|cable|router|printer|car|engine|motor)\w*/i;
 const SURVIVAL = /\b(water|agua|food|comida|shelter|refugio|fire|fuego|purif|potabil|filter|hurricane|huracán|huracan|flood|inunda|earthquake|terremoto|sismo|power outage|apagón|apagon|generator|planta|sanitation|latrine|letrina|garden|preserve|conserv|storage|disaster|desastre|evacua|survival|cook|cocin|camp|knot|nudo)\w*/i;
 const STOP = new Set(('a an the and or but if of to in on at for with without from by my me i we you your it its is are was be been do does did how what why when where which who can could should would will there this that these those any some get got have has had not no please help won t doesn don can make keep ' +
