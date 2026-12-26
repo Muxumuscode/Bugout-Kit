@@ -43,9 +43,7 @@ documented source (`android/get-engines.ps1` downloads and checks them).
    removed from its answers. If a clinician ever reads them, start with childbirth, stab wounds and infant CPR.
 
 ### C. Getting it to people
-7. **Publish a release.** (Before it: give `eval.json` a new version, because the water questions got stricter on 2026-12-25, and rerun the safety test for the results shipped in `catalog.json`.) The newest download is 2026.12.20 (built Dec 15). The Dec 21 fixes, the simpler family form and all the
-   Ask fixes are only on `main`; the owner's drive still says 2026.12.17. The test build on the owner's phone also calls
-   itself 2026.12.20, so the updater cannot tell them apart. Release after A, with a new version number.
+7. **Published 2026-12-26 as 2026.12.26**, with a new safety-test version (50 questions) and its result in `catalog.json`.
 8. **Build the phone app normally.** Done 2026-12-25: it builds with the Java 17 already on the PC once Java's local pipe files go to a
    short folder (see README, For developers). The Dec 24 PDF fix had never been on the owner's phone, only web pages were replaced there;
    it is now, and the whole box in the PDF books opens the document (before, only the small icon was a link).
@@ -53,7 +51,7 @@ documented source (`android/get-engines.ps1` downloads and checks them).
    the screen, and starts the AI again if it stops by itself (3 times, then when the app is opened again). Reproduced on the owner's phone
    with the old build (a second copy: no AI, page on port 8091, where saved family info looks empty) and gone with the new one.
 9. **Signing key.** Releases are signed with this PC's Android debug key. If that file is lost, nobody can update without
-   uninstalling, which erases family info. The APK has 7 downloads. Back the key up now, then decide whether to change it.
+   uninstalling, which erases family info. The owner says it is backed up (2026-12-26; the copy was not compared). Kept as it is.
 10. **Run the tests on every pull request.** The only workflow is the monthly mesh table. Add the four node test files and
     the card checks from A.
 11. **Family info does not move between devices.** The PC, drive and phone each keep their own copy, and phone setup does not
@@ -70,9 +68,9 @@ documented source (`android/get-engines.ps1` downloads and checks them).
 17. **Bigger question set, in Spanish too.** About 100 facts and 20 unanswerable, written before running.
 18. **Untested:** 9B and 35B on the PC; battery and heat on the phone.
 
-### Not checked in this review
-Vault, maps, boot tools, making a drive and phone setup were read in part, not run. Test each once on real hardware before
-the release in 7.
+### Still never run for real
+Vault, maps, making a drive, checking it, installing and phone setup ("Just the apps") were run 2026-12-26 (see the research log). Left: making a USB
+stick bootable (it erases the stick), starting a PC from it, and copying the pocket pack to a phone that never had Bugout.
 
 ## Bugout Ink: the kit on e-paper readers (idea, 2026-12-23; not started)
 

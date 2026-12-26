@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-26f",
+  "version": "2026-12-26g",
   "checked": "Medical facts checked against the offline WikiMed encyclopedia (Dec 2026): CPR depth and rate, burn cooling, seizure 5-minute rule, epinephrine thigh and 5-15 minute repeat, aspirin for heart attack, tourniquet, choking, heatstroke cooling, carbon monoxide. Water and rehydration numbers follow CDC and WHO guidance. Poisoning, bites (snakebite: no cutting, suction or tourniquet; wash animal bites 15 minutes, rabies shots) and head injury checked against WikiMed. Infant CPR and choking hand position follow the American Heart Association 2025 guidelines; cars and garages follow CDC (both checked 2026-12-25). Asthma follows the NHS and Asthma + Lung UK; suicide follows the US National Institute of Mental Health, the NHS and WHO (2026-12-25). Low and high blood sugar follow the NHS, the US NIDDK, the American Diabetes Association and the Red Cross; opioid overdose follows the US National Institute on Drug Abuse, MedlinePlus and the Red Cross; drowning follows the American Heart Association 2024 update and St John Ambulance (2026-12-25). Stroke, eye injury, stab wounds, stings, jellyfish, infected wounds, fire, wildfire, tornado, landslide, gas and chemical leaks and food after a power cut follow the pages named on each card (NHS, MedlinePlus, St John, Ready.gov, FDA; read 2026-12-26). The cards were written with AI help from these sources. No doctor or first-aid trainer has reviewed them.",
   "disclaimer": "First-aid basics for when help is not reachable. Call your emergency number first if there is ANY signal. These cards do not replace training: take a first-aid course.",
   "cards": [
@@ -461,30 +461,12 @@
       "cat": "medical",
       "title": "Hypothermia",
       "emergency": true,
-      "keys": [
-        "hypothermia",
-        "wet and cold",
-        "fell through the ice",
-        "frostbite",
-        "freezing cold",
-        "freezing water", "icy water", "icy lake", "icy river", "ice cold water"
-      ],
-      "loose": [
-        "cold",
-        "freezing",
-        "shivering"
-      ],
-      "signs": [
-        [["shiver", "shaking"], ["ice", "snow", "wet", "lake", "cold", "soaked", "slurr", "mountain"]],
-        [["toes", "fingers", "feet"], ["snow", "ice", "freezing", "frozen"], ["hard", "waxy", "white", "numb", "black"]],
-        [["slurr", "confused", "sleepy", "drowsy"], ["ice", "snow", "soaked", "freezing", "cold water"]],
-        [["freezing", "frozen", "soaked", "so cold"], ["river", "snow", "water", "lake", "wet", "outside", "stuck", "stiff", "cant move", "cant feel"]],
-        [["fingers", "toes", "feet", "hands"], ["white", "ice", "cold", "freezing"], ["cant feel", "cant move", "numb"]]
-      ],
+      "keys": ["hypothermia", "wet and cold", "fell through the ice", "frostbite", "freezing cold", "freezing water", "icy water", "icy lake", "icy river", "ice cold water"],
+      "loose": ["cold", "freezing", "shivering"],
+      "signs": [[["shiver", "shaking"], ["ice", "snow", "wet", "lake", "cold", "soaked", "slurr", "mountain"]], [["toes", "fingers", "feet"], ["snow", "ice", "freezing", "frozen"], ["hard", "waxy", "white", "numb", "black"]], [["slurr", "confused", "sleepy", "drowsy"], ["ice", "snow", "soaked", "freezing", "cold water"]], [["freezing", "frozen", "soaked", "so cold"], ["river", "snow", "water", "lake", "wet", "outside", "stuck", "stiff", "cant move", "cant feel"]], [["fingers", "toes", "feet", "hands"], ["white", "ice", "cold", "freezing"], ["cant feel", "cant move", "numb"]]],
       "steps": [
         "Signs: shivering, slurred speech, clumsiness, confusion, drowsiness. Severe: shivering stops.",
-        "Call for an ambulance NOW if they are confused, mumbling, very sleepy, won't wake up, or no longer shivering.",
-        "Get them out of wind and wet. Remove wet clothes gently.",
+        "Call for an ambulance NOW if they are confused, mumbling, very sleepy, won't wake up, or no longer shivering, and get them out of the wind and wet. Remove wet clothes gently.",
         "Warm the core first: blankets, sleeping bag, skin-to-skin contact, warm (not hot) packs on chest, neck, armpits, groin.",
         "Fully awake and able to swallow: warm sweet drinks (no alcohol).",
         "Handle gently. If they stop breathing normally, start CPR."
@@ -500,9 +482,7 @@
         "CDC; Wilderness Medical Society",
         "WikiMed: Hypothermia"
       ],
-      "library": [
-        "Hypothermia"
-      ]
+      "library": ["Hypothermia"]
     },
     {
       "id": "co",
@@ -1192,24 +1172,10 @@
       "keys": ["asthma", "asthmatic", "inhaler", "astma", "ventolin", "albuterol", "salbutamol", "wheezing", "wheezes"],
       "loose": ["wheeze", "tight chest"],
       "unless": ["stung", "EpiPen", "hives", "allergic", "swelling", "swollen", "pepper spray"],
-      "signs": [
-        [
-          ["wheeze", "wheezing", "whistling", "whistles"],
-          ["breath", "breathe", "breathing", "chest", "air", "cough"]
-        ],
-        [
-          ["puffer", "spray", "canister"],
-          ["breath", "breathe", "breathing", "chest", "lungs", "rescue", "blue", "attack"]
-        ],
-        [
-          ["chest"],
-          ["tight", "tightness"],
-          ["breath", "breathe", "breathing", "air", "cough"]
-        ]
-      ],
+      "signs": [[["wheeze", "wheezing", "whistling", "whistles"], ["breath", "breathe", "breathing", "chest", "air", "cough"]], [["puffer", "spray", "canister"], ["breath", "breathe", "breathing", "chest", "lungs", "rescue", "blue", "attack"]], [["chest"], ["tight", "tightness"], ["breath", "breathe", "breathing", "air", "cough"]]],
       "steps": [
         "Sit up straight and try to stay calm. Don't lie down.",
-        "Blue reliever inhaler (salbutamol, also called albuterol or Ventolin): shake it, then take 1 puff every 30 to 60 seconds until better, up to 10 puffs. Use a spacer if there is one.",
+        "Blue reliever inhaler (salbutamol, also called albuterol or Ventolin): shake it, then take 1 puff every 30 to 60 seconds until better, up to 10 puffs. Use a spacer if there is one. Getting worse, or no better after 10 puffs: call for an ambulance.",
         "Inhaler used for both prevention and attacks (an AIR or MART plan): 1 puff every 1 to 3 minutes until better, up to 6 puffs.",
         "If the person's own asthma plan gives a different maximum, follow the plan.",
         "Call for an ambulance if there is no inhaler, if they get worse at any time, or if they are not better after the maximum puffs.",
