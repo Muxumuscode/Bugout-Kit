@@ -16,7 +16,7 @@ $data = Join-Path $here 'data'                                # family info, che
 $installed = Test-Path (Join-Path $here 'install.json')       # running from a PC install, not the drive
 $port = 8090; $llamaPort = 8080; $kiwixPort = 8081; $meshPort = 8092; $meshcorePort = 8093; $shareKiwixPort = 8082; $sharePort = 8085
 $host.UI.RawUI.WindowTitle = 'Bugout Kit - keep this window open'
-$appVersion = '2026.12.20'   # Updates compares this with other copies (PC, drive) and the newest release
+$appVersion = '2026.12.26'   # Updates compares this with other copies (PC, drive) and the newest release
 
 # Short timeout: while the AI loads its model it stops accepting connections, and a plain Connect() would block the screen for ~20 s.
 function Test-Port($p) { $c = New-Object Net.Sockets.TcpClient; try { $ok = $c.BeginConnect('127.0.0.1', $p, $null, $null).AsyncWaitHandle.WaitOne(400) -and $c.Connected; $ok } catch { $false } finally { $c.Close() } }
@@ -437,7 +437,7 @@ function Get-PacksJson {
   [ordered]@{ pc = [ordered]@{ root = $pc; ready = (Test-PcReady); free = $fpc.free; total = $fpc.total }
     drive = $(if ($dr) { [ordered]@{ root = $dr; free = $fdr.free; total = $fdr.total; ventoy = (Test-Ventoy $dr) } } else { $null })
     hw = (Get-Hardware); state = @($st); jobs = @(Get-JobsJson); spare = @(Get-SpareDrives); running = $script:rt.file
-    app = [ordered]@{ running = $appVersion; self = (Get-AppVersion $self); pc = $(if (Test-PcReady) { Get-AppVersion $pc }); drive = $(if ($dr) { Get-AppVersion $dr }); installed = $installed }
+    app = [ordered]@{ running = $appVersion; self = (Get-AppVersion $self); pc = $(if (Test-PcReady) { Get-AppVersion $pc } else { $null }); drive = $(if ($dr) { Get-AppVersion $dr } else { $null }); installed = $installed }
     catalog = "$($script:catalogDoc.version)"; updates = @{} + $script:pk.updates; checked = $(try { (Get-Content (Join-Path $data 'updates.json') -Raw | ConvertFrom-Json).checked } catch { $null }) } | ConvertTo-Json -Depth 6 -Compress
 }
 function Add-PackJob($kind, $p, $target, $root, $from, $extra = @{}) {
@@ -1170,7 +1170,7 @@ $script:pkWorker = [PowerShell]::Create()
     $recF = "$r\Mux\data\made-by-app.json"; $rec = @{}
     if (Test-Path $recF) { (Get-Content $recF -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $rec[$_.Name] = $_.Value } }
     $hashOf = { param($f) (Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash }
-    $mayWrite = { param($rel) $f = Join-Path $r $rel; (-not (Test-Path -LiteralPath $f)) -or ($rec[$rel] -and (& $hashOf $f) -eq $rec[$rel]) }
+    $mayWrite = { param($rel) $f = Join-Path $r $rel; (-not (Test-Path -LiteralPath $f)) -or ($rec[$rel] -and (& $hashOf $f) -eq $rec[$rel]) -or ($rel -eq 'AI\webui\kb.md' -and [IO.File]::ReadAllText($f).Contains('{{LABEL}}')) }   # kb.md: Set-DriveApp just copied it with its blanks
     $tpl = Join-Path $muxDir 'template\drive'
     if (Test-Path $tpl) {
       # Folder notes, Ask Bugout launchers, phone setup: the same files the developer builder puts on a drive, with this drive's details.
@@ -1450,7 +1450,7 @@ function Get-MuxConfig {
     kiwix = $(if (Test-Port $kiwixPort) { "http://127.0.0.1:$kiwixPort" } else { $null }); docs = [bool]$script:docDirs
     vaultReady = [bool]($v = Get-VaultDb); vaultName = $(if ($v) { Split-Path $v -Leaf } else { $null }); vaultOnDrive = [bool]($v -and $script:drive -and $v.StartsWith("$($script:drive)")); keepass = [bool]$script:keepass
     share = @{ on = [bool]$script:share; url = $(if ($script:share) { $script:share.url } else { $null }); ssid = $(if ($script:share) { $script:share.ssid } else { $null }) }
-    model = $rt.model; modelId = $(if ($rt.file -and $script:aiRoot) { $m = Get-Item (Join-Path $script:aiRoot "AI\models\$($rt.file)"); "$($m.Name):$($m.Length)" }); speed = $rt.speed; ctx = $rt.ctx; excerpts = $rt.excerpts; actions = $script:actions } | ConvertTo-Json -Compress
+    model = $rt.model; modelId = $(if ($rt.file -and $script:aiRoot) { $m = Get-Item (Join-Path $script:aiRoot "AI\models\$($rt.file)"); "$($m.Name):$($m.Length)" } else { $null }); speed = $rt.speed; ctx = $rt.ctx; excerpts = $rt.excerpts; actions = $script:actions } | ConvertTo-Json -Compress
 }
 
 # If this window is closed, stop the servers we started (their ids are kept up to date in data\servers.pid).

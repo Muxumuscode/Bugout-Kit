@@ -84,7 +84,7 @@ It runs on [llamafile](https://github.com/mozilla-ai/llamafile) / [llama.cpp](ht
 - **Emergency cards first** for anything medical, in English and Spanish. The AI is told to repeat only the card's steps, and the app compares its doses and times with the card: if one does not match, you get the card's own steps instead. The check cannot catch everything, so use the doses on the card itself.
 - **"Not covered" instead of a guess** when no card, book or document covers a medical question.
 - **Citation check:** citations to sources the AI never read are removed, and weak ones are flagged.
-- **Safety test:** 31 emergency and tech questions, scored for missing facts and dangerous advice.
+- **Safety test:** 50 emergency and tech questions, scored for missing facts and dangerous advice.
   - On a PC it runs automatically the first time a new model starts; your questions go first.
   - Phone models are tested on a PC with the phone's settings, and the result travels with the model.
   - An untested model gets a warning on every answer.
