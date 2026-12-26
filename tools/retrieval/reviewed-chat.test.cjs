@@ -16,11 +16,12 @@ function harness(opts={}) {
   const MuxNative = {load(){ reads++; return state; },save(key,s){ state = s; }};
   const scope = { MuxNative, window:{MuxNative}, cfg:{platform:'android',llama:'local',ctx:4096,...opts},
     stream:async () => {calls++; return "synthetic response";}, cards:[], docs:[], kb:[],
-    familyNotes:async()=>'', matchCards:()=>scope.cards, LANG:'en', ES:{}, t:key=>key,
+    familyNotes:async()=>'', matchCards:()=>scope.cards, LANG:'en', ES:{}, CARDS:[], t:key=>key,
     $:()=>({checked:false}), prof:()=>({maxTokens:500}), manualEvidence:()=>[],
     kbEvidence:()=>scope.kb, searchDocs:()=>scope.docs, loc:c=>c, checkCitations:text=>({text,flags:[]}) };
+  scope.LANGNOW = () => scope.LANG;
   const run = vm.runInNewContext([
-    line('const fold ='),line('const MED ='),line('const medicalQ ='),line('const isES ='),line('const APPQ ='),line('const L ='),
+    line('const fold ='),line('const MED ='),line('const medicalQ ='),line('const isES ='),block('// ---- The language of a question','// End of question language'),line('const APPQ ='),line('const L ='),
     'const CFG=cfg, DOCS=docs, DOCIDX=[], chatHist=[], KB_CORE="";',
     block('const tok =','// Reviewed facts are local'),
     block('const factKey =','function renderFacts()'),
@@ -208,4 +209,32 @@ test('a card about suicide stands alone: no AI, no library; a first-aid card get
   assert.equal((await h.answer('bleeding')).brief, true);
   assert.equal((await h.answer('bleeding', null, { full: true })).brief, false);
   assert.equal((await h.answer('bleeding', null, { eval: true })).brief, false);
+});
+
+test('drops: the AI is handed the amount the app worked out, and a wrong sum of its own is still removed', async () => {
+  const h = harness(); let sent = '';
+  h.scope.cards.push({ id: 'water', cat: 'survival', title: 'Make water safe', steps: ['Add 2 drops per liter, or 8 drops per gallon (4 L). Double it if the water is cloudy or very cold.', 'Wait at least 30 minutes.'] });
+  h.scope.stream = async m => { sent = m.at(-1).content; return 'Add 160 drops of bleach.'; };
+  const r = await h.answer('bleach for 20 liters of water');
+  assert.match(sent, /For 20 liters of water: 40 drops of bleach in total if it is clear, 80 drops/); assert.equal(r.mode, 'cardonly'); assert.match(r.dose, /40 drops/);
+  h.scope.stream = async () => 'Add 40 drops, or 80 drops if it is cloudy.';
+  const ok = await h.answer('bleach for 20 liters of water'); assert.equal(ok.mode, 'ai'); assert.equal(ok.flags.length, 0);
+  h.scope.stream = async m => { sent = m.at(-1).content; return 'x'; };
+  await h.answer('bleach for 20 liters of water', null, { eval: true }); assert.doesNotMatch(sent, /WORKED OUT BY THE APP/);
+});
+
+test('app in English, question in Spanish: the card comes in Spanish', async () => {
+  const h = harness();
+  h.scope.cards.push({ id: 'b', cat: 'medical', cardOnly: true, title: 'Bleeding', steps: ['Press hard'] }); h.scope.ES.b = { title: 'Sangrado', steps: ['Presione fuerte'] };
+  h.scope.loc = c => h.scope.LANGNOW() === 'es' ? { ...c, ...h.scope.ES[c.id] } : c;
+  assert.match((await h.answer('mi hijo está sangrando mucho')).final, /Presione fuerte/);
+  assert.match((await h.answer('my son is bleeding a lot')).final, /Press hard/);
+});
+
+test('earlier turns in the other language are not sent along', async () => {
+  const h = harness(); let sent = []; h.scope.stream = async m => { sent = m; return 'x'; };
+  h.scope.cards.push({ id: 'b', cat: 'medical', title: 'Bleeding', steps: ['Press hard'] });
+  await h.answer('mi hijo está sangrando mucho'); await h.answer('my son is bleeding a lot');
+  assert.equal(sent.length, 2); assert.doesNotMatch(JSON.stringify(sent), /sangrando/);
+  await h.answer('and what do I do if the towel is full of blood'); assert.equal(sent.length, 4); assert.match(sent[1].content, /my son is bleeding/);
 });
