@@ -139,3 +139,8 @@ test('a snake bite shows only the snake card, other animals only the bites card'
   assert.ok(!route('There is a snake in my yard').cards.includes('snake'));
   assert.doesNotMatch(scope.CARDS.find(c => c.id === 'snake').steps.join(' '), /wash/i);
 });
+
+test('a twisted face in Spanish finds the stroke card, a twisted ankle does not', () => {
+  for (const q of ['Se le torció la cara y habla raro', 'A mi papá se le viró la boca']) assert.equal(route(q).cards[0], 'heart', q);
+  assert.ok(!route('Me torcí el tobillo').cards.includes('heart'));
+});
