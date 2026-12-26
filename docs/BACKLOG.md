@@ -34,10 +34,10 @@ documented source (`android/get-engines.ps1` downloads and checks them).
    from the key). Done when a test covers every key of every card.
 
 ### B. The cards. InkMux needs all of this
-5. **Emergencies with no card:** asthma, low blood sugar, childbirth, electric shock, opioid overdose (naloxone), drowning (now
+5. **Emergencies with no card:** (asthma and thinking about suicide written 2026-12-25; a clinician should read them) low blood sugar, childbirth, electric shock, opioid overdose (naloxone), drowning (now
    only a keyword on CPR), eye injury, chest or belly stab wound, house fire, wildfire, tornado, landslide, chemical or gas
-   leak, high fever in a child, dengue, stings (scorpion, jellyfish), infected wound, food safety after a power cut, and
-   someone thinking about suicide. Consider splitting *Heart attack or stroke*, *Heatstroke and dehydration* and
+   leak, high fever in a child, dengue, stings (scorpion, jellyfish), infected wound, food safety after a power cut.
+   Consider splitting *Heart attack or stroke*, *Heatstroke and dehydration* and
    *Hurricane or flood*, which hide the second topic. Order them by likelihood and harm; not all must land at once.
    Done when: each has both languages, sources, a checked date and a safety-test question.
 6. **Say who checked them.** The cards were checked by an AI against references, not by a clinician. The app and README say
@@ -61,7 +61,7 @@ documented source (`android/get-engines.ps1` downloads and checks them).
 12. **Someone else tries it.** Nobody but the owner is known to have tested setup. Watch one new person and fix the top three snags.
 
 ### D. Ask Bugout quality (can continue alongside InkMux)
-13. **Phone speed. Urgent: on 2026-12-25 card questions took 252 to 387 s on a warm Pixel 6 and one ended with the AI stopping. The card's steps now show at once (done 2026-12-25, about 1 s on the phone); the AI's own answer is still slow.** One unrelated question took 104 s, about 75 s of it before writing began. Try word search first and the AI title step only
+13. **Phone speed. Urgent: on 2026-12-25 card questions took 252 to 387 s on a warm Pixel 6 and one ended with the AI stopping. The card's steps now show at once (done 2026-12-25, about 1 s on the phone), and the AI adds only a short answer from the card (41 to 77 s on the phone; before, 169 to 387 s).** One unrelated question took 104 s, about 75 s of it before writing began. Try word search first and the AI title step only
     if it finds nothing. Done when the blind set scores within noise and the median time drops.
 14. **Read the wrong answers by hand.** All scores so far come from a keyword screen.
 15. **Refusals.** Models answer 2 to 4 of 6 unanswerable questions. Test a rule based on what the search found.
