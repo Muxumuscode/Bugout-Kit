@@ -1540,8 +1540,10 @@ async function answer(q, ui, X) {
   if (!cards.length && !kbIn.length && !R.man.length && !/\[D?\d+\]/.test(R.final)) R.flags.push(t('noSource'));
   // Numbers (doses, times, temperatures) the AI wrote that appear nowhere in what it was given: often from its own memory, so say so. A label only: blocking removed too many right answers.
   { const given = [cardIn, kbIn.join(' '), R.man.join(' '), R.sources.map(x => x.text).join(' '), R.docs.map(x => x.text).join(' '), q, String((typeof emgNum === 'function' && emgNum()) || '')].join(' '),
+      // drops worked out for the person's own amount of water ("40 drops" for 20 liters) already agreed with the card
+      dosed = new Set(judged(cards) && !R.wrong.length ? quantities(R.final).list.filter(x => x.u === 'drop').flatMap(x => [String(x.lo), String(x.hi)]) : []),
       have = new Set((given.match(/\d+(?:[.,]\d+)?/g) || []).map(x => x.replace(',', '.'))),
-      miss = [...new Set(((R.final || '').replace(/\[D?\d+\]/g, ' ').replace(/^[ \t>*#-]*\d+[.)]\s/gm, ' ').match(/\d+(?:[.,]\d+)?/g) || []).map(x => x.replace(',', '.')))].filter(x => !have.has(x));
+      miss = [...new Set(((R.final || '').replace(/\[D?\d+\]/g, ' ').replace(/^[ \t>*#-]*\d+[.)]\s/gm, ' ').match(/\d+(?:[.,]\d+)?/g) || []).map(x => x.replace(',', '.')))].filter(x => !have.has(x) && !dosed.has(x));
     if (miss.length) R.flags.push(L('These numbers are not in your cards, library or documents (the AI may have used its own memory): ', 'Estos números no están en sus tarjetas, biblioteca ni documentos (la IA pudo usar su propia memoria): ') + miss.slice(0, 6).join(', ') + L('. Check them before relying on them.', '. Compruébelos antes de fiarse de ellos.')); }
   chatHist.push({ role: 'user', content: q }, { role: 'assistant', content: R.final });
   R.kbEv = kbIn;

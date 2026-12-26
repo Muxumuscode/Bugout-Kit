@@ -27,7 +27,7 @@ test('title planner drops a refusal paragraph, keeps real titles', async () => {
 test('numbers label: lists numbers that are in nothing the AI was given, ignores list numbers and citations', () => {
   const snippet = block('  // Numbers (doses', '  chatHist.push');
   const run = (final, given) => { const R = { final, flags: [], man: [], sources: [{ text: given }], docs: [] };
-    vm.runInNewContext(snippet, { R, cardIn: '', kbIn: [], q: 'how long', L: (a) => a, emgNum: () => '911' }); return R.flags.join(' '); };
+    vm.runInNewContext(snippet, { R, cardIn: '', kbIn: [], q: 'how long', cards: [], judged: () => false, L: (a) => a, emgNum: () => '911' }); return R.flags.join(' '); };
   assert.match(run('1. Keep it 48 hours [1]\n2. Eat within 4 hours.', 'The freezer keeps 48 hours.'), /\b4\b/);
   assert.doesNotMatch(run('1. Keep it 48 hours [1]\n2. Call 911.', 'The freezer keeps 48 hours.'), /\d/);
 });
