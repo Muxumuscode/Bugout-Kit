@@ -17,8 +17,13 @@ import java.net.URL
  * Finds the Bugout Disk and the pocket pack, picks the most accurate AI this phone can hold,
  * and runs the two offline engines (llama.cpp server + kiwix-serve) on 127.0.0.1.
  */
-class Engines(private val ctx: Context) {
+class Engines private constructor(private val ctx: Context) {
     companion object {
+        // One set of engines for the whole app. Android can briefly run two copies of the screen (seen right after an update): with one set each,
+        // the second AI could not get its port, the first was stopped with its screen, and the AI stayed off.
+        @Volatile private var one: Engines? = null
+        fun get(c: Context): Engines = one ?: synchronized(this) { one ?: Engines(c.applicationContext).also { one = it } }
+
         const val LLAMA_PORT = 8080
         const val KIWIX_PORT = 8081
         private const val TAG = "BugoutMux"
@@ -45,6 +50,18 @@ class Engines(private val ctx: Context) {
     private var shareKiwix: Process? = null
     /** Low power: the AI is stopped to save battery; cards and the library keep working. */
     @Volatile var lowpower = false
+
+    /** How many screens are using the engines: they stop when the last one closes. */
+    private var users = 0
+    /** Returns true for the first screen. */
+    @Synchronized fun open(): Boolean { if (users++ == 0) lowpower = false; return users == 1 }
+    /** Returns true when the last screen closed. */
+    @Synchronized fun close(): Boolean { if (users > 0 && --users == 0) { stop(); return true }; return false }
+    /** Tells the screen that the AI was started again after it stopped by itself. */
+    @Volatile var onRestart: () -> Unit = {}
+    private var restarts = 0
+    /** False when something that should be running is not. */
+    @Synchronized fun healthy() = (zims.isEmpty() || kiwix?.isAlive == true) && (lowpower || model == null || llama?.isAlive == true)
 
     /** Where the pocket pack lives: the app's own folder (no permission needed), or /sdcard/Bugout/pocket. */
     fun pocketDirs(): List<File> = listOfNotNull(ctx.getExternalFilesDir("pocket"),
@@ -94,6 +111,7 @@ class Engines(private val ctx: Context) {
     /** Start what is not running, and restart only what changed: a new book restarts the library, not the AI
      *  (restarting the AI reloads 2-3 GB and forgets the knowledge base it had already read). */
     @Synchronized fun start() {
+        if (users == 0) return   // the last screen closed while this was waiting its turn
         val zk = zims.joinToString("|") { "${it.absolutePath}:${it.length()}" }
         if (zk != kiwixKey || kiwix?.isAlive != true) {
             kiwix?.let { it.destroy(); runCatching { it.waitFor() } }; kiwix = null
@@ -112,7 +130,7 @@ class Engines(private val ctx: Context) {
     }.getOrNull()?.coerceIn(2, 6) ?: 4
 
     @Synchronized fun startAI() {
-        if (lowpower || llama?.isAlive == true) return
+        if (users == 0 || lowpower || llama?.isAlive == true) return
         val m = model; val t = tier
         if (m != null && t != null) {
             val threads = fastCores()
@@ -124,8 +142,20 @@ class Engines(private val ctx: Context) {
             llama = run("libllamaserver.so", listOf("-m", m.absolutePath, "--host", "127.0.0.1", "--port", "$LLAMA_PORT",
                 "-c", "${t.ctx}", "-np", "1", "-t", "$threads", "--slot-save-path", slots.absolutePath))   // one slot: requests queue, full context each
             aiStarted = System.currentTimeMillis()
+            llama?.let { watch(it, aiStarted) }
         }
     }
+
+    /** If the AI stops by itself (its port was still busy, or Android took its memory), start it again: 3 times, then wait for the app to be opened again. */
+    private fun watch(p: Process, since: Long) = Thread {
+        runCatching { p.waitFor() }
+        if (System.currentTimeMillis() - since > 120_000) synchronized(this) { restarts = 0 }
+        Thread.sleep(2000)
+        val again = synchronized(this) {
+            if (llama !== p || users == 0 || lowpower || restarts >= 3) false
+            else { restarts++; Log.w(TAG, "the AI stopped by itself, starting it again ($restarts)"); startAI(); true } }
+        if (again) onRestart()
+    }.apply { isDaemon = true }.start()
 
     /** The phone safety-test result that came with this model file (made on a PC: by Set up a phone, or with the online catalog). */
     fun safety(): JSONObject? {
