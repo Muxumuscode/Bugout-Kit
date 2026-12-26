@@ -17,11 +17,11 @@ function harness(opts={}) {
   const MuxNative = {load(){ reads++; return state; },save(key,s){ state = s; }};
   const scope = { MuxNative, window:{MuxNative}, cfg:{platform:'android',llama:'local',ctx:4096,...opts},
     stream:async () => {calls++; return "synthetic response";}, cards:[], docs:[], kb:[],
-    familyNotes:async()=>'', matchCards:()=>scope.cards, LANG:'en', ES:{}, t:key=>key,
+    familyNotes:async()=>'', matchCards:()=>scope.cards, LANG:'en', ES:{}, CARDS:[], t:key=>key,
     $:()=>({checked:false}), prof:()=>({maxTokens:500}), manualEvidence:()=>[],
     kbEvidence:()=>scope.kb, searchDocs:()=>scope.docs, loc:c=>c, checkCitations:text=>({text,flags:[]}) };
   const run = vm.runInNewContext([
-    line('const fold ='),line('const MED ='),line('const medicalQ ='),line('const isES ='),line('const APPQ ='),line('const L ='),
+    line('const fold ='),line('const MED ='),line('const medicalQ ='),line('const isES ='),block('// ---- The language of a question','// End of question language'),line('const APPQ ='),line('const L ='),
     'const CFG=cfg, DOCS=docs, DOCIDX=[], chatHist=[], KB_CORE="";',
     block('const tok =','// Reviewed facts are local'),
     block('const factKey =','function renderFacts()'),
