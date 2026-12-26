@@ -281,76 +281,29 @@
       ]
     },
     "heart": {
-      "title": "Infarto o derrame cerebral",
-      "keys": [
-        "infarto",
-        "ataque al corazon",
-        "ataque al corazón",
-        "dolor de pecho",
-        "ictus",
-        "acv",
-        "cara caida",
-        "cara caída",
-        "habla arrastrada",
-        "brazo debil"
-      ],
-      "loose": [
-        "derrame",
-        "entumecido"
-      ],
-      "signs": [
-        [["cara", "boca", "sonrisa"], ["se le cae", "caid", "torcid", "torcio", "viro", "virad", "chueca"]],
-        [["brazo", "lado del cuerpo"], ["sin fuerza", "debil", "dormido", "no puede levantar"], ["repente", "habla", "cara"]],
-        [["pecho"], ["presion", "aprieta", "oprime", "apretado", "pesado", "dolor", "duele"]],
-        [["habla"], ["arrastra", "enredad"], ["repente", "cara", "brazo"]],
-        [["mover"], ["lado derecho", "lado izquierdo", "un lado"]],
-        [["no puede hablar", "no podia hablar"], ["cara", "brazo", "mano", "repente"]]
-      ],
+      "title": "Infarto (ataque al corazón)",
+      "keys": ["infarto", "ataque al corazon", "ataque al corazón", "dolor de pecho", "presión en el pecho"],
+      "signs": [[["pecho"], ["presion", "aprieta", "oprime", "apretado", "pesado", "dolor", "duele", "peso", "aplasta"]]],
       "steps": [
-        "Señales de INFARTO: dolor o presión en el pecho (puede pasar al brazo, la mandíbula o la espalda), falta de aire, sudor frío, náuseas. Mujeres y diabéticos pueden tener señales más leves o raras.",
-        "Pida ayuda. Que descanse sentado, tranquilo.",
+        "Dolor o presión en el pecho que puede pasar al brazo, la mandíbula o la espalda, falta de aire, sudor frío, náuseas: llame a una ambulancia YA. Mujeres y diabéticos pueden tener señales más leves o raras.",
+        "Que descanse sentado, tranquilo. Afloje la ropa apretada.",
         "Si no es alérgico y no tiene problemas de sangrado: que MASTIQUE una aspirina normal (300 mg, o 4 de dosis baja de 81 mg).",
-        "Señales de DERRAME, use RÁPIDO: Rostro caído, Ausencia de fuerza en un brazo, Problemas al hablar. Anote la hora en que empezó y busque ayuda de inmediato.",
-        "En un derrame: nada de aspirina, comida ni bebida. Póngalo de lado si está somnoliento o vomita.",
         "Si se desploma y deja de respirar normal: empiece la RCP."
       ],
       "dont": [
-        "No dé aspirina si sospecha un derrame cerebral.",
+        "No dé aspirina si tiene la cara caída, un brazo débil o habla raro: puede ser un derrame (vea esa tarjeta).",
         "No lo deje manejar."
       ],
       "help": [
         "Siempre, de inmediato. Cada minuto cuenta."
       ],
-      "library": [
-        "Infarto agudo de miocardio",
-        "Accidente cerebrovascular"
-      ]
+      "library": ["Infarto agudo de miocardio"]
     },
     "allergy": {
       "title": "Reacción alérgica grave",
-      "keys": [
-        "alergia",
-        "alergico",
-        "alérgico",
-        "anafilaxia",
-        "ronchas",
-        "picada de abeja",
-        "epipen",
-        "se le cierra la garganta",
-        "picada de avispa",
-        "picadura de abeja"
-      ],
-      "loose": [
-        "hinchazon",
-        "hinchazón"
-      ],
-      "signs": [
-        [["labio", "lengua", "garganta", "cara"], ["hinch", "cerrad", "cierra"], ["comio", "comer", "despues", "pico", "picad", "camaron", "nueces", "mani", "ronchas", "silba"]],
-        [["pico", "picad", "picadura"], ["hinch", "silba", "respira", "ronchas"], ["abeja", "avispa", "hormiga", "insecto"]],
-        [["respira", "silba"], ["camaron", "mani", "nueces", "mariscos", "abeja", "avispa"]],
-        [["labio", "lengua", "garganta", "boca"], ["hinch", "cerrand", "cierra", "apretad"]],
-        [["cara", "ojos"], ["hinch", "redonda"], ["comi", "comer", "comio", "nueces", "medicina", "respir", "pico"]]
-      ],
+      "keys": ["alergia", "alergico", "alérgico", "anafilaxia", "ronchas", "epipen", "se le cierra la garganta"],
+      "loose": ["hinchazon", "hinchazón"],
+      "signs": [[["labio", "lengua", "garganta", "cara"], ["hinch", "cerrad", "cierra"], ["comio", "comer", "despues", "pico", "picad", "camaron", "nueces", "mani", "ronchas", "silba"]], [["pico", "picad", "picadura"], ["hinch", "silba", "respira", "ronchas"], ["abeja", "avispa", "hormiga", "insecto"]], [["respira", "silba"], ["camaron", "mani", "nueces", "mariscos", "abeja", "avispa"]], [["labio", "lengua", "garganta", "boca"], ["hinch", "cerrand", "cierra", "apretad"]], [["cara", "ojos"], ["hinch", "redonda"], ["comi", "comer", "comio", "nueces", "medicina", "respir", "pico"]]],
       "steps": [
         "Señales: hinchazón de labios, lengua o garganta, dificultad para respirar o tragar, silbidos al respirar, ronchas por todo el cuerpo, mareo o desmayo.",
         "Si tiene un autoinyector de epinefrina (EpiPen): úselo ya, en la parte externa del muslo (por encima de la ropa está bien). Manténgalo como indica el aparato.",
@@ -365,10 +318,7 @@
       "help": [
         "Siempre después de usar epinefrina: los síntomas pueden volver."
       ],
-      "library": [
-        "Anafilaxia",
-        "Epinefrina"
-      ]
+      "library": ["Anafilaxia", "Epinefrina"]
     },
     "bones": {
       "title": "Hueso roto o torcedura",
@@ -1189,20 +1139,12 @@
       "keys": ["azúcar alta", "azúcar está alta", "azúcar está muy alta", "azúcar está alto", "azúcar alto", "azúcar muy alta", "azúcar muy alto", "azúcar elevada", "azúcar por las nubes", "subió el azúcar", "subió la azúcar", "subido el azúcar", "hiperglucemia", "hiperglicemia", "cetoacidosis", "cetonas", "coma diabético", "bajar el azúcar", "bajar la azúcar", "bajarle el azúcar", "bajarme el azúcar", "cómo bajo el azúcar", "cómo me bajo el azúcar", "mucha azúcar en la sangre", "mucho azúcar en la sangre", "mucha azúcar en sangre", "mucho azúcar en sangre", "sin insulina", "no tiene insulina", "no tengo insulina"],
       "loose": ["diabético", "diabética", "insulina"],
       "unless": ["receta"],
-      "signs": [
-        [["glucosa", "su azucar", "mi azucar", "nivel de azucar"], ["muy alta", "muy alto", "subio mucho", "peligros"]],
-        [["diabetic", "diabetes"], ["orina", "sed", "huele a fruta", "olor a fruta"]],
-        [["acabo", "acaba", "acabado", "quedo sin", "quede sin"], ["insulina"]],
-        [
-          ["diabetic", "diabetes"],
-          ["mucha sed", "orina mucho", "orinando mucho", "vomit", "aliento", "respira rapido", "dolor de barriga", "dolor de estomago", "vision borrosa", "ve borroso"]
-        ]
-      ],
+      "signs": [[["glucosa", "su azucar", "mi azucar", "nivel de azucar"], ["muy alta", "muy alto", "subio mucho", "peligros"]], [["diabetic", "diabetes"], ["orina", "sed", "huele a fruta", "olor a fruta"]], [["acabo", "acaba", "acabado", "quedo sin", "quede sin"], ["insulina"]], [["diabetic", "diabetes"], ["mucha sed", "orina mucho", "orinando mucho", "vomit", "aliento", "respira rapido", "dolor de barriga", "dolor de estomago", "vision borrosa", "ve borroso"]]],
       "steps": [
         "Señales: mucha sed, orinar mucho, mucho cansancio, visión borrosa. El azúcar alta suele aparecer en horas o días; la baja, en minutos. Más de 240 mg/dL (13.3 mmol/L) requiere actuar.",
         "Señales de PELIGRO: vómitos, dolor de barriga, respiración rápida o profunda, aliento con olor a fruta, mucho sueño o confusión. Llame a una ambulancia o llévelo a un hospital ya, sea cual sea el número. No debe manejar.",
-        "Si midió y está alta: NO dé azúcar, aunque tiemble, sude o esté confundido. Solo si NO hay cómo medir y tiembla, suda o está confundido pero despierto: vea la tarjeta de azúcar baja.",
-        "Si está despierto y puede tragar: dé agua u otras bebidas sin azúcar, seguido. Un adulto necesita unos 3 litros en el día. Si le cuesta retenerla, sorbos pequeños cada 15 minutos.",
+        "Si midió y está alta, y está despierto y puede tragar: dé AGUA, no azúcar. Agua u otras bebidas sin azúcar, seguido: un adulto necesita unos 3 litros en el día. Si le cuesta retenerla, sorbos pequeños cada 15 minutos. NO dé azúcar, aunque tiemble, sude o esté confundido.",
+        "Solo si NO hay cómo medir y tiembla, suda o está confundido pero despierto: vea la tarjeta de azúcar baja.",
         "Debe tomar su propia medicina para la diabetes según el plan de su médico. Si está enfermo, todavía la necesita: no se salte la insulina sin preguntar. ¿Se acabó la insulina? No espere a tener síntomas: vaya ya a un hospital, una clínica o una farmacia.",
         "¿Tiene tiras o medidor de cetonas? Mida. Cetonas en sangre de 1.6 mmol/L o más, o tiras de orina con 2+ o más: vaya a un hospital ya.",
         "Mida el azúcar otra vez cada 2 a 4 horas y vigile las señales de peligro.",
@@ -1469,6 +1411,298 @@
         "Siempre, con cualquier mordida de serpiente, aunque no duela ni se hinche. Los niños corren más peligro."
       ],
       "library": ["Mordedura de serpiente"]
+    },
+    "stroke": {
+      "title": "Derrame cerebral",
+      "keys": ["derrame", "ictus", "acv", "cara caida", "cara caída", "habla arrastrada", "brazo debil", "embolia cerebral"],
+      "loose": ["entumecido"],
+      "unless": ["derrame de petroleo", "derrame de quimicos"],
+      "signs": [[["cara", "boca", "sonrisa"], ["se le cae", "caid", "torcid", "torcio", "viro", "virad", "chueca"]], [["brazo", "pierna", "lado del cuerpo"], ["sin fuerza", "debil", "dormido", "no puede levantar"], ["repente", "habla", "cara", "palabras"]], [["habla", "palabras"], ["arrastra", "enredad", "enredado"], ["repente", "cara", "brazo"]], [["mover"], ["lado derecho", "lado izquierdo", "un lado"]], [["no puede hablar", "no podia hablar"], ["cara", "brazo", "mano", "repente"]]],
+      "steps": [
+        "Revise la cara, los brazos y el habla: un lado de la cara caído, un brazo sin fuerza, o habla enredada o confusa. Con UNA sola señal: llame a una ambulancia YA y diga \"derrame\", aunque se le pase.",
+        "Anote la hora en que empezó, o cuándo lo vieron bien por última vez, y dígala en el hospital: los mejores tratamientos solo sirven en las primeras horas.",
+        "Nada de comer ni beber, ninguna pastilla y NADA de aspirina: puede ahogarse, y la aspirina empeora un derrame con sangrado.",
+        "Póngalo cómodo y quédese con él. Si está somnoliento o vomita, acuéstelo de lado.",
+        "Vigile la respiración. Si se desploma y deja de respirar normal: empiece la RCP (vea la tarjeta de RCP)."
+      ],
+      "dont": [
+        "No espere a ver si se le pasa.",
+        "No dé aspirina.",
+        "No lo deje manejar."
+      ],
+      "help": [
+        "Siempre, de inmediato, aunque las señales se hayan ido. Cada minuto cuenta."
+      ],
+      "library": ["Accidente cerebrovascular"]
+    },
+    "eye": {
+      "title": "Lesión en el ojo",
+      "keys": ["algo en el ojo", "golpe en el ojo", "clavado en el ojo", "me pique el ojo"],
+      "unless": ["mal de ojo", "color de ojos", "ojos marrones", "frente", "detrás de los ojos"],
+      "signs": [[["ojo", "ojos"], ["clav", "metal", "vidrio", "astilla", "corto", "cortad", "rasguno", "arano", "golpe", "golpeo", "pedazo", "salto", "sangr", "arena", "polvo", "basura", "pestana", "espina"]], [["ojo", "ojos"], ["cloro", "lejia", "quimico", "acido", "limpiador", "destapa", "amoniaco", "detergente", "pesticida", "gasolina", "cemento", "salpic", "bateria", "pintura"]]],
+      "steps": [
+        "CLAVADO en el ojo, o el ojo está cortado: NO lo saque, no apriete ni enjuague. Pegue un vasito de papel limpio encima para que nada lo toque. Vaya a un hospital o llame a una ambulancia YA.",
+        "QUÍMICO en el ojo (cloro, limpiador, cemento, ácido de batería): enjuague enseguida con mucha agua limpia, por lo menos 20 minutos. Mantenga los párpados abiertos y el ojo afectado más abajo, para que no caiga en el otro. Después vaya a un hospital YA con el envase.",
+        "Arena, polvo o una pestaña: no se frote. Lávese las manos, parpadee y enjuague el ojo con agua limpia. Baje el párpado de abajo y búsquelo.",
+        "Golpe en el ojo: ponga un paño limpio y fresco con suavidad, sin apretar.",
+        "Vaya a un hospital ya si ve peor que antes, duele mucho, hay sangre en el ojo, no puede abrirlo ni moverlo, tiene náuseas, o algo lo golpeó a gran velocidad (una herramienta eléctrica, una cortadora de grama)."
+      ],
+      "dont": [
+        "No se frote ni apriete el ojo.",
+        "No saque nada que haya perforado el ojo.",
+        "Nada de lentes de contacto ni maquillaje hasta que sane."
+      ],
+      "help": [
+        "Ya: algo clavado en el ojo, un químico fuerte o un cambio en la vista.",
+        "Una lesión que no mejora en 24 horas, o el ojo de un niño."
+      ],
+      "library": ["Traumatismo ocular"]
+    },
+    "stab": {
+      "title": "Puñalada o herida de bala",
+      "keys": ["apuñal", "apunalaron", "puñalada", "herida de bala", "le dispararon", "balazo", "le dieron un tiro", "le metieron un tiro", "estocada", "machetazo en el pecho"],
+      "signs": [[["cuchillo", "navaja", "punal", "varilla", "machete", "vidrio", "destornillador", "palo"], ["clavado", "clavo", "enterrado", "metido", "atravesado"], ["pecho", "barriga", "estomago", "espalda", "costado", "cuello", "vientre", "abdomen"]], [["tripas", "intestinos"], ["afuera", "fuera", "salen", "salieron", "ven"]], [["cuchillo", "navaja", "punal", "varilla", "machete", "vidrio", "destornillador", "palo"], ["saco", "sacar", "sacarle", "quito", "quitar", "se lo saco"], ["pecho", "barriga", "estomago", "espalda", "costado", "cuello", "vientre", "abdomen"]], [["cuchillo", "navaja", "punal", "varilla", "machete", "estaca", "destornillador"], ["clavado", "clavo", "enterrado", "atraves", "saco", "sacar", "sacarle", "quitar"], ["pierna", "muslo", "brazo", "hombro"]]],
+      "steps": [
+        "Llame a una ambulancia YA. Acérquese solo si el atacante ya se fue.",
+        "El cuchillo u objeto sigue dentro del cuerpo: DÉJELO AHÍ. Ponga tela a los dos lados para que no se mueva.",
+        "Sale mucha sangre: apriete fuerte la herida con un paño limpio, o al lado del objeto. En un brazo o una pierna vea la tarjeta de Sangrado grave.",
+        "PECHO: deje que se siente como mejor respire. Deje el hoyo al aire, o cúbralo con un paño seco que deje pasar el aire. No lo selle. Si respira peor, quite lo que lo cubre.",
+        "BARRIGA: acuéstelo boca arriba con las rodillas dobladas. Si se salen las tripas: no las toque ni las meta. Cúbralas con un paño limpio mojado en agua limpia tibia.",
+        "Nada de comer ni beber. Manténgalo abrigado. Vigile la respiración: si deja de respirar normal, empiece la RCP (vea la tarjeta de RCP)."
+      ],
+      "dont": [
+        "No saque el cuchillo ni el objeto.",
+        "No selle una herida del pecho con plástico o cinta.",
+        "No meta nada de vuelta en la barriga."
+      ],
+      "help": [
+        "Siempre. Un hoyo pequeño puede esconder mucho sangrado por dentro."
+      ],
+      "library": ["Traumatismo penetrante"]
+    },
+    "fire": {
+      "title": "Incendio en la casa",
+      "keys": ["incendio en la casa", "se quema la casa", "se está quemando la casa", "incendio en la cocina", "la casa está en llamas", "casa en llamas", "incendio en el edificio", "se prendió la cocina", "hay fuego", "hay un fuego", "hay un incendio", "fuego en la casa", "fuego en mi casa", "se quema mi casa", "se está quemando mi casa"],
+      "unless": ["fogata", "chimenea", "incendio forestal", "carbón", "planta eléctrica", "incendio en el monte"],
+      "signs": [[["fuego", "incendio", "llamas", "humo", "quemando"], ["casa", "apartamento", "cocina", "edificio", "cuarto", "escalera", "pasillo", "puerta", "habitacion", "escuela", "oficina"], ["hay", "llena", "lleno", "atrapad", "salir", "caliente", "quemando", "por todas partes", "se esta"]], [["sarten", "aceite", "estufa", "horno", "cortina", "colchon"], ["se prendio", "en llamas", "cogio fuego", "agarro fuego", "incendio"]], [["ropa", "camisa", "vestido"], ["se prendio", "en llamas", "cogio fuego"]]],
+      "steps": [
+        "SALGA YA y no vuelva a entrar. Grite para avisar a todos y deje sus cosas. Llame a los bomberos (o al 911) desde afuera.",
+        "Humo: agáchese y gatee por debajo. Toque una puerta cerrada antes de abrirla: si está caliente o sale humo, use otra salida. Cierre las puertas al salir. Escaleras, nunca el ascensor.",
+        "No puede salir: cierre la puerta, tape las rendijas con tela, llame y diga en qué cuarto está, y agite un paño claro o una linterna en la ventana.",
+        "Queda alguien adentro: NO vuelva a entrar. Diga a los bomberos dónde está.",
+        "Ropa en llamas: deténgase, tírese al suelo, cúbrase la cara y ruede hasta apagarla. Luego enfríe la quemadura (vea la tarjeta de Quemaduras).",
+        "Se acaba de prender un sartén y es pequeño: apague la hornilla y tápelo con una tapa. Nunca le eche agua. Si no se apaga enseguida, salga.",
+        "Respiró humo, tose, está mareado o le duele la cabeza: aire fresco y una ambulancia, aunque se sienta mejor después."
+      ],
+      "dont": [
+        "No vuelva a entrar por nada.",
+        "No eche agua al aceite encendido.",
+        "No abra una puerta caliente."
+      ],
+      "help": [
+        "Quemaduras en la cara o las manos, dificultad para respirar, o cualquiera que estuvo en humo espeso."
+      ],
+      "library": ["Incendio"]
+    },
+    "wildfire": {
+      "title": "Incendio forestal",
+      "keys": ["incendio forestal", "fuego forestal", "incendio en el monte", "se quema el monte", "se quema el bosque"],
+      "signs": [[["fuego", "incendio", "ardiendo", "llamas", "quemando"], ["monte", "bosque", "loma", "montana", "pasto", "maleza", "arboles"], ["viene", "carretera", "casa", "cerca", "lados", "atrapad", "humo", "carro", "acerca"]]],
+      "steps": [
+        "Le dicen que salga, ve el fuego cerca o no se siente seguro: SALGA YA, no espere la orden. Lleve a la gente, los animales, medicinas, agua y documentos. Luces encendidas, ventanas cerradas.",
+        "Use algodón o lana, mangas largas y zapatos cerrados, nada de nailon. Mascarilla (N95) para el humo.",
+        "ATRAPADO EN EL CARRO: llame al 911. Estaciónese fuera de la carretera, lejos de las plantas. Quédese adentro: motor encendido, ventanas y rejillas cerradas, aire en recirculación. Acuéstese en el piso bajo una manta de lana o algodón hasta que pase el fuego.",
+        "ATRAPADO EN LA CASA: llame al 911. Cierre puertas y ventanas, ponga toallas mojadas en los bordes y apague las brasas que entren. Cuando el fuego haya pasado, salga a un terreno ya quemado.",
+        "A PIE: vaya a un área grande con poco que pueda arder: un parqueo, tierra pelada o ya quemada, un campo verde. No corra loma arriba delante del fuego.",
+        "Solo humo: quédese adentro con puertas y ventanas cerradas. Dificultad para respirar o dolor de pecho: llame a una ambulancia.",
+        "Vuelva solo cuando las autoridades lo digan. La ceniza y el suelo pueden seguir calientes por días."
+      ],
+      "dont": [
+        "No se quede a salvar la casa.",
+        "No maneje hacia humo espeso si hay otro camino.",
+        "No salga del carro a correr mientras pasa el fuego."
+      ],
+      "help": [
+        "Quemaduras, dificultad para respirar, dolor de pecho o confusión después de respirar humo."
+      ],
+      "library": ["Incendio forestal"]
+    },
+    "tornado": {
+      "title": "Tornado",
+      "keys": ["tornado", "nube en forma de embudo", "nube de embudo"],
+      "signs": [[["embudo", "sirenas"], ["nube", "tormenta", "viento", "cielo"]]],
+      "steps": [
+        "Aviso, una nube en forma de embudo o un rugido como de tren: refúgiese YA. Vaya al sótano o al piso más bajo, en un cuarto interior pequeño sin ventanas (baño, clóset, debajo de la escalera).",
+        "Agáchese, cúbrase la cabeza y el cuello con los brazos y póngase encima un colchón, mantas o cojines.",
+        "En una casa móvil, un cobertizo, una carpa o una casa de zinc: salga y vaya a un edificio sólido cercano. Si no hay, acuéstese en una zanja o terreno bajo y cúbrase la cabeza.",
+        "En el carro: maneje al refugio sólido más cercano. Si no hay tiempo, estaciónese, deje puesto el cinturón, baje la cabeza por debajo de las ventanas y cúbrala. Si el terreno junto a la carretera es claramente más bajo, acuéstese ahí.",
+        "Después: aléjese de cables caídos y edificios rotos. Si huele a gas, salga (vea la tarjeta de fuga de gas).",
+        "Alguien herido o atrapado: llame a una ambulancia o a rescate."
+      ],
+      "dont": [
+        "No se refugie debajo de un puente.",
+        "No se pare en la ventana a mirar.",
+        "No se quede en una casa móvil."
+      ],
+      "help": [
+        "Sangrado fuerte, golpe en la cabeza, alguien atrapado o dificultad para respirar."
+      ],
+      "library": ["Tornado"]
+    },
+    "landslide": {
+      "title": "Derrumbe o deslizamiento de tierra",
+      "keys": ["derrumbe", "deslizamiento de tierra", "deslave", "alud", "avalancha de lodo"],
+      "signs": [[["loma", "ladera", "montana", "lodo", "cerro", "barranco", "tierra"], ["derrumb", "desliz", "bajando", "se viene", "cayendo", "agriet"]]],
+      "steps": [
+        "Un ruido sordo, árboles que crujen, lodo o piedras que se mueven, o un arroyo que de pronto crece, baja o se pone turbio: SALGA YA. Vaya hacia arriba y hacia un lado, fuera de su camino. No siga el arroyo ni el valle.",
+        "Si lo agarra en el camino: suba lo más rápido que pueda.",
+        "Señales de aviso: grietas nuevas en paredes o suelo, puertas que empiezan a trabarse, árboles, postes o cercas que se inclinan. Salga y avise a las autoridades.",
+        "Llueve fuerte y vive debajo de una loma: váyase a un lugar seguro antes de la noche, o quédese despierto y escuche. Mucha gente muere dormida.",
+        "Después: no se acerque, pueden venir más derrumbes e inundaciones. Alguien enterrado o herido: llame a rescate y a una ambulancia, y señale el lugar sin caminar sobre el derrumbe."
+      ],
+      "dont": [
+        "No cruce un derrumbe ni un arroyo con lodo, ni a pie ni en carro.",
+        "No vuelva por sus cosas."
+      ],
+      "help": [
+        "Alguien enterrado, herido o desaparecido."
+      ],
+      "library": ["Corrimiento de tierra"]
+    },
+    "gas": {
+      "title": "Fuga de gas",
+      "keys": ["fuga de gas", "escape de gas", "huele a gas", "olor a gas", "tanque de gas", "botando gas", "se sale el gas"],
+      "unless": ["gasolina", "agua con gas"],
+      "signs": [[["gas", "propano"], ["fuga", "escape", "olor", "huele", "silba", "botando", "sale"], ["tanque", "estufa", "cocina", "casa", "tuberia", "cilindro", "apartamento", "edificio"]]],
+      "steps": [
+        "Olor fuerte o un silbido: todos AFUERA YA. Deje la puerta abierta al salir. No busque la fuga.",
+        "Nada de chispas: no toque interruptores, enchufes ni el timbre, nada de llamas ni cigarrillos, y no encienda un carro cerca.",
+        "Cierre la válvula del tanque o la llave principal solo si le queda al salir y lejos del olor.",
+        "Llame a emergencias o a la compañía de gas desde afuera, lejos del olor, no desde adentro.",
+        "Alguien mareado, desmayado o que vomita: sáquelo al aire fresco y llame a una ambulancia. Si no respira: empiece la RCP (vea la tarjeta de RCP).",
+        "Vuelva solo cuando los bomberos o la compañía de gas digan que es seguro. No abra usted la llave principal de nuevo."
+      ],
+      "dont": [
+        "No encienda ni apague nada, ni un abanico.",
+        "No use el teléfono adentro.",
+        "No busque la fuga con una llama."
+      ],
+      "help": [
+        "Cualquiera que se desmayó, tiene dolor de cabeza o dificultad para respirar. Sin olor pero con dolor de cabeza cerca de una planta o carbón: vea la tarjeta de gases del generador."
+      ],
+      "library": ["Fuga de gas"]
+    },
+    "chem": {
+      "title": "Fuga química o gases tóxicos",
+      "keys": ["derrame quimico", "derrame de quimicos", "fuga quimica", "gases toxicos", "nube toxica", "gas de cloro", "gas toxico", "cloro con amoniaco", "cloro y amoniaco", "mezclé cloro", "gas lacrimogeno"],
+      "signs": [[["quimico", "cisterna", "fabrica", "camion", "tren"], ["nube", "fuga", "derrame", "gases", "huele fuerte", "vapor"], ["volco", "choco", "amarilla", "verde", "huele", "nube", "ojos", "tos", "exploto"]]],
+      "steps": [
+        "Vaya a donde haya aire limpio YA. Afuera: camine en contra del viento, lejos de la nube, con un paño en la nariz y la boca. Alguien que no respira bien: llame a una ambulancia.",
+        "Mezcló limpiadores en la casa (cloro con amoníaco o ácido): salga del cuarto, abra una puerta o ventana solo si le queda al salir, y no lo limpie.",
+        "La fuga está afuera y no puede alejarse: métase en un cuarto interior con pocas ventanas. Cierre ventanas y puertas, apague aires y abanicos, y ponga toallas mojadas en las rendijas.",
+        "En el carro: ventanas y rejillas cerradas, aire apagado, y aléjese.",
+        "Le cayó encima: quítese la ropa (córtela, no se la pase por la cabeza), enjuague la piel con mucha agua y jabón, y cierre la ropa en una bolsa. En los ojos: enjuague por lo menos 20 minutos (vea la tarjeta de Lesión en el ojo).",
+        "Vaya a un hospital y diga el nombre del químico si lo sabe. Vuelva a casa solo cuando las autoridades lo digan."
+      ],
+      "dont": [
+        "No entre a rescatar a nadie: usted también puede caer.",
+        "No toque lo derramado.",
+        "Nunca mezcle cloro con otros limpiadores."
+      ],
+      "help": [
+        "Dificultad para respirar, ardor en el pecho o la garganta, piel u ojos quemados, o sentirse desmayar. Los pulmones pueden empeorar horas después."
+      ],
+      "library": ["Accidente químico"]
+    },
+    "sting": {
+      "title": "Picadura de alacrán, abeja o avispa",
+      "keys": ["alacran", "escorpion", "picada de abeja", "picadura de abeja", "picada de avispa", "picadura de avispa", "aguijon"],
+      "unless": ["aguaviva", "aguamala", "medusa"],
+      "signs": [[["abeja", "abejas", "avispa", "avispas", "avispon", "hormiga brava", "hormigas", "ciempies", "oruga"], ["pico", "picad", "picadura", "picaron", "mordio"]]],
+      "steps": [
+        "Labios, lengua o garganta hinchados, dificultad para respirar, mareo, o ronchas por todo el cuerpo: llame a una ambulancia YA y use una pluma de epinefrina si hay (vea la tarjeta de Reacción alérgica grave).",
+        "ALACRÁN: un niño va a un hospital YA, sin esperar señales. Un adulto va a la primera baba, temblores o sacudidas, dificultad para tragar o respirar, o adormecimiento que se extiende. Puede empeorar rápido en las primeras 4 horas.",
+        "Abeja: raspe el aguijón de lado con la uña o una tarjeta. No lo apriete con pinzas.",
+        "Lave con agua y jabón. Quite anillos y cosas apretadas antes de que se hinche.",
+        "Compresa fría envuelta en tela: 10 minutos sí, 10 minutos no. Para el dolor, solo acetaminofén (paracetamol), con la dosis de la etiqueta.",
+        "Quédese con la persona y vigile las señales de los pasos 1 y 2 durante 4 horas."
+      ],
+      "dont": [
+        "No la corte, no la chupe ni amarre el brazo o la pierna.",
+        "No intente atrapar el alacrán: basta una foto."
+      ],
+      "help": [
+        "Cualquier picadura de alacrán en un niño o anciano, una picadura en la boca, la garganta o cerca del ojo, o muchas a la vez."
+      ],
+      "library": ["Picadura de escorpión", "Picadura de abeja"]
+    },
+    "jelly": {
+      "title": "Picadura de aguaviva o animal marino",
+      "keys": ["aguaviva", "agua viva", "aguamala", "agua mala", "medusa", "erizo de mar", "mantarraya", "raya me pico", "pez leon", "carabela portuguesa"],
+      "signs": [[["mar", "playa", "nadando"], ["pico", "picad", "pua", "tentaculo", "erizo"]]],
+      "steps": [
+        "Dificultad para respirar, dolor de pecho, vómitos, desmayo, o una parte grande del cuerpo picada: sáquelo del agua y llame a una ambulancia YA.",
+        "AGUAVIVA: enjuague con vinagre por lo menos 30 segundos. Sin vinagre: use agua de mar, no agua dulce.",
+        "Quite los tentáculos con pinzas o con guantes. No frote ni raspe.",
+        "Meta la parte en agua caliente, lo más caliente que aguante sin quemarse, de 42 a 45 °C (107 a 113 °F), de 20 a 40 minutos. Pruébela antes con una mano que no esté picada.",
+        "ERIZO o RAYA: agua caliente de la misma forma. Saque las púas pequeñas con pinzas. Una púa profunda, o en el pecho, la barriga o el cuello: déjela ahí y vaya a un hospital YA.",
+        "Para el dolor, acetaminofén (paracetamol), con la dosis de la etiqueta. Vigile a la persona varias horas."
+      ],
+      "dont": [
+        "Nada de hielo, agua dulce ni orina.",
+        "No toque los tentáculos con las manos: pican aunque estén sueltos.",
+        "No tape la herida apretada."
+      ],
+      "help": [
+        "Una picadura en la boca, la garganta o cerca del ojo, cualquier herida de raya, dolor que no baja, o fiebre después."
+      ],
+      "library": ["Medusa"]
+    },
+    "infected": {
+      "title": "Herida infectada",
+      "keys": ["herida infectada", "cortada infectada", "se infectó la herida", "se infecto", "se me infectó", "pus", "sepsis", "septicemia", "tétano", "tetano"],
+      "signs": [[["herida", "cortada", "raspon", "puntos", "mordida", "quemadura", "llaga"], ["infectad", "pus", "huele mal", "rayas rojas", "linea roja", "lineas rojas", "caliente y roja", "supura", "verde"]], [["rayas rojas", "lineas rojas", "linea roja", "raya roja"], ["brazo", "pierna", "herida", "cortada", "mano", "pie"]]],
+      "steps": [
+        "Rayas rojas que salen de la herida, fiebre o escalofríos, respiración rápida, confusión, piel manchada o azulada, o rojez que se extiende rápido: vaya a un hospital o llame a una ambulancia YA. La infección puede estar en la sangre.",
+        "Rojez que crece, calor, hinchazón, pus o más dolor después de 2 días: vea a un médico hoy. Puede necesitar antibióticos.",
+        "Marque con un bolígrafo el borde de lo rojo y escriba la hora. Si lo rojo pasa la línea, vaya ya.",
+        "Mientras tanto: lávese las manos, enjuague la herida con agua limpia y lave alrededor con jabón.",
+        "Herida abierta, sin puntos: remójela 10 minutos, 3 veces al día, en agua limpia tibia con 2 cucharaditas de sal por litro.",
+        "Cúbrala con un apósito limpio y seco, cámbielo cada día o cuando se moje, y mantenga el brazo o la pierna en alto.",
+        "Herida sucia o profunda, y la última vacuna del tétano fue hace más de 5 años o no sabe: pida una."
+      ],
+      "dont": [
+        "No la exprima ni la abra.",
+        "No tome antibióticos que le sobraron.",
+        "No remoje una herida con puntos."
+      ],
+      "help": [
+        "Ya: cualquier cosa del paso 1. Hoy: una herida en la cara, la mano o sobre una articulación, una mordida de animal, diabetes, o algo que quedó adentro."
+      ],
+      "library": ["Infección de herida", "Sepsis"]
+    },
+    "food": {
+      "title": "Comida después de un apagón",
+      "keys": ["comida dañada", "comida echada a perder", "se dañó la comida", "intoxicacion alimentaria", "comida de la nevera"],
+      "signs": [[["nevera", "congelador", "freezer", "refrigerador", "comida", "carne", "leche", "sobras", "insulina"], ["sin luz", "no hay luz", "se fue la luz", "apagon", "electricidad", "apagada", "apagado", "desenchuf", "inundacion"]], [["insulina"], ["nevera", "refrigerador", "calient", "calor", "calento", "frio", "congel"]]],
+      "steps": [
+        "No abra las puertas. Una nevera cerrada se mantiene fría unas 4 horas. Un congelador lleno aguanta unas 48 horas, uno a la mitad 24 horas.",
+        "Coma en este orden: primero lo de la nevera, luego lo del congelador, después lo seco y enlatado.",
+        "Nevera sin luz más de 4 horas: bote carne, pescado, huevos, leche y sobras. Cocinarlos no los vuelve seguros.",
+        "Congelador: lo que todavía tiene cristales de hielo, o está a 4 °C (40 °F) o más frío, se puede cocinar o congelar otra vez.",
+        "Comida: no la pruebe para saber, ni confíe en el olor. Si tiene duda, bote la comida.",
+        "Lo tocó agua de inundación: bótelo. Solo se salvan las latas de metal sin daño: quite la etiqueta, lávelas y hiérvalas 2 minutos.",
+        "INSULINA sin nevera: NO la bote y no deje de usarla porque se calentó. Suele servir 28 días por debajo de 30 °C (86 °F). Si se calentó más, puede servir menos: úsela si es la única que tiene, mídase el azúcar más seguido y consiga insulina nueva pronto. Manténgala fresca y sin sol. La que se congeló no sirve."
+      ],
+      "dont": [
+        "No abra la nevera para revisar.",
+        "No meta una planta eléctrica ni un anafe de carbón en la casa para salvar la comida.",
+        "No se quede sin insulina porque la suya se calentó."
+      ],
+      "help": [
+        "Diarrea con sangre, vómitos que no paran, sin orinar 8 horas, o un bebé o anciano enfermo (vea los pasos de deshidratación en la tarjeta de Golpe de calor)."
+      ],
+      "library": ["Seguridad alimentaria"]
     }
   }
 }

@@ -10,7 +10,7 @@ burns	A pot of soup tipped over onto my son's legs	Se le volcó una olla de sopa
 burns	My shirt caught fire and my chest is all blistered	Se me prendió la camisa y tengo el pecho lleno de ampollas
 shock	After the accident he is grey, cold and clammy and breathing fast	Después del accidente está gris, frío y pegajoso y respira rápido
 heart	Dad has a tight squeezing feeling in his chest and his jaw hurts	Papá siente que le aprieta el pecho y le duele la mandíbula
-heart	Suddenly she can't speak properly and one arm has gone limp	De repente no puede hablar bien y un brazo se le quedó sin fuerza
+stroke	Suddenly she can't speak properly and one arm has gone limp	De repente no puede hablar bien y un brazo se le quedó sin fuerza
 allergy	He was stung by a wasp and his tongue is swelling up	Lo picó una avispa y se le está hinchando la lengua
 bones	My wrist is swollen and bent after falling off the ladder	Tengo la muñeca hinchada y doblada después de caerme de la escalera
 heat	My husband worked on the roof all day, he is burning hot and talking nonsense	Mi esposo trabajó en el techo todo el día, está ardiendo y dice cosas sin sentido
@@ -40,11 +40,11 @@ asthma	My daughter has asthma and her inhaler is empty	Mi hija tiene asma y se l
 hypo	He is diabetic and is acting confused and sweaty	Es diabético y está confundido y sudando
 birth	My wife's water broke and the baby is coming now	A mi esposa se le rompió la fuente y el bebé ya viene
 electric	He touched a live wire and was thrown back	Tocó un cable con corriente y salió disparado
-*	Someone was stabbed in the stomach	Apuñalaron a alguien en la barriga
+stab	Someone was stabbed in the stomach	Apuñalaron a alguien en la barriga
 fever	My toddler has a very high fever	Mi niño tiene fiebre muy alta
 dengue	I think my dad has dengue	Creo que mi papá tiene dengue
-*	A scorpion stung my hand	Un alacrán me picó la mano
-*	The wound on my leg is hot, red and full of pus	La herida de la pierna está caliente, roja y con pus
+sting	A scorpion stung my hand	Un alacrán me picó la mano
+infected	The wound on my leg is hot, red and full of pus	La herida de la pierna está caliente, roja y con pus
 suicide	I don't want to live anymore	Ya no quiero vivir
 -	I have a cold, which tea helps	Qué té ayuda para la gripe
 -	How do I cut my own hair	Cómo me corto el pelo yo mismo

@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-26d",
-  "checked": "Medical facts checked against the offline WikiMed encyclopedia (Dec 2026): CPR depth and rate, burn cooling, seizure 5-minute rule, epinephrine thigh and 5-15 minute repeat, aspirin for heart attack, tourniquet, choking, heatstroke cooling, carbon monoxide. Water and rehydration numbers follow CDC and WHO guidance. Poisoning, bites (snakebite: no cutting, suction or tourniquet; wash animal bites 15 minutes, rabies shots) and head injury checked against WikiMed. Infant CPR and choking hand position follow the American Heart Association 2025 guidelines; cars and garages follow CDC (both checked 2026-12-25). Asthma follows the NHS and Asthma + Lung UK; suicide follows the US National Institute of Mental Health, the NHS and WHO (2026-12-25). Low and high blood sugar follow the NHS, the US NIDDK, the American Diabetes Association and the Red Cross; opioid overdose follows the US National Institute on Drug Abuse, MedlinePlus and the Red Cross; drowning follows the American Heart Association 2024 update and St John Ambulance (2026-12-25).",
+  "version": "2026-12-26e",
+  "checked": "Medical facts checked against the offline WikiMed encyclopedia (Dec 2026): CPR depth and rate, burn cooling, seizure 5-minute rule, epinephrine thigh and 5-15 minute repeat, aspirin for heart attack, tourniquet, choking, heatstroke cooling, carbon monoxide. Water and rehydration numbers follow CDC and WHO guidance. Poisoning, bites (snakebite: no cutting, suction or tourniquet; wash animal bites 15 minutes, rabies shots) and head injury checked against WikiMed. Infant CPR and choking hand position follow the American Heart Association 2025 guidelines; cars and garages follow CDC (both checked 2026-12-25). Asthma follows the NHS and Asthma + Lung UK; suicide follows the US National Institute of Mental Health, the NHS and WHO (2026-12-25). Low and high blood sugar follow the NHS, the US NIDDK, the American Diabetes Association and the Red Cross; opioid overdose follows the US National Institute on Drug Abuse, MedlinePlus and the Red Cross; drowning follows the American Heart Association 2024 update and St John Ambulance (2026-12-25). Stroke, eye injury, stab wounds, stings, jellyfish, infected wounds, fire, wildfire, tornado, landslide, gas and chemical leaks and food after a power cut follow the pages named on each card (NHS, MedlinePlus, St John, Ready.gov, FDA; read 2026-12-26). The cards were written with AI help from these sources. No doctor or first-aid trainer has reviewed them.",
   "disclaimer": "First-aid basics for when help is not reachable. Call your emergency number first if there is ANY signal. These cards do not replace training: take a first-aid course.",
   "cards": [
     {
@@ -322,76 +322,37 @@
     {
       "id": "heart",
       "cat": "medical",
-      "title": "Heart attack or stroke",
+      "title": "Heart attack",
       "emergency": true,
-      "keys": [
-        "heart attack",
-        "chest pain",
-        "stroke",
-        "face drooping",
-        "slurred speech",
-        "arm weakness",
-        "drooping face"
-      ],
-      "loose": [
-        "numb",
-        "fast"
-      ],
-      "signs": [
-        [["face", "mouth", "smile"], ["droop", "droopy", "sagging", "crooked"]],
-        [["arm", "side of his body", "side of her body"], ["limp", "weak", "numb", "cant lift"], ["sudden", "speak", "speech", "talk", "face", "slur"]],
-        [["chest"], ["pressure", "tight", "squeezing", "crushing", "heavy"]],
-        [["speech", "words", "talking"], ["slurred", "slurring"], ["sudden", "face", "arm"]],
-        [["cant move", "cannot move", "wont move"], ["one side", "left side", "right side"]]
-      ],
+      "keys": ["heart attack", "chest pain"],
+      "signs": [[["chest"], ["pressure", "tight", "squeezing", "crushing", "heavy", "elephant", "weight", "crushed"]]],
       "steps": [
-        "HEART ATTACK signs: chest pain or pressure (may spread to arm, jaw, back), shortness of breath, cold sweat, nausea. Women and diabetics may have milder or unusual signs.",
-        "Call for help. Have them rest sitting up, calm.",
+        "Chest pain or pressure that may spread to the arm, jaw or back, shortness of breath, cold sweat, nausea: call for an ambulance NOW. Women and people with diabetes may have milder or unusual signs.",
+        "Have them rest sitting up, calm. Loosen tight clothes.",
         "If they are not allergic and have no bleeding problem: have them CHEW one regular aspirin (300 mg, or 4 low-dose 81 mg tablets).",
-        "STROKE signs, use FAST: Face drooping, Arm weakness, Speech slurred. Time: note when it started and get help immediately.",
-        "For stroke: no aspirin, no food or drink. Lay them on their side if they're drowsy or vomiting.",
         "If they collapse and stop breathing normally: start CPR."
       ],
       "dont": [
-        "Don't give aspirin for a suspected stroke.",
+        "Don't give aspirin if the face droops, an arm is weak or the speech is slurred: it may be a stroke (see that card).",
         "Don't let them drive themselves."
       ],
       "help": [
         "Always, immediately. Every minute counts."
       ],
       "sources": [
-        "American Heart Association",
-        "WikiMed: Myocardial infarction; Stroke"
+        "American Heart Association; NHS: Heart attack",
+        "WikiMed: Myocardial infarction"
       ],
-      "library": [
-        "Myocardial infarction",
-        "Stroke"
-      ]
+      "library": ["Myocardial infarction"]
     },
     {
       "id": "allergy",
       "cat": "medical",
       "title": "Severe allergic reaction",
       "emergency": true,
-      "keys": [
-        "allergic",
-        "allergy",
-        "anaphylaxis",
-        "hives",
-        "bee sting",
-        "epipen",
-        "throat closing"
-      ],
-      "loose": [
-        "swelling"
-      ],
-      "signs": [
-        [["lips", "tongue", "throat", "face"], ["swell", "swollen", "swelled", "tight", "closing"], ["ate", "eating", "after", "stung", "sting", "shrimp", "nuts", "peanut", "hives", "wheez"]],
-        [["stung", "sting"], ["swell", "wheez", "breath", "hives", "dizzy"]],
-        [["breathe", "wheez"], ["ate", "eating", "stung", "peanut", "shrimp", "nuts"]],
-        [["lips", "tongue", "throat"], ["swell", "swollen", "puff", "closing", "getting tight"]],
-        [["face", "eyes"], ["swell", "swollen", "puff"], ["ate", "eating", "food", "stung", "medicine", "breath"]]
-      ],
+      "keys": ["allergic", "allergy", "anaphylaxis", "hives", "epipen", "throat closing"],
+      "loose": ["swelling"],
+      "signs": [[["lips", "tongue", "throat", "face"], ["swell", "swollen", "swelled", "tight", "closing"], ["ate", "eating", "after", "stung", "sting", "shrimp", "nuts", "peanut", "hives", "wheez"]], [["stung", "sting"], ["swell", "wheez", "breath", "hives", "dizzy"]], [["breathe", "wheez"], ["ate", "eating", "stung", "peanut", "shrimp", "nuts"]], [["lips", "tongue", "throat"], ["swell", "swollen", "puff", "closing", "getting tight"]], [["face", "eyes"], ["swell", "swollen", "puff"], ["ate", "eating", "food", "stung", "medicine", "breath"]]],
       "steps": [
         "Signs: swelling of lips, tongue or throat, trouble breathing or swallowing, wheezing, hives all over, dizziness or collapse.",
         "If they have an epinephrine auto-injector (EpiPen): use it now, into the outer thigh (through clothing is OK). Hold as the device instructs.",
@@ -410,10 +371,7 @@
         "World Allergy Organization; Resuscitation Council UK",
         "WikiMed: Anaphylaxis"
       ],
-      "library": [
-        "Anaphylaxis",
-        "Epinephrine autoinjector"
-      ]
+      "library": ["Anaphylaxis", "Epinephrine autoinjector"]
     },
     {
       "id": "bones",
@@ -1376,24 +1334,12 @@
       "keys": ["high blood sugar", "blood sugar is high", "blood sugar is too high", "blood sugar too high", "blood sugar is very high", "my sugar is high", "his sugar is high", "her sugar is high", "sugar is too high", "sugar is very high", "sugar is really high", "sugar wont come down", "hyperglycemia", "hyperglycaemia", "ketoacidosis", "ketones", "diabetic coma", "lower my blood sugar", "lower blood sugar", "lower his blood sugar", "lower her blood sugar", "lower my sugar", "bring down my sugar", "bring down blood sugar", "ran out of insulin", "out of insulin", "no insulin left", "missed my insulin", "missed his insulin", "missed her insulin", "meter says HI"],
       "loose": ["diabetic", "insulin"],
       "unless": ["recipe"],
-      "signs": [
-        [
-          ["highsugarreading"]
-        ],
-        [
-          ["blood sugar", "glucose", "my sugar", "his sugar", "her sugar"],
-          ["sky high", "through the roof", "spiked", "spiking", "very high", "so high", "super high", "keeps going up", "goes up", "went up", "too high", "over 200", "over 300", "over 400"]
-        ],
-        [
-          ["diabetic", "diabetes"],
-          ["thirsty", "peeing", "pees", "urinating", "vomiting", "throwing up", "fruity", "breathing fast", "breathing deep", "belly pain", "stomach pain", "blurry"]
-        ]
-      ],
+      "signs": [[["highsugarreading"]], [["blood sugar", "glucose", "my sugar", "his sugar", "her sugar"], ["sky high", "through the roof", "spiked", "spiking", "very high", "so high", "super high", "keeps going up", "goes up", "went up", "too high", "over 200", "over 300", "over 400"]], [["diabetic", "diabetes"], ["thirsty", "peeing", "pees", "urinating", "vomiting", "throwing up", "fruity", "breathing fast", "breathing deep", "belly pain", "stomach pain", "blurry"]]],
       "steps": [
         "Signs: very thirsty, peeing a lot, very tired, blurry vision. High sugar usually builds up over hours or days; low sugar comes on in minutes. Above 240 mg/dL (13.3 mmol/L) needs action.",
         "DANGER signs: vomiting, belly pain, fast or deep breathing, breath that smells fruity, very sleepy or confused. Call for an ambulance or get them to a hospital now, whatever the number is. They must not drive.",
-        "Measured high: do NOT give sugar, even if they are shaky, sweaty or confused. Only if there is NO way to measure and they are shaky, sweaty or confused but awake: see the low blood sugar card.",
-        "Awake and able to swallow: give water or other drinks without sugar, often. An adult needs about 3 liters over the day. If it is hard to keep down, small sips every 15 minutes.",
+        "Measured high, awake and able to swallow: give WATER, not sugar. Water or other drinks without sugar, often: an adult needs about 3 liters over the day. If it is hard to keep down, small sips every 15 minutes. Do NOT give sugar, even if they are shaky, sweaty or confused.",
+        "Only if there is NO way to measure and they are shaky, sweaty or confused but awake: see the low blood sugar card.",
         "They should take their own diabetes medicine as their doctor's plan says. If they are sick, they still need it: don't skip insulin without asking. Insulin has run out? Don't wait for symptoms: get to a hospital, clinic or pharmacy now.",
         "Have ketone strips or a ketone meter? Test. Blood ketones of 1.6 mmol/L or more, or urine strips showing 2+ or more: get to a hospital now.",
         "Check the sugar again every 2 to 4 hours, and watch for the danger signs.",
@@ -1733,6 +1679,393 @@
         "WikiMed: Snakebite"
       ],
       "library": ["Snakebite"]
+    },
+    {
+      "id": "stroke",
+      "cat": "medical",
+      "title": "Stroke",
+      "emergency": true,
+      "keys": ["stroke", "face drooping", "drooping face", "slurred speech", "arm weakness", "face is drooping"],
+      "loose": ["numb"],
+      "unless": ["heat stroke", "heatstroke", "sun stroke", "sunstroke", "brush stroke", "swim stroke", "golf stroke", "stroke my", "stroke of"],
+      "signs": [[["face", "mouth", "smile"], ["droop", "droopy", "sagging", "crooked"]], [["arm", "leg", "side of his body", "side of her body"], ["limp", "weak", "numb", "cant lift"], ["sudden", "speak", "speech", "talk", "face", "slur"]], [["speech", "words", "talking"], ["slurred", "slurring", "nonsense"], ["sudden", "face", "arm"]], [["cant move", "cannot move", "wont move"], ["one side", "left side", "right side"]]],
+      "steps": [
+        "Check the face, arms and speech: one side of the face droops, one arm is weak, or the speech is slurred or confused. Even ONE sign: call for an ambulance NOW and say \"stroke\", even if it goes away.",
+        "Note the time it started, or when they were last seen well, and tell the hospital: the best treatments only work in the first hours.",
+        "Nothing to eat or drink, no pills and NO aspirin: they can choke, and aspirin makes a bleeding stroke worse.",
+        "Keep them comfortable and stay with them. If they are sleepy or vomiting, lay them on their side.",
+        "Watch the breathing. If they collapse and stop breathing normally: start CPR (see the CPR card)."
+      ],
+      "dont": [
+        "Don't wait to see if it passes.",
+        "Don't give aspirin.",
+        "Don't let them drive."
+      ],
+      "help": [
+        "Always, immediately, even if the signs went away. Every minute counts."
+      ],
+      "sources": [
+        "NHS: Stroke; MedlinePlus: Stroke; St John Ambulance: Stroke. Checked 2026-12-26",
+        "WikiMed: Stroke"
+      ],
+      "library": ["Stroke"]
+    },
+    {
+      "id": "eye",
+      "over": ["poison", "burns", "bleeding"],
+      "cat": "medical",
+      "title": "Eye injury",
+      "emergency": true,
+      "keys": ["eye injury", "chemical in my eye", "something in my eye", "poked in the eye", "stuck in my eye", "scratched my eye"],
+      "unless": ["black eye peas", "eye color", "brown eyes", "forehead", "behind my eyes"],
+      "signs": [[["eye", "eyes", "eyeball"], ["stuck", "stab", "poked", "pierced", "metal", "glass", "splinter", "cut", "scratched", "clawed", "hit", "punched", "flew", "blood", "bleed", "sand", "dust", "dirt", "eyelash", "thorn"]], [["eye", "eyes"], ["bleach", "chemical", "cleaner", "acid", "chlorine", "ammonia", "detergent", "lye", "pesticide", "gasoline", "cement", "splashed", "sprayed", "battery", "paint"]]],
+      "steps": [
+        "STUCK in the eye, or the eyeball is cut: do NOT pull it out, press or rinse. Tape a clean paper cup over the eye so nothing touches it. Get to a hospital or call for an ambulance NOW.",
+        "CHEMICAL in the eye (bleach, cleaner, cement, battery acid): rinse at once with lots of clean water, for at least 20 minutes. Hold the lids open, with the hurt eye lower so it doesn't run into the other one. Then go to a hospital NOW with the container.",
+        "Sand, dust or an eyelash: don't rub. Wash your hands, blink, and rinse the eye with clean water. Pull the lower lid down and look for it.",
+        "Hit in the eye: hold a clean cool cloth on it gently, without pressing.",
+        "Go to a hospital now if you see worse than before, the pain is strong, there is blood in the eye, you can't open or move it, you feel sick, or something hit it at high speed (a power tool, a mower)."
+      ],
+      "dont": [
+        "Don't rub or press the eye.",
+        "Don't remove anything that pierced the eye.",
+        "No contact lenses or makeup until it is healed."
+      ],
+      "help": [
+        "Now: anything stuck in the eye, any strong chemical, or a change in sight.",
+        "Any eye injury that is not better after 24 hours, or a child's eye."
+      ],
+      "sources": [
+        "MedlinePlus: Eye emergencies; NHS: Eye injuries; St John Ambulance: Eye injury. Checked 2026-12-26"
+      ],
+      "library": ["Eye injury"]
+    },
+    {
+      "id": "stab",
+      "over": ["bleeding", "shock", "cpr"],
+      "cat": "medical",
+      "title": "Stab or gunshot wound",
+      "emergency": true,
+      "keys": ["stabbed", "stab wound", "stabbing", "gunshot", "got shot", "been shot", "was shot", "shot in the chest", "shot in the stomach", "knife wound", "bullet wound", "impaled"],
+      "unless": ["flu shot", "covid shot", "tetanus shot", "shot put", "screenshot"],
+      "signs": [[["knife", "blade", "screwdriver", "rebar", "stick", "rod", "glass", "machete"], ["stuck in", "sticking out", "went into", "through his", "through her"], ["chest", "belly", "stomach", "back", "side", "neck", "abdomen", "ribs"]], [["intestines", "guts", "insides"], ["out", "showing", "see"]], [["knife", "blade", "screwdriver", "rebar", "stick", "rod", "glass", "machete"], ["pull", "take", "remove", "out of his", "out of her", "out of my"], ["chest", "belly", "stomach", "back", "side", "neck", "abdomen", "ribs"]], [["knife", "screwdriver", "rebar", "rod", "stick", "stake", "machete"], ["stuck in", "sticking out", "went into", "went through", "out of his", "out of her", "out of my"], ["leg", "thigh", "arm", "shoulder"]]],
+      "steps": [
+        "Call for an ambulance NOW. Go near only if the attacker is gone.",
+        "Knife or object still in the body: LEAVE IT IN. Pad both sides of it so it can't move.",
+        "Blood pouring out: press hard on the wound with a clean cloth, or beside the object. For an arm or leg see the Severe bleeding card.",
+        "CHEST: let them sit in the position that makes breathing easiest. Leave the hole open to the air, or cover it with a dry cloth that lets air through. Do not seal it. If breathing gets worse, take the cover off.",
+        "BELLY: lay them on their back with the knees bent. Insides coming out: don't touch them or push them back. Cover them with a clean cloth wet with clean warm water.",
+        "Nothing to eat or drink. Keep them warm. Watch the breathing: if they stop breathing normally, start CPR (see the CPR card)."
+      ],
+      "dont": [
+        "Don't pull out the knife or object.",
+        "Don't seal a chest wound with plastic or tape.",
+        "Don't push anything back into the belly."
+      ],
+      "help": [
+        "Always. A small hole can hide heavy bleeding inside."
+      ],
+      "sources": [
+        "American Heart Association and American Red Cross 2024 first aid guidelines (open chest wound); Hato Hone St John: Abdominal injuries; MedlinePlus: Cuts and puncture wounds. Checked 2026-12-26"
+      ],
+      "library": ["Penetrating trauma"]
+    },
+    {
+      "id": "fire",
+      "over": ["burns"],
+      "cat": "disaster",
+      "title": "House fire",
+      "emergency": true,
+      "keys": ["house fire", "kitchen fire", "house is on fire", "building is on fire", "kitchen is on fire", "grease fire", "home is on fire", "apartment is on fire", "there is a fire", "theres a fire", "fire in my house", "fire in the house", "house on fire", "trapped in a fire"],
+      "unless": ["campfire", "camp fire", "fire pit", "fireplace", "forest fire", "brush fire", "wildfire", "charcoal", "generator"],
+      "signs": [[["fire", "flames", "smoke", "burning"], ["house", "apartment", "kitchen", "building", "room", "stairs", "hallway", "home", "door", "bedroom", "school", "office"], ["on fire", "trapped", "full of", "fill", "filling", "coming", "get out", "hot", "there is", "theres", "spreading", "everywhere"]], [["pan", "oil", "grease", "stove", "oven", "curtain", "mattress"], ["caught fire", "on fire", "in flames", "is burning"]], [["my clothes", "his clothes", "her clothes", "shirt", "dress"], ["on fire", "caught fire"]]],
+      "steps": [
+        "GET OUT NOW and stay out. Shout to warn everyone and leave your things. Call the fire department (or 911) from outside.",
+        "Smoke: get down and crawl under it. Feel a closed door before opening it: if it is hot or smoke comes around it, use another way out. Close doors behind you. Stairs, never the elevator.",
+        "Can't get out: close the door, stuff cloth into the gaps, call and say which room you are in, and wave a light cloth or a flashlight at the window.",
+        "Someone still inside: do NOT go back. Tell the firefighters where they are.",
+        "Clothes on fire: stop, drop to the ground, cover the face and roll until it is out. Then cool the burn (see the Burns card).",
+        "A pan just caught fire and it is small: turn off the heat and slide a lid over it. Never use water. If it doesn't go out at once, get out.",
+        "Breathed smoke, coughing, dizzy or a headache: fresh air and an ambulance, even if they feel better later."
+      ],
+      "dont": [
+        "Don't go back in for anything.",
+        "Don't put water on burning oil.",
+        "Don't open a hot door."
+      ],
+      "help": [
+        "Any burn on the face or hands, any trouble breathing, or anyone who was in thick smoke."
+      ],
+      "sources": [
+        "Ready.gov: Home fires; US Fire Administration: Escape plans, Cooking fires. Checked 2026-12-26"
+      ],
+      "library": ["Fire safety"]
+    },
+    {
+      "id": "wildfire",
+      "over": ["burns"],
+      "instead": ["fire"],
+      "cat": "disaster",
+      "title": "Wildfire",
+      "emergency": true,
+      "keys": ["wildfire", "wild fire", "forest fire", "brush fire", "bush fire", "bushfire", "grass fire"],
+      "signs": [[["fire", "flames", "burning"], ["brush", "forest", "woods", "hills", "mountain", "field", "grass", "trees"], ["coming", "road", "house", "near", "both sides", "toward", "trapped", "evacuate", "smoke", "car"]]],
+      "steps": [
+        "Told to leave, or you see fire near or feel unsafe: LEAVE NOW, don't wait for an order. Take people, pets, medicines, water and documents. Lights on, windows up.",
+        "Wear cotton or wool, long sleeves and closed shoes, not nylon. Mask (N95) for the smoke.",
+        "TRAPPED IN A CAR: call 911. Park off the road, away from plants. Stay inside: engine on, windows and vents closed, air on recirculate. Lie on the floor under a wool or cotton blanket until the fire has passed.",
+        "TRAPPED AT HOME: call 911. Close doors and windows, put wet towels along the edges, and put out embers that get in. Once the fire has passed over, go out to ground that has already burned.",
+        "ON FOOT: go to a big area with little to burn: a parking lot, bare or already burned ground, a green field. Don't run uphill ahead of the fire.",
+        "Only smoke: stay inside with doors and windows closed. Trouble breathing or chest pain: call for an ambulance.",
+        "Go back only when the authorities say so. Ash and the ground can stay hot for days."
+      ],
+      "dont": [
+        "Don't stay to save the house.",
+        "Don't drive into thick smoke if there is another way.",
+        "Don't get out of the car to run while the fire is passing."
+      ],
+      "help": [
+        "Burns, trouble breathing, chest pain, or confusion after breathing smoke."
+      ],
+      "sources": [
+        "Ready.gov: Wildfires; University of California Fire Network: Trapped by wildfire. Checked 2026-12-26"
+      ],
+      "library": ["Wildfire"]
+    },
+    {
+      "id": "tornado",
+      "cat": "disaster",
+      "title": "Tornado",
+      "emergency": true,
+      "keys": ["tornado", "twister", "funnel cloud", "tornado warning"],
+      "signs": [[["funnel", "sirens", "freight train", "spinning cloud"], ["cloud", "storm", "wind", "sky", "roar"]]],
+      "steps": [
+        "Warning, a funnel cloud or a roar like a train: take shelter NOW. Go to the basement or the lowest floor, in a small inside room with no windows (bathroom, closet, under the stairs).",
+        "Get down low, cover your head and neck with your arms, and pull a mattress, blankets or cushions over you.",
+        "In a mobile home, a shed, a tent or a house of light sheets: get out and go to a solid building nearby. If there is none, lie down in a ditch or low ground and cover your head.",
+        "In a car: drive to the closest solid shelter. If there is no time, park, keep the seat belt on, put your head below the windows and cover it. If the ground beside the road is clearly lower, lie down there.",
+        "Afterwards: stay away from fallen wires and broken buildings. If it smells of gas, get out (see the gas leak card).",
+        "Someone hurt or trapped: call for an ambulance or rescue."
+      ],
+      "dont": [
+        "Don't shelter under a bridge.",
+        "Don't stand near windows to watch.",
+        "Don't stay in a mobile home."
+      ],
+      "help": [
+        "Heavy bleeding, a hit on the head, someone trapped, or trouble breathing."
+      ],
+      "sources": [
+        "Ready.gov: Tornadoes; US National Weather Service: During a tornado. Checked 2026-12-26"
+      ],
+      "library": ["Tornado"]
+    },
+    {
+      "id": "landslide",
+      "cat": "disaster",
+      "title": "Landslide or mudslide",
+      "emergency": true,
+      "keys": ["landslide", "land slide", "mudslide", "mud slide", "debris flow", "rockslide"],
+      "signs": [[["hill", "slope", "mountain", "mud", "hillside", "cliff"], ["sliding", "collapsing", "coming down", "moving", "giving way", "falling", "cracking"]]],
+      "steps": [
+        "Rumbling, trees cracking, mud or rocks moving, or a stream that suddenly rises, drops or turns muddy: LEAVE NOW. Go uphill and to the side, out of its path. Don't follow the stream or the valley.",
+        "Caught in its path: move uphill as fast as you can.",
+        "Warning signs: new cracks in walls or ground, doors that start to stick, trees, poles or fences that lean. Leave and tell the authorities.",
+        "Heavy rain and you live under a slope: go somewhere safe before night, or stay awake and listen. Many people die asleep.",
+        "Afterwards: stay away, more slides and floods can follow. Someone buried or hurt: call for rescue and an ambulance, and point out the place without walking onto the slide."
+      ],
+      "dont": [
+        "Don't cross a slide or a muddy stream, on foot or by car.",
+        "Don't go back for things."
+      ],
+      "help": [
+        "Someone buried, hurt or missing."
+      ],
+      "sources": [
+        "Ready.gov: Landslides; American Red Cross: Landslides. Checked 2026-12-26"
+      ],
+      "library": ["Landslide"]
+    },
+    {
+      "id": "gas",
+      "over": ["co", "poison"],
+      "cat": "disaster",
+      "title": "Gas leak",
+      "emergency": true,
+      "keys": ["gas leak", "smell gas", "smells like gas", "smelling gas", "smell of gas", "leaking gas", "propane leak", "gas smell"],
+      "unless": ["gas station", "gas mileage", "gasoline"],
+      "signs": [[["gas", "propane"], ["leak", "hissing", "hiss", "smell", "rotten egg"], ["tank", "stove", "kitchen", "house", "pipe", "cylinder", "home", "apartment", "line", "building", "basement"]]],
+      "steps": [
+        "Strong smell or a hiss: everybody OUT NOW. Leave the door open behind you. Don't look for the leak.",
+        "No sparks: don't touch light switches, plugs or the doorbell, no flames or cigarettes, and don't start a car close by.",
+        "Close the valve of the tank or the main valve only if you can reach it on the way out, away from the smell.",
+        "Call the emergency number or the gas company from outside, far from the smell, not from inside.",
+        "Someone dizzy, faint or vomiting: take them to fresh air and call for an ambulance. Not breathing: start CPR (see the CPR card).",
+        "Go back only when the firefighters or the gas company say it is safe. Don't open the main valve again yourself."
+      ],
+      "dont": [
+        "Don't switch anything on or off, not even a fan.",
+        "Don't use the phone inside.",
+        "Don't look for the leak with a flame."
+      ],
+      "help": [
+        "Anyone who fainted, has a headache or trouble breathing. No smell but a headache near a generator or charcoal: see the generator fumes card."
+      ],
+      "sources": [
+        "Ready.gov: Utility safety; State of Connecticut: If you smell propane. Checked 2026-12-26"
+      ],
+      "library": ["Gas leak"]
+    },
+    {
+      "id": "chem",
+      "over": ["poison", "co", "burns"],
+      "cat": "disaster",
+      "title": "Chemical leak or toxic fumes",
+      "emergency": true,
+      "keys": ["chemical spill", "chemical leak", "toxic fumes", "toxic cloud", "chlorine gas", "bleach and ammonia", "bleach with ammonia", "mixed bleach", "chemical cloud", "tear gas", "toxic gas"],
+      "unless": ["water smells"],
+      "signs": [[["chemical", "tanker", "factory", "truck", "plant", "train"], ["cloud", "leak", "spill", "fumes", "strong smell", "vapor"], ["crash", "yellow", "green", "smell", "cloud", "burning", "eyes", "cough", "overturned", "exploded"]]],
+      "steps": [
+        "Get to clean air NOW. Outside: go upwind, away from the cloud, with a cloth over your nose and mouth. Someone who can't breathe well: call for an ambulance.",
+        "Mixed cleaners at home (bleach with ammonia or acid): leave the room, open a door or window only if it is on your way, and don't clean it up.",
+        "The leak is outside and you can't get away: go into an inside room with few windows. Close windows and doors, turn off air conditioners and fans, and put wet towels in the gaps.",
+        "In a car: windows and vents closed, air off, and drive away from it.",
+        "It got on you: take the clothes off (cut them, don't pull them over the head), rinse the skin with lots of water and soap, and seal the clothes in a bag. In the eyes: rinse for at least 20 minutes (see the Eye injury card).",
+        "Go to a hospital and say the name of the chemical if you know it. Go home only when the authorities say so."
+      ],
+      "dont": [
+        "Don't go in to rescue someone: you can fall too.",
+        "Don't touch the spill.",
+        "Never mix bleach with other cleaners."
+      ],
+      "help": [
+        "Trouble breathing, burning in the chest or throat, burned skin or eyes, or feeling faint. Lungs can get worse hours later."
+      ],
+      "sources": [
+        "Ready.gov: Chemicals and hazardous materials. Checked 2026-12-26"
+      ],
+      "library": ["Chemical accident"]
+    },
+    {
+      "id": "sting",
+      "instead": ["bites"],
+      "cat": "medical",
+      "title": "Scorpion, bee or wasp sting",
+      "emergency": true,
+      "keys": ["scorpion", "bee sting", "wasp sting", "hornet sting", "stung by a bee", "stung by a wasp", "stinger", "wasp stung", "bee stung", "hornet stung"],
+      "unless": ["spelling bee", "jellyfish", "stingray"],
+      "signs": [[["bee", "bees", "wasp", "wasps", "hornet", "yellow jacket", "fire ant", "fire ants", "caterpillar", "centipede"], ["stung", "sting", "stings", "got me", "bit", "bitten", "bite"]]],
+      "steps": [
+        "Swollen lips, tongue or throat, trouble breathing, dizzy, or hives all over: call for an ambulance NOW and use an epinephrine pen if there is one (see the Severe allergic reaction card).",
+        "SCORPION: a child goes to a hospital NOW, without waiting for signs. An adult goes at the first drooling, twitching, trouble swallowing or breathing, or numbness that spreads. It can get worse fast in the first 4 hours.",
+        "Bee: scrape the stinger out sideways with a fingernail or a card. Don't squeeze it with tweezers.",
+        "Wash with soap and water. Take off rings and tight things before it swells.",
+        "Cold pack wrapped in cloth: 10 minutes on, 10 minutes off. For pain, only acetaminophen (paracetamol), at the label dose.",
+        "Stay with them and watch for the signs in steps 1 and 2 for 4 hours."
+      ],
+      "dont": [
+        "Don't cut it, suck it or tie it off.",
+        "Don't try to catch the scorpion: a photo is enough."
+      ],
+      "help": [
+        "Any scorpion sting in a child or an older person, a sting in the mouth or throat or near the eye, or many stings at once."
+      ],
+      "sources": [
+        "MedlinePlus: Scorpions; NHS: Insect bites and stings; Mexico Health Ministry norm NOM-033 (scorpion stings are an emergency). Checked 2026-12-26"
+      ],
+      "library": ["Scorpion sting", "Bee sting"]
+    },
+    {
+      "id": "jelly",
+      "over": ["burns"],
+      "instead": ["bites", "sting"],
+      "cat": "medical",
+      "title": "Jellyfish or sea creature sting",
+      "emergency": true,
+      "keys": ["jellyfish", "man of war", "stingray", "sea urchin", "jelly fish", "lionfish", "fire coral"],
+      "signs": [[["sea", "ocean", "beach", "swimming"], ["stung", "sting", "spine", "tentacle"]]],
+      "steps": [
+        "Trouble breathing, chest pain, vomiting, fainting, or a large part of the body stung: get them out of the water and call for an ambulance NOW.",
+        "JELLYFISH: rinse with vinegar for at least 30 seconds. No vinegar: use sea water, not fresh water.",
+        "Lift off any tentacles with tweezers or a gloved hand. Don't rub or scrape.",
+        "Soak in hot water, as hot as they can stand without burning, 42 to 45 °C (107 to 113 °F), for 20 to 40 minutes. Test it first with a hand that was not stung.",
+        "SEA URCHIN or STINGRAY: soak in hot water the same way. Take out small spines with tweezers. A spine that is deep, or in the chest, belly or neck: leave it in and go to a hospital NOW.",
+        "For pain, acetaminophen (paracetamol), at the label dose. Watch them for several hours."
+      ],
+      "dont": [
+        "No ice, no fresh water, no urine.",
+        "Don't touch tentacles with bare hands: they sting even when torn off.",
+        "Don't cover the wound tightly."
+      ],
+      "help": [
+        "A sting in the mouth, throat or near the eye, any stingray wound, pain that doesn't ease, or fever later."
+      ],
+      "sources": [
+        "MedlinePlus: Jellyfish stings; NHS: Jellyfish and other sea creature stings. Checked 2026-12-26"
+      ],
+      "library": ["Jellyfish dermatitis"]
+    },
+    {
+      "id": "infected",
+      "over": ["bleeding", "bites"],
+      "cat": "medical",
+      "title": "Infected wound",
+      "emergency": false,
+      "keys": ["infected wound", "infected cut", "wound is infected", "cut is infected", "pus", "blood poisoning", "sepsis", "tetanus"],
+      "unless": ["ear infection", "computer"],
+      "signs": [[["wound", "cut", "scrape", "stitches", "bite", "burn", "sore"], ["infected", "pus", "smells bad", "smell bad", "red lines", "red streaks", "red line", "hot and red", "oozing", "green"]], [["red lines", "red streaks", "red line", "red streak"], ["arm", "leg", "wound", "cut", "hand", "foot"]]],
+      "steps": [
+        "Red lines running from the wound, fever or chills, fast breathing, confusion, blotchy or bluish skin, or redness that spreads fast: go to a hospital or call for an ambulance NOW. The infection may be in the blood.",
+        "Redness that grows, heat, swelling, pus or more pain after 2 days: see a doctor today. It may need antibiotics.",
+        "Draw a line with a pen around the red area and write the time. If the red goes past the line, go now.",
+        "Until then: wash your hands, then rinse the wound with clean water and wash around it with soap.",
+        "Open wound, not stitched: soak it 10 minutes, 3 times a day, in warm clean water with 2 teaspoons of salt per liter.",
+        "Cover it with a clean dry dressing, change it every day or when it gets wet, and keep the arm or leg raised.",
+        "Dirty or deep wound, and the last tetanus shot was more than 5 years ago or you don't know: ask for one."
+      ],
+      "dont": [
+        "Don't squeeze it or cut it open.",
+        "Don't take leftover antibiotics.",
+        "Don't soak a stitched wound."
+      ],
+      "help": [
+        "Now: anything in step 1. Today: a wound on the face, hand or over a joint, an animal bite, diabetes, or something still stuck inside."
+      ],
+      "sources": [
+        "NHS: Sepsis, Cellulitis, Tetanus; Seattle Children's: Wound infection. Checked 2026-12-26"
+      ],
+      "library": ["Wound infection", "Sepsis"]
+    },
+    {
+      "id": "food",
+      "over": ["power", "hurricane"],
+      "cat": "survival",
+      "title": "Food after a power cut",
+      "emergency": false,
+      "keys": ["food safe", "food poisoning", "food spoil", "spoiled food", "food in the fridge", "food in the freezer"],
+      "unless": ["cat food", "dog food"],
+      "signs": [[["fridge", "freezer", "refrigerator", "food", "meat", "milk", "leftovers", "insulin"], ["power", "outage", "blackout", "electricity", "was off", "not working", "unplugged", "flood", "flooded"]], [["insulin"], ["fridge", "refrigerat", "warm", "hot", "heat", "cold", "frozen", "froze", "cooler"]]],
+      "steps": [
+        "Keep the doors shut. A closed fridge stays cold about 4 hours. A full freezer lasts about 48 hours, a half full one 24 hours.",
+        "Eat in this order: fridge first, then freezer, then dry and canned food.",
+        "Fridge without power for more than 4 hours: throw away meat, fish, eggs, milk and leftovers. Cooking does not make them safe again.",
+        "Freezer: food that still has ice crystals, or is at 4 °C (40 °F) or colder, can be cooked or frozen again.",
+        "Food: don't taste it to find out, and don't trust the smell. If in doubt, throw the food out.",
+        "Flood water touched it: throw it away. Only undamaged metal cans can be saved: take off the label, wash them, and boil them for 2 minutes.",
+        "INSULIN without a fridge: do NOT throw it away or stop using it because it got warm. It usually works for 28 days below 30 °C (86 °F). If it got hotter it may work less: use it if it is all you have, check the blood sugar more often and get new insulin soon. Keep it cool and out of the sun. Insulin that froze is no good."
+      ],
+      "dont": [
+        "Don't open the fridge to check.",
+        "Don't put a generator or a charcoal grill indoors to save the food.",
+        "Don't go without insulin because yours got warm."
+      ],
+      "help": [
+        "Bloody diarrhea, vomiting that won't stop, no urine for 8 hours, or a baby or older person who is sick (see the dehydration steps on the Heatstroke card)."
+      ],
+      "sources": [
+        "FDA: Food safety during power outages and floods; Ready.gov: Power outages; FDA: Insulin storage in an emergency. Checked 2026-12-26"
+      ],
+      "library": ["Food safety"]
     }
   ]
 }
