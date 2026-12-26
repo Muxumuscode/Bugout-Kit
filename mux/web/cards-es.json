@@ -1311,6 +1311,117 @@
         "Quien tosió, se atragantó o respiró con dificultad después de estar bajo el agua debe verlo un médico el mismo día, aunque se vea bien: los problemas de los pulmones pueden venir después. No lo deje dormir sin vigilarlo antes de eso. Vaya de inmediato si tose más, respira rápido o con esfuerzo, o está muy somnoliento o confundido."
       ],
       "library": ["Ahogamiento", "Reanimación cardiopulmonar"]
+    },
+    "birth": {
+      "title": "Parto sin ayuda (el bebé ya viene)",
+      "keys": ["parto", "está pariendo", "va a parir", "está de parto", "dando a luz", "dar a luz", "dio a luz", "acaba de parir", "parió", "rompió fuente", "rompió la fuente", "rompí fuente", "se le rompió la fuente", "contracciones", "ya viene el bebé", "el bebé ya viene", "el bebé viene", "está naciendo", "nació en la casa", "acaba de nacer", "cordón umbilical", "placenta", "parir", "pariendo", "de parto", "a punto de tener un bebé", "a punto de tener el bebé", "a punto de tener al bebé", "está teniendo el bebé", "está teniendo un bebé", "cordón alrededor del cuello", "cordón en el cuello", "bolsa de agua", "bolsa de aguas", "bolsa de las aguas", "sacar al bebé", "da a luz"],
+      "loose": ["embarazada", "partera", "comadrona"],
+      "unless": ["mi perra", "la perra", "mi gata", "la gata", "perritos", "gatitos", "la vaca", "la cabra", "la yegua", "parto de la risa", "reparto", "años"],
+      "signs": [[["embarazada", "esposa", "mujer", "hermana", "ella", "vecina", "novia", "amiga", "senora", "hija"], ["ganas de pujar", "esta pujando", "empezo a pujar", "quiere pujar", "se ve la cabeza", "se le ve la cabeza", "veo la cabeza", "sale la cabeza", "saliendo la cabeza", "saliendo el bebe", "salio el bebe"]], [["recien nacid", "acaba de nacer", "nacio"], ["no respira", "no llora", "morad", "azul", "flojito", "no se mueve", "no esta llorando", "no logra respirar", "no ha llorado", "sin llorar"]], [["bebe", "nacio", "naciendo", "nacer"], ["viene de pies", "viene de nalgas", "salio un pie", "salio la mano", "se atoro el hombro", "trabado", "atorado", "por los pies", "de pies", "de espaldas"]], [["cordon", "cordel"], ["cuello", "bebe"]], [["tuvo un bebe", "tuvo el bebe", "tuvo a su bebe", "tuvo al bebe", "tuve un bebe", "tuve al bebe", "tuve el bebe", "teniendo un bebe", "despues del parto", "despues de parir", "despues de dar a luz"], ["sangr", "no llora", "no respira", "morad", "azul", "palid", "mareada", "desmay", "en la casa", "sin ayuda", "no hay medic", "no hay hospital", "no hay ambulancia"]], [["bebe"], ["no llora", "no respira"], ["azul", "morad", "palid", "nacio", "nacer"]], [["nacio", "nacid"], ["alrededor del cuello", "con los pies"]], [["cabeza del bebe", "cabecita", "cabeza de mi bebe"], ["se ve", "se le ve", "veo", "sale", "salio", "saliendo", "asoma", "afuera"]]],
+      "steps": [
+        "Muchas ganas de pujar, o ya se ve la cabeza: el bebé viene ya. Llame a una ambulancia en altavoz y quédese donde está. Lávese las manos, busque toallas limpias y caliente el cuarto.",
+        "Deje que ella escoja la posición: de lado, en cuatro (manos y rodillas) o medio sentada. Que esté cerca del suelo, con toallas debajo para que el bebé no se caiga. No en el inodoro.",
+        "PELIGRO: sale primero un pedazo de cordón, una mano, un pie o las nalgas. Vayan a un hospital ya si hay alguna manera. Si sale primero el cordón: que se arrodille con el pecho en el suelo y las caderas arriba. Si el cuerpo ya está saliendo, sosténgalo y no jale.",
+        "Se ve la cabeza: que jadee y puje suave, para que salga despacio. Sostenga la cabeza con las manos. Cordón alrededor del cuello, que es común: páselo por encima de la cabeza, o aflójelo para que el cuerpo pase. Los hombros salen con el siguiente pujo.",
+        "Si la cabeza lleva 1 minuto afuera y los hombros no salen: que se acueste boca arriba, suba las dos rodillas con fuerza hacia el pecho y puje. Nunca jale la cabeza.",
+        "Ya nació (¡resbala!): póngalo sobre el pecho desnudo de la madre, séquele bien el cuerpo y la cabeza, quite la toalla mojada y cúbralos a los dos con algo seco. Cubra la cabeza del bebé, no la cara.",
+        "Si el bebé no respira ni llora: frótele la espalda y las plantas de los pies con una toalla. Si a los 30 segundos sigue sin respirar: acuéstelo boca arriba, con la cabeza recta, sin echarla muy atrás. Cúbrale la boca Y la nariz con su boca y dé 5 respiraciones: soplos pequeños de 2 a 3 segundos, solo lo necesario para ver subir el pecho. Si sigue sin respirar: empiece la RCP de bebé con respiraciones (vea la tarjeta de RCP).",
+        "Deje el cordón quieto: no hace falta cortarlo. Solo si no puede llegar ayuda en horas: espere a que deje de latir, amárrelo muy fuerte en dos puntos, a 15 y 20 cm (6 y 8 pulgadas) del bebé, y corte entre los dos nudos con una hoja hervida.",
+        "La placenta sale sola, casi siempre antes de 60 minutos. Nunca jale el cordón. Guarde la placenta en una bolsa para el hospital. Después frote con firmeza la parte baja de la barriga, debajo del ombligo, hasta sentirla dura, y ponga al bebé a mamar: las dos cosas reducen el sangrado.",
+        "Sangrado fuerte (sale a chorros, empapa una toalla sanitaria tras otra, o ella está pálida, mareada o se desmaya) puede matar en minutos. Ambulancia u hospital ya. Mientras tanto siga frotando con firmeza la parte baja de la barriga, presione con un paño limpio si hay una rotura por fuera, acuéstela y manténgala caliente."
+      ],
+      "dont": [
+        "No jale al bebé, la cabeza ni el cordón.",
+        "No corte el cordón con prisa, y nunca corte un cordón que no esté amarrado.",
+        "No meta nada en la vagina para parar el sangrado.",
+        "No bañe al bebé: se enfría rápido.",
+        "No trate de detener el parto ni le cierre las piernas."
+      ],
+      "help": [
+        "Siempre: la madre y el bebé necesitan un hospital o una partera, aunque se vean bien.",
+        "Ya: sangrado fuerte, convulsión, dolor de cabeza muy fuerte, el bebé nació más de 3 semanas antes, respira mal, está azul, flojo o frío, o la placenta no ha salido después de 60 minutos."
+      ],
+      "library": ["Parto", "Hemorragia posparto"]
+    },
+    "electric": {
+      "title": "Choque eléctrico (corriente)",
+      "keys": ["choque eléctrico", "descarga eléctrica", "electrocutado", "electrocutada", "electrocutó", "electrocución", "electrocutando", "le dio corriente", "me dio corriente", "cogió corriente", "agarró corriente", "corrientazo", "corrientaso", "se pegó con la luz", "le pasó corriente", "pegado a la corriente", "pegado al cable", "cable de alta tensión", "cable de la luz", "cable eléctrico caído", "le cayó un rayo", "le pegó un rayo", "lo partió un rayo", "alcanzado por un rayo", "golpe eléctrico", "golpeado por la corriente", "quemado con la electricidad"],
+      "loose": ["corriente", "electricidad"],
+      "unless": ["corriente del rio", "corriente del mar", "cuenta corriente", "agua corriente", "es como una descarga", "como un rayo", "choque de carros", "choque de autos"],
+      "signs": [[["cable", "enchufe", "tomacorriente", "toma corriente", "alambre", "corriente", "extension", "breaker", "planta electrica", "electrico", "interruptor", "switch", "pared"], ["le dio", "me dio", "toco", "metio", "agarro", "pegado", "pegada", "quemo", "sacudio", "desmay", "inconsciente", "no lo suelta", "mordio", "le jalo", "lo tumbo", "lo tiro", "calambrazo"]], [["cable", "tendido", "linea electrica", "linea caida", "cables"], ["cayo", "caido", "sobre el carro", "encima del carro", "en la calle", "en el agua", "en el piso", "caida", "toco", "se le cayo", "en el parque", "en el patio", "echando chispas"]], [["rayo", "relampago"], ["recibio un rayo", "le cayo", "le dio", "golpeo", "alcanzo", "le pego", "golpead", "impactad", "fulminad", "alcanzad", "rayado por"]], [["choque", "electricidad", "calambrazo", "descarga"], ["tocar", "toque", "toco", "agarr"]]],
+      "steps": [
+        "NO toque a la persona mientras siga tocando la corriente: a usted también le daría. Primero corte la luz: baje el breaker principal, saque el fusible o desenchufe el cable. Apagar el aparato no basta.",
+        "Corriente de la casa y no puede cortarla: párese sobre algo seco (alfombra de goma, un montón grueso de periódicos) y separe a la persona con algo seco que no sea de metal: una escoba, una silla de madera. Nunca con las manos, y nada mojado.",
+        "Cable de la calle o alta tensión: quédese a 10 metros (35 pies) o más y aleje a los demás, aunque haya un herido. No trate de separarlo. Llame a emergencias y a la compañía de luz, y espere hasta que digan que está cortada.",
+        "Un cable cayó sobre su carro: quédese adentro, no toque metal y pida ayuda. Solo si se incendia: salte con los dos pies juntos, sin tocar el carro y el suelo a la vez, y aléjese arrastrando los pies con pasos cortos.",
+        "Ya lejos de la corriente: llame a una ambulancia. Si no responde y no respira normal: empiece la RCP de inmediato (vea la tarjeta de RCP). Si fue un rayo: la persona no guarda corriente, tóquela y empiece enseguida, si usted está a salvo de la tormenta.",
+        "Si respira: no le mueva la cabeza ni el cuello si se cayó o salió lanzado. Enfríe las quemaduras con agua corriente fresca, solo cuando ya esté lejos de la electricidad. Busque dos quemaduras: por donde entró la corriente y por donde salió."
+      ],
+      "dont": [
+        "No lo toque, ni toque agua o metal cerca, hasta que la luz esté cortada.",
+        "No se acerque a un cable caído, aunque parezca apagado.",
+        "No se fíe de una quemadura pequeña: el daño por dentro puede ser mucho peor."
+      ],
+      "help": [
+        "Ya: alta tensión o rayo, se desmayó, dolor en el pecho, siente raro el corazón, le cuesta respirar, convulsión, quemaduras, brazos o piernas débiles o dormidos, confusión, o está embarazada.",
+        "Un niño que mordió un cable, o cualquiera con una marca de quemadura o que sigue mal, necesita un hospital aunque parezca poco.",
+        "Un corrientazo breve en la casa, sin marca ni síntomas: llame a un médico y vigile las señales de arriba."
+      ],
+      "library": ["Electrocución", "Quemadura eléctrica"]
+    },
+    "fever": {
+      "title": "Fiebre en un niño",
+      "keys": ["convulsión febril", "convulsión por fiebre", "fiebre en niños", "fiebre en un niño", "fiebre en bebés"],
+      "loose": ["fiebre", "calentura"],
+      "unless": ["fiebre amarilla", "perro", "perra", "perrito", "gato", "gata"],
+      "signs": [[["nino", "nina", "hijo", "hija", "bebe", "nene", "nena", "chiquito", "chiquita", "recien nacido", "sobrino", "sobrina", "nieto", "nieta", "de meses", "meses de nacid", "mi pequen", "ano y medio", "mesecitos"], ["fiebre", "calentura", "su temperatura", "la temperatura", "temperatura de", "temperatura alta", "esta hirviendo", "ardiendo en fiebre", "quebranto", "quebrantado", "quebrantada", "38 grados", "39 grados", "40 grados", "41 grados"]], [["childage"], ["fiebre", "calentura", "su temperatura", "la temperatura", "temperatura de", "temperatura alta", "esta hirviendo", "ardiendo en fiebre", "quebranto", "quebrantado", "quebrantada", "37 grados", "38 grados", "39 grados", "40 grados", "41 grados"]]],
+      "steps": [
+        "Fiebre es 38 °C (100.4 °F) o más. Casi siempre es el cuerpo peleando contra una infección. Cómo se ve y actúa el niño importa más que el número.",
+        "VAYA YA, sea cual sea el número: cuesta despertarlo, está muy flojo, le cuesta respirar, cuello rígido, piel azul o gris, convulsión, o manchas que no se borran al apretar un vaso transparente sobre ellas.",
+        "Menor de 3 meses con 38 °C (100.4 °F) o más: al médico ya, aunque se vea bien. De 3 a 6 meses: el mismo día con 39 °C (102.2 °F) o más.",
+        "Dele poco líquido y seguido: leche materna o fórmula a los bebés, agua o suero oral a los mayores. Fíjese si orina: pocos pañales mojados, llanto sin lágrimas u ojos hundidos son deshidratación.",
+        "Ropa ligera, cuarto cómodo, descanso. No lo despierte si duerme bien solo para darle medicina.",
+        "Si está molesto o con dolor: acetaminofén (paracetamol) para niños. Use la dosis de la etiqueta según su peso o edad, con al menos 4 horas entre dosis y no más de 4 veces en 24 horas. A menores de 3 meses, solo si lo dice un médico.",
+        "¿Hay mosquitos y dengue donde vive? No dé ibuprofeno: vea la tarjeta de dengue.",
+        "Convulsión con la fiebre: póngalo de lado, nada en la boca, mida el tiempo. Llame a una ambulancia si es la primera o dura más de 5 minutos."
+      ],
+      "dont": [
+        "No dé aspirina a menores de 16 años.",
+        "No use baños fríos, hielo ni friegas de alcohol.",
+        "No lo abrigue de más.",
+        "No dé dos medicinas que tengan acetaminofén (muchos jarabes para la gripe lo tienen).",
+        "Nada de ibuprofeno a bebés menores de 6 meses, ni a un niño deshidratado o con varicela."
+      ],
+      "help": [
+        "Ya: cualquier señal del paso 2, un bebé menor de 3 meses, una primera convulsión, o sube una y otra vez de 40 °C (104 °F).",
+        "El mismo día: fiebre por más de 24 horas en menores de 2 años, o más de 3 días en mayores; señales de deshidratación; dolor de oído, dolor al orinar, manchas nuevas; una enfermedad crónica; o si usted está preocupado."
+      ],
+      "library": ["Fiebre", "Convulsión febril"]
+    },
+    "dengue": {
+      "title": "Dengue",
+      "keys": ["dengue", "virus del mosquito", "dolor detrás de los ojos", "duelen detrás de los ojos", "cabeza detrás de los ojos", "cabeza mucho detrás de los ojos", "mucho detrás de los ojos"],
+      "loose": ["mosquito"],
+      "signs": [[["fiebre", "calentura"], ["mosquito", "detras de los ojos", "quebrantahuesos", "picadura", "picaron", "dolor ocular", "duelen los ojos", "duele la cabeza y los ojos", "dolor en los ojos", "me duele mucho el ojo", "manchas", "duele el ojo", "duele todo el cuerpo", "dolor en todo el cuerpo", "duelen los huesos", "dolor de huesos", "duelen las coyunturas", "dolor en las articulaciones"]], [["baja la fiebre", "bajo la fiebre", "fiebre baja", "se le fue la fiebre", "se fue la fiebre", "se le quito la fiebre", "sin fiebre", "fiebre se va", "fiebre se fue"], ["peor", "se pone mal", "se puso mal", "muy mal", "vomit", "sangr", "dolor de barriga", "debil", "empeor", "se siente mal"]]],
+      "steps": [
+        "Señales: fiebre alta de repente con dolor de cabeza, dolor detrás de los ojos, dolor de músculos y huesos, náusea o manchas en la piel. Vaya a un médico o clínica para la prueba si puede.",
+        "Señales de PELIGRO, casi siempre en los 1 a 2 días DESPUÉS de que baja la fiebre: dolor fuerte de barriga, 3 vómitos o más en 24 horas, sangrado de nariz o encías, sangre en el vómito o las heces, mucho cansancio, inquietud o irritabilidad, respiración rápida, piel fría o sudorosa. Con una sola: vaya a un hospital ya.",
+        "Por eso, cuando baje la fiebre no se confíe: vigile bien 2 días más.",
+        "Tome mucho líquido, poco a poco y seguido: suero oral, agua, sopa, jugo. Si orina mucho menos de lo normal, necesita más líquido o un hospital.",
+        "Para la fiebre y el dolor: solo acetaminofén (paracetamol). Siga la dosis de la etiqueta, con al menos 6 horas entre dosis y no más de 4 veces en 24 horas.",
+        "Fiebre alta: pase un paño con agua tibia por la piel, no fría.",
+        "Descanse bajo un mosquitero, de día y de noche: un mosquito que pica al enfermo puede llevar el dengue a la familia. Vacíe todo lo que tenga agua estancada."
+      ],
+      "dont": [
+        "NADA de aspirina, ibuprofeno, naproxeno ni diclofenaco: pueden causar sangrado.",
+        "No crea que ya pasó porque se fue la fiebre.",
+        "No tome más acetaminofén de lo que dice la etiqueta: daña el hígado."
+      ],
+      "help": [
+        "Ya: cualquier señal de peligro, desmayo, o no puede retener líquidos.",
+        "Vea a un médico temprano, aunque no haya señales de peligro: bebés, embarazadas, personas mayores, quien ya tuvo dengue, o quien tiene diabetes o problemas del corazón, riñón o sangre."
+      ],
+      "library": ["Dengue"]
     }
   }
 }

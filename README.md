@@ -6,7 +6,7 @@
 
 Bugout Kit is one app, with the same screens on Windows and Android, in English and Spanish:
 
-- **Verified emergency cards** for first aid: bleeding, CPR, choking, drowning, asthma, low and high blood sugar, opioid overdose, burns, seizures, stroke, thinking about suicide and more. They open instantly and work with no AI.
+- **Verified emergency cards** for first aid: bleeding, CPR, choking, drowning, asthma, low and high blood sugar, opioid overdose, childbirth, electric shock, fever in a child, dengue, burns, seizures, stroke, thinking about suicide and more. They open instantly and work with no AI.
 - **Ask Bugout**, an AI that runs entirely on your device. It answers from the cards, the library and your own documents, shows the passages it used, and double-checks itself.
 - **An offline library**: Wikipedia, medical encyclopedias, MedlinePlus, iFixit repair guides, Ready.gov, survival books and travel guides, from a few GB up to all of Wikipedia.
 - **Your own documents**, an encrypted **vault**, offline **maps**, **family emergency info**, a **go-bag checklist**, **mesh radio** texting with no cell towers, and tools to **fix a PC**.

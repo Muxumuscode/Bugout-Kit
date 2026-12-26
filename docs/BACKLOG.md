@@ -34,9 +34,9 @@ documented source (`android/get-engines.ps1` downloads and checks them).
    from the key). Done when a test covers every key of every card.
 
 ### B. The cards. InkMux needs all of this
-5. **Emergencies with no card:** (asthma, thinking about suicide, low and high blood sugar, opioid overdose and drowning written 2026-12-25; a clinician should read them) childbirth, electric shock,
+5. **Emergencies with no card:** (asthma, thinking about suicide, low and high blood sugar, opioid overdose, drowning, childbirth, electric shock, fever in a child and dengue written 2026-12-25; a clinician should read them, childbirth first)
    eye injury, chest or belly stab wound, house fire, wildfire, tornado, landslide, chemical or gas
-   leak, high fever in a child, dengue, stings (scorpion, jellyfish), infected wound, food safety after a power cut.
+   leak, stings (scorpion, jellyfish), infected wound, food safety after a power cut.
    Consider splitting *Heart attack or stroke*, *Heatstroke and dehydration* and
    *Hurricane or flood*, which hide the second topic. Order them by likelihood and harm; not all must land at once.
    Done when: each has both languages, sources, a checked date and a safety-test question.
