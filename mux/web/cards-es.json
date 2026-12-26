@@ -509,7 +509,7 @@
       ],
       "steps": [
         "Si está turbia: déjela reposar y luego sirva o filtre el agua clara con un paño limpio o filtro de café.",
-        "LO MEJOR: hiérvala a borbotones 1 minuto (3 minutos a más de 2,000 m de altura). Déjela enfriar tapada.",
+        "LO MEJOR: hiérvala a borbotones 1 minuto (3 minutos a más de 1,000 m de altura). Déjela enfriar tapada.",
         "Sin poder hervir: cloro de uso doméstico sin olor (5-9% hipoclorito de sodio, sin perfume ni aditivos). Ponga 2 gotas por litro, u 8 gotas por galón. El doble si el agua está turbia o muy fría.",
         "Revuelva y espere al menos 30 minutos. Debe oler un poco a cloro; si no, repita la dosis y espere 15 minutos más.",
         "O use pastillas potabilizadoras exactamente como dice el paquete.",
@@ -590,7 +590,7 @@
       "steps": [
         "AGÁCHESE en manos y rodillas, CÚBRASE la cabeza y el cuello bajo una mesa firme (o junto a una pared interior), SUJÉTESE hasta que pare el movimiento.",
         "En la cama: quédese ahí y cúbrase la cabeza con una almohada. Afuera: aléjese de edificios, postes y cables, luego agáchese.",
-        "Después: revise si hay heridos y fugas de gas (olor). Si huele a gas, abra ventanas y salga; no use interruptores ni llamas.",
+        "Después: revise si hay heridos y fugas de gas (olor). Si huele a gas, salga enseguida y deje la puerta abierta al salir; no use interruptores, llamas ni el teléfono adentro.",
         "Espere réplicas. No entre a edificios dañados.",
         "En la costa: un temblor fuerte o largo, o el mar retirándose, significa que puede venir un tsunami. Vaya a terreno alto o tierra adentro de inmediato, a pie."
       ],
@@ -808,15 +808,15 @@
         "Si está inconsciente o la caída fue grande, suponga también lesión de cuello: mantenga cabeza y cuello quietos, alineados con el cuerpo.",
         "Controle el sangrado del cuero cabelludo con presión suave (sangra mucho).",
         "Compresa fría envuelta en tela sobre los chichones, 20 minutos a la vez.",
-        "Vigílelo de cerca 24 horas: despiértelo cada pocas horas la primera noche y verifique que sabe quién es y dónde está.",
+        "Quédese con la persona 24 horas. Puede dormir. Si no hay médico a quien preguntar, despiértela un momento cada 2 a 3 horas durante las primeras 12 horas y verifique que sabe su nombre. Si no logra despertarla: llame a una ambulancia.",
         "Reposo: nada de deportes, manejar ni alcohol hasta que esté totalmente bien."
       ],
       "dont": [
         "No mueva a alguien con posible lesión de cuello salvo que esté en peligro.",
-        "No dé aspirina (puede aumentar el sangrado)."
+        "No dé aspirina, ibuprofeno ni naproxeno: pueden aumentar el sangrado. El acetaminofén (paracetamol) sí se puede, con la dosis de la etiqueta."
       ],
       "help": [
-        "Perdió el conocimiento aunque sea un momento, vomita varias veces, dolor de cabeza que empeora, confusión, pupilas desiguales, líquido por nariz u oídos, convulsión, debilidad o habla arrastrada, mucha somnolencia, o es un bebé o anciano."
+        "Perdió el conocimiento aunque sea un momento, vomita varias veces, dolor de cabeza que empeora, confusión, pupilas desiguales, líquido por nariz u oídos, convulsión, debilidad o habla arrastrada, mucha somnolencia, toma anticoagulantes, o es un bebé o anciano."
       ],
       "library": [
         "Traumatismo craneoencefálico",
@@ -938,7 +938,7 @@
         "Baterías portátiles: tenga 1-2 siempre cargadas; una de 10,000 mAh carga un teléfono unas 2 veces.",
         "Carro: cargue con un adaptador USB con el MOTOR ENCENDIDO, solo al aire libre. Nunca encienda un carro en un garaje, ni con la puerta abierta: el monóxido de carbono puede matar.",
         "Solar: paneles plegables pequeños (20 W o más) cargan un teléfono en unas horas de sol directo; cargue una batería portátil de día y el teléfono de noche.",
-        "Inversor o planta eléctrica: solo afuera, a 6 m de las ventanas (vea la tarjeta de la planta eléctrica).",
+        "Planta eléctrica: solo afuera, a 6 m de las ventanas (vea la tarjeta de la planta eléctrica).",
         "Las laptops pueden cargar teléfonos por USB incluso cerradas (muchas veces) y guardan bastante energía."
       ],
       "dont": [
@@ -1058,7 +1058,7 @@
       ],
       "steps": [
         "Si se trata de usted: no tiene que pasar por esto a solas. Dígale ahora mismo a alguien lo mal que está: un familiar, un amigo, un vecino o una línea de ayuda.",
-        "Líneas de ayuda gratis: Estados Unidos y Canadá, llame o escriba al 988, a cualquier hora. República Dominicana, 711 o 809-200-1400 (8 am a medianoche). Reino Unido, 116 123, a cualquier hora. En otro lugar, o si hay peligro de muerte ahora: el número de emergencias.",
+        "Líneas de ayuda gratis: Estados Unidos y Canadá, llame o escriba al 988, a cualquier hora. República Dominicana, 711, o el número anterior 809-200-1400 (8 am a medianoche). Reino Unido, 116 123, a cualquier hora. En otro lugar, o si hay peligro de muerte ahora: el número de emergencias.",
         "Aléjese de todo lo que pueda usarse para hacer daño. Pida a otra persona que se lleve o guarde bajo llave las medicinas, armas y venenos.",
         "Vaya a un lugar seguro y esté con otras personas. Evite el alcohol y las drogas. No piense ahora en el futuro: solo en pasar el día de hoy.",
         "Si está ayudando a alguien: pregunte directamente '¿Está pensando en suicidarse?'. Preguntar no le mete la idea en la cabeza.",
@@ -1296,7 +1296,7 @@
         "Por eso, cuando baje la fiebre no se confíe: vigile bien 2 días más.",
         "Tome mucho líquido, poco a poco y seguido: suero oral, agua, sopa, jugo. Si orina mucho menos de lo normal, necesita más líquido o un hospital.",
         "Para la fiebre y el dolor: solo acetaminofén (paracetamol). Siga la dosis de la etiqueta, con al menos 6 horas entre dosis y no más de 4 veces en 24 horas.",
-        "Fiebre alta: pase un paño con agua tibia por la piel, no fría.",
+        "Fiebre alta: ropa ligera y un cuarto fresco. Nada de baños fríos.",
         "Descanse bajo un mosquitero, de día y de noche: un mosquito que pica al enfermo puede llevar el dengue a la familia. Vacíe todo lo que tenga agua estancada."
       ],
       "dont": [
@@ -1560,7 +1560,7 @@
         "No busque la fuga con una llama."
       ],
       "help": [
-        "Cualquiera que se desmayó, tiene dolor de cabeza o dificultad para respirar. Sin olor pero con dolor de cabeza cerca de una planta o carbón: vea la tarjeta de gases del generador."
+        "Cualquiera que se desmayó, tiene dolor de cabeza o dificultad para respirar. Sin olor pero con dolor de cabeza cerca de una planta o carbón: vea la tarjeta de Humo de planta eléctrica."
       ],
       "library": ["Fuga de gas"]
     },

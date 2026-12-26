@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-26g",
-  "checked": "Medical facts checked against the offline WikiMed encyclopedia (Dec 2026): CPR depth and rate, burn cooling, seizure 5-minute rule, epinephrine thigh and 5-15 minute repeat, aspirin for heart attack, tourniquet, choking, heatstroke cooling, carbon monoxide. Water and rehydration numbers follow CDC and WHO guidance. Poisoning, bites (snakebite: no cutting, suction or tourniquet; wash animal bites 15 minutes, rabies shots) and head injury checked against WikiMed. Infant CPR and choking hand position follow the American Heart Association 2025 guidelines; cars and garages follow CDC (both checked 2026-12-25). Asthma follows the NHS and Asthma + Lung UK; suicide follows the US National Institute of Mental Health, the NHS and WHO (2026-12-25). Low and high blood sugar follow the NHS, the US NIDDK, the American Diabetes Association and the Red Cross; opioid overdose follows the US National Institute on Drug Abuse, MedlinePlus and the Red Cross; drowning follows the American Heart Association 2024 update and St John Ambulance (2026-12-25). Stroke, eye injury, stab wounds, stings, jellyfish, infected wounds, fire, wildfire, tornado, landslide, gas and chemical leaks and food after a power cut follow the pages named on each card (NHS, MedlinePlus, St John, Ready.gov, FDA; read 2026-12-26). The cards were written with AI help from these sources. No doctor or first-aid trainer has reviewed them.",
+  "version": "2026-12-26h",
+  "checked": "Medical facts checked against the offline WikiMed encyclopedia (Dec 2026): CPR depth and rate, burn cooling, seizure 5-minute rule, epinephrine thigh and 5-15 minute repeat, aspirin for heart attack, tourniquet, choking, heatstroke cooling, carbon monoxide. Water and rehydration numbers follow CDC and WHO guidance. Poisoning, bites (snakebite: no cutting, suction or tourniquet; wash animal bites 15 minutes, rabies shots) and head injury checked against WikiMed. Infant CPR and choking hand position follow the American Heart Association 2025 guidelines; cars and garages follow CDC (both checked 2026-12-25). Asthma follows the NHS and Asthma + Lung UK; suicide follows the US National Institute of Mental Health, the NHS and WHO (2026-12-25). Low and high blood sugar follow the NHS, the US NIDDK, the American Diabetes Association and the Red Cross; opioid overdose follows the US National Institute on Drug Abuse, MedlinePlus and the Red Cross; drowning follows the American Heart Association 2024 update and St John Ambulance (2026-12-25). Stroke, eye injury, stab wounds, stings, jellyfish, infected wounds, fire, wildfire, tornado, landslide, gas and chemical leaks and food after a power cut follow the pages named on each card (NHS, MedlinePlus, St John, Ready.gov, FDA; read 2026-12-26). The cards were written with AI help from these sources. The main numbers and warnings on the medical, water, food and disaster cards were compared with live official pages on 2026-12-26, and nine lines were corrected. No doctor or first-aid trainer has reviewed them.",
   "disclaimer": "First-aid basics for when help is not reachable. Call your emergency number first if there is ANY signal. These cards do not replace training: take a first-aid course.",
   "cards": [
     {
@@ -575,7 +575,7 @@
       ],
       "steps": [
         "If cloudy: let it settle, then pour off or filter the clear water through a clean cloth or coffee filter first.",
-        "BEST: boil it at a rolling boil for 1 minute (3 minutes above 2,000 m / 6,500 ft). Let it cool covered.",
+        "BEST: boil it at a rolling boil for 1 minute (3 minutes above 1,000 m / 3,300 ft). Let it cool covered.",
         "No way to boil: plain unscented household bleach (5-9% sodium hypochlorite, no scent or additives). Add 2 drops per liter, or 8 drops per gallon (4 L). Double it if the water is cloudy or very cold.",
         "Stir and wait at least 30 minutes. It should smell slightly of chlorine; if not, repeat the dose and wait another 15 minutes.",
         "Or use water purification tablets exactly as their packet says.",
@@ -590,7 +590,7 @@
         "Diarrhea with blood, high fever, or signs of dehydration after drinking untreated water."
       ],
       "sources": [
-        "CDC emergency water disinfection; WHO",
+        "CDC emergency water disinfection; WHO; US EPA: Emergency disinfection of drinking water (boiling height). Checked 2026-12-26",
         "Library: Water Treatment Library; WikiMed: Water purification"
       ],
       "library": [
@@ -665,7 +665,7 @@
       "steps": [
         "DROP to your hands and knees, COVER your head and neck under a sturdy table (or next to an interior wall), HOLD ON until the shaking stops.",
         "In bed: stay there and cover your head with a pillow. Outside: move away from buildings, poles and wires, then drop.",
-        "After: check for injuries and gas leaks (smell). If you smell gas, open windows and leave; don't use switches or flames.",
+        "After: check for injuries and gas leaks (smell). If you smell gas, get out at once and leave the door open behind you; don't use switches, flames or a phone inside.",
         "Expect aftershocks. Stay out of damaged buildings.",
         "On the coast: strong or long shaking, or the sea pulling back, means a tsunami may come. Go to high ground or inland immediately, on foot."
       ],
@@ -921,18 +921,18 @@
         "If they are unconscious or the fall was big, assume a neck injury too: keep the head and neck still, in line with the body.",
         "Control bleeding from the scalp with gentle pressure (scalps bleed a lot).",
         "Cold pack wrapped in cloth on bumps, 20 minutes at a time.",
-        "Watch them closely for 24 hours: wake them every few hours the first night and check they know who and where they are.",
+        "Stay with them for 24 hours. Sleep is OK. With no doctor to ask, wake them briefly every 2 to 3 hours for the first 12 hours and check they know their name. Can't be woken: call for an ambulance.",
         "Rest: no sports, driving or alcohol until fully better."
       ],
       "dont": [
         "Don't move someone with a possible neck injury unless they're in danger.",
-        "Don't give aspirin (it can increase bleeding)."
+        "Don't give aspirin, ibuprofen or naproxen: they can increase bleeding. Acetaminophen (paracetamol) is OK, at the label dose."
       ],
       "help": [
-        "Knocked out even briefly, repeated vomiting, worsening headache, confusion, unequal pupils, fluid from nose or ears, seizure, weakness or slurred speech, very drowsy, or a baby or elderly person."
+        "Knocked out even briefly, repeated vomiting, worsening headache, confusion, unequal pupils, fluid from nose or ears, seizure, weakness or slurred speech, very drowsy, takes blood thinners, or a baby or elderly person."
       ],
       "sources": [
-        "CDC Heads Up; NHS",
+        "CDC Heads Up; NHS: Head injury and concussion; MedlinePlus: Concussion, what to ask your doctor. Checked 2026-12-26",
         "WikiMed: Head injury; Concussion"
       ],
       "library": [
@@ -1149,7 +1149,7 @@
         "Power banks: keep 1-2 charged at all times; a 10,000 mAh bank charges a phone about 2 times.",
         "Car: charge with a USB adapter while the ENGINE IS RUNNING, outdoors only. Never run a car in a garage, even with the door open: carbon monoxide can kill.",
         "Solar: small folding panels (20 W+) charge a phone in a few hours of direct sun; charge a power bank by day, the phone at night.",
-        "Inverter or generator: outside only, 6 m (20 ft) from windows (see the generator fumes card).",
+        "Generator: outside only, 6 m (20 ft) from windows (see the generator fumes card).",
         "Laptops can charge phones from their USB ports even when closed (often) and hold a lot of power."
       ],
       "dont": [
@@ -1218,7 +1218,7 @@
       ],
       "steps": [
         "If this is about you: you don't have to go through this alone. Tell someone right now how bad it is: family, a friend, a neighbor, or a crisis line.",
-        "Free crisis lines: US and Canada, call or text 988, any hour. Dominican Republic, 711 or 809-200-1400 (8 am to midnight). UK, 116 123, any hour. Anywhere else, or if life is in danger now: the emergency number.",
+        "Free crisis lines: US and Canada, call or text 988, any hour. Dominican Republic, 711, or the older number 809-200-1400 (8 am to midnight). UK, 116 123, any hour. Anywhere else, or if life is in danger now: the emergency number.",
         "Get away from anything that could be used to cause harm. Ask someone else to take medicines, weapons and poisons away or lock them up.",
         "Go somewhere safe and be around other people. Stay away from alcohol and drugs. Don't think about the future now: just get through today.",
         "If you are helping someone: ask directly, 'Are you thinking about suicide?' Asking does not put the idea in their head.",
@@ -1515,7 +1515,7 @@
         "So when the fever drops, don't relax: watch closely for 2 more days.",
         "Drink a lot, in small amounts and often: rehydration drink, water, soup, juice. Peeing much less than normal means more is needed, or a hospital.",
         "Fever and pain: only acetaminophen (paracetamol). Follow the label dose, at least 6 hours apart, not more than 4 times in 24 hours.",
-        "High fever: sponge the skin with lukewarm water, not cold.",
+        "High fever: light clothes and a cool room. No cold baths.",
         "Rest under a mosquito net, day and night: a mosquito that bites the sick person can carry it to the family. Empty anything that holds standing water."
       ],
       "dont": [
