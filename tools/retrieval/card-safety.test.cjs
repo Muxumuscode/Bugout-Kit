@@ -93,3 +93,9 @@ test('overdose and drowning come before the CPR card, which stays second; other 
   for (const [q, id] of [['My friend took fentanyl and is barely breathing', 'opioid'], ['We pulled a girl from the pool, she is not breathing', 'drowning'], ['Sacaron a un niño de la piscina y no respira', 'drowning'], ['Se metió heroína y no respira', 'opioid']]) assert.equal(route(q).cards.join(), id + ',cpr', q);
   assert.equal(route('He is diabetic, collapsed and is not breathing').cards[0], 'cpr');
 });
+test('high blood sugar has its own card and never brings the low sugar one', () => {
+  for (const q of ['His blood sugar is 300 and he is 60 years old, should I give him sugar', 'My blood sugar is too high', 'How do I lower my blood sugar', 'He is diabetic, very thirsty and vomiting', 'My mom ran out of insulin', 'His breath is fruity and he has ketones',
+    'Mi azúcar está en 320 y tengo 50 años', 'Tengo el azúcar alta', '¿Cómo bajo el azúcar?', 'Tengo mucha azúcar en la sangre', 'Es diabético, tiene mucha sed y está vomitando', 'Se le subió el azúcar', 'Mi tío tiene 300 de azúcar', 'Se le acabó la insulina y vomita', 'She is diabetic, sleepy and her breath smells fruity', 'Tiene diabetes y su azúcar subió mucho']) { const r = route(q); assert.equal(r.cards[0], 'hyper', q + ' -> ' + r.cards); assert.ok(!r.cards.includes('hypo'), q); assert.ok(r.call, q); }
+  assert.ok(route('Tiene 40 de azúcar').cards.includes('hypo'));
+  for (const q of ['El bizcocho lleva 300 de azúcar', 'Her blood sugar is like 30', 'Se le bajó el azúcar', 'My blood sugar is 95', 'A cookie recipe with less sugar', 'The kids have a sugar high', 'Una receta para bajar el azúcar del postre']) assert.ok(!route(q).cards.includes('hyper'), q + ' -> ' + route(q).cards);
+});
