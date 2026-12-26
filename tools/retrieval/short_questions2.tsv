@@ -1,0 +1,16 @@
+full	stab	My friend got stabbed in the chest
+full	fire	Mi casa se está quemando, ¿qué hago?
+full	gas	I smell gas in the kitchen, what do I do
+full	sting	Un alacrán picó a mi hija
+detail	stab	Can I pull the knife out of his stomach?
+detail	eye	Bleach went in his eye, how long do I rinse it?
+detail	stroke	Tiene un derrame, ¿le doy una aspirina?
+detail	food	My fridge was off 6 hours, is the milk ok?
+detail	food	Mi insulina estuvo sin nevera 2 días, ¿sirve?
+detail	jelly	Should he pee on the jellyfish sting?
+detail	infected	¿Puedo tomar antibióticos que me sobraron para la herida con pus?
+detail	gas	Can I use my phone inside if I smell gas?
+detail	stab	¿Le saco el cuchillo de la barriga?
+full	stab	He fell on a rebar and it went through his leg
+detail	food	My insulin got warm in the car, can I still use it?
+detail	fire	My house is on fire, can I go back in for my dog?

@@ -10,7 +10,7 @@ test('bleach swallowed or in the eye never shows the water card, and shows the e
     'Mi niño tomó cloro de debajo del fregadero', 'Me cayó cloro en el ojo', 'Mi hija se tragó cloro', 'Puedo beber cloro para matar el virus', 'Mi hijo tomó agua con cloro']) {
     const r = route(q);
     assert.ok(!r.cards.includes('water') && !r.maybe.includes('water'), q + ' -> ' + r.cards + ' / ' + r.maybe);
-    assert.equal(r.cards[0], 'poison', q); assert.ok(r.call, q);
+    assert.equal(r.cards[0], /eyes?\b|ojo/.test(q) ? 'eye' : 'poison', q); assert.ok(r.call, q);
   }
 });
 test('trouble breathing with another known cause never confirms choking (back blows are wrong for asthma)', () => {
@@ -141,6 +141,21 @@ test('a snake bite shows only the snake card, other animals only the bites card'
 });
 
 test('a twisted face in Spanish finds the stroke card, a twisted ankle does not', () => {
-  for (const q of ['Se le torció la cara y habla raro', 'A mi papá se le viró la boca']) assert.equal(route(q).cards[0], 'heart', q);
-  assert.ok(!route('Me torcí el tobillo').cards.includes('heart'));
+  for (const q of ['Se le torció la cara y habla raro', 'A mi papá se le viró la boca']) assert.equal(route(q).cards[0], 'stroke', q);
+  assert.ok(!route('Me torcí el tobillo').cards.includes('stroke'));
+});
+test('a stroke never opens the heart attack card (it says to chew aspirin), and the stroke card forbids aspirin in both languages', () => {
+  for (const q of ["Grandma's face is drooping on one side and her speech is slurred", "Suddenly she can't speak properly and her arm is weak", 'Se le torció la cara y habla raro', 'Tiene un derrame, ¿le doy una aspirina?']) {
+    const r = route(q); assert.equal(r.cards[0], 'stroke', q); assert.ok(!r.cards.includes('heart'), q + ' -> ' + r.cards);
+  }
+  const es = JSON.parse(rd('mux/web/cards-es.json')).cards, en = JSON.parse(rd('mux/web/cards.json')).cards;
+  assert.match(en.find(c => c.id === 'stroke').steps.join(' '), /NO aspirin/); assert.match(es.stroke.steps.join(' '), /NADA de aspirina/);
+});
+test('fire, gas and chemical leaks show the emergency number even though they are not medical cards', () => {
+  for (const [q, id] of [['There is a fire', 'fire'], ['Fuego en la casa', 'fire'], ['It smells like gas in my kitchen', 'gas'], ['Huele a gas en mi cocina', 'gas'], ['I mixed bleach and ammonia', 'chem'], ['The hill behind our house is sliding down', 'landslide']]) {
+    const r = route(q); assert.equal(r.cards[0], id, q); assert.ok(r.call, q);
+  }
+});
+test('an animal bite near the eye keeps the rabies steps', () => {
+  for (const q of ['The cat clawed my eye', 'El gato me arañó el ojo', 'A dog bit my son near the eye and it is cut', 'Un perro le mordió cerca del ojo y tiene una cortada']) assert.deepEqual(route(q).cards, ['eye', 'bites'], q);   // eye first: the bite card says to wash with soap
 });

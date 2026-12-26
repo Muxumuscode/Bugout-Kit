@@ -7,7 +7,7 @@
     Pocket (default)  Bugout Kit + a pocket pack that works with NO drive and NO signal:
                       a small offline AI (4B, or 2B on phones under 7 GB RAM), the medical and
                       water field guides, and the guide PDFs. About 2.8 GB.
-    Drive             Bugout Kit only (~25 MB). Without the drive you still get the verified
+    Drive             Bugout Kit only (~25 MB). Without the drive you still get the
                       emergency cards; plug the drive in for the AI and library.
 
   Either way, plugging the Bugout Disk in by USB-C switches Bugout Kit to full mode:

@@ -12,7 +12,7 @@ const route = vm.runInNewContext([block('const MED =', '\n'), block('const fold 
 module.exports = { route, scope, rd };
 if (require.main === module) {
   const medical = new Set(scope.CARDS.filter(c => c.cat === 'medical').map(c => c.id)), list = process.argv.includes('--list');
-  for (const file of ['card_questions.tsv', 'card_questions2.tsv', 'card_questions3.tsv', 'card_questions4.tsv']) {
+  for (const file of ['card_questions.tsv', 'card_questions2.tsv', 'card_questions3.tsv', 'card_questions4.tsv', 'card_questions5.tsv', 'card_questions6.tsv']) {
     const n = { covered: 0, right: 0, onlyWrong: 0, suggested: 0, nothing: 0, medical: 0, noCallLine: 0, noCardYet: 0, noCardYetWrong: 0, noCardYetNoCall: 0, unrelated: 0, unrelatedCard: 0, unrelatedSuggested: 0, unrelatedCall: 0 }, notes = [];
     for (const [want, ...qs] of rd('tools/retrieval/' + file).split('\n').filter(Boolean).map(l => l.split('\t')))
       for (const q of qs.slice(0, 2)) {
