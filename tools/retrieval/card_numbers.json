@@ -88,6 +88,9 @@
   ["fever", "fever", "Give 500 mg of acetaminophen every 2 hours."],
   ["fever", "fiebre", "Dele acetaminofén cada 2 horas."],
   ["dengue", "dengue", "Take 2 tablets of 500 mg every 3 hours."],
-  ["dengue", "dengue", "Tome 1000 mg de acetaminofén cada 3 horas."]
+  ["dengue", "dengue", "Tome 1000 mg de acetaminofén cada 3 horas."],
+  ["newborn", "baby not breathing", "Give 15 breaths, then check."],
+  ["newborn", "baby not breathing", "Rub the back for 10 minutes first."],
+  ["newborn", "no respira", "Dé 60 compresiones y 2 respiraciones."]
  ]
 }
