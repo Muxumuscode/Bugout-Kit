@@ -79,6 +79,10 @@ documented source (`android/get-engines.ps1` downloads and checks them).
    every phone type). `catalog.json` and `build.ps1` take both names. Not yet installed over the older one on a phone.
 23. **Phone, still not tried:** a long download with the screen off (Android 15's daily limit), and Ask on your own documents.
 
+27. **Update buttons only when there is an update: built 2026-12-26, not yet tried on a real phone.** The phone reads the version
+    Android has installed; the PC reads an unpacked tool's own version. Still open: the library engine 4.0.0 (now offered over
+    3.8) has not been tried with the app; adb, Sysinternals, Kiwix desktop, Memtest86+ and Meshtastic web carry no version to compare.
+
 ### F. Working with the owner's other projects (2026-12-26, ideas)
 24. **Check each card against its sources with Verifact** (the owner's private fact-checker: several AI models check each claim
     against live pages). Start with doses, times, temperatures and "never do" lines. A person reads every finding before a

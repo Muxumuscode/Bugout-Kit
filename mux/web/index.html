@@ -2532,7 +2532,7 @@ function renderPocket() {
   if (!S.readsAll) h += `<p class="note">${L('Tip: allow “All files access” (Tools) and the pocket pack is kept in Bugout/pocket, where it survives reinstalling the app.', 'Consejo: permita “Acceso a todos los archivos” (Herramientas) y el paquete se guarda en Bugout/pocket, donde sobrevive si reinstala la app.')}</p>`;
   if (rec.length) h += `<div class="row2" style="margin:10px 0"><button class="btn" id="poRec" ${busy || (!S.online && !fromDrive) ? 'disabled' : ''}>${fromDrive ? L('Copy the recommended set from the drive', 'Copiar el conjunto recomendado del disco') : L('Get the recommended set', 'Descargar el conjunto recomendado')} (${fmt(recSize)})</button></div>`;
   // updates
-  const ups = its.filter(i => i.update && i.update.status === 'new'), days = S.checked ? Math.floor((Date.now() - Date.parse(S.checked)) / 864e5) : null;
+  const ups = its.filter(i => i.update && i.update.status === 'new' && !i.ready), days = S.checked ? Math.floor((Date.now() - Date.parse(S.checked)) / 864e5) : null;
   const chk = S.jobs.find(j => j.kind === 'check' && ['queued', 'running', 'checking'].includes(j.state));
   const chkTxt = chk ? L('Checking for newer editions… ', 'Buscando ediciones más nuevas… ') + (chk.total ? chk.done + ' / ' + chk.total : '') : (days === null ? L('Never checked.', 'Nunca revisado.') : days ? L('Last checked ', 'Revisado hace ') + days + L(' days ago.', ' días.') : L('Checked today.', 'Revisado hoy.')) + ' ' + (ups.length ? ups.length + L(' newer edition(s) found.', ' edición(es) más nueva(s).') : S.checked ? (its.some(i => i.update && i.update.status === 'error') ? L('Some could not be checked: see below.', 'Algunos no se pudieron revisar: vea abajo.') : L('Everything is up to date.', 'Todo está al día.')) : '');
   h += `<div class="card" style="margin:10px 0"><b>&#x1F504; ${L('Updates', 'Actualizaciones')}</b><small style="display:block;margin-top:4px">${chkTxt}</small>
@@ -2542,26 +2542,33 @@ function renderPocket() {
     let st, btns = '';
     if (j) st = j.state === 'queued' ? L('waiting', 'en espera') : j.state === 'checking' ? L('checking the file…', 'revisando el archivo…') + (j.total ? ' ' + Math.round(100 * j.done / j.total) + '%' : '') : (j.total ? Math.round(100 * j.done / j.total) + '% · ' + fmt(j.done) + ' / ' + fmt(j.total) : esc(j.file));
     else if (it.kind === 'ai' && !it.fits) st = L(`Too big for this phone (needs ${it.needGB} GB of RAM; this phone has ${S.ram} GB)`, `Muy grande para este teléfono (necesita ${it.needGB} GB de RAM; tiene ${S.ram} GB)`);
-    else if (it.have) st = '✓ ' + L('on the phone', 'en el teléfono') + ' · ' + esc(it.have.name) + (it.kind === 'app' ? (it.installed ? ' · ' + L('installed', 'instalada') : ' · ' + L('not installed yet', 'aún no instalada')) : '');
-    else if (it.kind === 'app' && it.installed) st = '✓ ' + L('installed', 'instalada');
+    else if (it.kind === 'app' && it.installed) st = '✓ ' + L('installed', 'instalada') + (it.ver ? ' · ' + L('version ', 'versión ') + esc(it.ver) : '');
+    else if (it.have) st = '✓ ' + L('on the phone', 'en el teléfono') + ' · ' + esc(it.have.name) + (it.kind === 'app' ? ' · ' + L('not installed yet', 'aún no instalada') : '');
     else st = L('not on the phone', 'no está en el teléfono');
-    const got = it.kind === 'app' && it.have && u && u.status === 'new' && it.have.size === u.size;   // downloaded, Android has not installed it yet
-    if (got && !j) st += ` · <b>${L('newer version downloaded: press Install', 'versión nueva descargada: pulse Instalar')}</b>`;
-    else if (u && u.status === 'new' && !j) st += ` · <b>${L('newer', 'más nueva')}: ${esc(u.name || '')}</b>`;
-    if (u && u.status === 'unknown' && !j) st += ' · ' + L('edition not recorded', 'edición no registrada');
+    const got = it.kind === 'app' && !!it.ready;   // a newer version is downloaded: Android only has to install it
+    if (got && !j) st += ` · <b>${L('version ', 'versión ')}${esc(it.dlVer || '')} ${L('is downloaded: press Install', 'está descargada: pulse Instalar')}</b>`;
+    else if (u && u.status === 'new' && !j) st += ` · <b>${L('newer', 'más nueva')}: ${esc(u.ver || u.name || '')}</b>`;
+    else if (u && u.status === 'current' && !j) st += ' · ' + L('up to date', 'al día');
+    else if (u && u.status === 'unknown' && !j) st += ' · ' + L('its version cannot be compared', 'su versión no se puede comparar');
     if (u && u.status === 'error' && !j) st += ' · ' + L('could not check: ', 'no se pudo revisar: ') + esc(u.msg || '');
+    // Buttons show only when there is something to do. The rest waits under More.
+    let more = '';
     if (!j && (it.kind !== 'ai' || it.fits)) {
       const dis = busy ? 'disabled' : '';
-      if (!got && u && (u.status === 'new' || u.status === 'unknown')) btns += `<button class="btn" data-po="get?from=update&force=1&ids=${encodeURIComponent(it.id)}" ${dis || (!S.online ? 'disabled' : '')}>${u.status === 'new' ? L('Update', 'Actualizar') : L('Get the newest', 'Obtener la más nueva')}</button>`;
-      if (!it.have && !(it.kind === 'app' && it.installed)) {   // an installed app is refreshed with Update / Get the newest
+      const upBtn = (cls, txt) => `<button class="btn ${cls}" data-po="get?from=update&force=1&ids=${encodeURIComponent(it.id)}" ${dis || (!S.online ? 'disabled' : '')}>${txt}</button>`;
+      if (!got && u && u.status === 'new') btns += upBtn('', L('Update', 'Actualizar'));
+      if (!got && u && u.status === 'unknown') more += upBtn('ghost', L('Get the newest', 'Obtener la más nueva'));
+      if (!it.have && !(it.kind === 'app' && it.installed)) {   // an installed app is refreshed with Update
         if (it.drive) btns += `<button class="btn" data-po="get?from=drive&ids=${encodeURIComponent(it.id)}" ${dis}>${L('Copy from the drive', 'Copiar del disco')}</button>`;
         if (it.net) btns += `<button class="btn ${it.drive ? 'ghost' : ''}" data-po="get?from=net&ids=${encodeURIComponent(it.id)}" ${dis || (!S.online ? 'disabled' : '')}>${L('Download', 'Descargar')}${it.size ? ' (' + fmt(it.size) + ')' : ''}</button>`;
       }
-      if (it.kind === 'app' && it.have) btns += `<button class="btn" data-poi="${esc(it.id)}">${it.installed ? L('Reinstall / update', 'Reinstalar / actualizar') : L('Install', 'Instalar')}</button>`;
-      if (it.have && it.id !== 'app:BugoutMux') btns += `<button class="btn ghost" data-por="${esc(it.id)}" ${dis}>${L('Remove', 'Quitar')}</button>`;
+      const inst = txt => `<button class="btn ${got || !it.installed ? '' : 'ghost'}" data-poi="${esc(it.id)}">${txt}</button>`;
+      if (it.kind === 'app' && it.have && (got || !it.installed)) btns += inst(L('Install', 'Instalar'));
+      else if (it.kind === 'app' && it.have && !(u && u.status === 'new')) more += inst(L('Install again', 'Instalar otra vez'));
+      if (it.have && it.id !== 'app:BugoutMux') more += `<button class="btn ghost" data-por="${esc(it.id)}" ${dis}>${it.kind === 'app' ? L('Delete the downloaded file', 'Borrar el archivo descargado') : L('Remove', 'Quitar')}</button>`;
     }
     const bar = j && j.total ? `<div class="bar"><div style="width:${Math.min(100, Math.round(100 * j.done / j.total))}%"></div></div>` : '';
-    return `<div class="pk"><div class="nm"><b>${esc(poName(it))}</b><small>${st}</small>${bar}${btns ? `<div class="row2" style="margin-top:6px">${btns}</div>` : ''}</div><span class="sz">${it.size ? fmt(it.size) : ''}</span></div>`;
+    return `<div class="pk"><div class="nm"><b>${esc(poName(it))}</b><small>${st}</small>${bar}${btns ? `<div class="row2" style="margin-top:6px">${btns}</div>` : ''}${more ? `<details><summary>${L('More', 'Más')}</summary><div class="row2" style="margin-top:6px">${more}</div></details>` : ''}</div><span class="sz">${it.size ? fmt(it.size) : ''}</span></div>`;
   };
   h += `<h3>${L('Offline AI', 'IA sin internet')}</h3><p class="note">${L('One is enough: the bigger one is more accurate. For anything medical, follow the emergency card, not the AI.', 'Una basta: la más grande es más precisa. Para algo médico, siga la tarjeta de emergencia, no la IA.')}</p>` + its.filter(i => i.kind === 'ai').map(row).join('');
   h += `<h3>${L('First-aid and survival books', 'Libros de primeros auxilios y supervivencia')}</h3>` + its.filter(i => i.kind === 'book').map(row).join('');
@@ -2687,7 +2694,7 @@ function renderUpdates() {
   if (!PK.info) { showUpdates(); return; }   // the app did not answer just now: look again
   const I = PK.info, U = I.updates || {}, A = I.app || {}, jobs = I.jobs || [];
   const checking = jobs.some(j => j.kind === 'check' && ['queued', 'running'].includes(j.state)), busy = pkActive();
-  const rows = Object.keys(U).filter(k => !k.startsWith('_')).map(k => { const [id, t] = k.split('@'); return { k, t, u: U[k], p: pkGet(id) }; }).filter(r => r.p);
+  const rows = Object.keys(U).filter(k => !k.startsWith('_')).map(k => { const [id, t] = k.split('@'); return { k, t, u: U[k], p: pkGet(id) }; }).filter(r => r.p && pkSt(r.p.id, r.t).have !== 'no');   // (not what you removed since the check)
   const by = st => rows.filter(r => r.u.state === st);
   const nw = by('new'), unk = by('unknown'), err = by('error'), cur = by('current');
   const days = I.checked ? Math.floor((Date.now() - Date.parse(I.checked)) / 864e5) : null;
@@ -2712,8 +2719,8 @@ function renderUpdates() {
   if (rows.length || checking) {
     const tot = nw.reduce((a, r) => a + (r.u.size || 0), 0);
     h += `<h3>${L('Books, AI models and tools', 'Libros, modelos de IA y herramientas')}</h3>`;
-    h += nw.length ? nw.map(r => row(r, `<button class="btn" data-up="${r.k}">${L('Update', 'Actualizar')}</button>`)).join('') + `<div class="row2" style="margin:10px 0"><button class="btn" id="upAll" ${busy ? 'disabled' : ''}>${L('Update all', 'Actualizar todo')} (${fmt(tot)})</button></div>` : (checking ? '' : `<p class="note">${err.length || unk.length ? L('No newer edition found, but not everything could be compared: see below.', 'No se encontró una edición más nueva, pero no todo se pudo comparar: vea abajo.') : '✓ ' + L('Everything here is the newest edition.', 'Todo está en su edición más nueva.')}</p>`);
-    if (unk.length) h += `<details><summary>${L('Edition not recorded', 'Edición sin registro')} (${unk.length})</summary><p class="note">${L('These were put here before the app kept a record of editions (for example by the drive builder), so it cannot tell if they are the newest. Getting the newest downloads them again.', 'Se pusieron antes de que la app registrara ediciones (por ejemplo con el creador del disco), así que no sabe si son las más nuevas. Obtener la más nueva las descarga de nuevo.')}</p>${unk.map(r => row(r, `<button class="btn ghost" data-upf="${r.k}">${L('Get the newest', 'Obtener la más nueva')}</button>`)).join('')}</details>`;
+    h += nw.length ? nw.map(r => row(r, `<button class="btn" data-up="${r.k}">${L('Update', 'Actualizar')}</button>`)).join('') + `<div class="row2" style="margin:10px 0"><button class="btn" id="upAll" ${busy ? 'disabled' : ''}>${L('Update all', 'Actualizar todo')} (${fmt(tot)})</button></div>` : (checking ? '' : `<p class="note">${err.length ? L('No newer edition found, but not everything could be checked: see below.', 'No se encontró una edición más nueva, pero no todo se pudo revisar: vea abajo.') : unk.length ? '✓ ' + L('No newer edition found.', 'No se encontró una edición más nueva.') : '✓ ' + L('Everything here is the newest edition.', 'Todo está en su edición más nueva.')}</p>`);
+    if (unk.length) h += `<details><summary>${L('No version to compare', 'Sin versión para comparar')} (${unk.length})</summary><p class="note">${L('These work as they are. They carry no version number, so the app cannot tell if a newer one exists. Get the newest downloads a fresh copy; after that, the app can compare it.', 'Funcionan tal como están. No traen número de versión, así que la app no puede saber si hay una más nueva. Obtener la más nueva descarga una copia nueva; después de eso, la app ya puede compararla.')}</p>${unk.map(r => row(r, `<button class="btn ghost" data-upf="${r.k}">${L('Get the newest', 'Obtener la más nueva')}</button>`)).join('')}</details>`;
     if (err.length) h += `<details><summary>${L('Could not check', 'No se pudo revisar')} (${err.length})</summary>${err.map(r => `<p class="note"><b>${esc(pkName(r.p))}</b> (${where(r.t)}): ${esc(r.u.msg || '')}</p>`).join('')}</details>`;
     if (cur.length) h += `<p class="note">✓ ${cur.length} ${L('up to date', 'al día')}</p>`;
   }

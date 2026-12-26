@@ -1,5 +1,5 @@
 {
- "version": "2026-12-26b",
+ "version": "2026-12-26c",
  "app": "2026.12.18",
  "catalogUrl": "https://raw.githubusercontent.com/Muxumuscode/bugout-disk/main/mux/web/catalog.json",
  "appRepo": "Muxumuscode/bugout-disk",
@@ -1057,7 +1057,8 @@
      "match": "Tools/Android/APKs/Briar.apk",
      "src": {
       "type": "url",
-      "url": "https://briarproject.org/apk/briar.apk"
+      "url": "https://briarproject.org/apk/briar.apk",
+      "fdroid": "org.briarproject.briar.android"
      }
     },
     {

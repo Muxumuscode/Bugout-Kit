@@ -26,6 +26,8 @@ android {
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("muxassets"))
 }
 
+dependencies { testImplementation("junit:junit:4.13.2") }
+
 // The phone app shows the exact same screen as the PC: copy it from ../../mux/web at build time.
 val copyMuxWeb by tasks.registering(Copy::class) {
     from("../../mux/web")

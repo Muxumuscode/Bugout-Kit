@@ -120,6 +120,21 @@ object Pocket {
     fun local(it: Item): File? = (if (it.kind == "app") listOf(apkDir()) else dirs()).flatMap { d -> d.listFiles()?.toList() ?: emptyList() }
         .filter { f -> f.isFile && it.match.matches(f.name) }.maxByOrNull { it.name }
     fun installed(it: Item) = it.apk != null && (pkgs[it.apk] ?: emptyList()).any { p -> runCatching { app.packageManager.getPackageInfo(p, 0) }.isSuccess }
+    // ---------- app versions: Android knows them, however the app was installed ----------
+    private class Ver(val name: String?, val code: Long, val size: Long, val pkg: String)
+    private val apkVers = java.util.concurrent.ConcurrentHashMap<String, Ver>()
+    private fun installedVer(it: Item): Ver? = (pkgs[it.apk] ?: emptyList()).firstNotNullOfOrNull { p -> runCatching { app.packageManager.getPackageInfo(p, 0) }.getOrNull() }
+        ?.let { i -> Ver(i.versionName, i.longVersionCode, i.applicationInfo?.sourceDir?.let { s -> File(s).length() } ?: 0L, i.packageName) }
+    /** The version inside a downloaded APK (remembered: the screen asks every 2 seconds). */
+    private fun apkVer(f: File): Ver? = "${f.path}|${f.length()}|${f.lastModified()}".let { k -> apkVers[k]
+        ?: runCatching { app.packageManager.getPackageArchiveInfo(f.path, 0) }.getOrNull()?.let { i -> Ver(i.versionName, i.longVersionCode, f.length(), i.packageName) }?.also { v -> apkVers[k] = v } }
+    /** An app against the newest published one. An installed app counts, not the file it came from. */
+    private fun appStatus(it: Item, here: Ver?, tag: String?, name: String, size: Long): String = when {
+        here == null -> "unknown"
+        here.pkg == "com.liamcottle.meshcore.android" -> "current"   // another project's MeshCore app: its own store updates it
+        else -> Versions.status(tag, name, size, here.name, here.code, here.size)
+    }
+
     private fun onDrive(it: Item): File? {
         val d = drive() ?: return null
         val dir = when (it.kind) { "ai" -> File(d, "AI/models"); "book" -> File(d, "Knowledge"); "guide" -> d; else -> File(d, "Tools/Android/APKs") }
@@ -140,16 +155,22 @@ object Pocket {
     /** Everything the This phone screen shows. */
     fun state(): String {
         val ups = jread("pocket-updates.json"); val upItems = ups.optJSONObject("items") ?: JSONObject()
-        upItems.optJSONObject("app:BugoutMux")?.let { u -> if (u.optString("status") == "new" && !newerVer(u.optString("tag"), appVersion())) upItems.remove("app:BugoutMux") }   // installed since the check
         val rec = jread("pocket-sources.json"); val r = ram()
         val arr = JSONArray()
         for (it in items()) {
             val f = local(it); val dv = onDrive(it)
+            // Compared again each time: the app may have been installed or updated since the check.
+            val inst = if (it.kind == "app") installedVer(it) else null; val dl = if (it.kind == "app") f?.let { x -> apkVer(x) } else null
+            val u = upItems.optJSONObject(it.id); val seen = it.kind == "app" && u != null && u.optString("status") != "error"
+            if (seen) { u!!.put("status", appStatus(it, inst ?: dl, u.optString("tag"), u.optString("name"), u.optLong("size"))); u.put("ver", Versions.clean(u.optString("tag")) ?: "") }
+            // Downloaded and newer than the installed one (and nothing newer still is published): it only needs Android's Install.
+            val ready = inst != null && dl != null && inst.pkg == dl.pkg && ((Versions.compare(dl.name, inst.name) ?: 0) > 0 || (Versions.compare(dl.name, inst.name) == 0 && dl.code > inst.code)) &&
+                (!seen || appStatus(it, dl, u!!.optString("tag"), u.optString("name"), u.optLong("size")) != "new")
             arr.put(JSONObject().put("id", it.id).put("kind", it.kind).put("name", JSONObject().put("en", it.en).put("es", it.es)).put("size", it.size)
                 .put("have", f?.let { JSONObject().put("name", it.name).put("size", it.length()).put("mine", it.startsWith(target()) || it.startsWith(apkDir()) ) } ?: JSONObject.NULL)
                 .put("net", it.src.optString("type") != "drive")
                 .put("drive", dv?.let { JSONObject().put("name", it.name).put("size", it.length()) } ?: JSONObject.NULL)
-                .put("installed", installed(it)).put("fits", it.kind != "ai" || r >= it.needGB).put("needGB", it.needGB)
+                .put("installed", inst != null).put("ver", Versions.clean(inst?.name) ?: inst?.name ?: "").put("dlVer", Versions.clean(dl?.name) ?: dl?.name ?: "").put("ready", ready).put("fits", it.kind != "ai" || r >= it.needGB).put("needGB", it.needGB)
                 .put("recorded", rec.has(it.id)).put("update", upItems.optJSONObject(it.id) ?: JSONObject.NULL))
         }
         val free = runCatching { StatFs(target().absolutePath).availableBytes }.getOrDefault(0L)
@@ -249,7 +270,11 @@ object Pocket {
                 Src(a.getString("browser_download_url"), a.getString("name"), a.optString("digest").takeIf { it.startsWith("sha256:") }?.substring(7)?.lowercase(), a.optLong("size"), rel.optString("tag_name"))
             }
             "drive" -> null
-            "url" -> { val u = s.getString("url"); Src(u, File(URL(u).path).name, null, sizeOf(u)) }
+            "url" -> { val u = s.getString("url")
+                // A link with no version in it (Briar): F-Droid publishes the same project's newest version number.
+                val v = s.optString("fdroid").takeIf { it.isNotEmpty() }?.let { p -> runCatching { val o = JSONObject(text("https://f-droid.org/api/v1/packages/$p")); val a = o.getJSONArray("packages")
+                    (0 until a.length()).map { a.getJSONObject(it) }.firstOrNull { it.optLong("versionCode") == o.optLong("suggestedVersionCode") }?.optString("versionName") }.getOrNull() }
+                Src(u, File(URL(u).path).name, null, sizeOf(u), v) }
             else -> throw Exception("unknown source")
         }
     }
@@ -279,8 +304,8 @@ object Pocket {
         // An older edition of the same book is replaced (only in our own folder).
         if (it.kind == "book") dest.listFiles()?.filter { f -> it.match.matches(f.name) }?.sortedBy { it.name }?.dropLast(1)?.forEach { it.delete() }
         // The update screen's notice for this item is answered now.
-        // (this app itself: only once Android has installed it, see state)
-        if (it.id != "app:BugoutMux") jwrite("pocket-updates.json", jread("pocket-updates.json").apply { optJSONObject("items")?.remove(it.id) })
+        // (an app: only once Android has installed it, see state)
+        if (it.kind != "app") jwrite("pocket-updates.json", jread("pocket-updates.json").apply { optJSONObject("items")?.remove(it.id) })
         if (it.kind != "app") onChanged?.invoke()
     }
 
@@ -406,14 +431,12 @@ object Pocket {
             if (r == null) { j.done++; continue }   // not published (yet)
             val f = local(it); val mine = rec.optJSONObject(it.id)
             val status = when {
-                it.id == "app:BugoutMux" -> { val v = runCatching { app.packageManager.getPackageInfo(app.packageName, 0).versionName }.getOrNull() ?: ""
-                    if (r.tag != null && newerVer(r.tag, v)) "new" else "current" }
                 it.kind == "book" -> if (f != null && r.name > f.name) "new" else "current"
                 it.kind == "ai" -> { val sha = mine?.optString("sha")?.takeIf { it.length == 64 && mine.optString("name") == f?.name } ?: f?.let { x -> j.state = "checking"; sha256(x).also { j.state = "running" } }
                     if (r.sha == null) "current" else if (sha == r.sha) "current" else "new" }
-                else -> when { mine == null -> "unknown"; r.sha != null && mine.optString("sha") == r.sha -> "current"; r.sha == null && mine.optString("name") == r.name && mine.optLong("size") == r.size -> "current"; else -> "new" }
+                else -> appStatus(it, installedVer(it) ?: f?.let { x -> apkVer(x) }, r.tag, r.name, r.size)
             }
-            if (status != "current") out.put(it.id, JSONObject().put("status", status).put("name", r.name).put("size", r.size).put("tag", r.tag ?: ""))
+            out.put(it.id, JSONObject().put("status", status).put("name", r.name).put("size", r.size).put("tag", r.tag ?: ""))
             j.done++
         }
         // A newer list of downloads (new books, new AI models) published with the app.
