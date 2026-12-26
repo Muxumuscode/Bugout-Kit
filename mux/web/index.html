@@ -885,6 +885,18 @@ function matchCards(q, max) {
 // card, reads the medical books and never guesses.
 const medicalQ = (q, cards) => MED.test(q) || cards.some(c => c.cat === 'medical');
 
+// Does the person only say what happened ("a dog bit my hand", "what do I do?")? Then the card is the answer and there is nothing for the AI to add.
+// Anything that looks like a question of its own, or a detail that can change the steps (a number, "already", "still", pregnant, a baby...), goes to the AI: in doubt, true is wrong.
+function nothingAsked(q) {
+  const s = ' ' + fold(q).replace(/['\u2019`\u00b4]/g, '').replace(/[^a-z0-9?\s]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  const left = s.replace(/ (?:please|por favor)(?= |\?)/g, ' ')
+    .replace(/ (?:(?:so |and |y )?what (?:do|should|can|must) (?:i|we) (?:have to |need to )?do(?: right now| now| first)?|what to do(?: now)?|(?:can (?:someone|anyone|you) |i need |we need )?help(?: me| us| him| her)?|(?:que|k) (?:hago|hacemos|debo hacer|debemos hacer|puedo hacer|podemos hacer|hacer)(?: ahora| ya| primero)?|ayuda|ayudame|ayudenme|ayudennos|auxilio|necesito ayuda|necesitamos ayuda)(?! (?:if|with|when|while|about|for|to|after|before|si|con|cuando|mientras|para|despues|antes) ) ?(?:\?|(?= ))/g, ' ');
+  return !/\?|\d/.test(left)
+    && !/ (?:que|k) (?:hago|hacemos|debo hacer|debemos hacer|puedo hacer|podemos hacer|hacer) /.test(left) && !/ (?:what|how|which|why|who|whose|should|shall|whether|como|cual|cuales|cuanto|cuanta|cuantos|cuantas|cuando|donde|por que|puedo|podemos|puede tomar|debo|debemos|deberia|se puede|le doy|le damos|hay que|es seguro|sirve|dosis|dose) /.test(left)
+    && !/ (?:can|could|may|do|does|did|is|are|am|was) (?:i|we|it|that|this|there) /.test(left) && !/^ (?:can|could|may|do|does|is|are|will|would|when|where|es|son|esta) /.test(left) && !/ (?:(?:ok|okay|safe) to|(?:if|si) (?:i|we|its|it is|le|lo|la|se|es|puedo|podemos|debo|debemos)|know if|saber si|wonder|wondering) /.test(left)
+    && !/ (?:already|yet|still|again|another|instead|but|worse|better|stopped|didnt|doesnt|isnt|wasnt|tried|gave|used|without|only|until|hours?|minutes?|days?|weeks?|months?|ya|sigue|siguen|todavia|aun|otra vez|otro|otra|pero|peor|mejor|paro|probe|di|dimos|use|sin|solo|hasta|horas?|minutos?|dias?|semanas?|mes|meses) /.test(left)
+    && !/ (?:allerg|alerg|pregnan|embaraz|bab(?:y|ies)|bebe|infant|newborn|recien nacid|toddler|elderly|diabet|epilep|medic|insulin|inhaler|inhalador|epipen|narcan|naloxon|tourniquet|torniquete)/.test(left);
+}
 // "Possible cards": cards that share words with the question, for plain-language questions the keywords miss. Unconfirmed: shown to the
 // person only, never given to the AI as a verified card. A card needs two different question words and a score of 5, so unrelated questions
 // ("which team won the most titles") get no list. Measured on three made-up question files (about 160 questions): the right card was listed
@@ -1517,6 +1529,16 @@ async function answer(q, ui, X) {
   const kbEv = brief ? [] : kbEvidence(q);
   // How to use the app: the manual sections that match. A question about the app that mentions a medical word ("where do I put allergies?") is still about the app.
   const man = manualEvidence(q), appQ = !!man.length && (man[0].n >= 6 || APPQ.test(q)); R.man = brief || (medical && !appQ) ? [] : man.map(m => m.text);
+  // A card that names a medicine, and an allergy in the family info: the app itself shows that line. The AI often left it out.
+  const allergy = brief && cards.some(c => /aspirin|ibuprofen|acetaminophen|penicillin|antibiotic/i.test(c.steps.join(' ')))
+    ? (await familyNotes()).split('\n').filter(x => /al{1,2}erg/.test(fold(x).replace(/\b(?:no (?:known )?allerg\w*|sin alerg\w*|no (?:es |tiene )?alerg\w*)/g, ''))).map(x => x.trim()).join('; ') : '';
+  const allergyLine = allergy && L('Allergies in your family info: ', 'Alergias en sus datos de familia: ') + allergy + L('. Check before giving any medicine.', '. Compruébelo antes de dar cualquier medicina.');
+  // They only said what happened: the card is the answer, at once.
+  if (brief && nothingAsked(q)) {
+    R.mode = 'follow'; R.final = L('Follow the card above, from step 1. To know something the card does not say, ask it as a question.', 'Siga la tarjeta de arriba, desde el paso 1. Para saber algo que la tarjeta no dice, hágalo como pregunta.');
+    if (allergyLine) R.flags.push(allergyLine);
+    chatHist.push({ role: 'user', content: q }, { role: 'assistant', content: R.final }); return R;
+  }
   // Enforced "I don't know": medical, and nothing verified or sourced covers it -> no AI guess.
   if (medical && !appQ && !cards.length && !R.sources.length && !R.docs.length) { R.mode = 'declined'; R.final = t('notCovered'); return R; }
   if (!url || CFG.lowpower) { R.mode = 'noai'; R.final = cards.length ? t('openCard') : (R.sources.length || R.docs.length ? '' : t('nothing')); return R; }
@@ -1572,6 +1594,8 @@ async function answer(q, ui, X) {
       `\n\nYou are a strict fact-checker. Using ONLY the verified cards, the knowledge base, the excerpts and documents above, rewrite the draft as the final answer: keep correct steps, fix wrong ones, delete anything not supported (especially medical steps or doses not in a card or excerpt), and fix wrong Guide section numbers. Keep short numbered steps and the citations. If an important STEP cannot be confirmed, add one line starting "Not confirmed:" (never about missing Guide section numbers). ${lang} Output only the final answer.` }],
       x => show(`<span class="tag">${t('checking')}</span><br>`, x || draft), P.maxTokens + 100, undefined, url); } catch (e) { R.final = draft; }
   }
+  // "The card does not cover that" under the right card can read as "wrong card": say what it means.
+  if (brief) R.final = R.final.replace(/(?:the|this) card (?:above )?does not cover (?:that|this|it)\.?|(?:la|esta) tarjeta (?:de arriba )?no (?:lo |la )?cubre(?: eso| esto)?\.?/gi, L('The card does not answer that. Its steps still apply.', 'La tarjeta no responde eso. Sus pasos siguen valiendo.'));
   const cc = inLang(lg, () => checkCitations(R.final, R.sources, R.docs)); R.final = cc.text; R.flags = cc.flags;
   // Small models sometimes claim "VERIFIED CARD" when no card covers the question: remove the claim, warn instead.
   if (!cards.length && /verified card|tarjeta verificada/i.test(R.final)) {
@@ -1586,6 +1610,7 @@ async function answer(q, ui, X) {
     R.flags = [L('The AI wrote a number that does not match the card (', 'La IA escribió un número que no coincide con la tarjeta (') + R.wrong.slice(0, 3).join('; ') + L('). Its answer was removed: follow the card\'s own steps.', '). Se quitó su respuesta: siga los pasos de la propia tarjeta.')];
   }
   if (!cards.length && !kbIn.length && !R.man.length && !/\[D?\d+\]/.test(R.final)) R.flags.push(t('noSource'));
+  if (allergyLine) R.flags.push(allergyLine);
   // Numbers (doses, times, temperatures) the AI wrote that appear nowhere in what it was given: often from its own memory, so say so. A label only: blocking removed too many right answers.
   { const given = [cardIn, kbIn.join(' '), R.man.join(' '), R.sources.map(x => x.text).join(' '), R.docs.map(x => x.text).join(' '), q, String((typeof emgNum === 'function' && emgNum()) || '')].join(' '),
       // drops worked out for the person's own amount of water ("40 drops" for 20 liters) already agreed with the card
@@ -1673,6 +1698,7 @@ function wrongNumbers(answer, cards, other, q) {
   const bad = quantities(answer).list.filter(x => {
     const on = card.list.filter(y => y.u === x.u);
     if (x.u === 'mg' && /^\s*\/\s*dl/.test(x.sen.slice(x.end)) && new RegExp('(?<![\\d.])' + x.lo + '(?![\\d.])').test(fold(q || ''))) return false;   // the sugar reading the person gave, said back
+    if (/^[cf]$/.test(x.u) && new RegExp('(?<![\\d.])' + x.lo + '(?![\\d.])').test(fold(q || '').replace(/(\d),(?=\d)/g, '$1.'))) return false;   // the temperature the person gave, said back
     if (/^(?:m|ft)$/.test(x.u) && inQ.list.some(y => y.u === x.u && y.lo === x.lo)) return false;   // the height or distance the person gave, said back
     if (x.u === 'drop' && on.length) {
       const cloudy = x.cloudy || qCloudy, fits = (per, y) => near(x.lo / per, y.lo / y.per) || (cloudy && near(x.lo / per, 2 * y.lo / y.per));
@@ -1772,7 +1798,7 @@ async function ask2(q, X) {
   let R; try { R = await answer(q, ui, X); } finally { clearInterval(tick); done = true; }
   part.classList.remove('draft');
   const secs = Math.round((performance.now() - t0) / 1000);
-  let tag = R.mode === 'declined' ? `<span class="tag warn">${L('Not covered', 'No cubierto')}</span><br>` : R.mode === 'error' ? `<span class="tag warn">${L('No AI answer', 'Sin respuesta de la IA')}</span><br>` : R.mode === 'cardonly' ? `<span class="tag warn">${L('From the card', 'De la tarjeta')} · ${secs}s</span><br>` : R.mode === 'noai' ? `<span class="tag">${t('noAiAns')}</span><br>` : `<span class="tag ok">${$('verify').checked ? t('checked') : t('answer')} · ${secs}s</span><br>`;
+  let tag = R.mode === 'declined' ? `<span class="tag warn">${L('Not covered', 'No cubierto')}</span><br>` : R.mode === 'error' ? `<span class="tag warn">${L('No AI answer', 'Sin respuesta de la IA')}</span><br>` : R.mode === 'cardonly' ? `<span class="tag warn">${L('From the card', 'De la tarjeta')} · ${secs}s</span><br>` : R.mode === 'follow' ? '' : R.mode === 'noai' ? `<span class="tag">${t('noAiAns')}</span><br>` : `<span class="tag ok">${$('verify').checked ? t('checked') : t('answer')} · ${secs}s</span><br>`;
   if (R.mode === 'fact') {
     const label = L('My facts', 'Mis datos') + ' · v' + R.revision + ' · ' + new Date(R.savedAt).toLocaleDateString();
     bot.innerHTML = '<span class="tag">' + esc(label) + '</span><br>' + esc(R.final);
@@ -1798,7 +1824,7 @@ async function ask2(q, X) {
     bot.appendChild(d);
   }
   // The short answer under a card uses the card alone; this asks again with the guide, the library and your documents.
-  if (R.brief && R.mode === 'ai') {
+  if (R.brief && (R.mode === 'ai' || (R.mode === 'follow' && CFG.llama && !CFG.lowpower))) {
     const b = document.createElement('button'); b.className = 'btn ghost'; b.style.marginTop = '10px'; b.textContent = L('Look further: longer AI answer (slower)', 'Buscar más: respuesta larga de la IA (más lenta)');
     b.onclick = () => { if ($('send').disabled) return; b.remove(); ask(q, { full: true }); }; bot.appendChild(b);
   }

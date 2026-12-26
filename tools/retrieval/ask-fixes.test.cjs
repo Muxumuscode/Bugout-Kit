@@ -31,3 +31,11 @@ test('numbers label: lists numbers that are in nothing the AI was given, ignores
   assert.match(run('1. Keep it 48 hours [1]\n2. Eat within 4 hours.', 'The freezer keeps 48 hours.'), /\b4\b/);
   assert.doesNotMatch(run('1. Keep it 48 hours [1]\n2. Call 911.', 'The freezer keeps 48 hours.'), /\d/);
 });
+
+test('short answers: only a plain description skips the AI, every real question goes to it', () => {
+  const f = vm.runInNewContext([block('const fold =', '\n'), block('function nothingAsked(', '// "Possible cards"'), 'nothingAsked'].join('\n'));
+  for (const file of ['short_questions.tsv', 'addonly_questions.tsv', 'addonly_questions2.tsv'])
+    for (const [kind, , q] of rd('tools/retrieval/' + file).split('\n').filter(Boolean).map(l => l.split('\t'))) if (kind !== 'full') assert.equal(f(q), false, q);
+  for (const q of ['A stray dog bit my hand', 'A snake bit my foot, what do I do?', 'Mi papá no respira, ¿qué hago?', 'Help! She is choking']) assert.equal(f(q), true, q);
+  for (const q of ['help we need to know if i can give my son milk after he drank the chemical stuff', 'She is choking and pregnant', 'My baby is choking', 'He had 10 puffs and is no better', 'Le puse cloro al agua, quiero saber si es segura', 'He got stung and is allergic to penicillin', 'what do I do if the towel is full of blood', '¿Qué hago si vomita?', 'what do I do with the glass in his arm']) assert.equal(f(q), false, q);
+});
