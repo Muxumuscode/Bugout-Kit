@@ -15,9 +15,9 @@ A Bugout **USB drive** is optional. It carries all of this to any computer, boot
 
 ## Get it
 
-Download from the **[latest release](https://github.com/Muxumuscode/bugout-disk/releases/latest)**.
+Download from the **[latest release](https://github.com/Muxumuscode/Bugout-Kit/releases/latest)**.
 
-**Windows 10 or 11:** [BugoutMux-Windows.zip](https://github.com/Muxumuscode/bugout-disk/releases/latest/download/BugoutMux-Windows.zip) (about 6 MB).
+**Windows 10 or 11:** [BugoutMux-Windows.zip](https://github.com/Muxumuscode/Bugout-Kit/releases/latest/download/BugoutMux-Windows.zip) (about 6 MB).
 1. Unzip it, then double-click `Setup.cmd`. No admin rights are needed. If Windows warns that the file came from the internet, choose "More info", then "Run anyway".
 2. The first screen asks three things:
    - **where** the AI and library should live: this PC, a Bugout drive, or both;
@@ -27,7 +27,7 @@ Download from the **[latest release](https://github.com/Muxumuscode/bugout-disk/
    It shows the exact size for your choices before anything downloads.
 3. Downloads keep going in the background and resume if the internet drops. The emergency cards work right away.
 
-**Android 11 or newer, 64-bit:** [BugoutMux.apk](https://github.com/Muxumuscode/bugout-disk/releases/latest/download/BugoutMux.apk) (about 25 MB).
+**Android 11 or newer, 64-bit:** [BugoutMux.apk](https://github.com/Muxumuscode/Bugout-Kit/releases/latest/download/BugoutMux.apk) (about 25 MB).
 - Install it, open it, and **Tools → This phone** downloads the pocket pack: the AI your phone can run, survival books, and medicine in your languages (3-4 GB). It also offers the other offline apps (KeePassDX, Organic Maps, Material Files, Meshtastic, Briar).
 - Or set the phone up from a PC with no internet: in the PC app, **Tools → Set up a phone**.
 
@@ -172,6 +172,14 @@ A small USB SSD is much faster and tougher than a USB stick, and the AI loads mu
   - your vault (see `Vault\READ ME.txt`).
 - **Test-boot it** on your own PC before you need it. The guide covers boot keys and Secure Boot.
 - **Install from a drive with no internet:** `Install on this PC.cmd` on the drive installs Bugout Kit on any PC. You can choose the app only (~10 MB), a pocket install that works with no drive (4-9 GB), or a full copy that can make new drives offline.
+
+## Works with
+
+- **[InkMux](https://github.com/Muxumuscode/InkMux)**, e-reader firmware for the LilyGo T5-4.7 S3 Pro Lite. It shows these same emergency cards and
+  numbers on an e-paper screen, with no network. For now you copy the files to the reader's SD card by hand, and it
+  needs a build newer than InkMux v2.1.0.1; InkMux's README has the steps.
+
+Everything else I'm building is on [projects.maxmetrics.org](https://projects.maxmetrics.org).
 
 ## For developers
 
