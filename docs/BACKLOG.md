@@ -58,6 +58,21 @@ documented source (`android/get-engines.ps1` downloads and checks them).
     copy it. Someone who fills it in on the PC has an empty form on the phone. Add an export and import, with a clear
     note that it is not encrypted, or say plainly in the form that each device needs its own.
 12. **Someone else tries it.** Nobody but the owner is known to have tested setup. Watch one new person and fix the top three snags.
+12b. **The phone downloads what the PC can (parity; asked for by the owner 2026-12-26).** Tools > This phone offers only the
+    pocket AI, `lib-basics`, `lib-en-med`, `lib-es-med` and the helper apps, because `Pocket.items()` lists those packs by name.
+    - **Library:** every `library` pack in `catalog.json`: Wikipedia (best articles, all of it, in English and Spanish), medical
+      encyclopedias, MedlinePlus, Ready.gov, after a disaster, field manuals, repair, travel, Where There Is No Doctor.
+      Show size and free space, tag EN or ES, and say when one is too big (all of English Wikipedia is 55 GB). Copy from
+      the drive when it has it. Warn on mobile data. "Recommended set" stays the small one.
+    - **Maps:** the PC has its own map screen and country downloads; the phone sends people to Organic Maps. Decide whether
+      the phone gets the same map screen.
+    - **AI:** already right: only the 4B and 2B fit phones. The 9B and 35B stay on the PC.
+    - **Stays on the PC:** Windows tools, boot images, making a drive. Say so on the phone instead of leaving them out silently.
+    - **Test first on a real phone, before building:** one big book (about 7 GB): does it open, is search quick, does Ask get slower
+      (item 13), is a stopped download resumed, and are the books found with the drive plugged in and out.
+    - Done when any library pack on the PC's list can be downloaded, updated and removed on the phone, and the manual says so.
+12c. **Updating an older copy misses two text files** (seen 2026-12-26 on the owner's drive): `Mux/template/drive/Tools/Mesh/READ ME.txt`
+    (`Copy-App` skips every folder named mesh, not only the mesh app) and `AI/phone/Ask-Bugout-knowledge.txt` (only "Add Bugout" writes it).
 
 ### D. Ask Bugout quality (can continue alongside InkMux)
 13. **Phone speed. Urgent: on 2026-12-25 card questions took 252 to 387 s on a warm Pixel 6 and one ended with the AI stopping. The card's steps now show at once (done 2026-12-25, about 1 s on the phone), and the AI adds only a short answer from the card (41 to 77 s on the phone; before, 169 to 387 s).** One unrelated question took 104 s, about 75 s of it before writing began. Try word search first and the AI title step only
