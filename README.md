@@ -28,7 +28,7 @@ Download from the **[latest release](https://github.com/Muxumuscode/Bugout-Kit/r
 3. Downloads keep going in the background and resume if the internet drops. The emergency cards work right away.
 
 **Android 11 or newer, 64-bit:** [BugoutMux.apk](https://github.com/Muxumuscode/Bugout-Kit/releases/latest/download/BugoutMux.apk) (about 25 MB).
-- Install it, open it, and **Tools → This phone** downloads the pocket pack: the AI your phone can run, survival books, and medicine in your languages (3-4 GB). It also offers the other offline apps (KeePassDX, Organic Maps, Material Files, Meshtastic, Briar).
+- Install it, open it, and **Tools → This phone** downloads the pocket pack: the AI your phone can run, survival books, and medicine in your languages (3-4 GB). **With enough space, "Get everything" downloads the full library too** (all of Wikipedia, medical encyclopedias, repair and travel guides; about 80 GB in English): no PC and no drive needed. It also offers the other offline apps (KeePassDX, Organic Maps, Material Files, Meshtastic, Briar).
 - Or set the phone up from a PC with no internet: in the PC app, **Tools → Set up a phone**.
 
 **Sizes.**
@@ -128,14 +128,14 @@ Ask searches these files and cites them as [D1].
 
 ## On your phone
 
-In an emergency, your phone is the device you'll have with you. Bugout Kit works **on its own** with a pocket pack, and becomes the **full kit** when you plug in the Bugout drive by USB-C.
+In an emergency, your phone is the device you'll have with you. Bugout Kit works **on its own**, with a small pocket pack or the full library, and also uses the Bugout drive when you plug it in by USB-C.
 
 | | Phone alone | Drive plugged in by USB-C |
 |---|---|---|
 | Emergency cards | All of them | All of them |
-| Ask Bugout | Pocket AI: Qwen3.5-4B (2B on phones under 7 GB RAM) | The most accurate model the phone can run, read straight from the drive |
-| Library | First aid, water and knots; medicine in your languages | Everything on the drive |
-| Space used | 3-4 GB (or ~25 MB with just the app) | Nothing extra |
+| Ask Bugout | Pocket AI: Qwen3.5-4B (2B on phones under 7 GB RAM, 9B from 11 GB) | The most accurate model the phone can run, read straight from the drive |
+| Library | The essentials, or as much of the full library as fits, up to all of Wikipedia | Everything on the drive |
+| Space used | ~25 MB (just the app), 3-4 GB (essentials) or about 80 GB (everything, in English) | Nothing extra |
 
 - **Downloads** are checked against the publisher's checksum, resume after a dropped connection, and keep going with the screen off. Android asks you to confirm each app install.
 - **The emergency card** for an emergency shows at once, with no AI.

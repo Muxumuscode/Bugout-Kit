@@ -49,7 +49,7 @@ class MainActivity : Activity() {
         val first = engines.open(); val app = applicationContext
         // One page server too: a second one would get another address, where the page cannot see what you saved (family info looks empty).
         http = shared ?: MuxHttp(app, { engines.drive?.let { File(it, "AI/webui/kb.md") }?.takeIf { it.isFile } },
-            { listOfNotNull(app.getExternalFilesDir("Documents")) + (engines.drive?.let { d -> listOf(File(d, "Documents"), File(d, "Knowledge/Books")) } ?: emptyList()) })   // this phone's own Documents folder (copy files in by USB), then the drive's
+            { listOfNotNull(app.getExternalFilesDir("Documents")) + engines.pocketDirs().map { File(it, "Books") } + (engines.drive?.let { d -> listOf(File(d, "Documents"), File(d, "Knowledge/Books")) } ?: emptyList()) })   // this phone's own Documents folder (copy files in by USB) and downloaded books, then the drive's
         http.guestConfig = { host -> JSONObject().put("platform", "guest").put("guest", true).put("drive", false).put("llama", JSONObject.NULL)
             .put("title", prefs().getString("title", "Bugout Disk")).put("emergency", prefs().getString("emergency", "911"))
             .put("kiwix", if (engines.shareKiwixOn) "http://$host:${Engines.SHARE_KIWIX_PORT}" else JSONObject.NULL).put("actions", org.json.JSONArray()).toString() }

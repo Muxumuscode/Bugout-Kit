@@ -50,7 +50,8 @@ object Pocket {
         "Briar" to ("Messages with no signal (Briar)" to "Mensajes sin señal (Briar)"), "BugoutMux" to ("Bugout Kit (this app)" to "Bugout Kit (esta app)"))
 
     /** One thing that can live on the phone. */
-    class Item(val id: String, val kind: String, val pack: String, val en: String, val es: String, val match: Regex, val src: JSONObject, val size: Long, val needGB: Double = 0.0, val apk: String? = null)
+    class Item(val id: String, val kind: String, val pack: String, val en: String, val es: String, val match: Regex, val src: JSONObject, val size: Long, val needGB: Double = 0.0, val apk: String? = null,
+        val extra: Boolean = false, val folder: String = "", val parts: List<String> = emptyList())   // extra: beyond the essentials; folder and parts: a book of several PDFs
 
     class Job(val id: Int, val item: String, val kind: String, val from: String) {
         @Volatile var state = "queued"; @Volatile var done = 0L; @Volatile var total = 0L; @Volatile var file = ""; @Volatile var msg = ""
@@ -86,17 +87,25 @@ object Pocket {
         for (i in 0 until packs.length()) {
             val p = packs.getJSONObject(i); val id = p.getString("id"); val files = p.getJSONArray("files")
             when {
-                id == "ai-4b" || id == "ai-2b" -> {   // never the 0.8B: it gave harmful first aid in testing
+                id == "ai-9b" || id == "ai-4b" || id == "ai-2b" -> {   // never the 0.8B: it gave harmful first aid in testing
                     val f = files.getJSONObject(0); val file = f.getJSONObject("src").getString("file")
                     val nm = p.getJSONObject("name")
                     out += Item(id, "ai", id, nm.optString("en"), nm.optString("es"), Regex("^" + Regex.escape(file) + "$"), f.getJSONObject("src"), p.optLong("size"),
-                        if (id == "ai-4b") 7.0 else 4.0)   // phone RAM needed (same rule as Engines.TIERS)
+                        Engines.TIERS.firstOrNull { it.file == file }?.needGB ?: 99.0)   // phone RAM needed (same rule as Engines.TIERS)
                 }
-                id == "lib-basics" || id == "lib-es-med" || id == "lib-en-med" -> for (k in 0 until files.length()) {
-                    val f = files.getJSONObject(k); val s = f.getJSONObject("src"); val pre = s.getString("prefix")
-                    val n = bookNames[pre] ?: (pre to pre)
+                p.optString("cat") == "library" -> for (k in 0 until files.length()) {   // the same library as on a PC
+                    val f = files.getJSONObject(k); val s = f.getJSONObject("src"); val nm = f.optJSONObject("name") ?: p.getJSONObject("name")
+                    if (s.optString("type") == "parts") {   // a book of several PDFs, one folder in Books
+                        val path = File(f.getString("path")); val ps = s.getJSONArray("parts")
+                        out += Item("docs:$id", "docs", id, nm.optString("en"), nm.optString("es"), Regex("^" + Regex.escape(path.name).replace("{p}", "\\E.+\\Q") + "$"), s, p.optLong("size"),
+                            extra = true, folder = path.parentFile!!.name, parts = (0 until ps.length()).map { path.name.replace("{p}", ps.getString(it)) })
+                        continue
+                    }
+                    if (s.optString("type") != "kiwix") continue
+                    val pre = s.getString("prefix")
+                    val n = bookNames[pre] ?: (nm.optString("en") to nm.optString("es"))
                     out += Item("book:" + pre.trimEnd('_'), "book", id, n.first, n.second, Regex("^" + Regex.escape(pre) + "\\d{4}-\\d\\d\\.zim$"), s,
-                        f.optLong("size", p.optLong("size") / files.length()))   // each book's own size when the list has it
+                        f.optLong("size", p.optLong("size") / files.length()), extra = id !in listOf("lib-basics", "lib-es-med", "lib-en-med"))   // each book's own size when the list has it
                 }
                 id == "phone-apps" || id == "phone-meshcore" -> for (k in 0 until files.length()) {
                     val f = files.getJSONObject(k); val base = File(f.getString("path")).nameWithoutExtension
@@ -117,7 +126,9 @@ object Pocket {
     fun dirs(): List<File> = listOfNotNull(app.getExternalFilesDir("pocket"), File(Environment.getExternalStorageDirectory(), "Bugout/pocket")).distinct()
     private fun apkDir() = app.getExternalFilesDir("apks")!!.apply { mkdirs() }
 
-    fun local(it: Item): File? = (if (it.kind == "app") listOf(apkDir()) else dirs()).flatMap { d -> d.listFiles()?.toList() ?: emptyList() }
+    private fun whole(it: Item, d: File): File? = d.takeIf { x -> it.parts.all { p -> File(x, p).isFile } }   // every part is there
+    private fun len(f: File): Long = if (f.isDirectory) f.listFiles()?.sumOf { it.length() } ?: 0L else f.length()
+    fun local(it: Item): File? = if (it.kind == "docs") dirs().firstNotNullOfOrNull { d -> whole(it, File(d, "Books/${it.folder}")) } else (if (it.kind == "app") listOf(apkDir()) else dirs()).flatMap { d -> d.listFiles()?.toList() ?: emptyList() }
         .filter { f -> f.isFile && it.match.matches(f.name) }.maxByOrNull { it.name }
     fun installed(it: Item) = it.apk != null && (pkgs[it.apk] ?: emptyList()).any { p -> runCatching { app.packageManager.getPackageInfo(p, 0) }.isSuccess }
     // ---------- app versions: Android knows them, however the app was installed ----------
@@ -137,6 +148,7 @@ object Pocket {
 
     private fun onDrive(it: Item): File? {
         val d = drive() ?: return null
+        if (it.kind == "docs") return whole(it, File(d, "Knowledge/Books/${it.folder}"))
         val dir = when (it.kind) { "ai" -> File(d, "AI/models"); "book" -> File(d, "Knowledge"); "guide" -> d; else -> File(d, "Tools/Android/APKs") }
         return dir.listFiles()?.filter { f -> f.isFile && it.match.matches(f.name) }?.maxByOrNull { it.name }
     }
@@ -166,10 +178,10 @@ object Pocket {
             // Downloaded and newer than the installed one (and nothing newer still is published): it only needs Android's Install.
             val ready = inst != null && dl != null && inst.pkg == dl.pkg && ((Versions.compare(dl.name, inst.name) ?: 0) > 0 || (Versions.compare(dl.name, inst.name) == 0 && dl.code > inst.code)) &&
                 (!seen || appStatus(it, dl, u!!.optString("tag"), u.optString("name"), u.optLong("size")) != "new")
-            arr.put(JSONObject().put("id", it.id).put("kind", it.kind).put("name", JSONObject().put("en", it.en).put("es", it.es)).put("size", it.size)
-                .put("have", f?.let { JSONObject().put("name", it.name).put("size", it.length()).put("mine", it.startsWith(target()) || it.startsWith(apkDir()) ) } ?: JSONObject.NULL)
+            arr.put(JSONObject().put("id", it.id).put("kind", it.kind).put("pack", it.pack).put("extra", it.extra).put("name", JSONObject().put("en", it.en).put("es", it.es)).put("size", it.size)
+                .put("have", f?.let { JSONObject().put("name", it.name).put("size", len(it)).put("mine", it.startsWith(target()) || it.startsWith(apkDir()) ) } ?: JSONObject.NULL)
                 .put("net", it.src.optString("type") != "drive")
-                .put("drive", dv?.let { JSONObject().put("name", it.name).put("size", it.length()) } ?: JSONObject.NULL)
+                .put("drive", dv?.let { JSONObject().put("name", it.name).put("size", len(it)) } ?: JSONObject.NULL)
                 .put("installed", inst != null).put("ver", Versions.clean(inst?.name) ?: inst?.name ?: "").put("dlVer", Versions.clean(dl?.name) ?: dl?.name ?: "").put("ready", ready).put("fits", it.kind != "ai" || r >= it.needGB).put("needGB", it.needGB)
                 .put("recorded", rec.has(it.id)).put("update", upItems.optJSONObject(it.id) ?: JSONObject.NULL))
         }
@@ -186,13 +198,16 @@ object Pocket {
         val pick = ids.mapNotNull { all[it] }
         if (pick.isEmpty()) return "nothing to get"
         if (from == "net" && !online()) return "No internet connection. Connect to Wi-Fi, or plug in the Bugout drive and copy from it."
-        val need = pick.filter { force || local(it) == null || from == "update" }.sumOf { it.size }
+        // What is still to come: these, plus what already waits in line. Half-finished downloads count only for what is missing.
+        val waiting = jobs.filter { it.state in listOf("queued", "running", "checking") }.mapNotNull { all[it.item] }
+        val need = (pick.filter { force || local(it) == null || from == "update" } + waiting).distinctBy { it.id }.sumOf { (it.size - partial(it)).coerceAtLeast(0L) }
         val free = StatFs(target().absolutePath).availableBytes
         if (need + 1L * 1073741824 > free) return "Not enough space on the phone: needs %.1f GB plus 1 GB free.".format(need / 1073741824.0)
         for (it in pick) if (jobs.none { j -> j.item == it.id && (j.state == "queued" || j.state == "running" || j.state == "checking") })
             jobs += Job(nextId++, it.id, if (from == "update") "update" else if (from == "drive") "copy" else "download", if (from == "drive") "drive" else "net")
         kick(); return "ok"
     }
+    private fun partial(it: Item): Long = if (it.kind == "docs") 0L else (if (it.kind == "app") apkDir() else target()).listFiles()?.filter { f -> f.name.endsWith(".part") && it.match.matches(f.name.removeSuffix(".part")) }?.sumOf { it.length() } ?: 0L
     @Synchronized fun check(): String { if (!online()) return "No internet connection."; if (jobs.none { it.kind == "check" && it.state in listOf("queued", "running") }) jobs += Job(nextId++, "all", "check", "net"); kick(); return "ok" }
     fun cancel() { if (jobs.any { it.state == "running" || it.state == "checking" }) cancel = true; jobs.filter { it.state == "queued" }.forEach { it.state = "cancelled" } }
     // A newer download list may need a newer app ("app" in the list): only offer the ones this app can use.
@@ -208,6 +223,7 @@ object Pocket {
         val it = items().firstOrNull { it.id == id } ?: return "unknown"
         if (jobs.any { j -> j.item == id && j.state in listOf("queued", "running", "checking") }) return "It is downloading: stop it first."
         var n = 0
+        if (it.kind == "docs") dirs().map { d -> File(d, "Books/${it.folder}") }.forEach { d -> d.listFiles()?.filter { f -> f.isFile && it.match.matches(f.name.removeSuffix(".part")) }?.forEach { f -> if (f.delete()) n++ }; d.delete() }   // (the folder goes only when empty)
         val dirs = if (it.kind == "app") listOf(apkDir()) else dirs()
         dirs.forEach { d -> d.listFiles()?.filter { f -> f.isFile && (it.match.matches(f.name) || it.match.matches(f.name.removeSuffix(".part")) || it.match.matches(f.name.removeSuffix(".safety-phone.json"))) }?.forEach { f -> if (f.delete()) n++ } }
         jwrite("pocket-sources.json", jread("pocket-sources.json").apply { remove(id) })
@@ -282,6 +298,7 @@ object Pocket {
     // ---------- download, copy and update ----------
     private fun runGet(j: Job) {
         val it = items().firstOrNull { x -> x.id == j.item } ?: throw Exception("not in the list any more")
+        if (it.kind == "docs") { getParts(j, it); return }
         val dest = if (it.kind == "app") apkDir() else target()
         if (j.from == "drive") {
             val src = onDrive(it) ?: throw Exception("Not on the drive. Plug in the Bugout drive, or download it.")
@@ -307,6 +324,21 @@ object Pocket {
         // (an app: only once Android has installed it, see state)
         if (it.kind != "app") jwrite("pocket-updates.json", jread("pocket-updates.json").apply { optJSONObject("items")?.remove(it.id) })
         if (it.kind != "app") onChanged?.invoke()
+    }
+
+    /** A book of several PDFs, one file at a time. What is already here is skipped, so it resumes. */
+    private fun getParts(j: Job, it: Item) {
+        val dir = File(target(), "Books/${it.folder}").apply { mkdirs() }
+        val from = if (j.from == "drive") onDrive(it) ?: throw Exception("Not on the drive. Plug in the Bugout drive, or download it.") else null
+        val ids = it.src.getJSONArray("parts")
+        it.parts.forEachIndexed { k, name ->
+            val final = File(dir, name)
+            if (cancel) throw Exception("cancelled")
+            if (final.isFile && final.length() > 0) return@forEachIndexed
+            if (from != null) copy(j, File(from, name), final, null)
+            else { j.total = 0; download(j, Src(it.src.getString("url").replace("{p}", ids.getString(k)), name, null, 0), final) }
+        }
+        onChanged?.invoke()
     }
 
     /** A model downloaded from the internet: the catalog lists the phone safety-test result the PC made for that exact file
@@ -361,7 +393,7 @@ object Pocket {
         j.file = s.name; j.total = s.size.coerceAtLeast(0)
         if (final.isFile && s.sha != null && final.length() == s.size && sha256(final, j) == s.sha) { j.done = j.total; return }   // already the newest
         if (part.isFile && s.size > 0 && part.length() > s.size) part.delete()
-        var tries = 0
+        var tries = 0; var from = 0L
         while (true) {
             try {
                 val have = if (part.isFile) part.length() else 0L
@@ -371,7 +403,7 @@ object Pocket {
                 if (code >= 400) throw Exception("Download failed: HTTP $code")
                 val append = code == 206 && have > 0
                 if (j.total <= 0) j.total = (if (append) have else 0) + c.contentLengthLong
-                j.done = if (append) have else 0
+                j.done = if (append) have else 0; from = j.done
                 c.inputStream.use { i -> java.io.FileOutputStream(part, append).use { o ->
                     val buf = ByteArray(1 shl 16); var n: Int
                     while (i.read(buf).also { n = it } > 0) { if (cancel) throw InterruptedException("cancelled"); o.write(buf, 0, n); j.done += n }
@@ -379,9 +411,13 @@ object Pocket {
                 break
             } catch (e: InterruptedException) { throw Exception("cancelled")
             } catch (e: Exception) {
-                // A dropped connection: wait and resume where it stopped (up to 6 times).
-                if (cancel || ++tries > 6 || e.message?.startsWith("Download failed") == true) throw e
-                j.file = "${s.name}: connection lost, retrying ($tries/6)…"; Thread.sleep(5000L * tries); j.file = s.name
+                if (e.message?.contains("ENOSPC") == true || e.cause?.message?.contains("ENOSPC") == true) throw Exception("The phone is full. Free some space, then try again: it resumes where it stopped.")
+                // A dropped connection: wait and resume where it stopped. A big book can drop many times, so only drops in a row count (up to 12).
+                if (j.done - from > 1_000_000L) tries = 0
+                if (cancel || ++tries > 12 || e.message?.startsWith("Download failed") == true) throw e
+                j.file = "${s.name}: connection lost, retrying ($tries/12)…"
+                for (w in 1..minOf(60, 5 * tries)) { if (cancel) throw Exception("cancelled"); Thread.sleep(1000L) }
+                j.file = s.name
             }
         }
         if (s.size > 0 && part.length() != s.size) throw Exception("The download is incomplete (${part.length()} of ${s.size} bytes). Try again: it resumes.")
@@ -422,7 +458,7 @@ object Pocket {
     }
     private fun runCheck(j: Job) {
         val out = JSONObject(); val rec = jread("pocket-sources.json")
-        val list = items().filter { local(it) != null || (it.kind == "app" && installed(it)) }
+        val list = items().filter { it.kind != "docs" && local(it) != null || (it.kind == "app" && installed(it)) }
         j.total = list.size.toLong(); j.done = 0
         for (it in list) {
             if (cancel) throw Exception("cancelled")

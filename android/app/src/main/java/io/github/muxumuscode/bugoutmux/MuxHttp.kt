@@ -59,6 +59,7 @@ class MuxHttp(private val ctx: Context, private val kbOverride: () -> File?, pri
     /** Documents\ and Knowledge\Books\ on the drive: the files Ask Bugout may search. */
     private fun docs(): List<Pair<File, File>> = docRoots().filter { it.isDirectory }.flatMap { r ->
         r.walkTopDown().filter { it.isFile && docExt.matches(it.name) }.map { r to it }.toList() }
+        .distinctBy { (r, f) -> r.name + "/" + f.relativeTo(r).path }   // the same book on the phone and the drive: once
 
     private fun handle(c: Socket, guest: Boolean) = c.use { sock ->
         sock.soTimeout = 5000
