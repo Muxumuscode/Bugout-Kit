@@ -903,7 +903,7 @@ Question: are the phone's short answers worth the wait? New tool `short_eval.cjs
 **Change**
 - `nothingAsked()`: plain rules, no AI. If the person only says what happened, the app says at once to follow the card. A question, a number, or a word like "already", "still", "pregnant" or "baby" goes to the AI. None of the 50 specific questions was skipped. In 577 other card questions 389 skip the AI; reading the 36 suspicious ones found one wrong ("if i can give my son milk"), fixed. An older test found another ("what do I do if ..."), fixed. These rules were tuned on the same sets, so new wordings can still slip through; "Look further" asks the AI anyway.
 - "The card does not cover that" now reads "The card does not answer that. Its steps still apply."
-- The app itself shows an allergy from the family info under a card that names a medicine. The first version sent those to the AI, which did not mention it.
+- The app itself shows an allergy from the family info under a card that names a medicine. The first version sent those to the AI, and a family note with no real allergy ("no allergies") was enough to cause the long wait. The allergy line is tested in code only, not seen on the phone.
 - A temperature the person gave, said back, is no longer a wrong number (it removed the answer about a 2-month-old with 38.5).
 - "Se le torció la cara" and "se le viró la boca" find the stroke card.
 
