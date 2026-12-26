@@ -2243,21 +2243,34 @@ async function pkSend(body) {
   if (n) { muxToast(n + L(n === 1 ? ' download or copy started: progress shows at the top.' : ' downloads and copies started: progress shows at the top.', n === 1 ? ' descarga o copia iniciada: el avance se ve arriba.' : ' descargas y copias iniciadas: el avance se ve arriba.')); if ($('stJobs')) $('stJobs').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 }
 // While anything is downloading or copying: refresh the progress every second; when it all finishes, reload the AI and library.
+// One look at a time: the next one is set only when this one is done, and a newer call replaces an older one.
 function pkPoll() {
-  clearInterval(PK.timer);
+  clearTimeout(PK.timer);
+  const gen = PK.gen = (PK.gen || 0) + 1, at = h => location.hash.startsWith(h);
   PK.busy = pkActive();
-  PK.timer = setInterval(async () => {
-    const onScreen = location.hash.startsWith('#maps') || location.hash.startsWith('#storage') || location.hash.startsWith('#setup') || location.hash.startsWith('#updates') || location.hash.startsWith('#phone');
-    try { PK.info.jobs = await (await fetch('packs/jobs', { cache: 'no-store' })).json(); } catch (e) { return; }
-    const busy = pkActive(), was = PK.busy;
-    if (PK.busy && !busy) { await pkLoad(); await muxReload(); if (!onScreen) muxToast(L('Downloads finished.', 'Descargas terminadas.')); }
-    if (location.hash.startsWith('#maps')) { if (busy) renderMapStatus(); else if (was) mapsRefresh(); }
-    PK.busy = busy;
-    if (location.hash.startsWith('#storage')) { if (!busy) { await pkLoad(); renderStorage(); } else renderJobs(); }
-    if (location.hash.startsWith('#updates')) { if (!busy) { await pkLoad(); renderUpdates(); } else renderJobs('upJobs'); }
-    if (location.hash.startsWith('#phone')) renderJobs('phJobs');
-    if (!busy) clearInterval(PK.timer);
-  }, 1200);
+  const tick = async () => {
+    let jobs = null; try { jobs = await (await fetch('packs/jobs', { cache: 'no-store' })).json(); } catch (e) {}
+    if (gen !== PK.gen) return;
+    if (!Array.isArray(jobs) || (!PK.info && !await pkLoad())) { if (gen === PK.gen) PK.timer = setTimeout(tick, 1200); return; }   // missed one: try again
+    if (gen !== PK.gen) return;
+    PK.info.jobs = jobs;
+    const busy = pkActive(), was = PK.busy; PK.busy = busy;
+    if (busy) {
+      if (at('#maps')) renderMapStatus();
+      if (at('#storage')) renderJobs();
+      if (at('#updates')) renderJobs('upJobs');
+      if (at('#phone')) renderJobs('phJobs');
+      PK.timer = setTimeout(tick, 1200); return;
+    }
+    await pkLoad();
+    if (was) { await muxReload(); if (!['#maps', '#storage', '#setup', '#updates', '#phone'].some(at)) muxToast(L('Downloads finished.', 'Descargas terminadas.')); }   // (draws the screen again too)
+    if (gen !== PK.gen || !PK.info) return;
+    if (at('#maps') && was) mapsRefresh();
+    if (at('#storage')) renderStorage();
+    if (at('#updates')) renderUpdates();
+    if (at('#phone')) renderJobs('phJobs');
+  };
+  PK.timer = setTimeout(tick, 1200);
 }
 // ---------------- offline maps on a PC: a region cut from OpenStreetMap, drawn by MapLibre, places found with GeoNames ----------------
 // Everything comes from this PC or the drive: the viewer and its fonts are in vendor/maps, the map file is read in parts from maps/<file>.
@@ -2511,7 +2524,7 @@ function renderPocket() {
   // updates
   const ups = its.filter(i => i.update && i.update.status === 'new'), days = S.checked ? Math.floor((Date.now() - Date.parse(S.checked)) / 864e5) : null;
   const chk = S.jobs.find(j => j.kind === 'check' && ['queued', 'running', 'checking'].includes(j.state));
-  const chkTxt = chk ? L('Checking for newer editions… ', 'Buscando ediciones más nuevas… ') + (chk.total ? chk.done + ' / ' + chk.total : '') : (days === null ? L('Never checked.', 'Nunca revisado.') : days ? L('Last checked ', 'Revisado hace ') + days + L(' days ago.', ' días.') : L('Checked today.', 'Revisado hoy.')) + ' ' + (ups.length ? ups.length + L(' newer edition(s) found.', ' edición(es) más nueva(s).') : S.checked ? L('Everything is up to date.', 'Todo está al día.') : '');
+  const chkTxt = chk ? L('Checking for newer editions… ', 'Buscando ediciones más nuevas… ') + (chk.total ? chk.done + ' / ' + chk.total : '') : (days === null ? L('Never checked.', 'Nunca revisado.') : days ? L('Last checked ', 'Revisado hace ') + days + L(' days ago.', ' días.') : L('Checked today.', 'Revisado hoy.')) + ' ' + (ups.length ? ups.length + L(' newer edition(s) found.', ' edición(es) más nueva(s).') : S.checked ? (its.some(i => i.update && i.update.status === 'error') ? L('Some could not be checked: see below.', 'Algunos no se pudieron revisar: vea abajo.') : L('Everything is up to date.', 'Todo está al día.')) : '');
   h += `<div class="card" style="margin:10px 0"><b>&#x1F504; ${L('Updates', 'Actualizaciones')}</b><small style="display:block;margin-top:4px">${chkTxt}</small>
     <div class="row2" style="margin-top:8px"><button class="btn ghost" id="poCheck" ${busy || !S.online ? 'disabled' : ''}>${L('Check for updates', 'Buscar actualizaciones')}</button>${ups.length ? `<button class="btn" id="poUpAll" ${busy ? 'disabled' : ''}>${L('Update all', 'Actualizar todo')}</button>` : ''}${S.catalog ? `<button class="btn ghost" id="poCat">${L('Use the newer download list', 'Usar la lista más nueva')} (${esc(S.catalog)})</button>` : ''}</div></div>`;
   const row = it => {
@@ -2522,12 +2535,14 @@ function renderPocket() {
     else if (it.have) st = '✓ ' + L('on the phone', 'en el teléfono') + ' · ' + esc(it.have.name) + (it.kind === 'app' ? (it.installed ? ' · ' + L('installed', 'instalada') : ' · ' + L('not installed yet', 'aún no instalada')) : '');
     else if (it.kind === 'app' && it.installed) st = '✓ ' + L('installed', 'instalada');
     else st = L('not on the phone', 'no está en el teléfono');
-    if (u && u.status === 'new' && !j) st += ` · <b>${L('newer', 'más nueva')}: ${esc(u.name || '')}</b>`;
+    const got = it.kind === 'app' && it.have && u && u.status === 'new' && it.have.size === u.size;   // downloaded, Android has not installed it yet
+    if (got && !j) st += ` · <b>${L('newer version downloaded: press Install', 'versión nueva descargada: pulse Instalar')}</b>`;
+    else if (u && u.status === 'new' && !j) st += ` · <b>${L('newer', 'más nueva')}: ${esc(u.name || '')}</b>`;
     if (u && u.status === 'unknown' && !j) st += ' · ' + L('edition not recorded', 'edición no registrada');
     if (u && u.status === 'error' && !j) st += ' · ' + L('could not check: ', 'no se pudo revisar: ') + esc(u.msg || '');
     if (!j && (it.kind !== 'ai' || it.fits)) {
       const dis = busy ? 'disabled' : '';
-      if (u && (u.status === 'new' || u.status === 'unknown')) btns += `<button class="btn" data-po="get?from=update&force=1&ids=${encodeURIComponent(it.id)}" ${dis || (!S.online ? 'disabled' : '')}>${u.status === 'new' ? L('Update', 'Actualizar') : L('Get the newest', 'Obtener la más nueva')}</button>`;
+      if (!got && u && (u.status === 'new' || u.status === 'unknown')) btns += `<button class="btn" data-po="get?from=update&force=1&ids=${encodeURIComponent(it.id)}" ${dis || (!S.online ? 'disabled' : '')}>${u.status === 'new' ? L('Update', 'Actualizar') : L('Get the newest', 'Obtener la más nueva')}</button>`;
       if (!it.have && !(it.kind === 'app' && it.installed)) {   // an installed app is refreshed with Update / Get the newest
         if (it.drive) btns += `<button class="btn" data-po="get?from=drive&ids=${encodeURIComponent(it.id)}" ${dis}>${L('Copy from the drive', 'Copiar del disco')}</button>`;
         if (it.net) btns += `<button class="btn ${it.drive ? 'ghost' : ''}" data-po="get?from=net&ids=${encodeURIComponent(it.id)}" ${dis || (!S.online ? 'disabled' : '')}>${L('Download', 'Descargar')}${it.size ? ' (' + fmt(it.size) + ')' : ''}</button>`;
@@ -2626,6 +2641,7 @@ async function showUpdates() {
   renderUpdates(); pkPoll();
 }
 function renderUpdates() {
+  if (!PK.info) { showUpdates(); return; }   // the app did not answer just now: look again
   const I = PK.info, U = I.updates || {}, A = I.app || {}, jobs = I.jobs || [];
   const checking = jobs.some(j => j.kind === 'check' && ['queued', 'running'].includes(j.state)), busy = pkActive();
   const rows = Object.keys(U).filter(k => !k.startsWith('_')).map(k => { const [id, t] = k.split('@'); return { k, t, u: U[k], p: pkGet(id) }; }).filter(r => r.p);
@@ -2641,10 +2657,11 @@ function renderUpdates() {
   // The app itself: newer release, or a newer copy on the drive / this PC.
   const app = U._app || {}, here = A.installed ? 'pc' : (I.drive ? 'drive' : null);
   const appBtns = [];
-  if (A.self && upNewer(A.self, A.running)) appBtns.push(`<div class="warnbox">${L('A newer version of the app (', 'Hay una versión más nueva de la app (')}${esc(A.self)}${L(') is in place: restart to use it.', ') lista: reinicie para usarla.')} <button class="btn" id="upRestart">${L('Restart Bugout Kit', 'Reiniciar Bugout Kit')}</button></div>`);
-  if (app.state === 'new' && here) appBtns.push(`<button class="btn" data-app="release" data-to="${here}">${L('Get Bugout Kit ', 'Obtener Bugout Kit ')}${esc(app.to)} (${fmt(app.size)})</button>`);
+  if (A.self && upNewer(A.self, A.running)) appBtns.push(`<div class="warnbox">${L('A newer version of the app (', 'Hay una versión más nueva de la app (')}${esc(A.self)}${L(') is in place: restart to use it.', ') lista: reinicie para usarla.')} <button class="btn" id="upRestart" ${busy ? 'disabled' : ''}>${L('Restart Bugout Kit', 'Reiniciar Bugout Kit')}</button>${busy ? ' <small>' + L('(when the downloads and copies finish)', '(cuando terminen las descargas y copias)') + '</small>' : ''}</div>`);
+  const fresh = app.state === 'new' && (!here || upNewer(app.to, A[here]));   // not downloaded yet
+  if (fresh && here) appBtns.push(`<button class="btn" data-app="release" data-to="${here}">${L('Get Bugout Kit ', 'Obtener Bugout Kit ')}${esc(app.to)} (${fmt(app.size)})</button>`);
   if (A.pc && A.drive && A.pc !== A.drive) { const up = upNewer(A.pc, A.drive) ? ['pc', 'drive'] : ['drive', 'pc']; appBtns.push(`<button class="btn ghost" data-app="${up[0]}" data-to="${up[1]}">${L('Copy the newer app (', 'Copiar la app más nueva (')}${esc(A[up[0]])}${L(') to ', ') a ')}${pkWhereName(up[1])}</button>`); }
-  const appNote = app.state === 'new' ? L('A new version is out: ', 'Hay una versión nueva: ') + esc(app.to) : app.state === 'current' ? '✓ ' + L('You have the newest app.', 'Tiene la app más nueva.') : app.state === 'none' ? L('No app release published yet.', 'Aún no hay versiones publicadas de la app.') : app.state === 'error' ? L('Could not check the app: ', 'No se pudo revisar la app: ') + esc(app.msg || '') : '';
+  const appNote = fresh ? L('A new version is out: ', 'Hay una versión nueva: ') + esc(app.to) : app.state === 'new' ? '' : app.state === 'current' && !upNewer(A.self, A.running) ? '✓ ' + L('You have the newest app.', 'Tiene la app más nueva.') : app.state === 'none' ? L('No app release published yet.', 'Aún no hay versiones publicadas de la app.') : app.state === 'error' ? L('Could not check the app: ', 'No se pudo revisar la app: ') + esc(app.msg || '') : '';
   h += `<h3>Bugout Kit</h3><div class="card" style="margin-bottom:10px"><small class="note">${L('Running', 'Corriendo')} ${esc(A.running || '?')}${A.pc ? ' · ' + L('this PC', 'esta PC') + ' ' + esc(A.pc) : ''}${A.drive ? ' · ' + L('drive', 'disco') + ' ' + esc(A.drive === '0.0' ? L('older', 'anterior') : A.drive) : ''}${appNote ? '<br>' + appNote : ''}</small>${appBtns.length ? `<div class="row2" style="margin-top:8px">${appBtns.join('')}</div>` : ''}</div>`;
   const cat = U._catalog || {};
   if (cat.state === 'new') h += `<div class="card" style="margin-bottom:10px"><b>${L('Newer list of downloads', 'Lista de descargas más nueva')} (${esc(cat.to)})</b><br><small>${L('May add new books, models and tools, or fix download links. Check again after using it.', 'Puede agregar libros, modelos y herramientas nuevos, o arreglar enlaces. Revise de nuevo después de usarla.')}</small><div class="row2" style="margin-top:8px"><button class="btn" id="upCat">${L('Use it', 'Usarla')}</button></div></div>`;
@@ -2652,7 +2669,7 @@ function renderUpdates() {
   if (rows.length || checking) {
     const tot = nw.reduce((a, r) => a + (r.u.size || 0), 0);
     h += `<h3>${L('Books, AI models and tools', 'Libros, modelos de IA y herramientas')}</h3>`;
-    h += nw.length ? nw.map(r => row(r, `<button class="btn" data-up="${r.k}">${L('Update', 'Actualizar')}</button>`)).join('') + `<div class="row2" style="margin:10px 0"><button class="btn" id="upAll" ${busy ? 'disabled' : ''}>${L('Update all', 'Actualizar todo')} (${fmt(tot)})</button></div>` : (checking ? '' : `<p class="note">✓ ${L('Everything here is the newest edition.', 'Todo está en su edición más nueva.')}</p>`);
+    h += nw.length ? nw.map(r => row(r, `<button class="btn" data-up="${r.k}">${L('Update', 'Actualizar')}</button>`)).join('') + `<div class="row2" style="margin:10px 0"><button class="btn" id="upAll" ${busy ? 'disabled' : ''}>${L('Update all', 'Actualizar todo')} (${fmt(tot)})</button></div>` : (checking ? '' : `<p class="note">${err.length || unk.length ? L('No newer edition found, but not everything could be compared: see below.', 'No se encontró una edición más nueva, pero no todo se pudo comparar: vea abajo.') : '✓ ' + L('Everything here is the newest edition.', 'Todo está en su edición más nueva.')}</p>`);
     if (unk.length) h += `<details><summary>${L('Edition not recorded', 'Edición sin registro')} (${unk.length})</summary><p class="note">${L('These were put here before the app kept a record of editions (for example by the drive builder), so it cannot tell if they are the newest. Getting the newest downloads them again.', 'Se pusieron antes de que la app registrara ediciones (por ejemplo con el creador del disco), así que no sabe si son las más nuevas. Obtener la más nueva las descarga de nuevo.')}</p>${unk.map(r => row(r, `<button class="btn ghost" data-upf="${r.k}">${L('Get the newest', 'Obtener la más nueva')}</button>`)).join('')}</details>`;
     if (err.length) h += `<details><summary>${L('Could not check', 'No se pudo revisar')} (${err.length})</summary>${err.map(r => `<p class="note"><b>${esc(pkName(r.p))}</b> (${where(r.t)}): ${esc(r.u.msg || '')}</p>`).join('')}</details>`;
     if (cur.length) h += `<p class="note">✓ ${cur.length} ${L('up to date', 'al día')}</p>`;
@@ -2662,6 +2679,7 @@ function renderUpdates() {
     let r = null; try { r = await fetch(u + (u.includes('?') ? '&' : '?') + 'token=' + CFG.token, { method: 'POST' }); } catch (e) {}
     if (!r || !r.ok) muxToast(L('That did not start: ', 'No empezó: ') + (r ? (await r.text().catch(() => '')) || r.status : t('aiDown')), 9000);
     else if (u.startsWith('packs/app')) muxToast(L('Copying Bugout Kit: progress shows at the top. Restart it afterwards to use the new version.', 'Copiando Bugout Kit: el avance se ve arriba. Reinícielo después para usar la versión nueva.'), 9000);
+    else if (u.startsWith('packs/update') && (await r.text().catch(() => '')) === '0') muxToast(L('Nothing to update there now. Press Check for updates.', 'No hay nada que actualizar ahí ahora. Presione Buscar actualizaciones.'), 9000);
     await pkLoad(); renderUpdates(); pkPoll(); return r;
   };
   $('upCheck').onclick = busyBtn(() => post('packs/check'), L('Checking…', 'Revisando…'));
@@ -2673,9 +2691,11 @@ function renderUpdates() {
   if ($('upRestart')) $('upRestart').onclick = async () => {
     // The new copy starts in a few seconds; this page reloads when it answers.
     actStart('restart', L('Restarting Bugout Kit: back in a few seconds…', 'Reiniciando Bugout Kit: vuelve en unos segundos…'));
-    await fetch('packs/restart?token=' + CFG.token, { method: 'POST' }).catch(() => {});
+    const rs = await fetch('packs/restart?token=' + CFG.token, { method: 'POST' }).catch(() => null);
+    if (rs && !rs.ok) { actEnd('restart'); muxToast(L('Something is still downloading or copying. Restart when it finishes.', 'Algo se está descargando o copiando. Reinicie cuando termine.'), 9000); await pkLoad(); renderUpdates(); pkPoll(); return; }
+    clearTimeout(PK.timer); PK.gen++;
     $('upBody').innerHTML = `<p class="note">${L('Restarting Bugout Kit…', 'Reiniciando Bugout Kit…')}</p>`;
-    const t0 = Date.now(), iv = setInterval(async () => { if (Date.now() - t0 < 6000) return; try { const r = await fetch('mux.json', { cache: 'no-store' }); if (r.ok) { clearInterval(iv); location.reload(); } } catch (e) {} }, 1500);
+    const t0 = Date.now(), iv = setInterval(async () => { if (Date.now() - t0 < 6000) return; if (Date.now() - t0 > 90000) { clearInterval(iv); actEnd('restart'); $('upBody').innerHTML = `<p class="note">${L('Bugout Kit did not come back. Close this window and open Bugout Kit again: the new version is in place and your data is safe.', 'Bugout Kit no volvió. Cierre esta ventana y ábralo otra vez: la versión nueva ya está y sus datos están a salvo.')}</p>`; return; } try { const r = await fetch('mux.json', { cache: 'no-store' }); if (r.ok) { clearInterval(iv); location.reload(); } } catch (e) {} }, 1500);
   };
 }
 
@@ -2805,7 +2825,7 @@ function actDraw() {
     where = actWhere(d.jobs[0]);
     let txt;
     if (bad.length) { cls += ' bad'; txt = '✗ ' + (bad.length === 1 ? actName(bad[0]) + L(' failed', ' falló') : bad.length + L(' failed', ' fallaron')) + (bad[0].msg ? ': ' + bad[0].msg : '') + (ok.length ? ' · ✓ ' + ok.length + L(' done', ' listos') : ''); }
-    else if (stop.length && !ok.length) { cls += ' stop'; txt = L('Stopped. Press Apply in Storage to continue where it stopped.', 'Detenido. Pulse Aplicar en Espacio para seguir donde quedó.'); }
+    else if (stop.length && !ok.length) { cls += ' stop'; txt = where === '#updates' ? L('Stopped. Press Update again to continue where it stopped.', 'Detenido. Pulse Actualizar otra vez para seguir donde quedó.') : L('Stopped. Press Apply in Storage to continue where it stopped.', 'Detenido. Pulse Aplicar en Espacio para seguir donde quedó.'); }
     else { cls += ' ok'; txt = '✓ ' + (ok.length === 1 ? actName(ok[0]) + L(': done', ': listo') : ok.length + L(' done', ' listos')) + (stop.length ? ' · ' + stop.length + L(' stopped', ' detenidos') : ''); }
     h = `<span class="at">${esc(txt)}</span><small>${L('See', 'Ver')} ›</small><button class="ax" id="actX" aria-label="${L('Close', 'Cerrar')}">×</button>`;
   } else cls = '';

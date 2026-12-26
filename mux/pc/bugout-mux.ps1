@@ -357,6 +357,33 @@ function Get-AppVersion($root) {
   if ($root -and (Test-Path $f)) { $m = Select-String -Path $f -Pattern "^\`$appVersion = '([\d\.]+)'" | Select-Object -First 1; if ($m) { return $m.Matches[0].Groups[1].Value } ; return '0.0' }
   $null
 }
+# Which drive the last check looked at (results for another drive are not shown).
+function Get-DriveId($root) { if ($root) { try { $d = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($root)); "$($d.VolumeLabel)|$($d.TotalSize)" } catch { '' } } else { '' } }
+function Get-Updates {
+  # What the last check found, as a copy (the worker may be adding to it). Without the drive it looked at, its rows are left out.
+  $u = $script:pk.updates.Clone(); $dr = if ($script:drive -and $script:drive -ne (Get-PcRoot)) { $script:drive }; $o = @{}
+  $same = $dr -and "$($u['_drive'])" -eq (Get-DriveId $dr)
+  foreach ($k in @($u.Keys)) { if ($k -ne '_drive' -and ($k -notlike '*@drive' -or $same)) { $o[$k] = $u[$k] } }
+  $o
+}
+function Read-Updates {
+  # The results are kept in Mux\data, so a restart (for example after updating the app) does not lose them.
+  try {
+    $s = Get-Content (Join-Path $data 'updates.json') -Raw -ErrorAction Stop | ConvertFrom-Json; if (-not $s.items) { return }
+    foreach ($x in $s.items.PSObject.Properties) { $script:pk.updates[$x.Name] = $x.Value }
+    $a = $script:pk.updates['_app']; if ($a.state -eq 'new' -and [version]$a.to -le [version]$appVersion) { $script:pk.updates['_app'] = @{ state = 'current'; to = $a.to } }
+    $c = $script:pk.updates['_catalog']
+    if ($c -and $c.state -in 'new', 'needsapp') {
+      $script:pk.updates.Remove('_catalog'); $f = Join-Path $data 'catalog.next.json'
+      if ("$($c.to)" -gt $script:pk.catVer -and (Test-Path $f)) {
+        $ok = -not $c.app -or [version]$c.app -le [version]$appVersion
+        $script:pk.updates['_catalog'] = @{ state = $(if ($ok) { 'new' } else { 'needsapp' }); from = $script:pk.catVer; to = "$($c.to)"; app = "$($c.app)" }
+        if ($ok) { $script:pk.catText = [IO.File]::ReadAllText($f) }
+      }
+    }
+  } catch {}
+}
+Read-Updates
 $script:hw = $null
 function Get-PcRoot { if ($installed) { $self } else { $localInstall } }
 function Test-PcReady { $installed -or (Test-Path "$localInstall\Mux\install.json") }
@@ -438,7 +465,7 @@ function Get-PacksJson {
     drive = $(if ($dr) { [ordered]@{ root = $dr; free = $fdr.free; total = $fdr.total; ventoy = (Test-Ventoy $dr) } } else { $null })
     hw = (Get-Hardware); state = @($st); jobs = @(Get-JobsJson); spare = @(Get-SpareDrives); running = $script:rt.file
     app = [ordered]@{ running = $appVersion; self = (Get-AppVersion $self); pc = $(if (Test-PcReady) { Get-AppVersion $pc } else { $null }); drive = $(if ($dr) { Get-AppVersion $dr } else { $null }); installed = $installed }
-    catalog = "$($script:catalogDoc.version)"; updates = @{} + $script:pk.updates; checked = $(try { (Get-Content (Join-Path $data 'updates.json') -Raw | ConvertFrom-Json).checked } catch { $null }) } | ConvertTo-Json -Depth 6 -Compress
+    catalog = "$($script:catalogDoc.version)"; updates = (Get-Updates); checked = $(try { (Get-Content (Join-Path $data 'updates.json') -Raw | ConvertFrom-Json).checked } catch { $null }) } | ConvertTo-Json -Depth 6 -Compress
 }
 function Add-PackJob($kind, $p, $target, $root, $from, $extra = @{}) {
   # Skip if the same thing is already waiting or running. Finishing the drive always moves to the end of the queue.
@@ -502,14 +529,15 @@ function Add-UpdateCheck {
   $list = @(foreach ($t in 'pc', 'drive') { $root = if ($t -eq 'pc') { if (Test-PcReady) { $pc } } else { $dr }; if (-not $root) { continue }
     foreach ($p in $script:catalog) { if ((Get-PackState $p $root).have -ne 'no') { @{ t = $t; root = $root; p = $p } } } })
   Add-PackJob 'check' @{ id = 'updates'; size = 0 } 'all' $null $null @{ list = (ConvertTo-Json $list -Depth 10 -Compress); total = [double]$list.Count
-    catalogUrl = $script:catalogDoc.catalogUrl; appRepo = $script:catalogDoc.appRepo; pcRoot = $(if (Test-PcReady) { $pc }); driveRoot = $dr }
+    catalogUrl = $script:catalogDoc.catalogUrl; appRepo = $script:catalogDoc.appRepo; pcRoot = $(if (Test-PcReady) { $pc }); driveRoot = $dr; driveId = (Get-DriveId $dr) }
 }
 function Add-Updates($ids, $force) {
   # Update the packs the last check found newer (force: also the ones whose version was not recorded).
   $pc = Get-PcRoot; $dr = if ($script:drive -and $script:drive -ne $pc) { $script:drive }; $n = 0
   foreach ($j in @($script:pk.jobs.ToArray())) { if ($j.state -notin 'queued', 'running', 'checking') { $script:pk.jobs.Remove($j) } }
-  foreach ($k in @($script:pk.updates.Keys)) {
-    if ($k -like '_*') { continue }; $u = $script:pk.updates[$k]; $id, $t = $k -split '@'
+  $all = Get-Updates
+  foreach ($k in @($all.Keys)) {
+    if ($k -like '_*') { continue }; $u = $all[$k]; $id, $t = $k -split '@'
     if ($ids -and $ids -notcontains $k) { continue }
     if ($u.state -ne 'new' -and -not ($force -and $u.state -eq 'unknown')) { continue }
     $p = $script:catalog | Where-Object id -eq $id; $root = if ($t -eq 'pc') { $pc } else { $dr }
@@ -921,14 +949,37 @@ $script:pkWorker = [PowerShell]::Create()
   $ErrorActionPreference = 'Stop'
   $ProgressPreference = 'SilentlyContinue'
   $UA = 'BugoutMux/1.0 (offline emergency kit)'
-  $script:tc = @{}   # pages already fetched by this job (one listing serves many books)
+  $script:tc = @{}   # pages already fetched by this job (one listing serves many books); emptied when the next job starts
+  $script:gh = @{}   # GitHub answers, kept 10 minutes: without an account it allows only 60 lookups an hour
   function Txt($u) { if (-not $script:tc.ContainsKey($u)) { $r = Invoke-WebRequest $u -UseBasicParsing -Headers @{ 'User-Agent' = $UA }; $script:tc[$u] = if ($r.Content -is [byte[]]) { [Text.Encoding]::UTF8.GetString($r.Content) } else { $r.Content } }; $script:tc[$u] }
   function ShaOf($text, $name) { $m = [regex]::Match($text, "(?im)(?:SHA256 \($([regex]::Escape($name))\) = ([0-9a-f]{64})|^([0-9a-f]{64})\s+\*?(?:\S*/)?$([regex]::Escape($name))\s*$|^([0-9a-f]{64})\s*$)"); if ($m.Success) { $m.Groups[1].Value + $m.Groups[2].Value + $m.Groups[3].Value } }
-  function SizeOf($u) { try { $q = [Net.HttpWebRequest]::Create($u); $q.Method = 'HEAD'; $q.UserAgent = $UA; $q.Timeout = 15000; $r = $q.GetResponse(); $n = $r.ContentLength; $r.Close(); [double]$n } catch { 0 } }
+  function SizeOf($u) { try { $q = [Net.HttpWebRequest]::Create($u); $q.Method = 'HEAD'; $q.UserAgent = $UA; $q.Timeout = 15000; $r = $q.GetResponse(); $n = $r.ContentLength; $r.Close(); [math]::Max(0, [double]$n) } catch { 0 } }
   function Hrefs($page) { [regex]::Matches((Txt $page), 'href="([^"]+)"') | ForEach-Object { $_.Groups[1].Value } }
-  function Latest($list, $re) { $list | Where-Object { $_ -match $re } | Sort-Object { $_ -replace '\D', '' } | Select-Object -Last 1 }
-  function GH($repo, $re) { $a = (Invoke-RestMethod "https://api.github.com/repos/$repo/releases/latest" -Headers @{ 'User-Agent' = $UA }).assets | Where-Object name -match $re | Select-Object -First 1
+  # Version order: every number counts as a number (3.0.21 is newer than 3.0.9).
+  function VerKey($t) { [regex]::Replace("$t", '\d+', { param($m) $m.Value.PadLeft(14, '0') }) }
+  function Latest($list, $re) { $list | Where-Object { $_ -match $re } | Sort-Object { VerKey $_ } | Select-Object -Last 1 }
+  function GHLatest($repo, [switch]$Fresh) {
+    $c = $script:gh[$repo]; if ($c -and -not $Fresh -and ((Get-Date) - $c.t).TotalMinutes -lt 10) { return $c.r }
+    try { $r = Invoke-RestMethod "https://api.github.com/repos/$repo/releases/latest" -Headers @{ 'User-Agent' = $UA } }
+    catch {
+      $h = $_.Exception.Response
+      if ($h -and [int]$h.StatusCode -in 403, 429 -and "$($h.Headers['X-RateLimit-Remaining'])" -eq '0') {
+        $at = ([datetime]'1970-01-01').AddSeconds([double]$h.Headers['X-RateLimit-Reset']).ToLocalTime().AddMinutes(1).ToString('HH:mm')
+        throw "GitHub allows 60 lookups an hour from one connection and they are used up. Try again after $at."
+      }
+      throw
+    }
+    $script:gh[$repo] = @{ t = (Get-Date); r = $r }; $r
+  }
+  function GH($repo, $re) { $a = (GHLatest $repo).assets | Where-Object name -match $re | Select-Object -First 1
                             if (-not $a) { throw "No download found in $repo" }; @{ url = $a.browser_download_url; name = $a.name; sha = $(if ($a.digest -match 'sha256:(\w+)') { $Matches[1] }); size = [double]$a.size } }
+  # Write a small record whole or not at all (a drive pulled out mid-write must not empty it).
+  function Write-Whole($f, $text) { New-Parent $f; [IO.File]::WriteAllText("$f.tmp", $text, (New-Object Text.UTF8Encoding $false)); Move-Item -LiteralPath "$f.tmp" $f -Force }
+  function Save-Updates($checked) {
+    $f = Join-Path $muxDir 'data\updates.json'
+    if (-not $checked) { $checked = try { (Get-Content $f -Raw | ConvertFrom-Json).checked } catch { $null } }
+    Write-Whole $f ([ordered]@{ checked = $checked; items = $pk.updates.Clone() } | ConvertTo-Json -Depth 5)
+  }
   function Get-Matched($root, $match) { foreach ($alt in ($match -split '\|')) { $m = @(Get-ChildItem -Path (Join-Path $root $alt) -File -ErrorAction SilentlyContinue | Where-Object Name -notmatch '\.part$'); if ($m) { return , $m } }; , @() }
   function Test-WholeDir($f) { ($f.unzip -or $f.untar) -and -not $f.keep }
   function Get-AppVersionW($root) { $f = Join-Path $root 'Mux\bugout-mux.ps1'; if (Test-Path $f) { $m = Select-String -Path $f -Pattern "^\`$appVersion = '([\d\.]+)'" | Select-Object -First 1; if ($m) { return $m.Matches[0].Groups[1].Value } }; '0.0' }
@@ -983,7 +1034,7 @@ $script:pkWorker = [PowerShell]::Create()
   function Get-Sources($root) { $f = "$root\Mux\data\sources.json"; $h = @{}; if (Test-Path $f) { try { (Get-Content $f -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $h[$_.Name] = $_.Value } } catch {} }; $h }
   function Save-Source($root, $key, $it) {
     $h = Get-Sources $root; $h[$key] = [ordered]@{ name = $it.name; sha = $it.sha; size = $it.size; date = (Get-Date -Format 'yyyy-MM-dd') }
-    $f = "$root\Mux\data\sources.json"; New-Parent $f; [IO.File]::WriteAllText($f, ($h | ConvertTo-Json -Depth 4), (New-Object Text.UTF8Encoding $false))
+    Write-Whole "$root\Mux\data\sources.json" ($h | ConvertTo-Json -Depth 4)
   }
   # SHA-256 of a local file, remembered by path, size and date (hashing a 20 GB model over USB takes minutes: only once).
   function Get-Sha($path) {
@@ -996,6 +1047,11 @@ $script:pkWorker = [PowerShell]::Create()
   function Close-Users($path, $dir) {
     $leaf = Split-Path $path -Leaf
     $ps = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessId -ne $PID -and (($dir -and $_.ExecutablePath -like "$path\*") -or (-not $dir -and ($_.ExecutablePath -eq $path -or ($_.CommandLine -and $_.CommandLine.Contains($leaf))))) })
+    # Only our own helpers are stopped. A program you have open (KeePassXC, VLC...) is never closed on you.
+    $own = '^(kiwix-serve|llamafile|llama-server|adb)(\.exe)?$'
+    $open = @($ps | Where-Object { $_.Name -notmatch $own -and ($dir -or $_.ExecutablePath -eq $path) } | ForEach-Object { $_.Name -replace '\.exe$', '' } | Select-Object -Unique)
+    if ($open) { throw "$($open -join ', ') is open. Close it, then try again: nothing was changed." }
+    $ps = @($ps | Where-Object { $_.Name -match $own })
     foreach ($x in $ps) { Stop-Process -Id $x.ProcessId -Force -ErrorAction SilentlyContinue }
     if ($ps) { Start-Sleep -Milliseconds 800; $pk.changed = $true }
   }
@@ -1013,7 +1069,7 @@ $script:pkWorker = [PowerShell]::Create()
     }
     if (-not $have.Count) { return @{ state = 'missing' } }
     if ($e.path.EndsWith('/')) {   # dated names (books, ISOs): newer = a name that is not here yet
-      if ($have.Name -contains $it.name) { return @{ state = 'current'; to = $it.name } }
+      if ($have.Name -contains $it.name -or @($have | Where-Object { (VerKey $_.Name) -gt (VerKey $it.name) }).Count) { return @{ state = 'current'; to = $it.name } }   # never offer an older one
       return @{ state = 'new'; from = ($have.Name -join ', '); to = $it.name; items = $its; size = $it.size }
     }
     if ($e.src.type -eq 'pmtiles') {
@@ -1027,6 +1083,7 @@ $script:pkWorker = [PowerShell]::Create()
     if ($it.sha) { $loc = if ($rec.sha -and [double]$rec.size -eq $len) { $rec.sha } else { Get-Sha $dest }; $same = $loc -eq $it.sha.ToUpper() -or $loc -eq $it.sha }
     elseif ($rec.name -and $rec.name -ne $it.name) { $same = $false }
     elseif ($it.size -gt 0) { $same = [double]$it.size -eq $len }
+    elseif ($rec.name) { $same = $true }   # the publisher gives no checksum or size: the same name is the same edition
     if ($null -eq $same) { return @{ state = 'unknown'; from = ''; to = $it.name; items = $its; size = $it.size } }
     if ($same) { return @{ state = 'current'; to = $it.name } }
     @{ state = 'new'; from = $(if ($rec.name) { $rec.name } else { Split-Path $dest -Leaf }); to = $it.name; items = $its; size = $it.size }
@@ -1043,13 +1100,28 @@ $script:pkWorker = [PowerShell]::Create()
   }
   # Copy the app (not your data, settings or mesh app) from one copy to another: a newer PC install onto the drive, or back.
   function Copy-App($from, $to) {
-    robocopy "$from\Mux" "$to\Mux" /E /R:1 /W:1 /NJH /NJS /NDL /NFL /XD data mesh /XF install.json manifest.sha256 mux.config.json servers.pid | Out-Null
+    # (full paths: a bare "mesh" would also skip the Mesh folder note in the drive template)
+    robocopy "$from\Mux" "$to\Mux" /E /R:1 /W:1 /NJH /NJS /NDL /NFL /XD "$from\Mux\data" "$from\Mux\mesh" /XF install.json manifest.sha256 mux.config.json servers.pid | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "Could not copy the app to $to (is it full or read-only?)" }
     foreach ($f in 'AI\pick.ps1', 'AI\webui\kb.md') { if (Test-Path "$from\$f") { New-Parent "$to\$f"; Copy-Item "$from\$f" "$to\$f" -Force } }
   }
+  # After the app on a drive was replaced: its launchers, folder notes and phone files too, and the checksum list of Check the drive.
+  function Update-DriveFiles($j, $r) {
+    Write-Launchers $r; Complete-Drive $j $r
+    $mf = "$r\Mux\manifest.sha256"; if (-not (Test-Path $mf)) { return }
+    $j.file = L 'updating the checksum list'
+    $lines = foreach ($l in [IO.File]::ReadAllLines($mf)) {
+      $h, $n, $p = $l -split ' ', 3; $f = Join-Path $r "$p"
+      if ($p -match '^(Mux\\(?!mesh\\|meshcore\\|data\\)|AI\\(pick\.ps1|webui\\kb\.md|phone\\Ask-Bugout-knowledge\.txt)$|Bugout (Kit|Mux)\.cmd$|Install on this PC\.cmd$)') {
+        if (Test-Path -LiteralPath $f) { '{0} {1} {2}' -f (Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash, (Get-Item -LiteralPath $f).Length, $p }
+        elseif ($p -ne 'Bugout Mux.cmd') { $l }
+      } else { $l }
+    }
+    Write-Whole $mf (($lines -join "`r`n") + "`r`n")
+  }
   function Get-Url($j, $url, $dest, $sha, $base, $before = $null) {
     New-Parent $dest
-    $part = "$dest.part"
+    $part = "$dest.part"; $resumed = Test-Path -LiteralPath $part
     for ($try = 0; $try -lt 2; $try++) {
       $psi = New-Object Diagnostics.ProcessStartInfo 'curl.exe'
       $psi.Arguments = "-L --fail --silent --show-error --retry 5 --retry-delay 5 --connect-timeout 20 -C - -A `"$UA`" -o `"$part`" `"$url`""
@@ -1061,14 +1133,18 @@ $script:pkWorker = [PowerShell]::Create()
       }
       $err = $pr.StandardError.ReadToEnd()
       if ($pr.ExitCode -eq 33) { Remove-Item -LiteralPath $part -Force; continue }   # server can't resume: start over
-      if ($pr.ExitCode -ne 0) { throw "Download failed (curl $($pr.ExitCode)): $($err.Trim()) Check the internet connection, then press Apply again: it resumes where it stopped." }
+      if ($pr.ExitCode -ne 0) { throw "Download failed (curl $($pr.ExitCode)): $($err.Trim()) Check the internet connection, then try again: it resumes where it stopped." }
       break
     }
     if ($sha) {
       $j.state = 'checking'
       $h = (Get-FileHash -LiteralPath $part -Algorithm SHA256).Hash
-      if ($h -ne $sha.ToUpper()) { Remove-Item -LiteralPath $part -Force; throw "Checksum did not match for $(Split-Path $dest -Leaf): the download was damaged and was deleted. Press Apply to try again." }
       $j.state = 'running'
+      if ($h -ne $sha.ToUpper()) {
+        Remove-Item -LiteralPath $part -Force
+        if ($resumed) { Get-Url $j $url $dest $sha $base $before; return }   # half of it was an older edition: start over, once
+        throw "Checksum did not match for $(Split-Path $dest -Leaf): the download was damaged and was deleted. Try again."
+      }
     }
     if ($before) { & $before }
     Move-Item -LiteralPath $part $dest -Force
@@ -1087,7 +1163,7 @@ $script:pkWorker = [PowerShell]::Create()
       $j.done = $base + $x.Done
       $j.file = $(if ($x.Phase -eq 'downloading') { "$($it.name) map" } else { "$($it.name) map: $($x.Phase)" })
     }
-    if ($x.Error) { if ($x.Error -eq 'cancelled' -or $pk.cancel) { throw 'cancelled' }; throw "Map download failed: $($x.Error). Check the internet connection, then press Apply again." }
+    if ($x.Error) { if ($x.Error -eq 'cancelled' -or $pk.cancel) { throw 'cancelled' }; throw "Map download failed: $($x.Error). Check the internet connection, then try again." }
     $it.size = $est
   }
   function Copy-Big($j, $from, $dest, $base) {
@@ -1143,15 +1219,18 @@ $script:pkWorker = [PowerShell]::Create()
   # ---- finishing a drive: the launchers, folder notes, guide PDFs and the boot menu ----
   function Test-VentoyDisk($r) { $n = (Get-Partition -DriveLetter $r.Substring(0, 1) -ErrorAction SilentlyContinue).DiskNumber; [bool]($null -ne $n -and (Get-Partition -DiskNumber $n | Get-Volume -ErrorAction SilentlyContinue | Where-Object FileSystemLabel -eq 'VTOYEFI')) }
   function Write-IfChanged($path, $text) { if (-not (Test-Path -LiteralPath $path) -or [IO.File]::ReadAllText($path) -ne $text) { $dd = Split-Path $path; if (-not (Test-Path -LiteralPath $dd)) { New-Item -ItemType Directory -Force $dd | Out-Null }; [IO.File]::WriteAllText($path, $text, (New-Object Text.UTF8Encoding $false)) } }
+  function Write-Launchers($r) {
+    Remove-Item "$r\Mux\Bugout Kit.cmd", "$r\Mux\Bugout Mux.cmd", "$r\Bugout Mux.cmd", "$r\Mux\Install on this PC.cmd" -Force -ErrorAction SilentlyContinue   # Bugout Mux.cmd: the name before 2026.12.16
+    Write-IfChanged "$r\Bugout Kit.cmd" "@echo off`r`ntitle Bugout Kit - keep this window open`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0Mux\bugout-mux.ps1`" %*`r`nif errorlevel 1 pause`r`n"
+    Write-IfChanged "$r\Install on this PC.cmd" "@echo off`r`nrem Install Bugout Kit on this PC (Companion, Pocket or Full copy). No admin rights needed.`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0Mux\install-bugout.ps1`" %*`r`n"
+  }
   function Set-DriveApp($r) {
     # The app itself, and the two launchers at the top of the drive. Nothing else on the drive is touched.
     robocopy $muxDir "$r\Mux" /E /R:1 /W:1 /NJH /NJS /NDL /NFL /XD data /XF install.json manifest.sha256 mux.config.json | Out-Null
     New-Item -ItemType Directory -Force "$r\AI\models", "$r\AI\webui", "$r\Knowledge", "$r\Documents" | Out-Null
     $src = Split-Path $muxDir
     foreach ($f in 'AI\pick.ps1', 'AI\webui\kb.md') { $s2 = Join-Path $src $f; if (Test-Path $s2) { Copy-Item $s2 (Join-Path $r $f) -Force } }
-    Remove-Item "$r\Mux\Bugout Kit.cmd", "$r\Mux\Bugout Mux.cmd", "$r\Bugout Mux.cmd", "$r\Mux\Install on this PC.cmd" -Force -ErrorAction SilentlyContinue   # Bugout Mux.cmd: the name before 2026.12.16
-    Write-IfChanged "$r\Bugout Kit.cmd" "@echo off`r`ntitle Bugout Kit - keep this window open`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0Mux\bugout-mux.ps1`" %*`r`nif errorlevel 1 pause`r`n"
-    Write-IfChanged "$r\Install on this PC.cmd" "@echo off`r`nrem Install Bugout Kit on this PC (Companion, Pocket or Full copy). No admin rights needed.`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0Mux\install-bugout.ps1`" %*`r`n"
+    Write-Launchers $r
     if (-not (Test-Path "$r\Mux\bugout-mux.ps1")) { throw "Could not write to $r (is it read-only or full?)" }
   }
   function Complete-Drive($j, $r) {
@@ -1251,7 +1330,7 @@ $script:pkWorker = [PowerShell]::Create()
     $j = $null
     for ($i = 0; $i -lt $pk.jobs.Count; $i++) { if ($pk.jobs[$i].state -eq 'queued') { $j = $pk.jobs[$i]; break } }
     if (-not $j) { $pk.cancel = $false; Start-Sleep -Milliseconds 500; continue }
-    $j.state = 'running'
+    $j.state = 'running'; $script:tc.Clear()   # look the pages up again: they may have changed since the last job
     try {
       $p = $j.spec | ConvertFrom-Json
       if ($j.kind -eq 'install') {
@@ -1267,28 +1346,35 @@ $script:pkWorker = [PowerShell]::Create()
         Complete-Drive $j $j.root
       } elseif ($j.kind -eq 'check') {
         # Look up the newest edition of each installed pack, the pack list and the app. Nothing is downloaded.
-        $pk.updates.Clear(); $pk.catText = $null; $n = 0
+        # The old results stay until the new ones are complete (stopped or no internet: nothing is lost).
+        $u = [hashtable]::Synchronized(@{ _drive = "$($j.driveId)" }); $catText = $null; $n = 0
+        # The app first: it matters most, and GitHub may stop answering after many lookups.
+        if ($j.appRepo) {
+          try { $rel = GHLatest $j.appRepo -Fresh
+                $a = $rel.assets | Where-Object name -eq 'BugoutMux-Windows.zip' | Select-Object -First 1; $v = $rel.tag_name -replace '^v', ''
+                $mine = @($pk.app, $(if ($j.pcRoot) { Get-AppVersionW $j.pcRoot }), $(if ($j.driveRoot) { Get-AppVersionW $j.driveRoot })) | Where-Object { $_ } | Sort-Object { [version]$_ } | Select-Object -Last 1
+                if (-not $a -or $v -notmatch '^\d+\.\d+(\.\d+)*$') { $u['_app'] = @{ state = 'none' } }
+                else { $u['_app'] = @{ state = $(if ([version]$v -gt [version]$mine) { 'new' } else { 'current' }); to = $v; url = $a.browser_download_url; sha = $(if ($a.digest -match 'sha256:(\w+)') { $Matches[1] }); size = [double]$a.size } } }
+          catch { $u['_app'] = @{ state = $(if ("$_" -match '404|Not Found') { 'none' } else { 'error' }); msg = $_.Exception.Message } }
+        }
         $lst = $j.list | ConvertFrom-Json   # (assign first: Windows PowerShell hands a JSON list over as one item)
         foreach ($x in $lst) {
           if ($pk.cancel) { throw 'cancelled' }
-          $j.file = "$($x.p.id) ($($x.t))"; $pk.updates["$($x.p.id)@$($x.t)"] = Test-PackUpdate $x.root $x.p; $j.done = ++$n
+          $j.file = "$($x.p.id) ($($x.t))"; $u["$($x.p.id)@$($x.t)"] = Test-PackUpdate $x.root $x.p; $j.done = ++$n
         }
         if ($j.catalogUrl) {
+          $txt = $null
           try { $txt = Txt $j.catalogUrl; $c = $txt | ConvertFrom-Json
                 $st = if ("$($c.version)" -gt $pk.catVer) { if ($c.app -and [version]$c.app -gt [version]$pk.app) { 'needsapp' } else { 'new' } } else { 'current' }
-                if ($st -eq 'new') { $pk.catText = $txt }
-                $pk.updates['_catalog'] = @{ state = $st; from = $pk.catVer; to = "$($c.version)"; app = "$($c.app)" } }
-          catch { $pk.updates['_catalog'] = @{ state = $(if ("$_" -match '404|Not Found') { 'none' } else { 'error' }); msg = $_.Exception.Message } }
+                if ($st -eq 'new') { $catText = $txt }
+                $u['_catalog'] = @{ state = $st; from = $pk.catVer; to = "$($c.version)"; app = "$($c.app)" } }
+          catch { $u['_catalog'] = @{ state = $(if ("$_" -match '404|Not Found') { 'none' } else { 'error' }); msg = $_.Exception.Message } }
         }
-        if ($j.appRepo) {
-          try { $rel = Invoke-RestMethod "https://api.github.com/repos/$($j.appRepo)/releases/latest" -Headers @{ 'User-Agent' = $UA }
-                $a = $rel.assets | Where-Object name -eq 'BugoutMux-Windows.zip' | Select-Object -First 1; $v = $rel.tag_name -replace '^v', ''
-                $mine = @($pk.app, $(if ($j.pcRoot) { Get-AppVersionW $j.pcRoot }), $(if ($j.driveRoot) { Get-AppVersionW $j.driveRoot })) | Where-Object { $_ } | Sort-Object { [version]$_ } | Select-Object -Last 1
-                if (-not $a -or $v -notmatch '^\d+\.\d+(\.\d+)*$') { $pk.updates['_app'] = @{ state = 'none' } }
-                else { $pk.updates['_app'] = @{ state = $(if ([version]$v -gt [version]$mine) { 'new' } else { 'current' }); to = $v; url = $a.browser_download_url; sha = $(if ($a.digest -match 'sha256:(\w+)') { $Matches[1] }); size = [double]$a.size } } }
-          catch { $pk.updates['_app'] = @{ state = $(if ("$_" -match '404|Not Found') { 'none' } else { 'error' }); msg = $_.Exception.Message } }
-        }
-        $uf = Join-Path $muxDir 'data\updates.json'; New-Parent $uf; [IO.File]::WriteAllText($uf, (@{ checked = (Get-Date -Format 'yyyy-MM-ddTHH:mm') } | ConvertTo-Json))
+        $seen = @($u.Keys | Where-Object { $_ -ne '_drive' }); $failed = @($seen | Where-Object { $u[$_].state -eq 'error' })
+        if ($seen.Count -and $failed.Count -eq $seen.Count) { throw "Nothing could be checked: $($u[$failed[0]].msg)" }
+        $pk.catText = $catText; $pk.updates = $u
+        $nf = Join-Path $muxDir 'data\catalog.next.json'; if ($txt -and $u['_catalog'].state -in 'new', 'needsapp') { Write-Whole $nf $txt } else { Remove-Item $nf -Force -ErrorAction SilentlyContinue }
+        Save-Updates (Get-Date -Format 'yyyy-MM-ddTHH:mm')
       } elseif ($j.kind -eq 'phone') {
         # Set up the phone over USB: install the apps, let Bugout Kit read the drive, copy the pocket pack.
         $adb = $j.adb; $s = $j.serial; $warn = @()
@@ -1322,7 +1408,7 @@ $script:pkWorker = [PowerShell]::Create()
         }
         if ($warn) { $j.msg = "Not installed: $($warn -join '; ')" }
       } elseif ($j.kind -eq 'appcopy') {
-        $j.file = "$($j.from) -> $($j.root)"; Copy-App $j.from $j.root
+        $j.file = "$($j.from) -> $($j.root)"; Copy-App $j.from $j.root; if ($j.target -eq 'drive') { Update-DriveFiles $j $j.root }
       } elseif ($j.kind -eq 'appupdate') {
         # The newest app from the project's GitHub release, checked against GitHub's SHA-256, then copied over this app (your data stays).
         $tmp = Join-Path $env:TEMP "bugout-app-$PID"; Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $tmp | Out-Null
@@ -1332,7 +1418,7 @@ $script:pkWorker = [PowerShell]::Create()
           Expand-Archive "$tmp\app.zip" "$tmp\x" -Force
           $src = Get-ChildItem "$tmp\x" -Recurse -Filter 'bugout-mux.ps1' | Where-Object { $_.Directory.Name -eq 'Mux' } | Select-Object -First 1
           if (-not $src) { throw 'The download does not contain the app.' }
-          Copy-App (Split-Path $src.DirectoryName) $j.root
+          Copy-App (Split-Path $src.DirectoryName) $j.root; if ($j.target -eq 'drive') { Update-DriveFiles $j $j.root }
         } finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
       } elseif ($j.kind -eq 'copy') {
         $items = foreach ($e in $p.files) {
@@ -1389,11 +1475,11 @@ $script:pkWorker = [PowerShell]::Create()
         }
         if ($j.done -gt 0) { $j.total = [math]::Max($j.total, $j.done) }
         if ($skipped) { $j.msg = $(if ($upd) { "Could not check, skipped: $($skipped -join ', ')" } else { "Not available yet, skipped: $($skipped -join ', ')" }) }
-        if ($upd) { $pk.updates.Remove("$($p.id)@$($j.target)") }
+        if ($upd -and -not $skipped) { $pk.updates["$($p.id)@$($j.target)"] = @{ state = 'current' }; Save-Updates }
       }
       $j.state = 'done'; $j.done = $j.total; $j.file = ''
     } catch {
-      $m = $_.Exception.Message
+      $m = $_.Exception.Message; $script:gh.Clear()   # a failed download may mean the link changed: look it up again next time
       if ($m -eq 'cancelled' -or $pk.cancel) {
         $j.state = 'cancelled'; $j.msg = ''
         for ($i = 0; $i -lt $pk.jobs.Count; $i++) { if ($pk.jobs[$i].state -eq 'queued') { $pk.jobs[$i].state = 'cancelled' } }
@@ -1577,7 +1663,7 @@ while ($listener.IsListening) {
           'packs/catalog' {
             # Use the newer pack list the check found: saved in Mux\data, the app's own file stays as shipped.
             if ($script:pk.catText) { [IO.File]::WriteAllText((Join-Path $data 'catalog.json'), $script:pk.catText, (New-Object Text.UTF8Encoding $false)); $script:pk.reload = $true; $script:pk.changed = $true
-              $script:pk.updates.Remove('_catalog'); Sync-Packs } else { $res.StatusCode = 400; $out = 'nothing to apply' } }
+              $script:pk.catText = $null; $script:pk.updates.Remove('_catalog'); Remove-Item (Join-Path $data 'catalog.next.json') -Force; Sync-Packs } else { $res.StatusCode = 400; $out = 'nothing to apply' } }
           'packs/app' {
             # from: release (download the newest app), pc or drive (copy the newer app across). to: pc or drive.
             $pc = Get-PcRoot; $dr = if ($script:drive -and $script:drive -ne $pc) { $script:drive }
@@ -1588,7 +1674,9 @@ while ($listener.IsListening) {
           }
           'packs/restart' {
             # Start this copy again (new app files are only read at start). The page reloads itself when it is back.
-            $a = "-NoProfile -ExecutionPolicy Bypass -Command `"Start-Sleep 4; & '$PSCommandPath' -NoWindow$(if ($NoAI) { ' -NoAI' })$(if ($Force) { " -Force '$Force'" })`""
+            # Not in the middle of a download or copy, and only once this copy has really closed (else the new one opens on another port).
+            if (@($script:pk.jobs.ToArray() | Where-Object { $_.state -in 'queued', 'running', 'checking' })) { $res.StatusCode = 409; $out = 'busy'; break }
+            $a = "-NoProfile -ExecutionPolicy Bypass -Command `"Wait-Process -Id $PID -Timeout 40 -ErrorAction SilentlyContinue; Start-Sleep 1; & '$($PSCommandPath -replace "'", "''")' -NoWindow$(if ($NoAI) { ' -NoAI' })$(if ($Force) { " -Force '$Force'" })`""
             Start-Process powershell -ArgumentList $a; $script:quit = $true }
           'packs/bootable' {
             # Erases the drive. Only a USB drive that is not Windows' own disk, and only when the page sends back the drive letter the person typed.
@@ -1626,6 +1714,7 @@ while ($listener.IsListening) {
   if ($script:quit) {
     Write-Host '   Restarting with the new version...' -ForegroundColor Cyan
     Stop-Share; Stop-AI; Stop-PhoneTest; if ($script:kiwix -and -not $script:kiwix.HasExited) { Stop-Process -Id $script:kiwix.Id -Force }
+    Remove-Item $pidFile -Force   # all stopped here: the helper that stops them after a close must not touch the new copy's
     $listener.Stop(); break
   }
 }

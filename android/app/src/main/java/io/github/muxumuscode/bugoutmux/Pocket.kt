@@ -139,6 +139,7 @@ object Pocket {
     /** Everything the This phone screen shows. */
     fun state(): String {
         val ups = jread("pocket-updates.json"); val upItems = ups.optJSONObject("items") ?: JSONObject()
+        upItems.optJSONObject("app:BugoutMux")?.let { u -> if (u.optString("status") == "new" && !newerVer(u.optString("tag"), appVersion())) upItems.remove("app:BugoutMux") }   // installed since the check
         val rec = jread("pocket-sources.json"); val r = ram()
         val arr = JSONArray()
         for (it in items()) {
@@ -170,13 +171,15 @@ object Pocket {
             jobs += Job(nextId++, it.id, if (from == "update") "update" else if (from == "drive") "copy" else "download", if (from == "drive") "drive" else "net")
         kick(); return "ok"
     }
-    fun check(): String { if (!online()) return "No internet connection."; if (jobs.none { it.kind == "check" && it.state in listOf("queued", "running") }) jobs += Job(nextId++, "all", "check", "net"); kick(); return "ok" }
+    @Synchronized fun check(): String { if (!online()) return "No internet connection."; if (jobs.none { it.kind == "check" && it.state in listOf("queued", "running") }) jobs += Job(nextId++, "all", "check", "net"); kick(); return "ok" }
     fun cancel() { if (jobs.any { it.state == "running" || it.state == "checking" }) cancel = true; jobs.filter { it.state == "queued" }.forEach { it.state = "cancelled" } }
     // A newer download list may need a newer app ("app" in the list): only offer the ones this app can use.
     private fun appVersion(): String = runCatching { app.packageManager.getPackageInfo(app.packageName, 0).versionName }.getOrNull() ?: ""
     fun useCatalog(): String {
         val t = jread("pocket-updates.json").optString("catText", ""); if (t.isEmpty()) return "no newer list"
-        File(app.filesDir, "catalog.json").writeText(t); return "ok"
+        File(app.filesDir, "catalog.json").writeText(t)
+        jwrite("pocket-updates.json", jread("pocket-updates.json").apply { remove("catalog"); remove("catText") })   // in use now: stop offering it
+        return "ok"
     }
     /** Remove one item from the phone (only files in the pocket folders and our downloaded APKs). */
     fun remove(id: String): String {
@@ -191,14 +194,15 @@ object Pocket {
     }
     fun apkFile(id: String): File? = items().firstOrNull { it.id == id && it.kind == "app" }?.let { local(it) }
 
-    private fun kick() {
+    @Synchronized private fun nextJob(): Job? = jobs.firstOrNull { it.state == "queued" }.also { if (it == null) worker = null }   // (locked: a job added right as the worker ends still starts)
+    @Synchronized private fun kick() {
         if (worker?.isAlive == true) return
         runCatching { app.startForegroundService(Intent(app, PocketService::class.java)) }.onFailure { Log.w(TAG, "no background service", it) }
         worker = Thread { work() }.apply { isDaemon = true; start() }
     }
     private fun work() {
         while (true) {
-            val j = jobs.firstOrNull { it.state == "queued" } ?: break
+            val j = nextJob() ?: break
             cancel = false; j.state = "running"
             try {
                 if (j.kind == "check") runCheck(j) else runGet(j)
@@ -216,7 +220,9 @@ object Pocket {
     class Src(val url: String, val name: String, val sha: String?, val size: Long, val tag: String? = null)
     private fun http(u: String, method: String = "GET"): HttpURLConnection = (URL(u).openConnection() as HttpURLConnection).apply {
         requestMethod = method; connectTimeout = 15000; readTimeout = 30000; instanceFollowRedirects = true; setRequestProperty("User-Agent", UA) }
-    private fun text(u: String): String = http(u).run { if (responseCode == 404) throw FileNotFoundException(u); if (responseCode >= 400) throw Exception("$u: HTTP $responseCode"); inputStream.bufferedReader().readText() }
+    private fun text(u: String): String = http(u).run { if (responseCode == 404) throw FileNotFoundException(u)
+        if (u.startsWith("https://api.github.com/") && (responseCode == 403 || responseCode == 429)) throw Exception("GitHub allows 60 lookups an hour from one connection and they are used up. Try again in an hour.")
+        if (responseCode >= 400) throw Exception("$u: HTTP $responseCode"); inputStream.bufferedReader().readText() }
     private fun sizeOf(u: String): Long = runCatching { http(u, "HEAD").run { contentLengthLong } }.getOrDefault(-1L)
     private fun shaIn(t: String, name: String): String? = (t.lines().firstOrNull { it.contains(name) } ?: t.lines().firstOrNull())?.let { Regex("[0-9a-fA-F]{64}").find(it)?.value?.lowercase() }
 
@@ -257,7 +263,7 @@ object Pocket {
             val sha = driveSha(src)
             val final = File(dest, if (it.kind == "app") "${it.apk}.apk" else src.name)
             copy(j, src, final, sha)
-            record(it.id, src.name, sha, src.length())
+            record(it.id, src.name, sha ?: if (it.kind == "app") sha256(final) else null, src.length())   // (an app is compared by checksum)
             // The PC's phone safety-test result travels with the AI model file.
             if (it.kind == "ai") File(src.parentFile, src.name + ".safety-phone.json").takeIf { it.isFile }?.copyTo(File(dest, final.name + ".safety-phone.json"), true)
         } else {
@@ -272,7 +278,8 @@ object Pocket {
         // An older edition of the same book is replaced (only in our own folder).
         if (it.kind == "book") dest.listFiles()?.filter { f -> it.match.matches(f.name) }?.sortedBy { it.name }?.dropLast(1)?.forEach { it.delete() }
         // The update screen's notice for this item is answered now.
-        jwrite("pocket-updates.json", jread("pocket-updates.json").apply { optJSONObject("items")?.remove(it.id) })
+        // (this app itself: only once Android has installed it, see state)
+        if (it.id != "app:BugoutMux") jwrite("pocket-updates.json", jread("pocket-updates.json").apply { optJSONObject("items")?.remove(it.id) })
         if (it.kind != "app") onChanged?.invoke()
     }
 
@@ -388,14 +395,14 @@ object Pocket {
                     if (r.sha == null) "current" else if (sha == r.sha) "current" else "new" }
                 else -> when { mine == null -> "unknown"; r.sha != null && mine.optString("sha") == r.sha -> "current"; r.sha == null && mine.optString("name") == r.name && mine.optLong("size") == r.size -> "current"; else -> "new" }
             }
-            if (status != "current") out.put(it.id, JSONObject().put("status", status).put("name", r.name).put("size", r.size))
+            if (status != "current") out.put(it.id, JSONObject().put("status", status).put("name", r.name).put("size", r.size).put("tag", r.tag ?: ""))
             j.done++
         }
         // A newer list of downloads (new books, new AI models) published with the app.
         val o = jread("pocket-updates.json").put("items", out).put("checked", Instant.now().toString())
         runCatching {
             val url = catalog().optString("catalogUrl"); if (url.isNotEmpty()) { val t = text(url); val c = JSONObject(t)
-                if (c.optString("version") > catalogVersion() && c.optString("app") <= appVersion()) o.put("catalog", c.optString("version")).put("catText", t) else { o.remove("catalog"); o.remove("catText") } }
+                if (c.optString("version") > catalogVersion() && !newerVer(c.optString("app"), appVersion())) o.put("catalog", c.optString("version")).put("catText", t) else { o.remove("catalog"); o.remove("catText") } }
         }
         jwrite("pocket-updates.json", o)
     }

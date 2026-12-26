@@ -45,7 +45,11 @@ $shortcuts = @((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Bugout Kit.
 # The app was called Bugout Mux before 2026.12.16: its old shortcuts are removed (only if they point here).
 $oldShortcuts = @((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Bugout Mux.lnk'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'Bugout Mux.lnk'))
 function Size($b) { if ($b -le 0) { '0 MB' } elseif ($b -ge 1GB) { '{0:N1} GB' -f ($b / 1GB) } else { '{0:N0} MB' -f [math]::Max(1.0, [math]::Ceiling($b / 1MB)) } }
-function Stop-Installed { Get-Process llamafile, llama-server, kiwix-serve, adb -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$Path\*" } | Stop-Process -Force }
+# Bugout Kit left open from this folder is closed too: it would keep running the old version, and the new one would open beside it.
+function Stop-Installed {
+  Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -match ('(-File |& )["'']?' + [regex]::Escape("$Path\Mux\bugout-mux.ps1")) } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+  Get-Process llamafile, llama-server, kiwix-serve, adb -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$Path\*" } | Stop-Process -Force
+}
 # Only shortcuts and the Settings > Apps entry that point at THIS install are changed (tests in another folder leave the real ones alone).
 function Test-OurShortcut($l) { if (-not (Test-Path -LiteralPath $l)) { return $true }; $a = (New-Object -ComObject WScript.Shell).CreateShortcut($l).Arguments; $a -like "*`"$Path\Mux\*" }
 function Test-OurRegKey { if (-not (Test-Path $regKey)) { return $true }; (Get-ItemProperty $regKey -ErrorAction SilentlyContinue).InstallLocation -eq $Path }
