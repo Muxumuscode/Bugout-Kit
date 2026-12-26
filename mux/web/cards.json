@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-26",
+  "version": "2026-12-26b",
   "checked": "Medical facts checked against the offline WikiMed encyclopedia (Dec 2026): CPR depth and rate, burn cooling, seizure 5-minute rule, epinephrine thigh and 5-15 minute repeat, aspirin for heart attack, tourniquet, choking, heatstroke cooling, carbon monoxide. Water and rehydration numbers follow CDC and WHO guidance. Poisoning, bites (snakebite: no cutting, suction or tourniquet; wash animal bites 15 minutes, rabies shots) and head injury checked against WikiMed. Infant CPR and choking hand position follow the American Heart Association 2025 guidelines; cars and garages follow CDC (both checked 2026-12-25). Asthma follows the NHS and Asthma + Lung UK; suicide follows the US National Institute of Mental Health, the NHS and WHO (2026-12-25). Low and high blood sugar follow the NHS, the US NIDDK, the American Diabetes Association and the Red Cross; opioid overdose follows the US National Institute on Drug Abuse, MedlinePlus and the Red Cross; drowning follows the American Heart Association 2024 update and St John Ambulance (2026-12-25).",
   "disclaimer": "First-aid basics for when help is not reachable. Call your emergency number first if there is ANY signal. These cards do not replace training: take a first-aid course.",
   "cards": [
@@ -489,9 +489,9 @@
         [["sun", "super hot", "so hot", "heat", "outside all day", "working outside", "hot today"], ["dizzy", "weak", "faint", "passed out", "pass out", "sick", "throw up", "headache", "collapsed"]]
       ],
       "steps": [
-        "HEATSTROKE (hot skin, confusion, collapse, may stop sweating): this is an emergency. Get help.",
+        "HEATSTROKE (hot skin, confusion, collapse, may stop sweating): this is an emergency. Call for an ambulance NOW, and cool them while you wait.",
         "Move them to shade. Cool them FAST: soak with water and fan, ice packs or wet cloths on neck, armpits and groin. Cold-water immersion is best if possible.",
-        "If awake and able to swallow: sips of cool water.",
+        "Fully awake, not confused and able to swallow: sips of cool water.",
         "DEHYDRATION (thirst, dark urine, dizziness, diarrhea or vomiting): give oral rehydration solution in small, frequent sips.",
         "Homemade oral rehydration solution: 1 liter of clean water + 6 level teaspoons of sugar + half a level teaspoon of salt. Stir until dissolved."
       ],
@@ -523,7 +523,7 @@
         "fell through the ice",
         "frostbite",
         "freezing cold",
-        "freezing water"
+        "freezing water", "icy water", "icy lake", "icy river", "ice cold water"
       ],
       "loose": [
         "cold",
@@ -539,9 +539,9 @@
       ],
       "steps": [
         "Signs: shivering, slurred speech, clumsiness, confusion, drowsiness. Severe: shivering stops.",
-        "Get them out of wind and wet. Remove wet clothes gently.",
+        "Confused, mumbling, very sleepy, won't wake up, or no longer shivering: call for an ambulance NOW. Then get them out of wind and wet, and remove wet clothes gently.",
         "Warm the core first: blankets, sleeping bag, skin-to-skin contact, warm (not hot) packs on chest, neck, armpits, groin.",
-        "If awake: warm sweet drinks (no alcohol).",
+        "Fully awake and able to swallow: warm sweet drinks (no alcohol).",
         "Handle gently. If they stop breathing normally, start CPR."
       ],
       "dont": [
@@ -978,8 +978,8 @@
         "Move away from the animal. Don't try to catch or kill a snake.",
         "ANY animal bite or scratch: wash the wound for 15 minutes with soap and running water. This lowers the risk of rabies and infection.",
         "Control bleeding with firm pressure, then cover with a clean dressing.",
-        "SNAKE BITE: keep the person still and calm, lying down. Keep the bitten limb still, like a broken bone (splint it), at about heart level. Remove rings, watches and tight clothing before swelling starts.",
-        "Note the time and what the snake looked like (a photo from a safe distance helps). Get to medical care: antivenom is the real treatment.",
+        "SNAKE BITE: call for an ambulance or get to a hospital NOW, even if it looks small: antivenom is the real treatment. Keep the person still and calm, lying down. Keep the bitten limb still, like a broken bone (splint it), at about heart level. Remove rings, watches and tight clothing before swelling starts.",
+        "Note the time and what the snake looked like (a photo from a safe distance helps).",
         "Dog, cat, bat, monkey or wild animal: see a doctor within a day for rabies shots. Rabies is almost always fatal once symptoms start, and shots after the bite prevent it."
       ],
       "dont": [

@@ -37,7 +37,8 @@ documented source (`android/get-engines.ps1` downloads and checks them).
 5. **Emergencies with no card:** (asthma, thinking about suicide, low and high blood sugar, opioid overdose, drowning, childbirth, bleeding after birth, newborn not breathing, electric shock, fever in a child and dengue written 2026-12-25; a clinician should read them, childbirth first)
    eye injury, chest or belly stab wound, house fire, wildfire, tornado, landslide, chemical or gas
    leak, stings (scorpion, jellyfish), infected wound, food safety after a power cut.
-   The heat, cold and bites cards say when to call an ambulance only under "get help if", which the AI drops at times: move it into a step.
+   Give snake bite its own card: "go to a hospital now" is step 4 of the shared bites card, after washing for 15 minutes.
+   The safety test asks for full answers, but on the phone the app shows short ones, often only "follow the card above": test those too.
    Consider splitting *Heart attack or stroke*, *Heatstroke and dehydration* and
    *Hurricane or flood*, which hide the second topic. Order them by likelihood and harm; not all must land at once.
    Done when: each has both languages, sources, a checked date and a safety-test question.
