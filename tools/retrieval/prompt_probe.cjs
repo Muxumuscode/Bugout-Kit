@@ -39,7 +39,7 @@ function make(profile) {
     line('const fold ='), block('const MED =', '\nconst REPAIR'), block('const STOP =', 'const clean ='), line('const L ='),
     line('const APPQ ='), 'const CFG0 = CFG;', line('const tok ='), block('function fitBlocks(', '\nconst factPrefix'), line('const factPrefix ='),
     block('function sourceMissing(', 'function missingResult'), block('function missingResult(', '\n}\n') + '\n}',
-    block('function loc(', '\n}\n') + '\n}', block('const plain =', '\n// "Possible cards"'),
+    line('function loc('), block('// ---- The language of a question', '// End of question language'), block('const plain =', '\n// "Possible cards"'),
     block('function relevant(', '\n\n'), block('function manualEvidence(', '\n}\n') + '\n}', block('function kbEvidence(', '\nasync function familyNotes'),
     block('function searchDocs(', '\n}\n') + '\n}',
     block('async function answer(', '// Last resort: 3 independent'),
