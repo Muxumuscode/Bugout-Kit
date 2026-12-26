@@ -25,6 +25,7 @@ import java.io.File
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
+    companion object { private var shared: MuxHttp? = null }
     private lateinit var engines: Engines
     private lateinit var http: MuxHttp
     private val main = Handler(Looper.getMainLooper())
@@ -44,9 +45,11 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        engines = Engines(this)
-        http = MuxHttp(this, { engines.drive?.let { File(it, "AI/webui/kb.md") }?.takeIf { it.isFile } },
-            { listOfNotNull(getExternalFilesDir("Documents")) + (engines.drive?.let { d -> listOf(File(d, "Documents"), File(d, "Knowledge/Books")) } ?: emptyList()) })   // this phone's own Documents folder (copy files in by USB), then the drive's
+        engines = Engines.get(this)
+        val first = engines.open(); val app = applicationContext
+        // One page server too: a second one would get another address, where the page cannot see what you saved (family info looks empty).
+        http = shared ?: MuxHttp(app, { engines.drive?.let { File(it, "AI/webui/kb.md") }?.takeIf { it.isFile } },
+            { listOfNotNull(app.getExternalFilesDir("Documents")) + (engines.drive?.let { d -> listOf(File(d, "Documents"), File(d, "Knowledge/Books")) } ?: emptyList()) })   // this phone's own Documents folder (copy files in by USB), then the drive's
         http.guestConfig = { host -> JSONObject().put("platform", "guest").put("guest", true).put("drive", false).put("llama", JSONObject.NULL)
             .put("title", prefs().getString("title", "Bugout Disk")).put("emergency", prefs().getString("emergency", "911"))
             .put("kiwix", if (engines.shareKiwixOn) "http://$host:${Engines.SHARE_KIWIX_PORT}" else JSONObject.NULL).put("actions", org.json.JSONArray()).toString() }
@@ -54,7 +57,9 @@ class MainActivity : Activity() {
         Pocket.app = applicationContext; Pocket.drive = { engines.drive }; Pocket.ram = { engines.ramGB }; Pocket.readsAll = { engines.canReadDrives() }
         Pocket.onChanged = { main.post { refresh(force = true, reload = true) } }
         http.pocketApi = { path, q -> pocketApi(path, q) }
-        http.start()
+        if (shared == null) { shared = http; http.start() }
+        if (!first && http.sharing) Thread { shareUrl = http.startShare() }.start()
+        engines.onRestart = { reloadPage() }
         web = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -85,18 +90,19 @@ class MainActivity : Activity() {
 
     override fun onResume() { super.onResume(); refresh(force = false) }
 
-    /** Re-check for the drive; restart the engines only if the drive came or went. */
+    /** Re-check for the drive; restart the engines only if the drive came or went, or if one of them has stopped. */
     // One drive check / engine restart at a time (start-up, resume and plug events can arrive together).
     private val refresher = java.util.concurrent.Executors.newSingleThreadExecutor()
     private fun refresh(force: Boolean, reload: Boolean = !force) {
         refresher.execute {
             val now = engines.findDrive()?.absolutePath
-            if (!force && now == lastDrive) return@execute
+            if (!force && now == lastDrive && engines.healthy()) return@execute
             lastDrive = now
             engines.scan(); engines.start()
-            main.post { if (reload) web.evaluateJavascript("window.muxReload && muxReload()", null) }
+            if (reload) reloadPage()
         }
     }
+    private fun reloadPage() { main.post { if (!isDestroyed) web.evaluateJavascript("window.muxReload && muxReload()", null) } }
 
     private fun pocketApi(path: String, q: Map<String, String>): String = when (path) {
         "pocket" -> Pocket.state()
@@ -276,7 +282,8 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         runCatching { unregisterReceiver(mediaReceiver) }
         stopHotspot()
-        engines.stop(); http.stop(); web.destroy()
+        if (engines.close()) { http.stop(); shared = null }   // another copy of the screen may still be using them
+        web.destroy()
         super.onDestroy()
     }
 }
