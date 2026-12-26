@@ -179,6 +179,8 @@ A small USB SSD is much faster and tougher than a USB stick, and the AI loads mu
   numbers on an e-paper screen, with no network. For now you copy the files to the reader's SD card by hand, and it
   needs a build newer than InkMux v2.1.0.1; InkMux's README has the steps.
 
+  <img src="docs/inkmux-card.jpg" width="300" alt="A Bugout Kit emergency card on a LilyGo T5: Hypothermia, step 1 of 5, with the note that no doctor has reviewed the cards">
+
 Everything else I'm building is on [projects.maxmetrics.org](https://projects.maxmetrics.org).
 
 ## For developers
