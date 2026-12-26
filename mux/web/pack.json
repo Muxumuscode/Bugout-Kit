@@ -1,16 +1,16 @@
 {
  "format": 1,
- "version": "2026-12-26g",
+ "version": "2026-12-26h",
  "files": [
   {
    "name": "cards.json",
-   "bytes": 133494,
-   "sha256": "2d7e6e13b24c8ec659d02f082940e2fc0be9f417960c6150141a45c3bbc4088a"
+   "bytes": 134067,
+   "sha256": "22067050848379b5b96b7e0c8a27e3840c97e8e0d5cc5c998cc93a4c26220925"
   },
   {
    "name": "cards-es.json",
-   "bytes": 122209,
-   "sha256": "b627b2e09db98e36d292963cfebb82d153d31daea29ec47d8c1e7b57de749672"
+   "bytes": 122513,
+   "sha256": "3fa9c1c816f83cbfd62639e94616cb2fbb30d095265fe89ceb6cbb751c2474ec"
   },
   {
    "name": "emergency.json",

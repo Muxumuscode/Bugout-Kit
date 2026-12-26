@@ -1,13 +1,13 @@
 # Card source check, 2026-12-26
 
 All 53 cards (version 2026-12-26g) were read in English and Spanish. The claims that could hurt someone if wrong (doses, times,
-temperatures, distances, "never do" lines) were compared with live official pages. **No card has been changed.** The owner decides
-each point below.
+temperatures, distances, "never do" lines) were compared with live official pages. The owner
+approved all of part A and the boiling height in part B: **they are in card version 2026-12-26h.** The rest of part B stays as it was.
 
 What this is not: a review by a doctor or first-aid trainer. The comparison was done by an AI reading the pages. Verifact, the
 second check planned in backlog 24, has **not** run: it had no key in the browser used. Its questions are at the end.
 
-## A. Suggested changes
+## A. Changes made (the quoted card text is the old one)
 
 1. **Earthquake, step 3 (gas smell).** Card: "open windows and leave". Fire and state energy offices found by search (Bath, Maine;
    New Hampshire) say not to open windows, just get out. It also disagrees with our own Gas leak card. These two pages were read only
@@ -46,7 +46,7 @@ second check planned in backlog 24, has **not** run: it had no key in the browse
    the Jersey government (read as a search summary) advises against it for the man o' war. Recommendation: keep the card.
 2. **Boiling water: height.** Card and [CDC](https://www.cdc.gov/water-emergency/about/index.html): 3 minutes above 2,000 m (6,500 ft).
    [EPA](https://www.epa.gov/ground-water-and-drinking-water/emergency-disinfection-drinking-water): above 5,000 ft (about 1,500 m;
-   its page writes 1,000 m). Recommendation: use 1,000 m, the safer line. It costs only fuel, and matters in mountain towns.
+   its page writes 1,000 m). Changed to 1,000 m (3,300 ft), the safer line. It costs only fuel, and matters in mountain towns.
 3. **Soaked dressing.** Card: put more cloth on top. The NHS agrees. The
    [Red Cross](https://www.redcross.org/take-a-class/resources/learn-first-aid/bleeding-life-threatening-external) adds one more pad and
    then replaces that one, never the first. Recommendation: keep the card.
