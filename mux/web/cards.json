@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-25c",
-  "checked": "Medical facts checked against the offline WikiMed encyclopedia (Dec 2026): CPR depth and rate, burn cooling, seizure 5-minute rule, epinephrine thigh and 5-15 minute repeat, aspirin for heart attack, tourniquet, choking, heatstroke cooling, carbon monoxide. Water and rehydration numbers follow CDC and WHO guidance. Poisoning, bites (snakebite: no cutting, suction or tourniquet; wash animal bites 15 minutes, rabies shots) and head injury checked against WikiMed. Infant CPR and choking hand position follow the American Heart Association 2025 guidelines; cars and garages follow CDC (both checked 2026-12-25). Asthma follows the NHS and Asthma + Lung UK; suicide follows the US National Institute of Mental Health, the NHS and WHO (2026-12-25). Low blood sugar follows the NHS, the US NIDDK, the American Diabetes Association and the Red Cross; opioid overdose follows the US National Institute on Drug Abuse, MedlinePlus and the Red Cross; drowning follows the American Heart Association 2024 update and St John Ambulance (2026-12-25).",
+  "version": "2026-12-25d",
+  "checked": "Medical facts checked against the offline WikiMed encyclopedia (Dec 2026): CPR depth and rate, burn cooling, seizure 5-minute rule, epinephrine thigh and 5-15 minute repeat, aspirin for heart attack, tourniquet, choking, heatstroke cooling, carbon monoxide. Water and rehydration numbers follow CDC and WHO guidance. Poisoning, bites (snakebite: no cutting, suction or tourniquet; wash animal bites 15 minutes, rabies shots) and head injury checked against WikiMed. Infant CPR and choking hand position follow the American Heart Association 2025 guidelines; cars and garages follow CDC (both checked 2026-12-25). Asthma follows the NHS and Asthma + Lung UK; suicide follows the US National Institute of Mental Health, the NHS and WHO (2026-12-25). Low and high blood sugar follow the NHS, the US NIDDK, the American Diabetes Association and the Red Cross; opioid overdose follows the US National Institute on Drug Abuse, MedlinePlus and the Red Cross; drowning follows the American Heart Association 2024 update and St John Ambulance (2026-12-25).",
   "disclaimer": "First-aid basics for when help is not reachable. Call your emergency number first if there is ANY signal. These cards do not replace training: take a first-aid course.",
   "cards": [
     {
@@ -1366,7 +1366,7 @@
       "emergency": true,
       "keys": ["diabetic crisis", "having a low", "diabetic low", "diabetic emergency", "sugar is like zero", "low blood sugar", "blood sugar is low", "sugar is low", "sugar is too low", "sugar got low", "sugar dropped", "sugar is dropping", "blood sugar low", "sugar crash", "hypoglycemia", "hypoglycaemia", "hypoglycemic", "insulin shock", "too much insulin", "glucagon"],
       "loose": ["diabetic", "insulin", "shaking and sweating", "shaky and sweaty", "sweaty and confused", "sweating and confused", "shaking and confused"],
-      "unless": ["highsugarreading", "blood sugar stays low", "keep my blood sugar low", "low sugar diet", "lower my blood sugar", "lower blood sugar", "lower my sugar", "bring down my sugar", "high blood sugar", "sugar is high", "sugar is too high", "sugar is very high", "ketoacidosis"],
+      "unless": ["fruity", "highsugarreading", "blood sugar stays low", "keep my blood sugar low", "low sugar diet", "lower my blood sugar", "lower blood sugar", "lower my sugar", "bring down my sugar", "high blood sugar", "sugar is high", "sugar is too high", "sugar is very high", "ketoacidosis"],
       "signs": [
         [["lowsugarreading"]], [["sugar"], ["shaking", "shaky", "trembling", "sweating", "sweaty", "confused", "pale", "passed out", "unconscious", "wont wake", "not waking", "collapsed", "fainted"]], [["sugar"], ["too low", "super low", "very low", "really low", "so low", "was low", "going low", "crashed", "keeps dropping"]], [
           ["diabetic", "diabetes", "insulin", "blood sugar", "glucose"],
@@ -1399,6 +1399,53 @@
         "WikiMed: Hypoglycemia"
       ],
       "library": ["Hypoglycemia", "Diabetic hypoglycemia"]
+    },
+    {
+      "id": "hyper",
+      "cat": "medical",
+      "title": "High blood sugar (diabetes)",
+      "emergency": true,
+      "keys": ["high blood sugar", "blood sugar is high", "blood sugar is too high", "blood sugar too high", "blood sugar is very high", "my sugar is high", "his sugar is high", "her sugar is high", "sugar is too high", "sugar is very high", "sugar is really high", "sugar wont come down", "hyperglycemia", "hyperglycaemia", "ketoacidosis", "ketones", "diabetic coma", "lower my blood sugar", "lower blood sugar", "lower his blood sugar", "lower her blood sugar", "lower my sugar", "bring down my sugar", "bring down blood sugar", "ran out of insulin", "out of insulin", "no insulin left", "missed my insulin", "missed his insulin", "missed her insulin", "meter says HI"],
+      "loose": ["diabetic", "insulin"],
+      "unless": ["recipe"],
+      "signs": [
+        [
+          ["highsugarreading"]
+        ],
+        [
+          ["blood sugar", "glucose", "my sugar", "his sugar", "her sugar"],
+          ["sky high", "through the roof", "spiked", "spiking", "very high", "so high", "super high", "keeps going up", "goes up", "went up", "too high", "over 200", "over 300", "over 400"]
+        ],
+        [
+          ["diabetic", "diabetes"],
+          ["thirsty", "peeing", "pees", "urinating", "vomiting", "throwing up", "fruity", "breathing fast", "breathing deep", "belly pain", "stomach pain", "blurry"]
+        ]
+      ],
+      "steps": [
+        "Signs: very thirsty, peeing a lot, very tired, blurry vision. High sugar usually builds up over hours or days; low sugar comes on in minutes. Above 240 mg/dL (13.3 mmol/L) needs action.",
+        "DANGER signs: vomiting, belly pain, fast or deep breathing, breath that smells fruity, very sleepy or confused. Call for an ambulance or get them to a hospital now, whatever the number is. They must not drive.",
+        "Measured high: do NOT give sugar. Can't measure, and they are shaky, sweaty or confused but awake? Treat it as low: see the low blood sugar card.",
+        "Awake and able to swallow: give water or other drinks without sugar, often. An adult needs about 3 liters over the day. If it is hard to keep down, small sips every 15 minutes.",
+        "They should take their own diabetes medicine as their doctor's plan says. If they are sick, they still need it: don't skip insulin without asking. Insulin has run out? Don't wait for symptoms: get to a hospital, clinic or pharmacy now.",
+        "Have ketone strips or a ketone meter? Test. Blood ketones of 1.6 mmol/L or more, or urine strips showing 2+ or more: get to a hospital now.",
+        "Check the sugar again every 2 to 4 hours, and watch for the danger signs.",
+        "Won't wake up: NOTHING in the mouth, call for an ambulance, lay them on their side. If they stop breathing normally: start CPR."
+      ],
+      "dont": [
+        "Don't give sugar, juice or regular soda when a meter shows it is high.",
+        "Don't guess an extra insulin dose or use someone else's insulin: too much can drop the sugar dangerously low.",
+        "Don't have them exercise to bring it down if it is above 240 mg/dL and they have ketones, can't test for them, or feel sick."
+      ],
+      "help": [
+        "Now: any danger sign, high ketones, can't keep liquids down, or they use insulin and have none left.",
+        "The same day: above 240 mg/dL (13.3 mmol/L) for more than 1 day, or it does not come down with their usual medicine.",
+        "Someone without diabetes who is very thirsty and pees a lot should see a doctor soon; go now if there is any danger sign."
+      ],
+      "sources": [
+        "NHS: High blood sugar, Diabetic ketoacidosis; American Diabetes Association: Hyperglycemia, DKA, Sick days; MedlinePlus: Diabetes when you are sick, Diabetic ketoacidosis, Hyperosmolar syndrome. Checked 2026-12-25",
+        "WikiMed: Hyperglycemia"
+      ],
+      "library": ["Hyperglycemia", "Diabetic ketoacidosis"]
     },
     {
       "id": "opioid",

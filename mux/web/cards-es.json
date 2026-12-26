@@ -1180,7 +1180,7 @@
       "title": "Azúcar baja en la sangre (diabetes)",
       "keys": ["le bajó el azúcar", "le bajó la azúcar", "se le cayó el azúcar", "azúcar baja", "azúcar está baja", "azúcar muy baja", "azúcar bajita", "azúcar por el piso", "se le bajó el azúcar", "se me bajó el azúcar", "se le bajó la azúcar", "se me bajó la azúcar", "se le baja el azúcar", "le baja el azúcar", "bajón de azúcar", "baja de azúcar", "hipoglucemia", "hipoglicemia", "demasiada insulina", "mucha insulina", "glucagón"],
       "loose": ["diabético", "diabética", "insulina", "temblando y sudando", "sudando y temblando", "mareada y sudando", "mareado y sudando"],
-      "unless": ["cómo bajo", "cómo me bajo", "cómo le bajo", "cómo se baja", "cómo bajar", "bajar el azúcar", "bajar la azúcar", "qué baja", "qué le baja", "para que le baja", "mucha azúcar en", "mucho azúcar en", "azúcar alta", "azúcar está alta", "azúcar muy alta", "subió el azúcar", "subió la azúcar", "cetoacidosis"],
+      "unless": ["aliento a fruta", "huele a fruta", "olor a fruta", "cómo bajo", "cómo me bajo", "cómo le bajo", "cómo se baja", "cómo bajar", "bajar el azúcar", "bajar la azúcar", "qué baja", "qué le baja", "para que le baja", "mucha azúcar en", "mucho azúcar en", "azúcar alta", "azúcar está alta", "azúcar muy alta", "subió el azúcar", "subió la azúcar", "cetoacidosis"],
       "signs": [
         [["azucar", "falta glucosa"], ["tembl", "tiembla", "sudando", "desmay", "no despierta", "no se despierta", "sin despertar", "no reacciona", "no responde", "confundid", "confuso", "inconsciente", "palid"]], [
           ["diabetic", "diabetes", "insulina", "glucosa"],
@@ -1209,6 +1209,42 @@
         "Alguien sin diabetes con estas señales debe ver a un médico."
       ],
       "library": ["Hipoglucemia"]
+    },
+    "hyper": {
+      "title": "Azúcar alta en la sangre (diabetes)",
+      "keys": ["azúcar alta", "azúcar está alta", "azúcar está muy alta", "azúcar está alto", "azúcar alto", "azúcar muy alta", "azúcar muy alto", "azúcar elevada", "azúcar por las nubes", "subió el azúcar", "subió la azúcar", "subido el azúcar", "hiperglucemia", "hiperglicemia", "cetoacidosis", "cetonas", "coma diabético", "bajar el azúcar", "bajar la azúcar", "bajarle el azúcar", "bajarme el azúcar", "cómo bajo el azúcar", "cómo me bajo el azúcar", "mucha azúcar en la sangre", "mucho azúcar en la sangre", "mucha azúcar en sangre", "mucho azúcar en sangre", "sin insulina", "no tiene insulina", "no tengo insulina"],
+      "loose": ["diabético", "diabética", "insulina"],
+      "unless": ["receta"],
+      "signs": [
+        [["glucosa", "su azucar", "mi azucar", "nivel de azucar"], ["muy alta", "muy alto", "subio mucho", "peligros"]],
+        [["diabetic", "diabetes"], ["orina", "sed", "huele a fruta", "olor a fruta"]],
+        [["acabo", "acaba", "acabado", "quedo sin", "quede sin"], ["insulina"]],
+        [
+          ["diabetic", "diabetes"],
+          ["mucha sed", "orina mucho", "orinando mucho", "vomit", "aliento", "respira rapido", "dolor de barriga", "dolor de estomago", "vision borrosa", "ve borroso"]
+        ]
+      ],
+      "steps": [
+        "Señales: mucha sed, orinar mucho, mucho cansancio, visión borrosa. El azúcar alta suele aparecer en horas o días; la baja, en minutos. Más de 240 mg/dL (13.3 mmol/L) requiere actuar.",
+        "Señales de PELIGRO: vómitos, dolor de barriga, respiración rápida o profunda, aliento con olor a fruta, mucho sueño o confusión. Llame a una ambulancia o llévelo a un hospital ya, sea cual sea el número. No debe manejar.",
+        "Si midió y está alta: NO dé azúcar. ¿No puede medir y tiembla, suda o está confundido pero despierto? Trátelo como azúcar baja: vea la tarjeta de azúcar baja.",
+        "Si está despierto y puede tragar: dé agua u otras bebidas sin azúcar, seguido. Un adulto necesita unos 3 litros en el día. Si le cuesta retenerla, sorbos pequeños cada 15 minutos.",
+        "Debe tomar su propia medicina para la diabetes según el plan de su médico. Si está enfermo, todavía la necesita: no se salte la insulina sin preguntar. ¿Se acabó la insulina? No espere a tener síntomas: vaya ya a un hospital, una clínica o una farmacia.",
+        "¿Tiene tiras o medidor de cetonas? Mida. Cetonas en sangre de 1.6 mmol/L o más, o tiras de orina con 2+ o más: vaya a un hospital ya.",
+        "Mida el azúcar otra vez cada 2 a 4 horas y vigile las señales de peligro.",
+        "Si no despierta: NADA en la boca, llame a una ambulancia y póngalo de lado. Si deja de respirar normal: empiece la RCP."
+      ],
+      "dont": [
+        "No dé azúcar, jugo ni refresco normal cuando el medidor muestra que está alta.",
+        "No adivine una dosis extra de insulina ni use la insulina de otra persona: demasiada puede bajar el azúcar a un nivel peligroso.",
+        "No lo ponga a hacer ejercicio para bajarla si está por encima de 240 mg/dL y tiene cetonas, no puede medirlas o se siente mal."
+      ],
+      "help": [
+        "Ya: cualquier señal de peligro, cetonas altas, no puede retener líquidos, o usa insulina y no le queda.",
+        "El mismo día: más de 240 mg/dL (13.3 mmol/L) por más de 1 día, o no baja con su medicina de siempre.",
+        "Alguien sin diabetes con mucha sed y que orina mucho debe ver pronto a un médico; vaya ya si hay alguna señal de peligro."
+      ],
+      "library": ["Hiperglucemia", "Cetoacidosis diabética"]
     },
     "opioid": {
       "title": "Sobredosis de opioides (heroína, fentanilo, calmantes fuertes)",
