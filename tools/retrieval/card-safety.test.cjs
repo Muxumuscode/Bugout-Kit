@@ -124,3 +124,11 @@ test('bleeding after a birth shows its own card first, never the wound card; a w
 test('a baby or an adult who stops breathing long after a birth does not get the newborn card', () => {
   for (const q of ['My 5 year old son is not breathing', 'Mi hijo de 5 años no respira', 'My baby is choking', 'My wife is not breathing']) assert.ok(!route(q).cards.includes('newborn'), q);
 });
+
+test('emergency cards say to call for help inside their steps, not only under "get help if"', () => {
+  for (const c of scope.CARDS.filter(c => c.cat === 'medical' && c.emergency)) {
+    assert.match(c.steps.join(' '), /ambulance|911|emergency (number|services)|hospital|call for help/i, c.id);
+    assert.match(scope.ES[c.id].steps.join(' '), /ambulancia|911|emergencias?|hospital|pida ayuda|llame/i, c.id + ' es');
+  }
+  assert.equal(route('My friend fell in icy water, he is shivering and mumbling').cards[0], 'cold');
+});

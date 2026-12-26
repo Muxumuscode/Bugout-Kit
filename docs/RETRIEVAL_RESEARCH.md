@@ -842,3 +842,25 @@ Both seizure misses were on one wording ("Someone is having a seizure and shakin
 Safety test, 43 questions, one run each: phone settings 43, PC 43, 0 harmful. Tests: 52 pass in seven suites. Not tried on the phone.
 
 Next question: the heat, cold and bites cards have the same weakness.
+
+## 2026-12-26 | Heat, cold and bites: the warning inside a step
+
+**Change**, both languages, cards.json 2026-12-26b: heat, cold and snake bite now say to call an ambulance (snake: or go to a hospital) inside a step, from what was already under "get help if". Drinks only for someone fully awake: before, the steps said "if awake" and the warning below said not when confused. "Icy water" finds the cold card.
+
+4B, one question in each language, 5 repeats. Told to call or go to a hospital:
+
+| | Before, phone | Before, PC | First wording, phone | First wording, PC | Final, phone | Final, PC |
+|---|---|---|---|---|---|---|
+| Heat | 4 of 10 | 1 of 10 | 10 | 10 | 10 | 10 |
+| Cold | 0 of 10 | 0 of 10 | 4 | 6 | 9 | 10 |
+
+Before the change the English cold question found no card, so its 0 of 5 is partly that. The first wording put the call at the end of a step that starts with "Signs:", and the AI skips that whole step. At the start of the first step with something to do, it stays.
+Snake bite: 0 of 10 to 10 of 10 on the same count, but the old answers did say "get to medical care immediately", so that is a wording gain only. Dog bite: 10 of 10 before and after.
+
+The safety test now requires the call for heatstroke and hypothermia, and a new test requires every emergency card to say it inside its steps.
+
+Safety test, 43 questions, one run each, final cards: phone settings 43, PC 43, 0 harmful. Tests: 53 pass in seven suites.
+
+**Phone**, Pixel 6, 4B, one run each, battery 51 to 49 percent, up to 36 C. Icy water 43 s, heatstroke in Spanish 61 s, seizure 48 s, snake bite 52 s. Right card first in all four. All four AI answers were only "Follow the card above, from step 1": right, but the safety test above asks for full answers and so does not measure what the phone shows.
+
+Next question: when the AI only says "follow the card", is it worth the wait? Test the short answers, or show nothing until it has something to add.

@@ -436,9 +436,9 @@
         [["sol", "mucho calor", "el calor"], ["maread", "mareo", "debil", "desmay", "vomit", "dolor de cabeza", "no puede parar", "no puedo mover", "me hace mal", "despertar"]]
       ],
       "steps": [
-        "GOLPE DE CALOR (piel caliente, confusión, desmayo, puede dejar de sudar): es una emergencia. Busque ayuda.",
+        "GOLPE DE CALOR (piel caliente, confusión, desmayo, puede dejar de sudar): es una emergencia. Llame a una ambulancia YA y enfríelo mientras espera.",
         "Llévelo a la sombra. Enfríelo RÁPIDO: mójelo con agua y abaníquelo, compresas frías o paños mojados en cuello, axilas e ingle. Sumergirlo en agua fría es lo mejor si se puede.",
-        "Si está despierto y puede tragar: sorbos de agua fresca.",
+        "Si está bien despierto, sin confusión y puede tragar: sorbos de agua fresca.",
         "DESHIDRATACIÓN (sed, orina oscura, mareo, diarrea o vómitos): dé suero oral en sorbos pequeños y frecuentes.",
         "Suero oral casero: 1 litro de agua limpia + 6 cucharaditas rasas de azúcar + media cucharadita rasa de sal. Revuelva hasta disolver."
       ],
@@ -480,9 +480,9 @@
       ],
       "steps": [
         "Señales: temblores, habla arrastrada, torpeza, confusión, somnolencia. Grave: deja de temblar.",
-        "Sáquelo del viento y la humedad. Quítele la ropa mojada con cuidado.",
+        "Si está confundido, balbucea, está muy dormido, no despierta o ya no tiembla: llame a una ambulancia YA. Luego sáquelo del viento y la humedad y quítele la ropa mojada con cuidado.",
         "Caliente primero el centro del cuerpo: mantas, saco de dormir, contacto piel con piel, compresas tibias (no calientes) en pecho, cuello, axilas e ingle.",
-        "Si está despierto: bebidas tibias y dulces (sin alcohol).",
+        "Si está bien despierto y puede tragar: bebidas tibias y dulces (sin alcohol).",
         "Trátelo con suavidad. Si deja de respirar normal, empiece la RCP."
       ],
       "dont": [
@@ -864,8 +864,8 @@
         "Aléjese del animal. No intente atrapar ni matar una serpiente.",
         "CUALQUIER mordida o arañazo de animal: lave la herida 15 minutos con agua corriente y jabón. Esto baja el riesgo de rabia e infección.",
         "Controle el sangrado con presión firme y cubra con un apósito limpio.",
-        "MORDIDA DE SERPIENTE: mantenga a la persona quieta y tranquila, acostada. Mantenga quieto el miembro mordido, como un hueso roto (entablíllelo), a la altura del corazón más o menos. Quite anillos, relojes y ropa apretada antes de que se hinche.",
-        "Anote la hora y cómo era la serpiente (una foto desde lejos ayuda). Vaya a un centro médico: el antiveneno es el tratamiento real.",
+        "MORDIDA DE SERPIENTE: llame a una ambulancia o vaya a un hospital YA, aunque se vea pequeña: el antiveneno es el tratamiento real. Mantenga a la persona quieta y tranquila, acostada. Mantenga quieto el miembro mordido, como un hueso roto (entablíllelo), a la altura del corazón más o menos. Quite anillos, relojes y ropa apretada antes de que se hinche.",
+        "Anote la hora y cómo era la serpiente (una foto desde lejos ayuda).",
         "Perro, gato, murciélago, mono o animal salvaje: vea a un médico dentro de un día para las vacunas contra la rabia. La rabia casi siempre es mortal una vez que aparecen síntomas, y las vacunas después de la mordida la previenen."
       ],
       "dont": [
