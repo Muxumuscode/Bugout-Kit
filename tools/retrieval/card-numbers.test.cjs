@@ -49,3 +49,8 @@ test('drops are worked out from the card for the amount of water asked about', (
   // what the app says always passes the app's own check
   for (const q of ['20 liters', '5 gallons', '1 quart', '2.5 gallons']) assert.equal(api.wrongNumbers(api.doseLines(api.waterDose(q, [card('water')])).join('\n'), [card('water')], q, q).join(), '', q);
 });
+
+test('the temperature the person gave, said back, is not a wrong number', () => {
+  assert.equal(api.wrongNumbers('A 2 month old with 38.5 °C: go to a hospital now.', [card('fever')], '', 'My baby has a fever of 38.5 and she is 2 months old').join(), '');
+  assert.equal(api.wrongNumbers('38.5 °C is fine.', [card('fever')], '', 'My baby has a fever').length, 1);
+});

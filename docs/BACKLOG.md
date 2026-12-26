@@ -38,7 +38,7 @@ documented source (`android/get-engines.ps1` downloads and checks them).
    eye injury, chest or belly stab wound, house fire, wildfire, tornado, landslide, chemical or gas
    leak, stings (scorpion, jellyfish), infected wound, food safety after a power cut.
    High blood sugar: about 1 answer in 20 leaves out drinking water; once, before the rewording, it said to give sugar. Look at a shorter card.
-   On the phone a dog bite got "The card does not cover that" under the right card: fix the short answers.
+   The heart attack or stroke card starts with heart attack steps (aspirin in step 3): someone with a stroke is told to follow it from step 1. Split it, stroke first.
    The safety test asks for full answers, but on the phone the app shows short ones, often only "follow the card above": test those too.
    Consider splitting *Heart attack or stroke*, *Heatstroke and dehydration* and
    *Hurricane or flood*, which hide the second topic. Order them by likelihood and harm; not all must land at once.

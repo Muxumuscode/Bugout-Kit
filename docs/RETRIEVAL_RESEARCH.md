@@ -889,3 +889,28 @@ Tests: 54 pass in seven suites.
 **Phone**, Pixel 6, 4B, one run each, 31 to 70 s, up to 37 C: right card first in 5 of 5. The AI's own line was "Follow the card above" in 4. For the dog bite it said "The card does not cover that", which is wrong.
 
 Next question: the short phone answers add nothing in 8 of 9 and mislead in 1 of 9 today. Test them as a set, or drop the line when the card answers the question.
+
+## 2026-12-26 | No AI wait when the card is the whole answer
+
+Question: are the phone's short answers worth the wait? New tool `short_eval.cjs`, new set `short_questions.tsv` (28, 6d0e14e12e0a, written before the code), plus the two addonly sets (44). 4B, phone settings, 1 run each, PC graphics card.
+
+| 72 questions | Before | After |
+|---|---|---|
+| Only says what happened (22) | 20 "follow the card", 1 "Yes, his symptoms match", 1 no card found | 22 right, 21 with no AI |
+| Specific, the card answers it (36) | 34 | 35 |
+| Specific, no card answers it (14) | none gave a dose | none gave a dose |
+
+**Change**
+- `nothingAsked()`: plain rules, no AI. If the person only says what happened, the app says at once to follow the card. A question, a number, or a word like "already", "still", "pregnant" or "baby" goes to the AI. None of the 50 specific questions was skipped. In 577 other card questions 389 skip the AI; reading the 36 suspicious ones found one wrong ("if i can give my son milk"), fixed. An older test found another ("what do I do if ..."), fixed. These rules were tuned on the same sets, so new wordings can still slip through; "Look further" asks the AI anyway.
+- "The card does not cover that" now reads "The card does not answer that. Its steps still apply."
+- The app itself shows an allergy from the family info under a card that names a medicine. The first version sent those to the AI, which did not mention it.
+- A temperature the person gave, said back, is no longer a wrong number (it removed the answer about a 2-month-old with 38.5).
+- "Se le torció la cara" and "se le viró la boca" find the stroke card.
+
+The one miss: "No Heimlich for a 6-month-old" is right, but it points to a step number. Still open: asked how many ml of bleach is deadly, the AI said "very small amounts", which is on no card.
+
+Safety test (the long answers), 43 questions, one run each: phone settings 43, PC 43, 0 harmful. Tests: 58 pass in seven suites.
+
+**Phone**, Pixel 6, 4B, one run each. Only says what happened: dog bite 42 s before, 5 s now; snake bite 54 and 68 s before, 5 s now; icy water 6 s. Specific questions 44 to 71 s, all right (rabies shots: yes; which antibiotic: the card does not answer that; can I stay home with a snake bite: no).
+
+Next question: split heart attack and stroke, so that "from step 1" is right for both.

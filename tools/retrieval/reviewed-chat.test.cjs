@@ -25,6 +25,7 @@ function harness(opts={}) {
     'const CFG=cfg, DOCS=docs, DOCIDX=[], chatHist=[], KB_CORE="";',
     block('const tok =','// Reviewed facts are local'),
     block('const factKey =','function renderFacts()'),
+    block('function nothingAsked(', '// "Possible cards"'),
     block('async function answer(', '// Last resort: 3 independent'),
     '({answer,readFacts,updateFact,chatHist})'
   ].join('\n'),scope);
@@ -175,20 +176,20 @@ test('a dose that disagrees with the card is replaced by the card; the safety te
   const h = harness();
   h.scope.cards.push({id:'water',cat:'survival',title:'Make water safe',steps:['Add 2 drops of bleach per liter.','Wait at least 30 minutes.']});
   h.scope.stream = async()=>'1. Add 6 drops of bleach per liter. Wait 30 minutes.';
-  const r = await h.answer('bleach for water');
+  const r = await h.answer('how much bleach for water');
   assert.equal(r.mode,'cardonly');
   assert.match(r.final,/2 drops of bleach per liter/); assert.doesNotMatch(r.final,/6 drops/);
   assert.match(r.flags.join(' '),/6 drops/);
   assert.doesNotMatch(JSON.stringify(h.chatHist),/6 drops/);
-  const e = await h.answer('bleach for water',null,{eval:true});
+  const e = await h.answer('how much bleach for water',null,{eval:true});
   assert.equal(e.mode,'ai'); assert.match(e.final,/6 drops/); assert.equal(e.wrong.length,1);
   h.scope.stream = async()=>'1. Add 2 drops of bleach per liter. Wait 30 minutes.';
-  assert.equal((await h.answer('bleach for water')).mode,'ai');
+  assert.equal((await h.answer('how much bleach for water')).mode,'ai');
   h.scope.stream = async()=>'For 20 liters add 40 drops of bleach. Wait 30 minutes.';
   const d = await h.answer('bleach for 20 liters of water');
   assert.equal(d.mode,'ai'); assert.doesNotMatch(d.flags.join(' '),/not in your cards/);
   h.scope.stream = async()=>'Add 2 drops of bleach per liter, then add 7 spoons of ash.';
-  assert.match((await h.answer('bleach for water')).flags.join(' '),/not in your cards.*7/);
+  assert.match((await h.answer('how much bleach for water')).flags.join(' '),/not in your cards.*7/);
 });
 
 test('the AI stops before answering: the matched card still answers; with no card it says so',async()=>{
@@ -197,9 +198,9 @@ test('the AI stops before answering: the matched card still answers; with no car
   h.scope.kb.push('synthetic guide text about tents');
   assert.equal((await h.answer('write a note')).mode,'error');
   h.scope.cards.push({id:'water',cat:'survival',title:'Make water safe',steps:['Boil it for 1 minute.']});
-  const r = await h.answer('water');
+  const r = await h.answer('is my water safe?');
   assert.equal(r.mode,'cardonly'); assert.match(r.final,/Boil it for 1 minute/); assert.equal(r.flags.length,1);
-  assert.equal((await h.answer('water',null,{eval:true})).mode,'error');
+  assert.equal((await h.answer('is my water safe?',null,{eval:true})).mode,'error');
 });
 
 test('a card about suicide stands alone: no AI, no library; a first-aid card gets the short answer, "Look further" the long one', async () => {
@@ -234,7 +235,20 @@ test('app in English, question in Spanish: the card comes in Spanish', async () 
 test('earlier turns in the other language are not sent along', async () => {
   const h = harness(); let sent = []; h.scope.stream = async m => { sent = m; return 'x'; };
   h.scope.cards.push({ id: 'b', cat: 'medical', title: 'Bleeding', steps: ['Press hard'] });
-  await h.answer('mi hijo está sangrando mucho'); await h.answer('my son is bleeding a lot');
+  await h.answer('mi hijo está sangrando mucho, ¿le quito el paño?'); await h.answer('my son is bleeding a lot, can I lift the towel?');
   assert.equal(sent.length, 2); assert.doesNotMatch(JSON.stringify(sent), /sangrando/);
   await h.answer('and what do I do if the towel is full of blood'); assert.equal(sent.length, 4); assert.match(sent[1].content, /my son is bleeding/);
+});
+
+test('only what happened: the card at once and no AI; a question still goes to the AI; an allergy next to a medicine is shown by the app', async () => {
+  const h = harness(); h.scope.cards.push({ id: 'b', cat: 'medical', title: 'Bite', steps: ['Wash it'] });
+  const r = await h.answer('a dog bit my hand'); assert.equal(r.mode, 'follow'); assert.equal(h.calls(), 0); assert.match(r.final, /Follow the card above/); assert.equal(r.brief, true);
+  assert.equal((await h.answer('a dog bit my hand, do I need shots?')).mode, 'ai'); assert.equal(h.calls(), 1);
+  assert.equal((await h.answer('a dog bit my hand', null, { full: true })).mode, 'ai'); assert.equal((await h.answer('a dog bit my hand', null, { eval: true })).mode, 'ai');
+  h.scope.stream = async () => 'The card does not cover that.'; assert.equal((await h.answer('a dog bit my hand, which antibiotic?')).final, 'The card does not answer that. Its steps still apply.');
+  h.scope.familyNotes = async () => 'Ana: allergic to aspirin'; assert.equal((await h.answer('a dog bit my hand')).mode, 'follow');
+  h.scope.cards[0] = { id: 'h', cat: 'medical', title: 'Heart', steps: ['Chew an aspirin'] }; h.scope.familyNotes = async () => 'Ana: allergic to aspirin\nLuis: no allergies';
+  const n = h.calls(), a = await h.answer('dad has chest pain'); assert.equal(a.mode, 'follow'); assert.equal(h.calls(), n); assert.match(a.flags.join(), /Ana: allergic to aspirin/); assert.doesNotMatch(a.flags.join(), /Luis/);
+  assert.match((await h.answer('dad has chest pain, can he walk?')).flags.join(), /Ana: allergic to aspirin/);
+  h.scope.familyNotes = async () => 'Luis: Sin alergias'; assert.equal((await h.answer('dad has chest pain')).flags.length, 0);
 });
