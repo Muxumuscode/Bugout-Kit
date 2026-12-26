@@ -850,17 +850,27 @@ const fold = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 //   keys   = a word or phrase that is enough by itself ("not breathing")
 //   signs  = everyday descriptions: a sign fits when the question has a word from every one of its groups ("drank" + "bleach")
 //   loose  = common words ("water", "cut") that never confirm a card: they only suggest it under "Cards that may fit"
+//   over   = cards this one goes before when both fit (drowning and overdose include CPR and say what is different)
 //   unless = words that rule the card out, or a list of words that do when all are there (making water safe with bleach is not the answer to swallowing bleach)
 // Words match from their start ("bleed" finds "bleeding"); short ones (4 letters or less) must be the whole word, or its plural.
 const plain = s => ' ' + fold(s).replace(/['\u2019`\u00b4]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
 const hasWord = (s, k) => { k = plain(k).trimEnd(); return k.length > 5 ? s.includes(k) : s.includes(k + ' ') || s.includes(k + 's '); };
+// A sugar reading in the question decides about the low blood sugar card: "her sugar is 42" is low, "blood sugar 300, he is 60" is not.
+// Only the first number after the sugar word counts, and not when it is an amount of food ("sugar is 50 grams"). mg/dL unless mmol is named.
+function sugarReading(q) {
+  const m = fold(q).match(/\b(?:blood sugar|sugar level|glucose|glucosa|glucometro|meter|(?:his|her|my|their|s) sugar|(?:su|mi|el|la) azucar|azucar (?:en|a|de)|sugar (?:is|was|at))\b[^\d.;!?]{0,30}(\d{1,3}(?:[.,]\d)?)(?!\d)(?!\s*(?:%|(?:g|gr|kg|oz|ml|cm|m)\b|gram|cup|spoon|tea|table|taza|cuchar|year|ano|min|hour|hora|peso|dollar|time|vece|day|dia))/);
+  if (!m) return '';
+  const n = parseFloat(m[1].replace(',', '.')), mmol = /mmol/.test(fold(q));
+  return (mmol ? n < 4 : n >= 15 && n < 70) ? 'lowsugarreading ' : (mmol ? n > 10 : n > 180) ? 'highsugarreading ' : '';
+}
+const cardText = q => plain(q) + sugarReading(q);
 const cardList = (c, f) => (c[f] || []).concat((ES[c.id] || {})[f] || []);
 const ruledOut = (s, c) => cardList(c, 'unless').some(u => [].concat(u).every(k => hasWord(s, k)));
 function matchCards(q, max) {
-  const s = plain(q);
+  const s = cardText(q);
   return CARDS.map(c => ({ c, n: ruledOut(s, c) ? 0 :
       cardList(c, 'keys').reduce((n, k) => n + (hasWord(s, k) ? k.split(' ').length + 1 : 0), 0) + (cardList(c, 'signs').some(g => g.every(alt => alt.some(k => hasWord(s, k)))) ? 4 : 0) }))
-    .filter(x => x.n > 0).sort((a, b) => b.n - a.n).slice(0, max || 2).map(x => x.c);
+    .filter(x => x.n > 0).map((x, i, all) => (all.forEach(y => { if ((x.c.over || []).includes(y.c.id)) x.n = Math.max(x.n, y.n + 0.5); }), x)).sort((a, b) => b.n - a.n).slice(0, max || 2).map(x => x.c);
 }
 // A question is medical when it uses a medical word or a medical card is confirmed. Then Ask shows the emergency number, follows the
 // card, reads the medical books and never guesses.
@@ -870,7 +880,7 @@ const medicalQ = (q, cards) => MED.test(q) || cards.some(c => c.cat === 'medical
 // person only, never given to the AI as a verified card. A card needs two different question words and a score of 5, so unrelated questions
 // ("which team won the most titles") get no list. Measured on three made-up question files (about 160 questions): the right card was listed
 // for about 70 to 75 percent of emergency questions where keywords found about half; 2 of 46 unrelated questions on the newest file got a list.
-const CARD_STOP = new Set('the and for you not are was his her they their with this that from have has had can how what when where who why very just into out but too els los las una del que sus con por para como cuando donde esta estan tiene tienen hay muy mas'.split(' '));
+const CARD_STOP = new Set('the and for you not are was his her they their with this that from have has had can how what when where who why very just into out but too els los las una del que sus con por para como cuando donde esta estan tiene tienen hay muy mas most more much need want like feel make made went over one two only some any all about always never could would should they them their will than then too also been being its even still good because better give take look won which don isn mucho mucha quiero necesito porque pero sobre tambien puede puedo hacer ser son hoy ayer gente otra otro todo todos nada solo bien mejor cada algo dice doy'.split(' '));
 let CARDIX = null;
 function cardWords(x) { return fold(x).replace(/[^a-z0-9ñ\s]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !CARD_STOP.has(w)).map(w => w.slice(0, Math.max(4, w.length - 2))); }
 function possibleCards(q, skip, max) {
@@ -881,7 +891,7 @@ function possibleCards(q, skip, max) {
       new Set([...head, ...body]).forEach(w => df[w] = (df[w] || 0) + 1); return { c, head, body }; });
     CARDIX = { n: CARDS.length, docs, idf: w => Math.log(1 + docs.length / (df[w] || 0.5)) }; }
   const qs = [...new Set(cardWords(q))];
-  const s = plain(q);
+  const s = cardText(q);
   // A card about suicide is made of everyday words (tell, call, help): only its own loose phrases suggest it, and then first.
   const soft = CARDS.filter(c => c.cardOnly && !(skip || []).includes(c.id) && !ruledOut(s, c) && cardList(c, 'loose').some(k => hasWord(s, k)));
   return soft.concat(CARDIX.docs.filter(d => !d.c.cardOnly && !(skip || []).includes(d.c.id) && !ruledOut(s, d.c)).map(d => ({ c: d.c, m: qs.filter(w => d.head.has(w) || d.body.has(w)).length, s: qs.reduce((a, w) => a + (d.head.has(w) ? 3 * CARDIX.idf(w) : d.body.has(w) ? CARDIX.idf(w) : 0), 0) }))
@@ -1122,7 +1132,7 @@ function searchDocs(q, n) {
 
 // ---------------- Ask Bugout ----------------
 // Stems that misfired on ordinary words (paint, cutlery, laboratory, sangria, embarazoso) end at a word boundary or skip those words.
-const MED = /\b(?:(?:electrocut|stabb|suicid|asthma|inhaler|inhalador|dengue|scorpion|alacr[aá]n|escorpi[oó]n|jellyfish|apu[nñ]al|diab[eé]tic|bleed|blood|fracture|broken bone|sprain|wound|injur|fever|poison|overdose|bite|snake|heart attack|stroke|unconscious|faint|seizure|convuls|allerg|anaphyla|cpr|dehydrat|diarrh|vomit|infection|pregnan|dose|medication|medicine|drug|diabet|hypotherm|heat ?stroke|concussion|head injury|carbon monoxide|fumes|sangr(?!(?:i|í)as?\b)|herid|cortad(?!or)|quemad(?!or)|fractur|dolor|fiebre|veneno|envenen|mordid|picad(?!or|ill)|infarto|derrame|respira|atragant|inconsciente|desmay|convulsi|alergi|deshidrat|diarrea|vómit|infecci|embaraz(?!os)|dosis|medicin|pastill|hipoterm|golpe|monóxido|monoxido)\w*|(?:chest pain|pain(?:s|ful|fully|killers?|less)?|burn(?:s|ed|t|ing)?|cut(?:s|ting)?|sting(?:s|ing|ers?|rays?)?|breath(?:s|e|es|ed|ing|less)?|chok(?:e|es|ed|ing)|shock(?:s|ed)?|labor(?:ing)?|stung|asma|parto|hurt(?:s|ing)?|swollen|swell(?:s|ing|ed)?|dizz(?:y|iness)|pass(?:ed)? out|won.?t wake|not wak(?:e|ing)|collapsed|twitching|asfixia|ahog(?:a|ado|ada|ando|andose|ándose|ó)|duelen?|maread[oa]s?|mareos?|hinchad[oa]s?|hinchaz[oó]n|desplom[oó]|quem(?:é|arme|arse)|tiembla|temblando|live wire|water broke|giving birth|baby is coming|kill(?:ing)? myself|want to die|end my life|don.?t want to live(?! (?:in|with|near|here)\b)|matarme|quiero morir|no quiero vivir(?! (?:en|con|cerca|aqu)\w*)|dar a luz|rompi[oó] la fuente|cable con corriente|descarga el[eé]ctrica|corrientazo)\b)/i;
+const MED = /\b(?:(?:hypoglyc|hipogl[iu]c|naloxon|narcan|fentan|hero[ií]na?\b|opi(?:oid|ate|[aá]ce)|overdos|sobredosis|drowning|drowned|electrocut|stabb|suicid|asthma|inhaler|inhalador|dengue|scorpion|alacr[aá]n|escorpi[oó]n|jellyfish|apu[nñ]al|diab[eé]tic|bleed|blood|fracture|broken bone|sprain|wound|injur|fever|poison|overdose|bite|snake|heart attack|stroke|unconscious|faint|seizure|convuls|allerg|anaphyla|cpr|dehydrat|diarrh|vomit|infection|pregnan|dose|medication|medicine|drug|diabet|hypotherm|heat ?stroke|concussion|head injury|carbon monoxide|fumes|sangr(?!(?:i|í)as?\b)|herid|cortad(?!or)|quemad(?!or)|fractur|dolor|fiebre|veneno|envenen|mordid|picad(?!or|ill)|infarto|derrame|respira|atragant|inconsciente|desmay|convulsi|alergi|deshidrat|diarrea|vómit|infecci|embaraz(?!os)|dosis|medicin|pastill|hipoterm|golpe|monóxido|monoxido)\w*|(?:chest pain|pain(?:s|ful|fully|killers?|less)?|burn(?:s|ed|t|ing)?|cut(?:s|ting)?|sting(?:s|ing|ers?|rays?)?|breath(?:s|e|es|ed|ing|less)?|chok(?:e|es|ed|ing)|shock(?:s|ed)?|labor(?:ing)?|stung|asma|parto|hurt(?:s|ing)?|swollen|swell(?:s|ing|ed)?|dizz(?:y|iness)|pass(?:ed)? out|won.?t wake|not wak(?:e|ing)|collapsed|twitching|asfixia|ahog(?:a|ado|ada|ando|andose|ándose|ó)|duelen?|maread[oa]s?|mareos?|hinchad[oa]s?|hinchaz[oó]n|desplom[oó]|quem(?:é|arme|arse)|tiembla|temblando|live wire|water broke|giving birth|baby is coming|kill(?:ing)? myself|want to die|end my life|don.?t want to live(?! (?:in|with|near|here)\b)|matarme|quiero morir|no quiero vivir(?! (?:en|con|cerca|aqu)\w*)|dar a luz|rompi[oó] la fuente|cable con corriente|descarga el[eé]ctrica|corrientazo)\b)/i;
 const REPAIR = /\b(pc|computer|computadora|laptop|windows|linux|fedora|boot|arranc|bios|uefi|drive|disco|ssd|hdd|disk|ram|gpu|cpu|screen|pantalla|monitor|display|usb|driver|wifi|network|phone|teléfono|telefono|celular|android|battery|charger|keyboard|virus|malware|password|contraseña|bsod|repair|reparar|fix|arreglar|cable|router|printer|car|engine|motor)\w*/i;
 const SURVIVAL = /\b(water|agua|food|comida|shelter|refugio|fire|fuego|purif|potabil|filter|hurricane|huracán|huracan|flood|inunda|earthquake|terremoto|sismo|power outage|apagón|apagon|generator|planta|sanitation|latrine|letrina|garden|preserve|conserv|storage|disaster|desastre|evacua|survival|cook|cocin|camp|knot|nudo)\w*/i;
 const STOP = new Set(('a an the and or but if of to in on at for with without from by my me i we you your it its is are was be been do does did how what why when where which who can could should would will there this that these those any some get got have has had not no please help won t doesn don can make keep ' +
@@ -1505,7 +1515,7 @@ async function answer(q, ui, X) {
   const verify = !brief && (X?.eval ? P.verify : $('verify').checked);
   const cardBlock = cards.length ? 'VERIFIED CARDS (authoritative; for medical steps repeat ONLY these, never add other medical steps):\n' + cards.map(loc).map(c => `## ${c.title}\n` + c.steps.map((s, i) => `${i + 1}. ${s}`).join('\n') + (c.dont?.length ? '\nDon\'t: ' + c.dont.join(' ') : '') + (c.help?.length ? '\nGet help if: ' + c.help.join(' ') : '')).join('\n\n') + '\n\n' + (doseText ? 'AMOUNT ALREADY WORKED OUT BY THE APP (right; copy these numbers, never calculate your own):\n' + doseText + '\n\n' : '') : '';
   const rules = brief
-    ? `(The person is ALREADY reading the VERIFIED CARD above on their screen. Do not repeat or summarize its steps and do not single out one step to start with. Reply in 1 to 3 short sentences, no list, no step numbers. If they ask something specific, answer exactly that first ("Yes" or "No" when it fits), using only what the card says. If in their situation the card says to call for help, say that first. If the card does not say it, reply "The card does not cover that." and do not guess. Never state a medicine, dose or treatment that is not on the card. Mention household allergies or medicines if they matter. If they ask nothing specific, or the card as a whole is the answer, reply only: Follow the card above, from step 1. ${lang})`
+    ? `(The person is ALREADY reading the VERIFIED CARD above on their screen. Do not repeat or summarize its steps and do not single out one step to start with. ${lang} Use 1 to 3 short sentences, no list, no step numbers. If they ask something specific, answer exactly that first ("Yes" or "No" when it fits), using only what the card says. If in their situation the card says to call for help, say that first. If the card does not say it, reply "The card does not cover that." and do not guess. Never state a medicine, dose or treatment that is not on the card. Mention household allergies or medicines if they matter. If they ask nothing specific, or the card as a whole is the answer, reply only: "${L('Follow the card above, from step 1.', 'Siga la tarjeta de arriba, desde el paso 1.')}")`
     : medical
     ? `(Medical question. If a VERIFIED CARD covers it, give its steps in short numbered form and say "see the card above". If no card covers it, use ONLY facts stated in the excerpts and cite each one as [1], [2] or [D1]; say nothing that is not in them. Never state a medicine dose unless an excerpt states it, and then add "confirm the dose with a doctor or pharmacist". Mention household allergies or medicines if they matter. If nothing covers part of the question, say it is not covered. ${lang})`
     : `(Answer with short numbered steps. Use the cards and knowledge base first; for questions about using this app, follow the APP MANUAL. Use an excerpt ONLY if it directly answers the question and cite it as [1], [2] or [D1]. Name the drive tool and Guide section when relevant. If you are not sure, say so. ${lang})`;

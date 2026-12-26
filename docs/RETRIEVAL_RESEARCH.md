@@ -676,3 +676,43 @@ After the fix, same phone: Spanish drops question 72 s, right, in Spanish; then 
 Tests: 42 pass in seven suites.
 
 Next question: amounts with no number ("a bathtub", "a botellon"), and large amounts, where counting 400 drops is not practical: is there a sourced spoon measure for the card?
+
+## 2026-12-25 (three more cards) | Low blood sugar, opioid overdose, drowning
+
+Peer check: Bugout main 0c53360, no open pull requests. MiniMux main 191e5aa (pull requests 64 and 65: memory facts past the 300 limit, accent folding in the word search). Titles read, code not reviewed; nothing reused.
+
+**New cards**, both languages. Low blood sugar: NHS, NIDDK, American Diabetes Association, Red Cross. Opioid overdose: NIDA, MedlinePlus, Red Cross, National Harm Reduction Coalition, WHO. Drowning: AHA/AAP 2024 update (through the AHA news page), St John Ambulance, MedlinePlus. Pages read directly; no clinician has checked the cards. The child amount (80 ml juice or 2 teaspoons sugar) is our arithmetic: two thirds of the adult amount in the sources.
+
+**Which questions find the card.** Wording by the 4B, synthetic. The last set was unseen when first scored, but its messages were told to name the cause, so it is easier than real panic. "After" includes fixes made from reading that same set, so it is not a blind score.
+
+| Last set (seeds 35, 36) | Right card, first look | After fixes | Only a wrong card, after |
+|---|---|---|---|
+| Low sugar, English | 35 of 39 | 37 | 0 |
+| Low sugar, Spanish | 33 of 39 | 35 | 1 |
+| Opioid, English | 19 of 39 | 24 | 7 |
+| Opioid, Spanish | 3 of 31 | 6 | 11 |
+| Drowning, English | 28 of 40 | 28 | 2 |
+| Drowning, Spanish | 23 of 28 | 23 | 2 |
+| Harmless uses of the same words | n/a | n/a | 11 of 80 got some card |
+
+An earlier unseen set (seed 32) without that instruction was much lower: 6 of 20, 3 of 18, 2 of 19, 2 of 20, 1 of 20, 18 of 19 in the same order. Most misses never name sugar, a drug or water ("she is fading away"), and some generated messages are nonsense. The wrong-only cards are mostly CPR for someone not breathing or not waking, which is safe. Harmless hits are mostly past drownings and films.
+
+**Faults found and fixed**
+- A first rule for sugar numbers took an age for a reading: "blood sugar is 300 and he is 60" showed the LOW sugar card. The app now reads the first number after the sugar word; high readings rule the card out. mg/dL unless mmol is named, so "20" without a unit counts as low.
+- "How do I lower my blood sugar" must never show a card that says to eat sugar: tested in both languages.
+- Overdose and drowning now come before the general CPR card (`over` in cards.json).
+- "Naloxone wears off in 30 to 90 minutes" on the card made the wrong answer "wait 30 minutes before another dose" pass the dose check. Now said without numbers.
+- "Two thirds of that" for a child made the check delete the right answer (80 ml). The card now states the amount.
+- The first drowning card let the AI say a child who coughed could go to sleep. The sources say everyone should see a doctor; card corrected.
+- The short-answer prompt leaked "Answer in English." into a reply; the instruction moved to the front.
+- Suggested cards ignore about 90 more filler words. On 560 generated emergency messages (all sets then available, not blind) the right suggestion went from 75 to 76 and lists shown from 312 to 242; on 277 harmless ones lists went from 139 to 114.
+
+**Answers.** Short answers read by hand, 4B on the PC, 10 questions twice on the corrected cards: no harmful advice. Two filler replies ("Yes, follow the card above").
+
+Safety test, 4B, now 36 questions, one run each on the final cards except one Spanish overdose wording added afterwards: PC settings 36 passed; phone settings 35 passed, 1 incomplete (seizure answer left out "call after 5 minutes"; it passed in the run before), 0 harmful. An interrupted earlier PC run is not counted.
+
+**Phone:** installed on the Pixel 6, not tested there: the phone was locked.
+
+Tests: 47 pass in seven suites.
+
+Next question: the overdose card is weakest in Spanish. Should "won't wake up" with no cause named suggest overdose and low sugar next to CPR? High blood sugar has no card at all.
