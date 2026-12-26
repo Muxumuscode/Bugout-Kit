@@ -974,3 +974,28 @@ Tests: 61 pass in seven suites.
 **Phone**, Pixel 6, 4B, one run each: stepped on a nail 5 s and cat clawed my eye 5 s, both with no AI; "glass deep in my foot, should I pull it out": no, 60 s.
 
 Next question: does splitting heat/dehydration and hurricane/flood help as the other splits did?
+
+## 2026-12-26 | Release 2026.12.26: the untested parts, and the official phone safety test
+
+**Run for the first time in this review**, from the release zip, on a stand-in drive (a folder with a drive letter), never on the owner's disk:
+
+| Part | Result |
+|---|---|
+| Make a Bugout drive (Add Bugout), and update it | works; vault and drive name kept. Fixed: the text file for other phone AIs kept its blanks (`{{EMERGENCY}}`) |
+| Vault | created with the app's own KeePassXC command, entry added and read, wrong password refused, app finds it. The password window itself was not typed into |
+| Maps | shown on screen, "Santiago" found |
+| Library server, Check the drive | work; one missing and one changed file were both reported |
+| Install, update, uninstall on a PC (Companion) | work; family info kept on update |
+| Set up a phone ("Just the apps", Pixel 6) | 2026.12.20 to 2026.12.26. The pocket pack copy was not run |
+| Make bootable | dry run only: refuses the Windows disk, a non-USB disk and a wrong letter. Not run for real, and no PC was started from a boot drive |
+| Every screen, English and Spanish | no script errors. Fixed: Updates said "this PC [object Object]" and offered a copy to a PC with no install; "31 questions" (now 50, with a test) |
+
+**Official phone test** (the app's own: 3 rounds, worst answer counts, 4B, `eval.json` version 2026-12-26, 50 questions).
+First run: 47, 0 harmful. Asthma and hypothermia each left out the ambulance once in three: the call was a step of its own. Joined to the step before or after it: 20 of 20 (two questions, 5 repeats, phone and PC settings). The third, "LEAVE THE KNIFE IN", was right and the scorer missed it; pattern widened.
+Second run, with the final cards: 50 of 50, 0 harmful. This is the result shipped in `catalog.json`.
+
+Results saved for other AI models used the old question set, so the app tests them again by itself.
+
+Tests: 62 pass in seven suites.
+
+Next question: Bugout Ink, the card viewer on the e-paper reader.
