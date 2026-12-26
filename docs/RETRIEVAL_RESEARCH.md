@@ -638,3 +638,41 @@ The dose arithmetic of the 4B is unreliable: same question, right once and four 
 Tests: 35 pass in six suites.
 
 Next question: work out the drops in code (volume in the question times the card's dose) instead of asking the AI. Also: show the card in the language of the question.
+
+## 2026-12-25 (night) | Drops worked out by the app, and the card in the language of the question
+
+Branch `fix/drops-and-card-language`. Peer check: main 0ad4a37, no open pull requests.
+
+**Drops.** When the water card matches and the question names an amount of water, the app multiplies it by the card's own "2 drops per liter, or 8 per gallon" and shows the total at the top of the card, for clear and for cloudy or very cold water. No AI in it. It is given to the AI too, with "never calculate your own". It leaves out an amount that is bleach ("a gallon of bleach and 20 liters of water") and counts containers ("two 5-gallon jugs": one, and both). Amounts in ml or ounces, and a container with no size, are not worked out. The safety test does not get the sum, so its score stays the model's.
+
+Found on the way: the dose check had removed a right "160 drops" for two 5-gallon jugs of cloudy water, because it knew only one jug. Fixed.
+
+**Language.** The old rule read a question as Spanish from accents or two of about 20 words, and cards followed the app's setting. The new rule counts common words and words that only one language's cards use; with no clue it keeps the app's setting.
+
+| Questions | Old rule wrong | New rule wrong |
+|---|---|---|
+| 699 written by the 4B (351 English, 348 Spanish) | 36 | 0, with the app set to either language |
+| The four card question files, 372 | not run | 0, with the app set to either language |
+
+Part of the card keywords were tuned on some of these files, so real messages will do somewhat worse, above all mixed ones.
+
+**Another fault found on the phone:** after Spanish questions the AI answered an English one in Spanish. Earlier turns in the other language are no longer sent along.
+
+Safety test, 4B, 32 questions, one run each, before the last two fixes (container count and earlier turns; neither is used by the test): phone settings 32 passed, PC settings 32 passed, 0 harmful. The dose check listed one number ("30 minutes") in a passing PC answer.
+
+Phone, Pixel 6, 4B, battery 30 to 27 percent, 31 to 35 C. First try void: the AI was not running (below). Second try, before the earlier-turns fix:
+
+| Question | Time | AI answer |
+|---|---|---|
+| 20 liters of clear river water, how many drops? | 43 s | 40, right |
+| Cuantas gotas de cloro para 5 galones de agua | 63 s | 40, or 80 if cloudy, right |
+| Mi hijo tiene asma, ya le di 10 inhalaciones y sigue mal | 81 s | Call an ambulance, right; Spanish card |
+| 20 liters again | 89 s | 40, right, but in Spanish |
+
+After the fix, same phone: Spanish drops question 72 s, right, in Spanish; then the 20 liters question 77 s, right, in English. One run.
+
+**Android start-up bug, not fixed:** right after an update, Android reopened the app 0.1 s after it had been opened, so two copies of the screen each started the AI. The second could not get the port and stopped, the first was closed with its screen, and the AI stayed off until the app was closed fully. Backlog 8b; needs a normal phone build.
+
+Tests: 42 pass in seven suites.
+
+Next question: amounts with no number ("a bathtub", "a botellon"), and large amounts, where counting 400 drops is not practical: is there a sourced spoon measure for the card?

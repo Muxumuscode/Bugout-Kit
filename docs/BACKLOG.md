@@ -51,6 +51,9 @@ documented source (`android/get-engines.ps1` downloads and checks them).
    itself 2026.12.20, so the updater cannot tell them apart. Release after A, with a new version number.
 8. **Build the phone app normally.** Gradle fails on this PC (Java 17 cannot open a local pipe here; Gradle 8.10.2 rejects Java
    25). Java 21 should fix it; needs the owner's OK to download. Then try the Dec 24 PDF fix on the phone.
+8b. **The AI can stay off after an update.** If the app is opened twice at once (seen 2026-12-25 right after an install), both screens start the AI, one fails
+   to get the port, the other is closed, and nothing tries again. Workaround: close the app fully and open it. Done when `onResume` restarts an AI that has
+   died and only one copy can start it (`MainActivity.kt`, `Engines.kt`). Needs 8.
 9. **Signing key.** Releases are signed with this PC's Android debug key. If that file is lost, nobody can update without
    uninstalling, which erases family info. The APK has 7 downloads. Back the key up now, then decide whether to change it.
 10. **Run the tests on every pull request.** The only workflow is the monthly mesh table. Add the four node test files and
