@@ -157,5 +157,5 @@ test('fire, gas and chemical leaks show the emergency number even though they ar
   }
 });
 test('an animal bite near the eye keeps the rabies steps', () => {
-  for (const q of ['A dog bit my son near the eye and it is cut', 'Un perro le mordió cerca del ojo y tiene una cortada']) assert.ok(route(q).cards.includes('bites'), q + ' -> ' + route(q).cards);
+  for (const q of ['The cat clawed my eye', 'El gato me arañó el ojo', 'A dog bit my son near the eye and it is cut', 'Un perro le mordió cerca del ojo y tiene una cortada']) assert.deepEqual(route(q).cards, ['eye', 'bites'], q);   // eye first: the bite card says to wash with soap
 });

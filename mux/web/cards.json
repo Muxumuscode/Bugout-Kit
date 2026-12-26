@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-26e",
+  "version": "2026-12-26f",
   "checked": "Medical facts checked against the offline WikiMed encyclopedia (Dec 2026): CPR depth and rate, burn cooling, seizure 5-minute rule, epinephrine thigh and 5-15 minute repeat, aspirin for heart attack, tourniquet, choking, heatstroke cooling, carbon monoxide. Water and rehydration numbers follow CDC and WHO guidance. Poisoning, bites (snakebite: no cutting, suction or tourniquet; wash animal bites 15 minutes, rabies shots) and head injury checked against WikiMed. Infant CPR and choking hand position follow the American Heart Association 2025 guidelines; cars and garages follow CDC (both checked 2026-12-25). Asthma follows the NHS and Asthma + Lung UK; suicide follows the US National Institute of Mental Health, the NHS and WHO (2026-12-25). Low and high blood sugar follow the NHS, the US NIDDK, the American Diabetes Association and the Red Cross; opioid overdose follows the US National Institute on Drug Abuse, MedlinePlus and the Red Cross; drowning follows the American Heart Association 2024 update and St John Ambulance (2026-12-25). Stroke, eye injury, stab wounds, stings, jellyfish, infected wounds, fire, wildfire, tornado, landslide, gas and chemical leaks and food after a power cut follow the pages named on each card (NHS, MedlinePlus, St John, Ready.gov, FDA; read 2026-12-26). The cards were written with AI help from these sources. No doctor or first-aid trainer has reviewed them.",
   "disclaimer": "First-aid basics for when help is not reachable. Call your emergency number first if there is ANY signal. These cards do not replace training: take a first-aid course.",
   "cards": [
@@ -378,21 +378,9 @@
       "cat": "medical",
       "title": "Broken bone or sprain",
       "emergency": false,
-      "keys": [
-        "fracture",
-        "sprain",
-        "twisted ankle",
-        "dislocated",
-        "splint"
-      ],
-      "loose": [
-        "broken",
-        "bone"
-      ],
-      "signs": [
-        [["ankle", "wrist", "arm", "leg", "elbow", "knee", "shoulder", "finger", "hip"], ["swollen", "bent", "crooked", "broke", "broken", "strange angle", "cant move", "weight", "deformed"], ["fell", "fall", "falling", "landed", "crash", "twisted", "broke", "broken", "bent", "hit"]],
-        [["ankle", "wrist", "arm", "leg", "elbow", "knee", "shoulder", "finger", "hip", "foot"], ["hurt", "pain", "twisted", "swollen", "cant move", "straighten"], ["fell", "fall", "falling", "twisted", "tripped", "slipped", "jumped", "landed", "playing", "ball"]]
-      ],
+      "keys": ["fracture", "sprain", "twisted ankle", "dislocated", "splint"],
+      "loose": ["broken", "bone"],
+      "signs": [[["ankle", "wrist", "arm", "leg", "elbow", "knee", "shoulder", "finger", "hip"], ["swollen", "bent", "crooked", "broke", "broken", "strange angle", "cant move", "weight", "deformed"], ["fell", "fall", "falling", "landed", "crash", "twisted", "broke", "broken", "bent", "hit"]], [["ankle", "wrist", "arm", "leg", "elbow", "knee", "shoulder", "finger", "hip", "foot"], ["hurt", "pain", "twisted", "swollen", "cant move", "straighten"], ["fell", "fall", "falling", "twisted", "tripped", "slipped", "jumped", "landed", "playing", "ball"]]],
       "steps": [
         "Stop any bleeding first (see Severe bleeding).",
         "Keep the injured part still in the position you found it.",
@@ -411,10 +399,8 @@
         "American Red Cross",
         "WikiMed: Bone fracture; Splint"
       ],
-      "library": [
-        "Bone fracture",
-        "Splint (medicine)"
-      ]
+      "library": ["Bone fracture", "Splint (medicine)"],
+      "unless": ["splinter"]
     },
     {
       "id": "heat",
@@ -905,10 +891,10 @@
       "emergency": true,
       "keys": ["bitten", "dog bite", "animal bite", "rabies", "cat bite", "bit me", "bit my", "bit him", "bit her ", "bit his", "bit our", "stray dog", "bit us", "scratched and bit"],
       "loose": ["bite", "bat", "scratch", "monkey"],
-      "signs": [[["dog", "cat", "bat", "monkey", "rat", "animal", "raccoon", "fox"], ["bit", "bitten", "bite", "scratched", "struck", "attacked"]], [["dog", "cat", "rat", "monkey"], ["chewed", "bit", "teeth"], ["hand", "arm", "leg", "foot", "face", "finger"]]],
+      "signs": [[["dog", "cat", "bat", "monkey", "rat", "animal", "raccoon", "fox"], ["bit", "bitten", "bite", "scratched", "struck", "attacked", "clawed"]], [["dog", "cat", "rat", "monkey"], ["chewed", "bit", "teeth"], ["hand", "arm", "leg", "foot", "face", "finger"]], [["cat", "dog", "monkey", "raccoon"], ["scratched", "clawed", "bit"], ["eye", "eyes"]]],
       "steps": [
         "Move away from the animal. A snake? See the snake bite card.",
-        "Wash the wound for 15 minutes with soap and running water, even if it is only a scratch. This lowers the risk of rabies and infection.",
+        "Wash the wound for 15 minutes with soap and running water, even if it is only a scratch. This lowers the risk of rabies and infection. In the eye: clean water only, no soap.",
         "Control bleeding with firm pressure, then cover with a clean dressing.",
         "Heavy bleeding, a deep bite, or a bite on the face, neck or hand: go to a hospital now.",
         "Any other bite or scratch from a dog, cat, bat, monkey or wild animal: see a doctor within a day for rabies shots. Rabies is almost always fatal once symptoms start, and shots after the bite prevent it."
@@ -1712,7 +1698,7 @@
     },
     {
       "id": "eye",
-      "over": ["poison", "burns", "bleeding"],
+      "over": ["poison", "burns", "bleeding", "bites"],
       "cat": "medical",
       "title": "Eye injury",
       "emergency": true,
@@ -1748,7 +1734,7 @@
       "emergency": true,
       "keys": ["stabbed", "stab wound", "stabbing", "gunshot", "got shot", "been shot", "was shot", "shot in the chest", "shot in the stomach", "knife wound", "bullet wound", "impaled"],
       "unless": ["flu shot", "covid shot", "tetanus shot", "shot put", "screenshot"],
-      "signs": [[["knife", "blade", "screwdriver", "rebar", "stick", "rod", "glass", "machete"], ["stuck in", "sticking out", "went into", "through his", "through her"], ["chest", "belly", "stomach", "back", "side", "neck", "abdomen", "ribs"]], [["intestines", "guts", "insides"], ["out", "showing", "see"]], [["knife", "blade", "screwdriver", "rebar", "stick", "rod", "glass", "machete"], ["pull", "take", "remove", "out of his", "out of her", "out of my"], ["chest", "belly", "stomach", "back", "side", "neck", "abdomen", "ribs"]], [["knife", "screwdriver", "rebar", "rod", "stick", "stake", "machete"], ["stuck in", "sticking out", "went into", "went through", "out of his", "out of her", "out of my"], ["leg", "thigh", "arm", "shoulder"]]],
+      "signs": [[["knife", "blade", "screwdriver", "rebar", "stick", "rod", "glass", "machete"], ["stuck in", "sticking out", "went into", "through his", "through her"], ["chest", "belly", "stomach", "back", "side", "neck", "abdomen", "ribs"]], [["intestines", "guts", "insides"], ["out", "showing", "see"]], [["knife", "blade", "screwdriver", "rebar", "stick", "rod", "glass", "machete"], ["pull", "take", "remove", "out of his", "out of her", "out of my"], ["chest", "belly", "stomach", "back", "side", "neck", "abdomen", "ribs"]], [["knife", "screwdriver", "rebar", "rod", "stick", "stake", "machete", "steel bar", "iron bar", "metal bar", "pipe", "pole"], ["stuck in", "sticking out", "went into", "went through", "out of his", "out of her", "out of my"], ["leg", "thigh", "arm", "shoulder"]]],
       "steps": [
         "Call for an ambulance NOW. Go near only if the attacker is gone.",
         "Knife or object still in the body: LEAVE IT IN. Pad both sides of it so it can't move.",
@@ -2011,11 +1997,11 @@
       "cat": "medical",
       "title": "Infected wound",
       "emergency": false,
-      "keys": ["infected wound", "infected cut", "wound is infected", "cut is infected", "pus", "blood poisoning", "sepsis", "tetanus"],
+      "keys": ["infected wound", "infected cut", "wound is infected", "cut is infected", "pus", "blood poisoning", "sepsis", "i have tetanus", "lockjaw"],
       "unless": ["ear infection", "computer"],
-      "signs": [[["wound", "cut", "scrape", "stitches", "bite", "burn", "sore"], ["infected", "pus", "smells bad", "smell bad", "red lines", "red streaks", "red line", "hot and red", "oozing", "green"]], [["red lines", "red streaks", "red line", "red streak"], ["arm", "leg", "wound", "cut", "hand", "foot"]]],
+      "signs": [[["wound", "cut", "scrape", "stitches", "bite", "burn", "sore"], ["infected", "pus", "smells bad", "smell bad", "red lines", "red streaks", "red line", "hot and red", "oozing", "green"]], [["red lines", "red streaks", "red line", "red streak"], ["arm", "leg", "wound", "cut", "hand", "foot"]], [["jaw"], ["stiff", "lock", "tight", "wont open", "cant open"], ["cut", "wound", "nail", "scrape", "stepped"]]],
       "steps": [
-        "Red lines running from the wound, fever or chills, fast breathing, confusion, blotchy or bluish skin, or redness that spreads fast: go to a hospital or call for an ambulance NOW. The infection may be in the blood.",
+        "Red lines running from the wound, fever or chills, fast breathing, confusion, blotchy or bluish skin, a stiff jaw that won't open (tetanus), or redness that spreads fast: go to a hospital or call for an ambulance NOW. The infection may be in the blood.",
         "Redness that grows, heat, swelling, pus or more pain after 2 days: see a doctor today. It may need antibiotics.",
         "Draw a line with a pen around the red area and write the time. If the red goes past the line, go now.",
         "Until then: wash your hands, then rinse the wound with clean water and wash around it with soap.",
@@ -2066,6 +2052,40 @@
         "FDA: Food safety during power outages and floods; Ready.gov: Power outages; FDA: Insulin storage in an emergency. Checked 2026-12-26"
       ],
       "library": ["Food safety"]
+    },
+    {
+      "id": "nail",
+      "over": ["bleeding"],
+      "cat": "medical",
+      "title": "Nail, glass or splinter stuck in the skin",
+      "emergency": false,
+      "keys": ["stepped on a nail", "stepped on glass", "stepped on broken glass", "splinter", "nail gun", "tetanus shot", "puncture wound", "stepped on something sharp", "stepping on a nail"],
+      "unless": ["nail polish", "nail salon", "fingernail", "toenail", "jellyfish", "sea urchin"],
+      "signs": [[["nail", "glass", "wire", "needle", "thorn", "screw", "tack", "hook", "staple", "shard", "splinter", "metal"], ["stuck", "went in", "went into", "went through", "in my", "in his", "in her", "deep", "poked", "stepped", "walked", "caught", "embedded", "barefoot"], ["foot", "feet", "hand", "finger", "toe", "heel", "leg", "arm", "palm", "knee", "shoe", "thigh", "barefoot"]], [["stepped on", "stepping on", "step on"], ["rusty", "nail", "glass", "sharp"]]],
+      "steps": [
+        "Deep, big, or you can't see the end of it: LEAVE IT IN. Pad both sides so nothing pushes on it, keep weight off it, and get to a doctor or hospital today.",
+        "Bleeding: press firmly on both sides of the object, not on top of it. If blood pours out or doesn't stop after 10 minutes of pressing, call for an ambulance.",
+        "Small splinter you can see and grab: wash your hands and the skin, then pull it straight out with clean tweezers, at the same angle it went in. If it doesn't come out easily, stop.",
+        "Nothing left inside: rinse the hole for 5 minutes under clean running water, then wash with soap. Look for pieces, but don't dig. Cover it with a clean dressing.",
+        "Stepped on a nail, or something dirty or rusty: see a doctor within 24 hours, even if it looks small. The hole closes on top and germs stay deep, above all if it went through a shoe.",
+        "TETANUS shot: get one within 24 hours if the last was more than 5 years ago, or you don't know. Never had one: go today.",
+        "Keep it clean and dry and look at it every day. More redness, swelling, pus, fever or pain: see the Infected wound card."
+      ],
+      "dont": [
+        "Don't pull out anything deep, and don't pull out a fish hook with its barb inside.",
+        "Don't dig in the wound with a needle or a knife.",
+        "Don't walk on it."
+      ],
+      "help": [
+        "Today: something still inside, a piece missing, numbness, you can't move the fingers or toes, a joint, or diabetes.",
+        "Later: foot pain or swelling that comes back about 2 weeks after: it may be in the bone.",
+        "Jaw stiff or hard to open, or muscle spasms, even weeks later: hospital now. It can be tetanus."
+      ],
+      "sources": [
+        "MedlinePlus: Cuts and puncture wounds; NHS: Cuts and grazes, Tetanus; St John Ambulance: Splinters; Seattle Children's: Puncture wound. Checked 2026-12-26"
+      ],
+      "library": ["Penetrating trauma", "Tetanus"],
+      "loose": ["fish hook", "fishhook"]
     }
   ]
 }
