@@ -82,14 +82,23 @@ documented source (`android/get-engines.ps1` downloads and checks them).
    Check what its releases are named now and fix the match in `catalog.json`.
 23. **Phone, still not tried:** a long download with the screen off (Android 15's daily limit), and Ask on your own documents.
 
+### F. Working with the owner's other projects (2026-12-26, ideas)
+24. **Check each card against its sources with Verifact** (the owner's private fact-checker: several AI models check each claim
+    against live pages). Start with doses, times, temperatures and "never do" lines. A person reads every finding before a
+    card changes. It does not replace a doctor's review, and the cards must not say that it does.
+25. **MiniMux** (voice assistant): remind the owner to check the go-bag and update the drive, and read a card out word for word
+    when asked about an emergency, never its own wording. The work is on MiniMux's side; it needs the published pack below.
+26. **The old name still matters.** The app looks for updates at `Muxumuscode/bugout-disk`, which works only through GitHub's
+    redirect. Never create a new repository with that name. Move the app and `catalog.json` to `Bugout-Kit` in a release.
+
 ### Still never run for real
 Vault, maps, making a drive, checking it, installing and phone setup ("Just the apps") were run 2026-12-26 (see the research log). Left: making a USB
 stick bootable (it erases the stick), starting a PC from it, and copying the pocket pack to a phone that never had Bugout.
 
-## Bugout Ink: the kit on e-paper readers (idea, 2026-12-23; not started)
+## Bugout Ink: the kit on e-paper readers (reader's first version merged 2026-12-26; Bugout's half not started)
 
-The firmware half is in CrossMux, the e-reader firmware for the LilyGo T5-4.7 S3 (ESP32-S3, 8 MB PSRAM, touch, SD card):
-[Muxumuscode/CrossMux `docs/BACKLOG.md`](https://github.com/Muxumuscode/CrossMux/blob/main/docs/BACKLOG.md), section "Bugout Ink".
+The reader shows the cards, search and numbers from files copied by hand. The firmware half is in InkMux (was CrossMux), the e-reader firmware for the LilyGo T5-4.7 S3 (ESP32-S3, 8 MB PSRAM, touch, SD card):
+[Muxumuscode/InkMux `docs/BACKLOG.md`](https://github.com/Muxumuscode/InkMux/blob/main/docs/BACKLOG.md), section "Bugout Ink".
 
 **Why e-paper.** An ESP32 cannot run Ask Bugout or open the Kiwix library, but the parts that matter most in an emergency
 are small text, and e-paper suits them better than a phone: the screen keeps its image with no power, so a dead battery
@@ -117,6 +126,16 @@ folder to the reader's SD card. The reader only shows what the pack holds; all t
 4. **The checklist and family sheet.** The go-bag checklist as plain items. The family sheet only if the user opts in,
    with a warning that it sits unencrypted on the card: no IDs, passwords or recovery codes (those stay in the vault).
 5. **Size.** Report the pack's size before writing; aim for under 50 MB.
+
+**Keeping readers current (agreed direction 2026-12-26, not built).** Card texts get corrected, and a reader with old files
+would keep showing the old ones. One pack, two ways to get it:
+- **Publish the pack with each release:** the three data files plus `pack.json` (one version for all of them, date, size and
+  SHA-256 of each). `cards-es.json` has no version today, so a mixed English and Spanish set can't be noticed.
+- **The reader updates itself over Wi-Fi** from that pack (InkMux's half).
+- **"Update my reader"** in the PC app, later the phone app, for when there is no internet: it finds the reader, compares
+  versions and writes the same pack. This replaces "Make an Ink pack" as the everyday button.
+- **Release test:** the reader has its own copy of the card search, without `signs`, `over` and `instead`. Ask both the same
+  list of questions, English and Spanish, and run InkMux's `scripts/bugout_fit_check.py` before publishing new cards.
 
 **Safety rules carried over.** The reader never generates medical text: it only shows checked cards and books. A search with
 no match says "Not covered". Ask MiniMux (an online assistant some readers have) may appear only when online and labeled
