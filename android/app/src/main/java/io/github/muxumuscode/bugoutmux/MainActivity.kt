@@ -60,6 +60,7 @@ class MainActivity : Activity() {
         if (shared == null) { shared = http; http.start() }
         if (!first && http.sharing) Thread { shareUrl = http.startShare() }.start()
         engines.onRestart = { reloadPage() }
+        engines.onSafety = { main.post { if (!isDestroyed) web.evaluateJavascript("window.muxSafety && muxSafety()", null) } }
         web = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
