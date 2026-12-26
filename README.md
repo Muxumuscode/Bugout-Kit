@@ -6,7 +6,7 @@
 
 Bugout Kit is one app, with the same screens on Windows and Android, in English and Spanish:
 
-- **Verified emergency cards** for first aid: bleeding, CPR, choking, drowning, asthma, low and high blood sugar, opioid overdose, childbirth, bleeding after birth, newborn not breathing, electric shock, fever in a child, dengue, snake bite, burns, seizures, stroke, thinking about suicide and more. They open instantly and work with no AI.
+- **Emergency cards** for first aid: bleeding, CPR, choking, drowning, asthma, low and high blood sugar, opioid overdose, childbirth, bleeding after birth, newborn not breathing, electric shock, fever in a child, dengue, snake bite, burns, seizures, heart attack, stroke, eye injuries, stab wounds, stings, nails and glass in the skin, infected wounds, thinking about suicide, and for fire, gas leaks, tornadoes, landslides and more. They were written with AI help from public health and safety guidance, and no doctor has reviewed them. They open instantly and work with no AI.
 - **Ask Bugout**, an AI that runs entirely on your device. It answers from the cards, the library and your own documents, shows the passages it used, and double-checks itself.
 - **An offline library**: Wikipedia, medical encyclopedias, MedlinePlus, iFixit repair guides, Ready.gov, survival books and travel guides, from a few GB up to all of Wikipedia.
 - **Your own documents**, an encrypted **vault**, offline **maps**, **family emergency info**, a **go-bag checklist**, **mesh radio** texting with no cell towers, and tools to **fix a PC**.
@@ -44,7 +44,7 @@ You can change any of this later in **Tools → Storage and downloads**.
 
 | | |
 |---|---|
-| **Emergency cards** | Verified first-aid steps in English and Spanish, checked against Red Cross, AHA, CDC and WHO guidance ([mux/web/cards.json](mux/web/cards.json)) |
+| **Emergency cards** | First-aid and disaster steps in English and Spanish, written with AI help from Red Cross, AHA, CDC, NHS, WHO and Ready.gov guidance; not reviewed by a doctor ([mux/web/cards.json](mux/web/cards.json)) |
 | **Ask Bugout** | Offline AI that cites its sources, described below |
 | **Offline library** ([Kiwix](https://kiwix.org)) | Wikipedia (the best articles, or all of it), Wikipedia medicine and MDWiki, MedlinePlus, iFixit, Ready.gov, Wikivoyage, survival and after-disaster books, military field-medicine manuals, Where There Is No Doctor. In English, Spanish or both (see [Library languages](#library-languages)) |
 | **Your documents** | Your own manuals, books and records: EPUB, text, web pages and PDFs. Ask searches them too. Scanned PDFs can be made readable on a Windows PC |
@@ -81,7 +81,7 @@ It runs on [llamafile](https://github.com/mozilla-ai/llamafile) / [llama.cpp](ht
 
 ### Safety rails
 
-- **Verified cards first** for anything medical, in English and Spanish. The AI is told to repeat only the card's steps, and the app compares its doses and times with the card: if one does not match, you get the card's own steps instead. The check cannot catch everything, so use the doses on the card itself.
+- **Emergency cards first** for anything medical, in English and Spanish. The AI is told to repeat only the card's steps, and the app compares its doses and times with the card: if one does not match, you get the card's own steps instead. The check cannot catch everything, so use the doses on the card itself.
 - **"Not covered" instead of a guess** when no card, book or document covers a medical question.
 - **Citation check:** citations to sources the AI never read are removed, and weak ones are flagged.
 - **Safety test:** 31 emergency and tech questions, scored for missing facts and dangerous advice.

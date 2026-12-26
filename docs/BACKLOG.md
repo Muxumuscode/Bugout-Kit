@@ -34,19 +34,13 @@ documented source (`android/get-engines.ps1` downloads and checks them).
    from the key). Done when a test covers every key of every card.
 
 ### B. The cards. InkMux needs all of this
-5. **Emergencies with no card:** (asthma, thinking about suicide, low and high blood sugar, opioid overdose, drowning, childbirth, bleeding after birth, newborn not breathing, electric shock, fever in a child and dengue written 2026-12-25; a clinician should read them, childbirth first)
-   eye injury, chest or belly stab wound, house fire, wildfire, tornado, landslide, chemical or gas
-   leak, stings (scorpion, jellyfish), infected wound, food safety after a power cut.
-   High blood sugar: about 1 answer in 20 leaves out drinking water; once, before the rewording, it said to give sugar. Look at a shorter card.
-   The heart attack or stroke card starts with heart attack steps (aspirin in step 3): someone with a stroke is told to follow it from step 1. Split it, stroke first.
-   The safety test asks for full answers, but on the phone the app shows short ones, often only "follow the card above": test those too.
-   Consider splitting *Heart attack or stroke*, *Heatstroke and dehydration* and
-   *Hurricane or flood*, which hide the second topic. Order them by likelihood and harm; not all must land at once.
-   Done when: each has both languages, sources, a checked date and a safety-test question.
-6. **Say who checked them.** The cards were checked by an AI against references, not by a clinician. The app and README say
-   "verified", and the README says medical answers "always come from the verified cards", which is not true (they can come
-   from library articles). Change the wording now; a clinician's sign-off can follow. One "checked" note covers all 26 cards
-   today: give each card its own date.
+5. **Written 2026-12-26 on `feat/stroke-and-missing-cards`; 53 cards.** Every emergency on the first list now has a card. The last fourteen: a nail, glass or splinter in the skin, stroke (split from heart attack),
+   eye injury, stab or gunshot wound, house fire, wildfire, tornado, landslide, gas leak, chemical leak, scorpion/bee/wasp sting, jellyfish, infected wound, food after a power cut.
+   Still open:
+   - Long shared cards that could be split: heat and dehydration, hurricane and flood.
+6. **Done 2026-12-26 on the same branch.** **Say who checked them.** Nobody with medical training is available to review the cards, so the app no longer calls them verified. Each card says it was
+   written with AI help from the sources named on it and that no doctor has reviewed it. "VERIFIED CARDS" stays inside the AI's instructions (changing it changes how the AI behaves) and is
+   removed from its answers. If a clinician ever reads them, start with childbirth, stab wounds and infant CPR.
 
 ### C. Getting it to people
 7. **Publish a release.** (Before it: give `eval.json` a new version, because the water questions got stricter on 2026-12-25, and rerun the safety test for the results shipped in `catalog.json`.) The newest download is 2026.12.20 (built Dec 15). The Dec 21 fixes, the simpler family form and all the
