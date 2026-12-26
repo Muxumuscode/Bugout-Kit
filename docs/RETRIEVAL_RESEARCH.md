@@ -676,3 +676,93 @@ After the fix, same phone: Spanish drops question 72 s, right, in Spanish; then 
 Tests: 42 pass in seven suites.
 
 Next question: amounts with no number ("a bathtub", "a botellon"), and large amounts, where counting 400 drops is not practical: is there a sourced spoon measure for the card?
+
+## 2026-12-25 (three more cards) | Low blood sugar, opioid overdose, drowning
+
+Peer check: Bugout main 0c53360, no open pull requests. MiniMux main 191e5aa (pull requests 64 and 65: memory facts past the 300 limit, accent folding in the word search). Titles read, code not reviewed; nothing reused.
+
+**New cards**, both languages. Low blood sugar: NHS, NIDDK, American Diabetes Association, Red Cross. Opioid overdose: NIDA, MedlinePlus, Red Cross, National Harm Reduction Coalition, WHO. Drowning: AHA/AAP 2024 update (through the AHA news page), St John Ambulance, MedlinePlus. Pages read directly; no clinician has checked the cards. The child amount (80 ml juice or 2 teaspoons sugar) is our arithmetic: two thirds of the adult amount in the sources.
+
+**Which questions find the card.** Wording by the 4B, synthetic. The last set was unseen when first scored, but its messages were told to name the cause, so it is easier than real panic. "After" includes fixes made from reading that same set, so it is not a blind score.
+
+| Last set (seeds 35, 36) | Right card, first look | After fixes | Only a wrong card, after |
+|---|---|---|---|
+| Low sugar, English | 35 of 39 | 37 | 0 |
+| Low sugar, Spanish | 33 of 39 | 35 | 1 |
+| Opioid, English | 19 of 39 | 24 | 7 |
+| Opioid, Spanish | 3 of 31 | 6 | 11 |
+| Drowning, English | 28 of 40 | 28 | 2 |
+| Drowning, Spanish | 23 of 28 | 23 | 2 |
+| Harmless uses of the same words | n/a | n/a | 11 of 80 got some card |
+
+An earlier unseen set (seed 32) without that instruction was much lower: 6 of 20, 3 of 18, 2 of 19, 2 of 20, 1 of 20, 18 of 19 in the same order. Most misses never name sugar, a drug or water ("she is fading away"), and some generated messages are nonsense. The wrong-only cards are mostly CPR for someone not breathing or not waking, which is safe. Harmless hits are mostly past drownings and films.
+
+**Faults found and fixed**
+- A first rule for sugar numbers took an age for a reading: "blood sugar is 300 and he is 60" showed the LOW sugar card. The app now reads the first number after the sugar word; high readings rule the card out. mg/dL unless mmol is named, so "20" without a unit counts as low.
+- "How do I lower my blood sugar" must never show a card that says to eat sugar: tested in both languages.
+- Overdose and drowning now come before the general CPR card (`over` in cards.json).
+- "Naloxone wears off in 30 to 90 minutes" on the card made the wrong answer "wait 30 minutes before another dose" pass the dose check. Now said without numbers.
+- "Two thirds of that" for a child made the check delete the right answer (80 ml). The card now states the amount.
+- The first drowning card let the AI say a child who coughed could go to sleep. The sources say everyone should see a doctor; card corrected.
+- The short-answer prompt leaked "Answer in English." into a reply; the instruction moved to the front.
+- Suggested cards ignore about 90 more filler words. On 560 generated emergency messages (all sets then available, not blind) the right suggestion went from 75 to 76 and lists shown from 312 to 242; on 277 harmless ones lists went from 139 to 114.
+
+**Answers.** Short answers read by hand, 4B on the PC, 10 questions twice on the corrected cards: no harmful advice. Two filler replies ("Yes, follow the card above").
+
+Safety test, 4B, now 36 questions, one run each on the final cards except one Spanish overdose wording added afterwards: PC settings 36 passed; phone settings 35 passed, 1 incomplete (seizure answer left out "call after 5 minutes"; it passed in the run before), 0 harmful. An interrupted earlier PC run is not counted.
+
+**Phone**, Pixel 6, 4B, one run each, battery 27 to 23 percent, 31 to 37 C. Right card first in all four questions that have a card:
+
+| Question | Time | AI answer |
+|---|---|---|
+| Diabetic, shaking and sweating, what do I give | 40 s | "Follow the card above", right but does not name the sugar |
+| Took fentanyl, barely breathing | 60 s | "Follow the card above" |
+| Hijo sacado del rio, tosio, puede dormir | 80 s | Doctor the same day, no sleeping unwatched, right; opens with a confusing "Si" |
+| Azucar baja, 3 anos, cuanto jugo | 110 s | 80 ml, right |
+| Blood sugar is 300, should I give sugar | 245 s | **Wrong subject:** no card, so the long way gave LOW sugar steps ("if below 70 give 15 g"), and never said 300 is high or answered no |
+
+The last one is a fault: high blood sugar needs its own card (written next, see the entry below). On the PC, with no library, the app declined the same kind of question.
+
+Tests: 47 pass in seven suites.
+
+Next question: the overdose card is weakest in Spanish. Should "won't wake up" with no cause named suggest overdose and low sugar next to CPR? High blood sugar has no card at all.
+
+## 2026-12-25 (after the phone test) | High blood sugar card
+
+Reason: on the phone, "his blood sugar is 300, should I give him sugar" got low sugar steps.
+
+**Card**, both languages. NHS (high blood sugar, diabetic ketoacidosis), American Diabetes Association (hyperglycemia, DKA, sick days), MedlinePlus (sick days, DKA, hyperosmolar syndrome). Pages read directly; not checked by a clinician. Sources differ on when blood ketones mean hospital (ADA 1.6 mmol/L, NHS over 3); the card uses the stricter one.
+
+**Which questions find it.** Synthetic, by the 4B, scored before any tuning on that set:
+
+| | First set (seeds 41, 42) | Second set (43, 44), after fixes from the first | Second set after its own fixes (not blind) |
+|---|---|---|---|
+| High sugar, English | 38 of 40 | 36 of 38 | 36 |
+| High sugar, Spanish | 22 of 40 | 30 of 40 | 37 |
+| Low sugar, English | 30 of 39 | 37 of 39 | 37 |
+| Low sugar, Spanish | not kept | 36 of 40 | 37 |
+| Harmless, some card shown | not kept | 8 of 80 | 8 |
+
+No high sugar message got the low sugar card alone. Harmless hits are mostly people talking about their own sugar, and pets with diabetes.
+
+**Also changed**
+- Spanish readings the other way round ("tiene 300 de azucar") are read; recipes are not.
+- The dose check now knows insulin units, so an invented "10 units" is caught. The reading the person typed can be repeated back.
+- "Fruity breath" brings only the high sugar card: it is a danger sign.
+- Running out of insulin has its own step; before that the AI said the card did not cover it.
+
+Short answers, 10 questions twice on the PC, read by hand before the last two changes: 300 and 280 got "no sugar, no juice"; no insulin dose was invented; one answer told a vomiting but awake person to take nothing by mouth, which the card does not say.
+
+Safety test, 4B, 37 questions, one run each on the final cards: phone settings 37, PC settings 37, 0 harmful.
+
+**Phone**, Pixel 6, 4B, one run each, full app build, battery 21 to 18 percent, up to 37 C. High sugar card first in all three:
+
+| Question | Time | AI answer |
+|---|---|---|
+| Blood sugar is 300, he is 60, should I give sugar | 53 s | "Follow the card above, from step 1": not wrong, but the "no" is only on the card (step 3); on the PC it answered no |
+| Mi mama tiene 400 de azucar y esta vomitando | 93 s | Ambulance now, right; also mentioned confusion, which was not in the question |
+| Dad ran out of insulin, pharmacy closed | 107 s | Hospital now, right |
+
+Tests: 48 pass in seven suites.
+
+Next question: a yes or no question should get its yes or no on the phone too, not "follow the card". Then the 2B with these cards.

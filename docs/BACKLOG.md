@@ -34,8 +34,8 @@ documented source (`android/get-engines.ps1` downloads and checks them).
    from the key). Done when a test covers every key of every card.
 
 ### B. The cards. InkMux needs all of this
-5. **Emergencies with no card:** (asthma and thinking about suicide written 2026-12-25; a clinician should read them) low blood sugar, childbirth, electric shock, opioid overdose (naloxone), drowning (now
-   only a keyword on CPR), eye injury, chest or belly stab wound, house fire, wildfire, tornado, landslide, chemical or gas
+5. **Emergencies with no card:** (asthma, thinking about suicide, low and high blood sugar, opioid overdose and drowning written 2026-12-25; a clinician should read them) childbirth, electric shock,
+   eye injury, chest or belly stab wound, house fire, wildfire, tornado, landslide, chemical or gas
    leak, high fever in a child, dengue, stings (scorpion, jellyfish), infected wound, food safety after a power cut.
    Consider splitting *Heart attack or stroke*, *Heatstroke and dehydration* and
    *Hurricane or flood*, which hide the second topic. Order them by likelihood and harm; not all must land at once.
@@ -49,11 +49,12 @@ documented source (`android/get-engines.ps1` downloads and checks them).
 7. **Publish a release.** (Before it: give `eval.json` a new version, because the water questions got stricter on 2026-12-25, and rerun the safety test for the results shipped in `catalog.json`.) The newest download is 2026.12.20 (built Dec 15). The Dec 21 fixes, the simpler family form and all the
    Ask fixes are only on `main`; the owner's drive still says 2026.12.17. The test build on the owner's phone also calls
    itself 2026.12.20, so the updater cannot tell them apart. Release after A, with a new version number.
-8. **Build the phone app normally.** Gradle fails on this PC (Java 17 cannot open a local pipe here; Gradle 8.10.2 rejects Java
-   25). Java 21 should fix it; needs the owner's OK to download. Then try the Dec 24 PDF fix on the phone.
-8b. **The AI can stay off after an update.** If the app is opened twice at once (seen 2026-12-25 right after an install), both screens start the AI, one fails
-   to get the port, the other is closed, and nothing tries again. Workaround: close the app fully and open it. Done when `onResume` restarts an AI that has
-   died and only one copy can start it (`MainActivity.kt`, `Engines.kt`). Needs 8.
+8. **Build the phone app normally.** Done 2026-12-25: it builds with the Java 17 already on the PC once Java's local pipe files go to a
+   short folder (see README, For developers). The Dec 24 PDF fix had never been on the owner's phone, only web pages were replaced there;
+   it is now, and the whole box in the PDF books opens the document (before, only the small icon was a link).
+8b. **The AI can stay off after an update.** Fixed 2026-12-25: the app has one AI, one library server and one page server, shared by every copy of
+   the screen, and starts the AI again if it stops by itself (3 times, then when the app is opened again). Reproduced on the owner's phone
+   with the old build (a second copy: no AI, page on port 8091, where saved family info looks empty) and gone with the new one.
 9. **Signing key.** Releases are signed with this PC's Android debug key. If that file is lost, nobody can update without
    uninstalling, which erases family info. The APK has 7 downloads. Back the key up now, then decide whether to change it.
 10. **Run the tests on every pull request.** The only workflow is the monthly mesh table. Add the four node test files and
