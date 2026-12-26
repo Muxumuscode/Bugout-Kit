@@ -464,7 +464,7 @@ function Get-SpareDrives {
       system = [bool]($disk.IsSystem -or $disk.IsBoot); others = @($(if ($part) { Get-Partition -DiskNumber $part.DiskNumber }) | Where-Object DriveLetter | ForEach-Object { "$($_.DriveLetter):" } | Where-Object { $_ -ne $r }) }
   }
 }
-function Get-JobsJson { @(foreach ($j in @($script:pk.jobs.ToArray())) { [ordered]@{ id = $j.id; pack = $j.pack; target = $j.target; kind = $j.kind; state = $j.state; done = $j.done; total = $j.total; file = $j.file; msg = $j.msg; ver = $j.ver } }) }
+function Get-JobsJson { @(foreach ($j in @($script:pk.jobs.ToArray())) { [ordered]@{ id = $j.id; pack = $j.pack; target = $j.target; kind = $j.kind; state = $j.state; done = $j.done; total = $j.total; file = $j.file; msg = $j.msg; ver = $j.ver; how = $j.how } }) }
 function Get-PacksJson {
   Update-Drive; Sync-Packs
   $pc = Get-PcRoot; $dr = if ($script:drive -and $script:drive -ne $pc) { $script:drive }
@@ -661,6 +661,20 @@ function Get-PhoneInfo {
   if (-not $apkSrc['BugoutMux'] -or @($apkSrc.Keys | Where-Object { -not $apkSrc[$_] -and $script:phoneAppsOptional -notcontains $_ }).Count -gt 1) { $out.missing += 'phone-apps' }
   $out.missing = @($out.missing | Select-Object -Unique)
   $out
+}
+# Update my reader (reader-cards.ps1): this app's emergency cards onto an e-paper reader, by its USB cable or its SD card.
+. (Join-Path $here 'reader-cards.ps1')
+function Get-ReaderInfo {
+  $o = [ordered]@{ version = $null; msg = ''; ports = @(Find-ReaderPorts); cards = @(Find-ReaderCards) }
+  try { $o.version = (Get-CardPack $web).version } catch { $o.msg = $_.Exception.Message }
+  $o
+}
+function Add-ReaderUpdate($to) {
+  # Only a place the search itself finds: never a path the page made up.
+  $i = Get-ReaderInfo; if (-not $i.version) { return $i.msg }
+  $how = if ($i.ports -contains $to) { 'usb' } elseif (@($i.cards | ForEach-Object { $_.to }) -contains $to) { 'card' } else { return 'The reader is no longer there. Plug it in again.' }
+  Add-PackJob 'reader' @{ id = 'reader'; size = 1 } 'reader' $null $null @{ to = $to; how = $how; web = $web }
+  'ok'
 }
 function Add-PhoneSetup($mode) {
   $i = Get-PhoneInfo
@@ -1445,6 +1459,12 @@ $script:pkWorker = [PowerShell]::Create()
           }
         }
         if ($warn) { $j.msg = "Not installed: $($warn -join '; ')" }
+      } elseif ($j.kind -eq 'reader') {
+        # Update my reader: the card pack to the reader's waiting folder. The reader checks it and changes its cards.
+        . (Join-Path $muxDir 'reader-cards.ps1')
+        $cp = Get-CardPack $j.web; $j.total = [double]($cp.files | Measure-Object bytes -Sum).Sum; $j.ver = $cp.version
+        $tick = { param($n, $name) if ($pk.cancel) { throw 'cancelled' }; $j.done = [double]$n; $j.file = $name }
+        if ($j.how -eq 'usb') { [void](Send-CardsToPort $j.web $j.to $cp $tick) } else { Send-CardsToFolder $j.web $j.to $cp $tick }
       } elseif ($j.kind -eq 'appcopy') {
         $j.file = "$($j.from) -> $($j.root)"; Copy-App $j.from $j.root; if ($j.target -eq 'drive') { Update-DriveFiles $j $j.root }
       } elseif ($j.kind -eq 'appupdate') {
@@ -1680,6 +1700,7 @@ while ($listener.IsListening) {
       $bt = if ($req.HttpMethod -eq 'POST') { (New-Object IO.StreamReader($req.InputStream, $utf8)).ReadToEnd() } else { '' }
       Send-Bytes $res $utf8.GetBytes((Invoke-Chat $script:chat $req.HttpMethod $q['since'] $bt 'this-pc')) $types['.json'] }
     elseif ($path -eq 'packs') { Send-Bytes $res $utf8.GetBytes((Get-PacksJson)) $types['.json'] }
+    elseif ($path -eq 'reader') { Send-Bytes $res $utf8.GetBytes((Get-ReaderInfo | ConvertTo-Json -Depth 4 -Compress)) $types['.json'] }
     elseif ($path -eq 'phone') { Send-Bytes $res $utf8.GetBytes((Get-PhoneInfo | ConvertTo-Json -Depth 5 -Compress)) $types['.json'] }
     elseif ($path -eq 'phonetest') { Send-Bytes $res $utf8.GetBytes((ConvertTo-Json @(Get-PhoneTests) -Depth 4 -Compress)) $types['.json'] }
     elseif ($path -like 'phonetest/*') {
@@ -1699,6 +1720,7 @@ while ($listener.IsListening) {
                             $x = @{}; if ($q['title']) { $x.title = $q['title'] }
                             if ($d) { Add-PackJob 'prepare' @{ id = 'drive'; size = 60MB } 'drive' $r $null $x } else { $res.StatusCode = 400; $out = 'not a usable drive' } }
           'packs/check'   { Add-UpdateCheck }
+          'packs/reader'  { $out = Add-ReaderUpdate $q['to']; if ($out -ne 'ok') { $res.StatusCode = 400 } }
           'packs/phone'   { $out = Add-PhoneSetup $q['mode']; if ($out -ne 'ok') { $res.StatusCode = 400 } }
           'packs/update'  { $out = "$(Add-Updates $(if ($q['id']) { @($q['id'] -split ',') }) ($q['force'] -eq '1'))" }
           'packs/catalog' {

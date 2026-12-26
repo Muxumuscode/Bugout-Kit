@@ -1,0 +1,34 @@
+# The emergency cards: the card pack that readers check must match the files, the right card must show, and an e-paper
+# reader (InkMux) must find the same card as this app for the same question.
+name: Emergency cards
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Card pack and card safety
+        run: node --test tools/card-pack.test.cjs tools/retrieval/card-safety.test.cjs tools/retrieval/card-numbers.test.cjs
+      - uses: actions/checkout@v4
+        with:
+          repository: Muxumuscode/InkMux
+          path: inkmux
+      - name: Same question, same card on the reader
+        run: |
+          set -euo pipefail
+          if [ ! -d inkmux/test/bugout ]; then echo "::warning::InkMux has no reader card test yet: not checked"; exit 0; fi
+          node tools/retrieval/reader_cases.cjs > "$RUNNER_TEMP/cases.tsv"
+          cmake -S inkmux/test/bugout -B "$RUNNER_TEMP/bugout" -DBUGOUT_WEB="$PWD/mux/web" -DBUGOUT_CASES="$RUNNER_TEMP/cases.tsv"
+          cmake --build "$RUNNER_TEMP/bugout" --parallel 2
+          ctest --test-dir "$RUNNER_TEMP/bugout" --output-on-failure --verbose

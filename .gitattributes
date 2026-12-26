@@ -1,0 +1,5 @@
+# Readers check these files byte for byte (mux/web/pack.json): never change their line endings.
+mux/web/pack.json -text
+mux/web/cards.json -text
+mux/web/cards-es.json -text
+mux/web/emergency.json -text
