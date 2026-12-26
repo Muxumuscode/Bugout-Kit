@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-25f",
+  "version": "2026-12-26",
   "checked": "Medical facts checked against the offline WikiMed encyclopedia (Dec 2026): CPR depth and rate, burn cooling, seizure 5-minute rule, epinephrine thigh and 5-15 minute repeat, aspirin for heart attack, tourniquet, choking, heatstroke cooling, carbon monoxide. Water and rehydration numbers follow CDC and WHO guidance. Poisoning, bites (snakebite: no cutting, suction or tourniquet; wash animal bites 15 minutes, rabies shots) and head injury checked against WikiMed. Infant CPR and choking hand position follow the American Heart Association 2025 guidelines; cars and garages follow CDC (both checked 2026-12-25). Asthma follows the NHS and Asthma + Lung UK; suicide follows the US National Institute of Mental Health, the NHS and WHO (2026-12-25). Low and high blood sugar follow the NHS, the US NIDDK, the American Diabetes Association and the Red Cross; opioid overdose follows the US National Institute on Drug Abuse, MedlinePlus and the Red Cross; drowning follows the American Heart Association 2024 update and St John Ambulance (2026-12-25).",
   "disclaimer": "First-aid basics for when help is not reachable. Call your emergency number first if there is ANY signal. These cards do not replace training: take a first-aid course.",
   "cards": [
@@ -206,7 +206,7 @@
         [["twitching", "jerking"], ["legs", "arms", "hands", "face", "hard"]]
       ],
       "steps": [
-        "Stay calm and time the seizure.",
+        "Look at the clock and time the seizure. Longer than 5 minutes, or another one starts: call for an ambulance NOW.",
         "Move hard or sharp objects away. Cushion the head with something soft.",
         "Loosen anything tight around the neck. Remove glasses.",
         "When the jerking stops, roll them onto their side (recovery position) to keep the airway clear.",
@@ -1464,8 +1464,7 @@
       ],
       "steps": [
         "Signs: won't wake up, breathing very slowly or not at all, snoring or gurgling sounds, very small pupils, blue or gray lips. Shout their name and rub your knuckles hard on the middle of their chest.",
-        "No answer: call for an ambulance on speaker phone. Say 'not breathing' or 'won't wake up' and where you are.",
-        "Give naloxone (Narcan) if there is any. Nose spray: lay them on their back, tilt the head back, put the nozzle all the way into one nostril and press the plunger to the end. Injection: follow its instructions.",
+        "No answer: call for an ambulance on speaker phone, say 'not breathing' or 'won't wake up' and where you are. At the same time give naloxone (Narcan) if there is any. Nose spray: lay them on their back, tilt the head back, put the nozzle all the way into one nostril and press the plunger to the end. Injection: follow its instructions.",
         "Not breathing, or only gasping: start CPR now, with breaths if you can (see the CPR card). Don't wait for the naloxone to work.",
         "Still breathing but very slowly or weakly: tilt the head back, lift the chin, pinch the nose and give 1 breath every 5 seconds, watching the chest rise.",
         "No better after 2 to 3 minutes: give another dose with a new spray in the other nostril. Repeat every 2 to 3 minutes while you have doses.",
