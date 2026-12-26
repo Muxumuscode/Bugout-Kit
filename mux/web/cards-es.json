@@ -1422,6 +1422,54 @@
         "Vea a un médico temprano, aunque no haya señales de peligro: bebés, embarazadas, personas mayores, quien ya tuvo dengue, o quien tiene diabetes o problemas del corazón, riñón o sangre."
       ],
       "library": ["Dengue"]
+    },
+    "birthbleed": {
+      "title": "Sangrado fuerte después del parto",
+      "keys": ["hemorragia posparto", "sangrado posparto", "sangrado después del parto", "sangrado después de parir", "sangrado después de dar a luz"],
+      "unless": ["mi perra", "la perra", "mi gata", "la gata", "la vaca", "la cabra", "la yegua"],
+      "signs": [[["dio a luz", "di a luz", "dar a luz", "despues del parto", "parto", "parir", "pario", "tuvo un bebe", "tuvo el bebe", "tuvo al bebe", "tuvo a su bebe", "tuve un bebe", "tuve el bebe", "tuve al bebe", "nacio", "acaba de nacer", "placenta"], ["sangr", "hemorragia"]]],
+      "steps": [
+        "Demasiado: sale a chorros, empapa una toalla sanitaria tras otra, coágulos más grandes que una pelota de golf, o está pálida, mareada o se desmaya. Puede matar en minutos. Llame a una ambulancia o vaya a un hospital YA.",
+        "De inmediato, y mientras espera: frótele con firmeza la parte baja de la barriga, justo debajo del ombligo, en círculos, hasta sentir la matriz dura como una pelota. Si se pone blanda otra vez, vuelva a frotar. Duele, pero reduce el sangrado.",
+        "Ponga al bebé a mamar, o que ella se frote los pezones: eso también aprieta la matriz.",
+        "Si la placenta no ha salido: deje que ella la puje. Nunca jale el cordón.",
+        "Si sangra por una rotura que se ve por fuera: presione fuerte con un paño limpio.",
+        "Acuéstela, tápela y manténgala caliente. No la deje sola.",
+        "Si se desmaya y no respira normal: empiece la RCP (vea la tarjeta de RCP)."
+      ],
+      "dont": [
+        "No espere a ver si para.",
+        "No meta paños ni nada dentro de la vagina.",
+        "No jale el cordón ni la placenta."
+      ],
+      "help": [
+        "Siempre. Necesita un hospital aunque el sangrado baje.",
+        "El sangrado fuerte también puede empezar días o semanas después del parto: busque ayuda igual."
+      ],
+      "library": ["Hemorragia posparto", "Parto"]
+    },
+    "newborn": {
+      "title": "Recién nacido que no respira ni llora",
+      "keys": ["recién nacido no respira", "recién nacida no respira", "recién nacido no llora", "recién nacida no llora"],
+      "unless": ["años", "perrito", "gatito"],
+      "signs": [[["recien nacid", "acaba de nacer", "nacio", "nacer", "dio a luz", "parto", "pario"], ["bebe", "nino", "nina", "hijo", "hija", "recien nacid"], ["no respira", "no llora", "no esta llorando", "no ha llorado", "sin llorar", "no logra respirar", "morad", "azul", "flojito", "palid", "no se mueve"]]],
+      "steps": [
+        "Seque rápido al bebé con una toalla y frótele la espalda y las plantas de los pies durante 30 segundos. Que otra persona llame a una ambulancia. No se detenga a cortar el cordón.",
+        "Si sigue sin respirar: acuéstelo boca arriba sobre algo firme y tibio, con la cabeza recta, ni muy atrás ni doblada hacia adelante. Limpie el líquido que vea en la boca y la nariz.",
+        "Cúbrale la boca Y la nariz con su boca. Dé 5 respiraciones: soplos pequeños de 2 a 3 segundos, solo lo necesario para ver subir el pecho.",
+        "Si el pecho no sube: mueva un poco la cabeza, levante la barbilla y dé otra vez las 5 respiraciones. Aire es lo que más necesita un recién nacido.",
+        "Si el pecho sube pero el bebé sigue sin respirar ni moverse: empiece la RCP de bebé. Los dos pulgares sobre el hueso del pecho, justo debajo de la línea de los pezones, con las manos alrededor del pecho: 30 compresiones rápidas de unos 4 cm (1.5 pulgadas) y luego 2 respiraciones pequeñas. No pare hasta que respire o llegue ayuda.",
+        "Si respira o llora: póngalo sobre el pecho desnudo de la madre, cúbralos a los dos con algo seco, también la cabeza del bebé pero no la cara. Siga vigilando la respiración."
+      ],
+      "dont": [
+        "No le dé nalgadas ni lo cuelgue boca abajo.",
+        "No use agua fría.",
+        "No sople fuerte: los pulmones son muy pequeños."
+      ],
+      "help": [
+        "Siempre: un bebé que necesitó ayuda para respirar necesita un hospital ya, aunque se vea bien."
+      ],
+      "library": ["Reanimación neonatal", "Reanimación cardiopulmonar"]
     }
   }
 }

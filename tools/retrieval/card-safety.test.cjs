@@ -102,7 +102,9 @@ test('high blood sugar has its own card and never brings the low sugar one', () 
 
 test('childbirth, electric shock, child fever and dengue show their card first, in both languages', () => {
   for (const [id, qs] of Object.entries({
-    birth: ['My wife is in labor and we cannot reach a hospital', 'She just had the baby and is bleeding a lot', 'The newborn is not breathing', 'The cord is around the baby neck', 'Mi esposa rompió fuente y el bebé ya viene', 'Dio a luz en la casa y sangra mucho', 'El bebé acaba de nacer y no respira', 'El bebé viene de pies'],
+    birth: ['My wife is in labor and we cannot reach a hospital', 'The placenta has not come out', 'The cord is around the baby neck', 'Mi esposa rompió fuente y el bebé ya viene', 'El bebé viene de pies'],
+    birthbleed: ['She just had the baby and is bleeding a lot', 'My wife gave birth and blood is pouring out', 'Dio a luz en la casa y sangra mucho', 'Sangra mucho después del parto'],
+    newborn: ['The newborn is not breathing', 'My wife just gave birth and the baby is blue and not crying', 'El bebé acaba de nacer y no respira', 'Nació mi hija y no llora'],
     electric: ['My husband touched a live wire and is not breathing', 'A power line fell on my car', 'He was struck by lightning', 'My kid stuck a fork in the outlet and got shocked', 'Le dio corriente y no responde', 'Cayó un cable de la luz en la calle', 'Le cayó un rayo a mi amigo', 'Mi hijo metió un clavo en el enchufe y le dio corriente'],
     fever: ['My baby has a fever of 39', 'Leo is 2 years old and has a fever', 'my 6 year old has a high temp', 'My 5 month old is burning up', 'Mi hija tiene 39 de fiebre', 'Juan tiene 3 años y su temperatura subió a 38', 'Mi bebé de 2 meses tiene calentura'],
     dengue: ['Can I take ibuprofen for dengue', 'I have a fever and pain behind the eyes', 'My son has dengue and a fever', '¿Puedo tomar ibuprofeno si tengo dengue?', 'Se le quitó la fiebre y ahora está peor y vomita', 'Tengo fiebre y me duelen los huesos'] }))
@@ -113,9 +115,12 @@ test('those four cards stay away from adults with a fever, pets, jobs and phones
     assert.deepEqual(route(q).cards.filter(c => ['birth', 'electric', 'fever', 'dengue'].includes(c)), [], q);
 });
 
-test('bleeding after a birth shows only the childbirth card, never the wound card; a wound still shows bleeding', () => {
-  for (const q of ['My wife gave birth 20 minutes ago and blood is pouring out', 'Dio a luz hace una hora y está sangrando mucho']) assert.equal(route(q).cards.join(), 'birth', q);
+test('bleeding after a birth shows its own card first, never the wound card; a wound still shows bleeding', () => {
+  for (const q of ['My wife gave birth 20 minutes ago and blood is pouring out', 'Dio a luz hace una hora y está sangrando mucho']) { const c = route(q).cards; assert.equal(c[0], 'birthbleed', q); assert.ok(!c.includes('bleeding'), q); }
   assert.equal(route('He cut his arm and it is bleeding a lot').cards[0], 'bleeding');
   for (const q of ['Se ve la cabeza del bebé y no hay hospital cerca', "I can see the baby's head"]) assert.equal(route(q).cards[0], 'birth', q);
   assert.equal(route('A mi hijo le dio corriente y no respira').cards.join(), 'electric,cpr');
+});
+test('a baby or an adult who stops breathing long after a birth does not get the newborn card', () => {
+  for (const q of ['My 5 year old son is not breathing', 'Mi hijo de 5 años no respira', 'My baby is choking', 'My wife is not breathing']) assert.ok(!route(q).cards.includes('newborn'), q);
 });

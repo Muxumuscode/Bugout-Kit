@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-25e",
+  "version": "2026-12-25f",
   "checked": "Medical facts checked against the offline WikiMed encyclopedia (Dec 2026): CPR depth and rate, burn cooling, seizure 5-minute rule, epinephrine thigh and 5-15 minute repeat, aspirin for heart attack, tourniquet, choking, heatstroke cooling, carbon monoxide. Water and rehydration numbers follow CDC and WHO guidance. Poisoning, bites (snakebite: no cutting, suction or tourniquet; wash animal bites 15 minutes, rabies shots) and head injury checked against WikiMed. Infant CPR and choking hand position follow the American Heart Association 2025 guidelines; cars and garages follow CDC (both checked 2026-12-25). Asthma follows the NHS and Asthma + Lung UK; suicide follows the US National Institute of Mental Health, the NHS and WHO (2026-12-25). Low and high blood sugar follow the NHS, the US NIDDK, the American Diabetes Association and the Red Cross; opioid overdose follows the US National Institute on Drug Abuse, MedlinePlus and the Red Cross; drowning follows the American Heart Association 2024 update and St John Ambulance (2026-12-25).",
   "disclaimer": "First-aid basics for when help is not reachable. Call your emergency number first if there is ANY signal. These cards do not replace training: take a first-aid course.",
   "cards": [
@@ -1667,6 +1667,71 @@
         "WikiMed: Dengue fever"
       ],
       "library": ["Dengue fever"]
+    },
+    {
+      "id": "birthbleed",
+      "over": ["birth", "cpr"],
+      "instead": ["bleeding", "shock"],
+      "cat": "medical",
+      "title": "Heavy bleeding after giving birth",
+      "emergency": true,
+      "keys": ["postpartum hemorrhage", "postpartum bleeding", "bleeding after birth", "bleeding after giving birth", "bleeding after childbirth", "bleeding after delivery"],
+      "unless": ["puppies", "kittens", "my cat", "my dog", "our cat", "our dog", "cow", "goat", "mare"],
+      "signs": [[["gave birth", "given birth", "giving birth", "had the baby", "had a baby", "had her baby", "had my baby", "after the birth", "after birth", "after childbirth", "after her baby", "after the baby", "after having the baby", "after having a baby", "since the birth", "after delivery", "after delivering", "just delivered", "delivered the baby", "delivered a baby", "baby was born", "baby is born", "placenta"], ["bleed", "blood", "hemorrhage", "haemorrhage"]]],
+      "steps": [
+        "Too much: it pours, it soaks one pad after another, clots bigger than a golf ball, or she is pale, dizzy or faint. It can kill in minutes. Call for an ambulance or go to a hospital NOW.",
+        "At once, and while you wait: rub her lower belly firmly, just below the navel, in circles, until you feel the womb get hard like a ball. If it goes soft again, rub again. It hurts, but it slows the bleeding.",
+        "Put the baby to the breast, or have her rub her nipples: this tightens the womb too.",
+        "Placenta not out yet: let her push it out. Never pull the cord.",
+        "Bleeding from a tear you can see outside: press a clean cloth on it firmly.",
+        "Lay her flat, cover her and keep her warm. Don't leave her alone.",
+        "She passes out and is not breathing normally: start CPR (see the CPR card)."
+      ],
+      "dont": [
+        "Don't wait to see if it stops.",
+        "Don't put cloth or anything else inside the vagina.",
+        "Don't pull the cord or the placenta."
+      ],
+      "help": [
+        "Always. She needs a hospital even if the bleeding slows down.",
+        "Heavy bleeding can also start days or weeks after the birth: get help the same way."
+      ],
+      "sources": [
+        "Cleveland Clinic: Postpartum hemorrhage; Ohio State Health: Birth before the hospital; WA Country Health Service (Australia): Imminent unplanned birth. Checked 2026-12-25",
+        "WikiMed: Postpartum bleeding"
+      ],
+      "library": ["Postpartum bleeding", "Emergency childbirth"]
+    },
+    {
+      "id": "newborn",
+      "over": ["birth", "cpr"],
+      "cat": "medical",
+      "title": "Newborn not breathing or crying",
+      "emergency": true,
+      "keys": ["newborn not breathing", "newborn isnt breathing", "newborn is not breathing", "newborn is not crying", "newborn isnt crying", "newborn wont cry"],
+      "unless": ["years old", "year old", "puppies", "puppy", "kittens", "kitten"],
+      "signs": [[["newborn", "just born", "was born", "is born", "baby born", "just gave birth", "gave birth", "had the baby", "had a baby", "had her baby", "delivered", "being born"], ["baby", "newborn", "son", "daughter", "boy", "girl"], ["not breathing", "isnt breathing", "no breathing", "not crying", "isnt crying", "wont cry", "not cry", "blue", "limp", "not moving"]]],
+      "steps": [
+        "Dry the baby fast with a towel and rub the back and the soles of the feet, for 30 seconds. Someone else calls for an ambulance. Don't stop to cut the cord.",
+        "Still not breathing: lay the baby flat on the back on something firm and warm, head level, not tipped far back and not bent forward. Wipe away any fluid you can see in the mouth and nose.",
+        "Cover the mouth AND nose with your mouth. Give 5 breaths: small puffs, 2 to 3 seconds each, only enough to see the chest rise.",
+        "The chest does not rise: move the head a little, lift the chin, and give the 5 breaths again. Air is what a newborn needs most.",
+        "The chest rises but the baby still does not breathe or move: start baby CPR. Both thumbs on the breastbone just below the nipple line, hands around the chest: 30 fast pushes, about 4 cm (1.5 in) deep, then 2 small breaths. Don't stop until the baby breathes or help takes over.",
+        "The baby breathes or cries: lay the baby on the mother's bare chest, cover them both with something dry, also the baby's head but not the face. Keep watching the breathing."
+      ],
+      "dont": [
+        "Don't slap the baby or hold it upside down.",
+        "Don't use cold water.",
+        "Don't blow hard: the lungs are tiny."
+      ],
+      "help": [
+        "Always: a baby who needed help to breathe needs a hospital now, even if it looks fine."
+      ],
+      "sources": [
+        "Resuscitation Council UK 2025: Newborn resuscitation; Ohio State Health: Birth before the hospital; pushes as on the CPR card. Checked 2026-12-25",
+        "WikiMed: Neonatal resuscitation"
+      ],
+      "library": ["Neonatal resuscitation", "Cardiopulmonary resuscitation"]
     }
   ]
 }
