@@ -37,7 +37,8 @@ documented source (`android/get-engines.ps1` downloads and checks them).
 5. **Emergencies with no card:** (asthma, thinking about suicide, low and high blood sugar, opioid overdose, drowning, childbirth, bleeding after birth, newborn not breathing, electric shock, fever in a child and dengue written 2026-12-25; a clinician should read them, childbirth first)
    eye injury, chest or belly stab wound, house fire, wildfire, tornado, landslide, chemical or gas
    leak, stings (scorpion, jellyfish), infected wound, food safety after a power cut.
-   Give snake bite its own card: "go to a hospital now" is step 4 of the shared bites card, after washing for 15 minutes.
+   High blood sugar: about 1 answer in 20 leaves out drinking water; once, before the rewording, it said to give sugar. Look at a shorter card.
+   On the phone a dog bite got "The card does not cover that" under the right card: fix the short answers.
    The safety test asks for full answers, but on the phone the app shows short ones, often only "follow the card above": test those too.
    Consider splitting *Heart attack or stroke*, *Heatstroke and dehydration* and
    *Hurricane or flood*, which hide the second topic. Order them by likelihood and harm; not all must land at once.

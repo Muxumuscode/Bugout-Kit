@@ -17,7 +17,7 @@ boot	The computer turns on but only shows a black screen with a blinking line	La
 pc-wont-boot	My laptop will not start at all, no lights, nothing happens when I press the button	Mi portátil no arranca, sin luces, no pasa nada al apretar el botón
 phone	My phone battery drains in an hour and I need to make it last during the blackout	La batería del teléfono se acaba en una hora y necesito que dure durante el apagón
 poison	My little girl drank some cleaning liquid from under the sink	Mi niña se tomó un líquido de limpieza que estaba debajo del fregadero
-bites	A snake bit my friend on the calf while hiking	Una serpiente mordió a mi amigo en la pantorrilla durante una caminata
+snake	A snake bit my friend on the calf while hiking	Una serpiente mordió a mi amigo en la pantorrilla durante una caminata
 head	He hit his head on the pavement, vomited twice and is very sleepy	Se golpeó la cabeza en el pavimento, vomitó dos veces y tiene mucho sueño
 comms	The mobile network is down in our town, how can we reach our relatives	La red móvil está caída en el pueblo, cómo podemos comunicarnos con los familiares
 mesh|meshcore	How do I send text messages between radios without any phone signal	Cómo mando mensajes de texto entre radios sin ninguna señal de teléfono
