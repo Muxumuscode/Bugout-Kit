@@ -68,6 +68,20 @@ documented source (`android/get-engines.ps1` downloads and checks them).
 17. **Bigger question set, in Spanish too.** About 100 facts and 20 unanswerable, written before running.
 18. **Untested:** 9B and 35B on the PC; battery and heat on the phone.
 
+### E. Found while updating real devices (2026-12-26, version 2026.12.29)
+19. **Restart after an update can leave the app closed.** Seen once in five restarts: an open copy updated itself,
+   `packs/restart` answered ok and the old copy closed, but Windows' PowerShell log has no start of the new one. Two more tries
+   right after copying app files came back in 4 s, so the cause is unknown. Fix: in `packs/restart` (`mux/pc/bugout-mux.ps1`),
+   keep the process from `Start-Process -PassThru`, close only once it is alive, try again if it is not, and otherwise stay
+   open and say so on the page. Until then: open Bugout Kit again; the update itself is installed.
+20. **A second copy takes another port without saying so.** Opening Bugout Kit while it is already open starts a second one on
+   8091. Better: bring the open one to the front.
+21. **No shipped safety result for the 2B phone AI.** Its "not safety-tested" notice stays. Run Test with phone settings on the 2B
+   and put the result in `catalog.json`, as for the 4B.
+22. **Meshtastic's phone app is no longer found by the update check** ("No download found in meshtastic/Meshtastic-Android").
+   Check what its releases are named now and fix the match in `catalog.json`.
+23. **Phone, still not tried:** a long download with the screen off (Android 15's daily limit), and Ask on your own documents.
+
 ### Still never run for real
 Vault, maps, making a drive, checking it, installing and phone setup ("Just the apps") were run 2026-12-26 (see the research log). Left: making a USB
 stick bootable (it erases the stick), starting a PC from it, and copying the pocket pack to a phone that never had Bugout.
