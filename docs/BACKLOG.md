@@ -127,15 +127,17 @@ folder to the reader's SD card. The reader only shows what the pack holds; all t
    with a warning that it sits unencrypted on the card: no IDs, passwords or recovery codes (those stay in the vault).
 5. **Size.** Report the pack's size before writing; aim for under 50 MB.
 
-**Keeping readers current (agreed direction 2026-12-26, not built).** Card texts get corrected, and a reader with old files
-would keep showing the old ones. One pack, two ways to get it:
-- **Publish the pack with each release:** the three data files plus `pack.json` (one version for all of them, date, size and
-  SHA-256 of each). `cards-es.json` has no version today, so a mixed English and Spanish set can't be noticed.
-- **The reader updates itself over Wi-Fi** from that pack (InkMux's half).
-- **"Update my reader"** in the PC app, later the phone app, for when there is no internet: it finds the reader, compares
-  versions and writes the same pack. This replaces "Make an Ink pack" as the everyday button.
-- **Release test:** the reader has its own copy of the card search, without `signs`, `over` and `instead`. Ask both the same
-  list of questions, English and Spanish, and run InkMux's `scripts/bugout_fit_check.py` before publishing new cards.
+**Keeping readers current (built 2026-12-26, not yet tried on a real reader).** One pack, two ways to get it:
+- **The pack:** `mux/web/pack.json` names the three data files with one version, size and SHA-256 each. After any change to
+  them, raise `version` in `cards.json` and run `node tools/make-card-pack.cjs`; the release zip refuses to build otherwise.
+- **The reader over Wi-Fi:** it reads the files at the newest release's tag, so it only gets released cards and nothing extra
+  is attached to a release. It works from the first release that has `pack.json`.
+- **Tools > Update my reader** in the PC app (`mux/pc/reader-cards.ps1`), by USB cable or SD card, with no internet. The files
+  wait in `/bugout-new`; the reader checks them and swaps the whole set when Bugout is opened there.
+- **Same question, same card:** `tools/retrieval/reader_cases.cjs` lists what the app answers to every question file, and
+  InkMux's `test/bugout` runs those through the reader's own search (`.github/workflows/cards.yml` runs it here too). Still by
+  hand before publishing new cards: InkMux's `scripts/bugout_fit_check.py` (does each card fit the screen).
+- **Still open:** try the cable on a real T5 (only tested against a stand-in); the same button in the phone app.
 
 **Safety rules carried over.** The reader never generates medical text: it only shows checked cards and books. A search with
 no match says "Not covered". Ask MiniMux (an online assistant some readers have) may appear only when online and labeled

@@ -8,6 +8,8 @@ param([string]$Out, [string]$MeshFrom = '')
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path (Split-Path $PSScriptRoot)
 if (-not $Out) { $Out = Join-Path $repo 'dist\BugoutMux-Windows.zip' }
+# The card pack must match the card files, or readers would refuse this release's cards.
+. "$PSScriptRoot\reader-cards.ps1"; "Card pack $((Get-CardPack "$repo\mux\web").version)"
 $tmp = Join-Path $env:TEMP "bugoutmux-zip-$PID"; $app = Join-Path $tmp 'Bugout Kit'
 New-Item -ItemType Directory -Force "$app\Mux", "$app\AI\webui" | Out-Null
 

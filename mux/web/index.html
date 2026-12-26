@@ -236,6 +236,7 @@
   <section class="view" id="v-pocket"><div id="poBody"></div></section>
   <section class="view" id="v-maps"><div id="mapsBody"></div></section>
   <section class="view" id="v-phone"><div id="phBody"></div><div id="phJobs"></div></section>
+  <section class="view" id="v-reader"><div id="rdBody"></div><div id="rdJobs"></div></section>
   <section class="view" id="v-updates"><div id="upBody"></div><div id="upJobs"></div></section>
 
   <section class="view" id="v-storage">
@@ -354,6 +355,7 @@ function route() {
   if (v === 'makedrive') showMakeDrive();
   if (v === 'updates') showUpdates();
   if (v === 'phone') showPhone();
+  if (v === 'reader') showReader();
   if (v === 'maps') showMaps();
   if (v === 'pocket') showPocket();
   if (v === 'sos') { startSOS(); return; }
@@ -493,6 +495,7 @@ function renderTools() {
     ...(has('eject') ? [['_eject', '&#x23CF;', L('Eject the drive', 'Expulsar el disco'), L('Stops what the app uses on it; then it is safe to unplug', 'Detiene lo que la app usa en él; luego se puede desconectar'), ejectDrive]] : []),
     ['_set', '&#x2699;', t('setTitle'), L('Country emergency numbers, language', 'Números de emergencia del país, idioma'), () => go('settings')],
     ['phone', '&#x1F4F1;', L('Prepare a phone', 'Preparar un teléfono'), L('Install Bugout Kit on an Android phone by USB', 'Instalar Bugout Kit en un Android por USB'), () => CFG.packs ? go('phone') : act('phone')],
+    ['_reader', '&#x1F4D6;', L('Update my reader', 'Actualizar mi lector'), L('Put these emergency cards on an e-paper reader with InkMux, no internet', 'Poner estas tarjetas de emergencia en un lector de tinta con InkMux, sin internet'), () => go('reader')],
     ['files', '&#x1F4C1;', L('Open the drive', 'Abrir el disco'), L('Browse every file on the Bugout Disk', 'Ver todos los archivos del disco'), () => act('files')],
     ['boot', '&#x1F680;', L('Boot tools', 'Arrancar desde el disco'), L('How to start a PC from the drive', 'Cómo arrancar una PC desde el disco'), () => go('card/boot')],
     ['cheatsheet', '&#x1F4C4;', L('Cheat sheet', 'Hoja resumen'), L('The one-page summary (PDF)', 'El resumen de una página (PDF)'), () => act('cheatsheet')],
@@ -503,7 +506,7 @@ function renderTools() {
   const DISK = ['fixpc', 'verify', '_mkdrive', 'files', 'boot', 'cheatsheet', 'guide'];
   const groups = [[L('Everyday', 'Uso diario'), T2.filter(x => !DISK.includes(x[0]))], [L('Bugout Disk & PC repair', 'Bugout Disk y reparar PC'), T2.filter(x => DISK.includes(x[0]))]];
   groups.forEach(([title, items]) => {
-    const tiles = items.filter(([a]) => a === '_set' || (a === '_gs' && localStorage.mux_gsHide === '1') || ((a === '_store' || a === '_mkdrive' || a === '_updates') && CFG.packs) || (a === '_low' && (CFG.llama || CFG.lowpower || CFG.llamaLoading)) || (a === '_eval' && CFG.llama && !CFG.lowpower) || has(a));
+    const tiles = items.filter(([a]) => a === '_set' || (a === '_gs' && localStorage.mux_gsHide === '1') || ((a === '_store' || a === '_mkdrive' || a === '_updates' || a === '_reader') && CFG.packs) || (a === '_low' && (CFG.llama || CFG.lowpower || CFG.llamaLoading)) || (a === '_eval' && CFG.llama && !CFG.lowpower) || has(a));
     if (!tiles.length) return;
     const h = document.createElement('h3'); h.textContent = title; h.style.margin = '16px 0 8px'; box.append(h);
     const g = document.createElement('div'); g.className = 'grid'; tiles.forEach(([a, ic, n, sub, fn]) => g.append(tile(ic, n, sub, fn))); box.append(g);
@@ -2150,6 +2153,7 @@ function pkJobName(j) {
   if (j.kind === 'bootable') return L('Make the drive bootable (erases it)', 'Hacer el disco arrancable (lo borra)');
   if (j.kind === 'extras') return L('Finish the drive: launchers, guide, boot menu', 'Terminar el disco: lanzadores, guía, menú de arranque');
   if (j.kind === 'phone') return L('Set up the phone', 'Preparar el teléfono');
+  if (j.kind === 'reader') return L('Emergency cards to the reader ', 'Tarjetas de emergencia al lector ') + (j.ver || '');
   if (j.kind === 'check') return L('Looking for updates', 'Buscando actualizaciones');
   if (j.kind === 'appcopy') return L('Copy the newer app to ', 'Copiar la app más nueva a ') + pkWhereName(j.target);
   if (j.kind === 'appupdate') return L('Bugout Kit app ', 'App Bugout Kit ') + (j.ver || '') + ' → ' + pkWhereName(j.target);
@@ -2264,15 +2268,17 @@ function pkPoll() {
       if (at('#storage')) renderJobs();
       if (at('#updates')) renderJobs('upJobs');
       if (at('#phone')) renderJobs('phJobs');
+      if (at('#reader')) renderReader();
       PK.timer = setTimeout(tick, 1200); return;
     }
     await pkLoad();
-    if (was) { await muxReload(); if (!['#maps', '#storage', '#setup', '#updates', '#phone'].some(at)) muxToast(L('Downloads finished.', 'Descargas terminadas.')); }   // (draws the screen again too)
+    if (was) { await muxReload(); if (!['#maps', '#storage', '#setup', '#updates', '#phone', '#reader'].some(at)) muxToast(L('Downloads finished.', 'Descargas terminadas.')); }   // (draws the screen again too)
     if (gen !== PK.gen || !PK.info) return;
     if (at('#maps') && was) mapsRefresh();
     if (at('#storage')) renderStorage();
     if (at('#updates')) renderUpdates();
     if (at('#phone')) renderJobs('phJobs');
+    if (at('#reader')) renderReader();
   };
   PK.timer = setTimeout(tick, 1200);
 }
@@ -2637,6 +2643,39 @@ function renderPhone() {
   }, W.start());
 }
 
+// Update my reader: this app's emergency cards onto an e-paper reader with InkMux, by its USB cable or its SD card.
+const RD = { info: null, timer: null };
+async function showReader() {
+  clearInterval(RD.timer);
+  if (!CFG.packs) { $('rdBody').innerHTML = `<p class="note">${L('Readers are updated from the Bugout Kit app on a PC, or from the reader itself over Wi-Fi.', 'Los lectores se actualizan desde la app Bugout Kit en una PC, o desde el propio lector por Wi-Fi.')}</p>`; return; }
+  const tick = async () => {
+    if (location.hash !== '#reader') { clearInterval(RD.timer); return; }
+    try { RD.info = await (await fetch('reader', { cache: 'no-store' })).json(); } catch (e) { return; }
+    await pkLoad(); renderReader();
+  };
+  $('rdBody').innerHTML = `<p class="note">${L('Looking for a reader…', 'Buscando un lector…')}</p>`;
+  await tick(); RD.timer = setInterval(() => { if (!pkActive()) tick(); }, 4000); pkPoll();
+}
+function renderReader() {
+  const I = RD.info; if (!I) return;
+  const busy = pkActive(), last = ((PK.info && PK.info.jobs) || []).filter(j => j.kind === 'reader').pop();
+  const btn = (to, txt) => `<button class="btn" data-rd="${esc(to)}" ${busy || !I.version ? 'disabled' : ''}>${txt}</button>`;
+  let h = `<h2>${L('Update my reader', 'Actualizar mi lector')}</h2>
+    <p class="note">${L('Puts the emergency cards and numbers of this app on an e-paper reader with InkMux. No internet needed. The reader checks every file and changes all of them together, or keeps the cards it has.', 'Pone las tarjetas y los números de emergencia de esta app en un lector de tinta con InkMux. No necesita internet. El lector revisa cada archivo y los cambia todos juntos, o se queda con las tarjetas que tiene.')}</p>
+    <p class="note">${I.version ? L('Cards in this app: ', 'Tarjetas de esta app: ') + `<b>${esc(I.version)}</b>` : ''}</p>${I.msg ? `<div class="warnbox">${esc(I.msg)}</div>` : ''}`;
+  if (last && last.state === 'done') h += `<div class="card" style="margin:10px 0"><b>✓ ${L('The cards are on the reader.', 'Las tarjetas están en el lector.')}</b><p style="margin:6px 0 0">${L('One more step: open Bugout on the reader', 'Un paso más: abra Bugout en el lector')}${last.how === 'card' ? L(' (first eject the card here and put it back in the reader)', ' (primero expulse la tarjeta aquí y devuélvala al lector)') : ''}. ${L('Its "Update Cards" line then shows ', 'Su línea "Actualizar tarjetas" mostrará entonces ')}<b>${esc(last.ver || I.version || '')}</b>${L(', or a later version if it already had one.', ', o una versión posterior si ya la tenía.')}</p></div>`;
+  for (const p of I.ports || []) h += `<div class="pk"><div class="nm"><b>${L('USB cable', 'Cable USB')} (${esc(p)})</b><small>${L('Leave the reader on its Home screen. Takes a minute or two.', 'Deje el lector en su pantalla de inicio. Tarda uno o dos minutos.')}</small></div>${btn(p, L('Update', 'Actualizar'))}</div>`;
+  for (const c of I.cards || []) h += `<div class="pk"><div class="nm"><b>${L('SD card', 'Tarjeta SD')} ${esc(c.to)} ${esc(c.label || '')}</b><small>${c.has ? L('Has the cards of ', 'Tiene las tarjetas de ') + esc(c.has) : L('No emergency cards yet', 'Aún sin tarjetas de emergencia')}</small></div>${btn(c.to, L('Update', 'Actualizar'))}</div>`;
+  if (!(I.ports || []).length && !(I.cards || []).length) h += `<div class="card" style="margin:10px 0"><small>&#x1F50C; ${L("Turn the reader on, leave it on its Home screen and plug it into this PC with a USB data cable. Or put the reader's SD card in this PC. This page checks by itself.", 'Encienda el lector, déjelo en su pantalla de inicio y conéctelo a esta PC con un cable USB de datos. O ponga la tarjeta SD del lector en esta PC. Esta página revisa sola.')}</small></div>`;
+  h += `<p class="note">${L('With internet, the reader can also do it alone: Bugout > Update Cards. For the newest cards here, first update Bugout Kit in Tools > Updates.', 'Con internet, el lector también puede hacerlo solo: Bugout > Actualizar tarjetas. Para tener aquí las más nuevas, primero actualice Bugout Kit en Herramientas > Actualizaciones.')}</p>`;
+  $('rdBody').innerHTML = h; renderJobs('rdJobs');
+  document.querySelectorAll('[data-rd]').forEach(b => b.onclick = busyBtn(async () => {
+    const r = await fetch(`packs/reader?token=${CFG.token}&to=${encodeURIComponent(b.dataset.rd)}`, { method: 'POST' });
+    if (!r.ok) { muxToast(await r.text()); return; }
+    await pkLoad(); renderReader(); pkPoll();
+  }, W.start()));
+}
+
 // Updates: look up the newest edition of everything installed (needs internet), then update what you choose.
 function upNewer(a, b) { const x = String(a || '0').split('.').map(Number), y = String(b || '0').split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; }
 async function showUpdates() {
@@ -2801,7 +2840,7 @@ function actVerb(j) {
 }
 function actWhere(j) {
   if (j.src === 'phone') return '#pocket';
-  return j.kind === 'phone' ? '#phone' : ['check', 'update', 'appupdate', 'appcopy'].includes(j.kind) ? '#updates' : '#storage';
+  return j.kind === 'phone' ? '#phone' : j.kind === 'reader' ? '#reader' : ['check', 'update', 'appupdate', 'appcopy'].includes(j.kind) ? '#updates' : '#storage';
 }
 const actSpeed = b => b >= 1048576 ? (b / 1048576).toFixed(b >= 10485760 ? 0 : 1) + ' MB/s' : Math.round(b / 1024) + ' KB/s';
 function actDraw() {

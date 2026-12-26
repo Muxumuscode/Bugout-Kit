@@ -176,8 +176,8 @@ A small USB SSD is much faster and tougher than a USB stick, and the AI loads mu
 ## Works with
 
 - **[InkMux](https://github.com/Muxumuscode/InkMux)**, e-reader firmware for the LilyGo T5-4.7 S3 Pro Lite. It shows these same emergency cards and
-  numbers on an e-paper screen, with no network. For now you copy the files to the reader's SD card by hand, and it
-  needs a build newer than InkMux v2.1.0.1; InkMux's README has the steps.
+  numbers on an e-paper screen, with no network. Tools > Update my reader puts this app's cards on it by USB cable or SD card, and
+  the reader can get them itself over Wi-Fi. It needs a build newer than InkMux v2.1.0.1; InkMux's README has the steps.
 
   <img src="docs/inkmux-card.jpg" width="300" alt="A Bugout Kit emergency card on a LilyGo T5: Hypothermia, step 1 of 5, with the note that no doctor has reviewed the cards">
 
@@ -188,6 +188,7 @@ Everything else I'm building is on [projects.maxmetrics.org](https://projects.ma
 - **Phone app:** `android/` (run `get-engines.ps1`, then `gradle assembleRelease`, with Gradle 8.10.2 and Java 17). If Java 17 on Windows says it cannot establish a loopback connection, set `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=C:\some\short\folder` first.
 - **Windows app zip:** `mux\pc\make-app-zip.ps1`.
 - **Download list:** `mux/web/catalog.json` lists every collection and where it comes from. The app always downloads the newest edition.
+- **Card changes:** after editing `cards.json`, `cards-es.json` or `emergency.json`, raise `version` in `cards.json` and run `node tools/make-card-pack.cjs`. It writes `mux/web/pack.json`, which e-paper readers check the files against. They read it from the newest release's tag, so nothing extra is attached to a release.
 - **Releases:** to publish an app update, raise `$appVersion` in `mux\pc\bugout-mux.ps1` and the version in `android/app/build.gradle.kts`, then make a GitHub release tagged `v<version>` with the zip and the APK attached.
 - **The app's manual:** `mux/web/manual.md` is what Ask reads to help people use the app. Every change that users can see updates it in the same commit (see [CLAUDE.md](CLAUDE.md); the commit check in `.githooks` enforces it).
 
