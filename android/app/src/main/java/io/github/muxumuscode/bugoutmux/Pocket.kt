@@ -72,9 +72,10 @@ object Pocket {
         val pct = if (j.total > 0) " ${j.done * 100 / j.total}%" else ""; "${j.file}$pct" } ?: "Waiting…"
 
     // ---------- the list ----------
+    private fun asset(n: String) = app.assets.open(n).bufferedReader().use { it.readText() }.removePrefix("\uFEFF")
+    private fun newerCatalog() = File(app.filesDir, "catalog.json").takeIf { it.isFile }?.let { runCatching { JSONObject(it.readText()) }.getOrNull() }
     private fun catalog(): JSONObject {
-        val shipped = JSONObject(app.assets.open("web/catalog.json").bufferedReader().readText())
-        val newer = File(app.filesDir, "catalog.json").takeIf { it.isFile }?.let { runCatching { JSONObject(it.readText()) }.getOrNull() }
+        val shipped = JSONObject(asset("web/catalog.json")); val newer = newerCatalog()
         return if (newer != null && newer.optString("version") > shipped.optString("version")) newer else shipped
     }
     fun catalogVersion() = catalog().optString("version")
@@ -293,6 +294,21 @@ object Pocket {
         if (s.optString("sha256").equals(sha, true)) sidecar.writeText(s.toString())
     }
 
+    /** The download list's safety result for this exact model file (same SHA-256), for the test this app uses. Null when the result that
+     *  came with the file ("have") is already for that test, or the list has none. */
+    fun listSafety(m: File, have: JSONObject?): JSONObject? {
+        val test = JSONObject(asset("web/eval.json")).optString("version")
+        if (have?.optString("evalVersion") == test) return null
+        for (c in listOfNotNull(JSONObject(asset("web/catalog.json")), newerCatalog())) {
+            val packs = c.getJSONArray("packs")
+            for (i in 0 until packs.length()) {
+                val s = packs.getJSONObject(i).optJSONObject("safety")?.optJSONObject("phone") ?: continue
+                if (s.optString("evalVersion") == test && s.optString("modelId") == "${m.name}:${m.length()}" && s.optString("sha256").equals(sha256(m), true)) return s
+            }
+        }
+        return null
+    }
+
     /** The drive's own record of a file's checksum (written by the PC app), else hash the drive's copy. */
     private fun driveSha(f: File): String? {
         val d = drive() ?: return null
@@ -358,16 +374,18 @@ object Pocket {
     }
 
     private fun hex(b: ByteArray) = b.joinToString("") { "%02x".format(it) }
+    private fun hashKey(f: File) = "${f.absolutePath}|${f.length()}|${f.lastModified()}"
+    fun shaKnown(f: File) = jread("pocket-hashes.json").optString(hashKey(f)).length == 64
     /** SHA-256 of a file, remembered by name, size and date so a 2.7 GB model is hashed once. */
     fun sha256(f: File, j: Job? = null): String {
-        val key = "${f.absolutePath}|${f.length()}|${f.lastModified()}"
+        val key = hashKey(f)
         jread("pocket-hashes.json").optString(key).takeIf { it.length == 64 }?.let { return it }
         val md = MessageDigest.getInstance("SHA-256")
         j?.let { it.done = 0; it.total = f.length() }
         f.inputStream().use { i -> val buf = ByteArray(1 shl 20); var n: Int
-            while (i.read(buf).also { n = it } > 0) { if (cancel) throw Exception("cancelled"); md.update(buf, 0, n); j?.let { it.done += n } } }
+            while (i.read(buf).also { n = it } > 0) { if (cancel && Thread.currentThread() === worker) throw Exception("cancelled"); md.update(buf, 0, n); j?.let { it.done += n } } }
         val h = hex(md.digest())
-        if (!f.name.endsWith(".part")) jwrite("pocket-hashes.json", jread("pocket-hashes.json").put(key, h))
+        if (!f.name.endsWith(".part")) synchronized(this) { jwrite("pocket-hashes.json", jread("pocket-hashes.json").put(key, h)) }
         return h
     }
 

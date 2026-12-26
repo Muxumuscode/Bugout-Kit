@@ -2870,6 +2870,7 @@ const actKick = () => setTimeout(actTick, 300);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) actTick(); });
 
 // ---------------- start ----------------
+window.muxSafety = async () => { await loadConfig(); await loadSafety(); renderHome(); };   // the phone found a newer safety result for its AI
 window.muxReload = async () => { await loadConfig(); await loadSafety(); if (CFG.llama) warmAI().then(autoSafety); await loadBooks(); await loadDocs(); DOCIDX = null; PDFJOB = null; setTimeout(async () => { if (DOCS.length && !CFG.guest) { try { await indexDocs(false); } catch (e) {} if (location.hash === '#library') renderDocs(); } startPdfIndex(); }, 4000); $('useLib').checked = !!CFG.kiwix; renderHome(); renderTools(); route(); if (CFG.llamaLoading) waitForAI(); muxToast(CFG.drive ? t('full') : t('pocket')); };
 function waitForAI() {
   $('aiInfo').textContent = t('aiLoading'); actStart('ai', t('aiLoading'));

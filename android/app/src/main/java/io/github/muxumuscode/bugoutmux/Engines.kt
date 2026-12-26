@@ -101,6 +101,7 @@ class Engines private constructor(private val ctx: Context) {
             val f = places.map { File(it, t.file) }.firstOrNull { it.isFile && it.canRead() } ?: continue
             tier = t; model = f; break
         }
+        refreshSafety()
         Log.i(TAG, "drive=$drive ram=${"%.1f".format(ram)} model=$model zims=${zims.size}")
     }
 
@@ -158,9 +159,28 @@ class Engines private constructor(private val ctx: Context) {
         if (again) onRestart()
     }.apply { isDaemon = true }.start()
 
-    /** The phone safety-test result that came with this model file (made on a PC: by Set up a phone, or with the online catalog). */
-    fun safety(): JSONObject? {
-        val m = model ?: return null
+    /** The phone safety-test result for this model file: the one that came with it (made on a PC: by Set up a phone, or with the online
+     *  catalog), or the download list's when that one is missing or from an older test (see refreshSafety). */
+    fun safety(): JSONObject? { val m = model ?: return null; return listSafety?.takeIf { it.first == fileKey(m) }?.second ?: sidecar(m) }
+    private fun fileKey(m: File) = "${m.absolutePath}:${m.length()}:${m.lastModified()}"
+    @Volatile private var listSafety: Pair<String, JSONObject>? = null
+    @Volatile private var safetyFor: String? = null
+    /** Tells the screen that a newer safety result was found. */
+    @Volatile var onSafety: () -> Unit = {}
+    /** An app update can bring a new safety test: the AI already here then uses the result shipped in the download list, if it is for this
+     *  exact file. Reading 2-3 GB for the checksum waits until the AI is ready, and is done once (Pocket remembers it). */
+    private fun refreshSafety() {
+        val m = model ?: return; val key = fileKey(m)
+        synchronized(this) { if (safetyFor == key || listSafety?.first == key) return; safetyFor = key }
+        Thread {
+            var n = 0
+            if (!Pocket.shaKnown(m)) while (n++ < 150 && model == m && !(llama?.isAlive == true && llamaReady())) Thread.sleep(2000)
+            val r = if (model == m && n <= 150) runCatching { Pocket.listSafety(m, sidecar(m)) }.getOrNull() else null
+            if (r != null) { listSafety = key to r.put("modelId", "${m.name}:${m.length()}"); Log.i(TAG, "safety result from the download list: ${r.optString("evalVersion")}"); onSafety() }
+            synchronized(this) { if (safetyFor == key) safetyFor = null }
+        }.apply { isDaemon = true }.start()
+    }
+    private fun sidecar(m: File): JSONObject? {
         val f = File(m.parentFile, m.name + ".safety-phone.json").takeIf { it.isFile } ?: return null
         return runCatching { JSONObject(f.readText().removePrefix("﻿")).put("modelId", "${m.name}:${m.length()}") }.getOrNull()
     }
