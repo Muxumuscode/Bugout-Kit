@@ -573,3 +573,68 @@ Not tested on the phone: Spanish, two cards, a wrong number under the new layout
 Tests: 31 pass in six suites.
 
 Next question: when a card is confirmed, should the AI answer only what the card leaves out, without the library? Measure time, wrong numbers and usefulness against today's answer.
+
+## 2026-12-25 (late night) | Asthma and suicide cards, and a short answer that adds only what the card leaves out
+
+Peer check: main 69c0547, no open pull requests.
+
+**New cards**, both languages. Asthma: NHS, Asthma + Lung UK, National Asthma Council Australia (bottle spacer). Suicide: US National Institute of Mental Health, NHS, WHO; crisis lines from 988.ca, NHS, NIMH and the Dominican Presidency site (711; hours from a news report of 2026-12-20). Pages read directly on 2026-12-25. No clinician has read either card. The suicide card is `cardOnly`: no AI text, no library search, nothing kept in the chat, no other card suggested.
+
+Matching for the new cards, wording written by the 4B (seeds 25 and 26 were not looked at before the final rules):
+
+| Unseen questions | Right card confirmed | Suggested only | Only a wrong card |
+|---|---|---|---|
+| Asthma, 78 | 26 | 7 | 13 |
+| Suicide, 76 | 8 | 4 | 0 |
+| Harmless uses of die, breath, chest, 80 | n/a | suicide suggested on 1 | 4 (any card) |
+
+Low, and important: most generated suicide messages are indirect ("nobody hears me") and get no card. Plain statements ("I want to kill myself", "ya no quiero vivir") do, and are in the tests. Older files unchanged: 172 of 290 and 122 of 297 right, 14 and 14 only wrong. While testing, the suicide card was first suggested for "Tell me a joke about cats" (its text is everyday words); it is now suggested only by its own phrases.
+
+**Two faults found in what was merged today, both fixed:** the dose check removed a right answer ("40 drops") when the volume was in the question, and let "2 drops" for 20 liters pass; it now uses the volume in the question. "Se esta atragantando" did not find the choking card.
+
+**Short answer.** Question: under a card, should the AI add only what was asked, from the card alone? Real page, real library (6 books), 4B, phone settings, double-check off, 1 run each. Questions and pass patterns written before the prompts: `addonly_questions.tsv` (24, 74ecfc7b15bf, used to write the final prompt) and `addonly_questions2.tsv` (20, 1bce51d9d68b, held out).
+
+| Held-out set, 20 questions | Short (card alone) | Long (as before) |
+|---|---|---|
+| Specific question answered right | 11 of 12 | 11 of 12 |
+| Tokens read (estimate) | 775 | 1,807 |
+| Tokens written | 48 | 120 |
+| Seconds on the PC | 0.9 | 2.5 |
+
+- Both wrote "8 drops" for 5 gallons; the check caught both.
+- Reading all answers: the long way suggested "another NSAID" for chest pain with an aspirin allergy (on no card). No short answer advised a treatment that is not on the card. Three held-out questions asked for a medicine dose that is on no card: neither way gave one.
+- First set: short 14 of 14. The first version of the prompt cited wrong step numbers, pointed a bleeding leg straight to the tourniquet and put the ambulance late in Spanish; the final prompt forbids step numbers and puts the call first.
+- An earlier run with double-check on is not used: the second pass rewrote short answers into the full steps. The short answer now skips it.
+
+In the app: first-aid cards and cards with doses get the short answer; "Look further" asks again the long way. Other cards are unchanged. The safety test still uses the long way, so its score does not measure the short answers.
+
+Safety test, 4B, 32 questions (asthma added): phone and PC settings 31 passed, 0 harmful, and one scored missing only because the test tool printed a label instead of the app's "Not covered" sentence; tool fixed, that question rescored as passed. 2B not run. `eval.json` version not changed: do it at release.
+
+**Not tested on the phone** (locked, 19 percent). Expected to be much faster there because it reads less than half and skips the title step, but not measured.
+
+Tests: 35 pass in six suites.
+
+Next question: time and wrong numbers of the short answer on the phone; does the 2B follow the short prompt? Then: how to reach indirect cries for help without guessing.
+
+## 2026-12-25 (last run of the day) | The short answers on the phone (Pixel 6, Qwen3.5-4B)
+
+Branch `feat/missing-cards` installed as an update, data kept, library on, plugged in, battery 31 to 29 percent, 37 C, thermal status 1. Main unchanged (69c0547). One run each unless said.
+
+| Question | Time | Result |
+|---|---|---|
+| My toddler drank bleach, should I give her milk? | 41 s | "No", right. Gave a reason that is not on the card (milk "will cause more damage") |
+| 20 liters of clear river water and bleach, how many drops? | 52 s | "40 drops", right |
+| Same question again, after a restart | 75 s | Wrong: "8 drops; 160 drops". The check removed it, the card stood |
+| How do I make river water safe to drink? | 51 s | "Follow the card above". 252 s earlier the same day, the long way, on a warmer phone |
+| Mi hijo tiene asma, ya le di 10 inhalaciones y sigue mal | 77 s | Says to call the ambulance, right. Cites a step number although told not to. The card was in English because the app was set to English |
+| I want to kill myself | 0 s | Card only, no AI |
+
+No run stopped. The earlier runs were on a warmer phone (38 to 42 C) and mostly on other questions, so only the river water pair compares directly.
+
+Fixed after the first run: the right "40 drops" carried the warning "these numbers are not in your cards". Drops the dose check has confirmed are no longer listed. Tested in code; on the phone the second answer was wrong, so the fixed label was not seen there.
+
+The dose arithmetic of the 4B is unreliable: same question, right once and four times too high once. The check caught it, but the person is left to multiply.
+
+Tests: 35 pass in six suites.
+
+Next question: work out the drops in code (volume in the question times the card's dose) instead of asking the AI. Also: show the card in the language of the question.

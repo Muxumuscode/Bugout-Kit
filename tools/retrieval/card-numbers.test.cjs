@@ -10,8 +10,8 @@ const CARDS = JSON.parse(rd('mux/web/cards.json')).cards, ES = JSON.parse(rd('mu
 const api = vm.runInNewContext([block('const fold =', '\n'), block('// ---- Doses and times', '// Last resort: 3 independent'), '({ wrongNumbers, quantities, cardAll, cardSteps })'].join('\n'), { CARDS, ES, L: a => a });
 const set = JSON.parse(rd('tools/retrieval/card_numbers.json')), card = id => CARDS.find(c => c.id === id);
 module.exports = { api, CARDS, ES, card };
-test('right answers are left alone', () => { for (const [id, q, a] of set.ok) assert.equal(api.wrongNumbers(a, [card(id)], q).join(), '', a); });
-test('wrong doses and times are caught', () => { const miss = set.bad.filter(([id, q, a]) => !api.wrongNumbers(a, [card(id)], q).length).map(x => x[2]); assert.deepEqual(miss, []); });
+test('right answers are left alone', () => { for (const [id, q, a] of set.ok) assert.equal(api.wrongNumbers(a, [card(id)], q, q).join(), '', a); });
+test('wrong doses and times are caught', () => { const miss = set.bad.filter(([id, q, a]) => !api.wrongNumbers(a, [card(id)], q, q).length).map(x => x[2]); assert.deepEqual(miss, []); });
 test('a card never disagrees with itself, in either language', () => {
   for (const c of CARDS) for (const x of [c, Object.assign({}, c, ES[c.id])]) assert.equal(api.wrongNumbers(api.cardSteps(x), [c], '').join('; '), '', c.id);
 });

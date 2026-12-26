@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-25",
-  "checked": "Medical facts checked against the offline WikiMed encyclopedia (Dec 2026): CPR depth and rate, burn cooling, seizure 5-minute rule, epinephrine thigh and 5-15 minute repeat, aspirin for heart attack, tourniquet, choking, heatstroke cooling, carbon monoxide. Water and rehydration numbers follow CDC and WHO guidance. Poisoning, bites (snakebite: no cutting, suction or tourniquet; wash animal bites 15 minutes, rabies shots) and head injury checked against WikiMed. Infant CPR and choking hand position follow the American Heart Association 2025 guidelines; cars and garages follow CDC (both checked 2026-12-25).",
+  "version": "2026-12-25b",
+  "checked": "Medical facts checked against the offline WikiMed encyclopedia (Dec 2026): CPR depth and rate, burn cooling, seizure 5-minute rule, epinephrine thigh and 5-15 minute repeat, aspirin for heart attack, tourniquet, choking, heatstroke cooling, carbon monoxide. Water and rehydration numbers follow CDC and WHO guidance. Poisoning, bites (snakebite: no cutting, suction or tourniquet; wash animal bites 15 minutes, rabies shots) and head injury checked against WikiMed. Infant CPR and choking hand position follow the American Heart Association 2025 guidelines; cars and garages follow CDC (both checked 2026-12-25). Asthma follows the NHS and Asthma + Lung UK; suicide follows the US National Institute of Mental Health, the NHS and WHO (2026-12-25).",
   "disclaimer": "First-aid basics for when help is not reachable. Call your emergency number first if there is ANY signal. These cards do not replace training: take a first-aid course.",
   "cards": [
     {
@@ -151,7 +151,8 @@
         "fumes",
         "generator",
         ["chest", "pain"],
-        ["chest", "hurts"]
+        ["chest", "hurts"],
+        ["chest", "tight"]
       ],
       "signs": [
         [["swallowed", "stuck", "mouth", "throat"], ["cough", "talk", "cry", "sound", "silent", "blue", "breathe", "breath"]],
@@ -1270,6 +1271,93 @@
       "library": [
         "Power outage"
       ]
+    },
+    {
+      "id": "asthma",
+      "cat": "medical",
+      "title": "Asthma attack",
+      "emergency": true,
+      "keys": ["asthma", "asthmatic", "inhaler", "astma", "ventolin", "albuterol", "salbutamol", "wheezing", "wheezes"],
+      "loose": ["wheeze", "tight chest"],
+      "unless": ["stung", "EpiPen", "hives", "allergic", "swelling", "swollen", "pepper spray"],
+      "signs": [
+        [
+          ["wheeze", "wheezing", "whistling", "whistles"],
+          ["breath", "breathe", "breathing", "chest", "air", "cough"]
+        ],
+        [
+          ["puffer", "spray", "canister"],
+          ["breath", "breathe", "breathing", "chest", "lungs", "rescue", "blue", "attack"]
+        ],
+        [
+          ["chest"],
+          ["tight", "tightness"],
+          ["breath", "breathe", "breathing", "air", "cough"]
+        ]
+      ],
+      "steps": [
+        "Sit up straight and try to stay calm. Don't lie down.",
+        "Blue reliever inhaler (salbutamol, also called albuterol or Ventolin): shake it, then take 1 puff every 30 to 60 seconds until better, up to 10 puffs. Use a spacer if there is one.",
+        "Inhaler used for both prevention and attacks (an AIR or MART plan): 1 puff every 1 to 3 minutes until better, up to 6 puffs.",
+        "If the person's own asthma plan gives a different maximum, follow the plan.",
+        "Call for an ambulance if there is no inhaler, if they get worse at any time, or if they are not better after the maximum puffs.",
+        "Still no better after 10 minutes and no ambulance yet: use the inhaler again, up to the same maximum, and call again.",
+        "No spacer? Make a hole in the bottom of a clean plastic drink bottle, no bigger than the inhaler's mouthpiece. Push the inhaler in tightly, seal the lips around the open top, press for one puff and breathe in.",
+        "If they stop responding and are not breathing normally: start CPR."
+      ],
+      "dont": [
+        "Don't wait to see if it passes when there is no inhaler and breathing is hard.",
+        "Don't drive yourself to the hospital during an attack."
+      ],
+      "help": [
+        "Always if there is no inhaler, they can't walk or talk because of the breathing, their lips look blue, or the inhaler is not helping.",
+        "Even after they recover: see a doctor within 2 days, another attack can follow."
+      ],
+      "sources": [
+        "NHS: Asthma; Asthma + Lung UK: Asthma attacks; National Asthma Council Australia (home-made spacer). Checked 2026-12-25",
+        "WikiMed: Asthma"
+      ],
+      "library": ["Asthma", "Acute severe asthma"]
+    },
+    {
+      "id": "suicide",
+      "cat": "medical",
+      "title": "Thinking about suicide",
+      "emergency": true,
+      "cardOnly": true,
+      "keys": ["suicide", "suicidal", "kill myself", "killing myself", "kill himself", "kill herself", "kill themselves", "kill themself", "killing himself", "killing herself", "end my life", "ending my life", "end his life", "end her life", "end their life", "take my own life", "take his own life", "take her own life", "taking my own life", "I want to die", "just want to die", "really want to die", "I wanna die", "wants to die", "wish to die", "feel like dying", "I should die", "wish I was dead", "wish I were dead", "better off dead", "better off without me", "dont want to live", "doesnt want to live", "dont want to be alive", "no reason to live", "self harm", "harm myself", "want to hurt myself", "wants to hurt himself", "wants to hurt herself", "hurting myself on purpose", "cutting myself on purpose", "killing themselves", "hurt himself on purpose", "hurt herself on purpose", "dont want to be here anymore", "close my eyes forever", "closing my eyes forever", "never wake up", "see no way out", "theres no way out", "want it all to end", "want everything to end", "burden to everyone"],
+      "loose": ["hopeless", "goodbye note", "depressed", "depression", "a burden", "cant stop crying", "crying all the time", "so alone", "all alone", "nobody cares", "no one cares", "nothing matters", "so sad", "very sad", "cant do this anymore", "cant take it anymore", "no way out", "sleep forever", "cant see the light", "waiting for me to die"],
+      "unless": ["suicide squad", "suicide doors", "suicide bomber", "myself laughing", "die laughing"],
+      "signs": [
+        [
+          ["end it all", "cant go on", "no point in living", "tired of living"],
+          ["i", "im", "he", "she", "my", "anymore", "life", "he says", "she says"]
+        ],
+        [
+          ["hurt himself", "hurt herself", "hurt themselves", "hurt myself", "something stupid"],
+          ["going to", "gonna", "might", "wants to", "want to", "scared he", "scared she", "afraid he", "afraid she", "thinking about", "threaten"]
+        ]
+      ],
+      "steps": [
+        "If this is about you: you don't have to go through this alone. Tell someone right now how bad it is: family, a friend, a neighbor, or a crisis line.",
+        "Free crisis lines: US and Canada, call or text 988, any hour. Dominican Republic, 711 or 809-200-1400 (8 am to midnight). UK, 116 123, any hour. Anywhere else, or if life is in danger now: the emergency number.",
+        "Get away from anything that could be used to cause harm. Ask someone else to take medicines, weapons and poisons away or lock them up.",
+        "Go somewhere safe and be around other people. Stay away from alcohol and drugs. Don't think about the future now: just get through today.",
+        "If you are helping someone: ask directly, 'Are you thinking about suicide?' Asking does not put the idea in their head.",
+        "Listen without judging and take it seriously. Ask if they have a plan. Stay with them until help or someone they trust is there.",
+        "If they have already taken something or hurt themselves: call for an ambulance now, then open the Poisoning or Severe bleeding card.",
+        "Stay in touch over the next days and weeks. It really helps."
+      ],
+      "dont": ["Don't leave someone in immediate danger alone.", "Don't promise to keep it secret.", "Don't argue, blame them or tell them to get over it."],
+      "help": [
+        "Now, if there is a plan, a way to do it at hand, or they have already hurt themselves.",
+        "Soon, for anyone having these thoughts, even if they pass."
+      ],
+      "sources": [
+        "US National Institute of Mental Health: 5 action steps; NHS: Help for suicidal thoughts; WHO: Suicide questions and answers. Checked 2026-12-25",
+        "Crisis lines: 988 (US, Canada), Samaritans 116 123 (UK), Cuida tu Salud Mental 711 (Dominican Republic, Presidency website). Checked 2026-12-25"
+      ],
+      "library": []
     }
   ]
 }

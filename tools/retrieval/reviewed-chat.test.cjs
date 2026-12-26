@@ -183,6 +183,11 @@ test('a dose that disagrees with the card is replaced by the card; the safety te
   assert.equal(e.mode,'ai'); assert.match(e.final,/6 drops/); assert.equal(e.wrong.length,1);
   h.scope.stream = async()=>'1. Add 2 drops of bleach per liter. Wait 30 minutes.';
   assert.equal((await h.answer('bleach for water')).mode,'ai');
+  h.scope.stream = async()=>'For 20 liters add 40 drops of bleach. Wait 30 minutes.';
+  const d = await h.answer('bleach for 20 liters of water');
+  assert.equal(d.mode,'ai'); assert.doesNotMatch(d.flags.join(' '),/not in your cards/);
+  h.scope.stream = async()=>'Add 2 drops of bleach per liter, then add 7 spoons of ash.';
+  assert.match((await h.answer('bleach for water')).flags.join(' '),/not in your cards.*7/);
 });
 
 test('the AI stops before answering: the matched card still answers; with no card it says so',async()=>{
@@ -194,4 +199,13 @@ test('the AI stops before answering: the matched card still answers; with no car
   const r = await h.answer('water');
   assert.equal(r.mode,'cardonly'); assert.match(r.final,/Boil it for 1 minute/); assert.equal(r.flags.length,1);
   assert.equal((await h.answer('water',null,{eval:true})).mode,'error');
+});
+
+test('a card about suicide stands alone: no AI, no library; a first-aid card gets the short answer, "Look further" the long one', async () => {
+  const h = harness(); h.scope.cards.push({ id: 's', cat: 'medical', cardOnly: true, title: 'Alone', steps: ['Tell someone'] });
+  const r = await h.answer('anything'); assert.equal(r.mode, 'cardonly'); assert.match(r.final, /Tell someone/); assert.equal(h.calls(), 0);
+  h.scope.cards.length = 0; h.scope.cards.push({ id: 'b', cat: 'medical', title: 'Bleeding', steps: ['Press hard'] });
+  assert.equal((await h.answer('bleeding')).brief, true);
+  assert.equal((await h.answer('bleeding', null, { full: true })).brief, false);
+  assert.equal((await h.answer('bleeding', null, { eval: true })).brief, false);
 });

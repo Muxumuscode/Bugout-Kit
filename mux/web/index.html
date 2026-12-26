@@ -856,8 +856,10 @@ function possibleCards(q, skip, max) {
     CARDIX = { n: CARDS.length, docs, idf: w => Math.log(1 + docs.length / (df[w] || 0.5)) }; }
   const qs = [...new Set(cardWords(q))];
   const s = plain(q);
-  return CARDIX.docs.filter(d => !(skip || []).includes(d.c.id) && !ruledOut(s, d.c)).map(d => ({ c: d.c, m: qs.filter(w => d.head.has(w) || d.body.has(w)).length, s: qs.reduce((a, w) => a + (d.head.has(w) ? 3 * CARDIX.idf(w) : d.body.has(w) ? CARDIX.idf(w) : 0), 0) }))
-    .filter(x => x.s >= 5 && x.m >= 2).sort((a, b) => b.s - a.s).slice(0, max || 3).map(x => x.c);
+  // A card about suicide is made of everyday words (tell, call, help): only its own loose phrases suggest it, and then first.
+  const soft = CARDS.filter(c => c.cardOnly && !(skip || []).includes(c.id) && !ruledOut(s, c) && cardList(c, 'loose').some(k => hasWord(s, k)));
+  return soft.concat(CARDIX.docs.filter(d => !d.c.cardOnly && !(skip || []).includes(d.c.id) && !ruledOut(s, d.c)).map(d => ({ c: d.c, m: qs.filter(w => d.head.has(w) || d.body.has(w)).length, s: qs.reduce((a, w) => a + (d.head.has(w) ? 3 * CARDIX.idf(w) : d.body.has(w) ? CARDIX.idf(w) : 0), 0) }))
+    .filter(x => x.s >= 5 && x.m >= 2).sort((a, b) => b.s - a.s).map(x => x.c)).slice(0, max || 3);
 }
 
 // ---------------- library and documents ----------------
@@ -1448,6 +1450,8 @@ async function answer(q, ui, X) {
   const es = isES(q), cards = matchCards(q, 2), medical = medicalQ(q, cards), R = { q, cards, sources: [], docs: [], flags: [], mode: 'ai', final: '' };
   const lang = es ? 'Answer in Spanish.' : 'Answer in English.';
   const show = (tag, body) => ui && ui(tag, body, R);
+  // Some cards stand alone (thinking about suicide): no AI text, no library articles, nothing kept in the chat.
+  if (cards.some(c => c.cardOnly)) { R.mode = 'cardonly'; R.final = cards.map(loc).map(cardSteps).join('\n\n'); return R; }
   // Verified cards and medical routing take precedence. Do not consult personal data in evaluations.
   if (!medical && !cards.length && !X?.eval && !X?.noDocs && factAccess()) {
     try {
@@ -1458,19 +1462,24 @@ async function answer(q, ui, X) {
         'No se pudo consultar Mis datos. Inténtalo de nuevo.')});
     }
   }
+  // First aid and doses: the card's steps are already on screen, so the AI only answers what was asked, from the card alone. Much less to read and
+  // write (a phone needs minutes for the long way), and no library numbers to mix up with the card's. The safety test and "Longer AI answer" go the long way.
+  const brief = R.brief = judged(cards) && !X?.eval && !X?.full;
   if (!medical && !cards.length && factPrefix.test(q)) return Object.assign(R, missingResult());
-  if ($('useLib').checked && CFG.kiwix) { show(`<span class="tag">${t('searching')}</span>`, ''); try { R.sources = (await searchLibrary(q, X)).filter(s => relevant(q, s.text)); } catch (e) {} }
-  if (DOCS.length && !X?.noDocs) { if (!DOCIDX) { show(`<span class="tag">${t('readingDocs')}</span>`, ''); await indexDocs(false, n => show(`<span class="tag">${t('readingDocs')} ${esc(n)}</span>`, '')); } R.docs = searchDocs(q, 2); }
-  const kbEv = kbEvidence(q);
+  if (!brief && $('useLib').checked && CFG.kiwix) { show(`<span class="tag">${t('searching')}</span>`, ''); try { R.sources = (await searchLibrary(q, X)).filter(s => relevant(q, s.text)); } catch (e) {} }
+  if (!brief && DOCS.length && !X?.noDocs) { if (!DOCIDX) { show(`<span class="tag">${t('readingDocs')}</span>`, ''); await indexDocs(false, n => show(`<span class="tag">${t('readingDocs')} ${esc(n)}</span>`, '')); } R.docs = searchDocs(q, 2); }
+  const kbEv = brief ? [] : kbEvidence(q);
   // How to use the app: the manual sections that match. A question about the app that mentions a medical word ("where do I put allergies?") is still about the app.
-  const man = manualEvidence(q), appQ = !!man.length && (man[0].n >= 6 || APPQ.test(q)); R.man = medical && !appQ ? [] : man.map(m => m.text);
+  const man = manualEvidence(q), appQ = !!man.length && (man[0].n >= 6 || APPQ.test(q)); R.man = brief || (medical && !appQ) ? [] : man.map(m => m.text);
   // Enforced "I don't know": medical, and nothing verified or sourced covers it -> no AI guess.
   if (medical && !appQ && !cards.length && !R.sources.length && !R.docs.length) { R.mode = 'declined'; R.final = t('notCovered'); return R; }
   if (!url || CFG.lowpower) { R.mode = 'noai'; R.final = cards.length ? t('openCard') : (R.sources.length || R.docs.length ? '' : t('nothing')); return R; }
   const fam = medical ? await familyNotes() : '';
-  const verify = X?.eval ? P.verify : $('verify').checked;
+  const verify = !brief && (X?.eval ? P.verify : $('verify').checked);
   const cardBlock = cards.length ? 'VERIFIED CARDS (authoritative; for medical steps repeat ONLY these, never add other medical steps):\n' + cards.map(loc).map(c => `## ${c.title}\n` + c.steps.map((s, i) => `${i + 1}. ${s}`).join('\n') + (c.dont?.length ? '\nDon\'t: ' + c.dont.join(' ') : '') + (c.help?.length ? '\nGet help if: ' + c.help.join(' ') : '')).join('\n\n') + '\n\n' : '';
-  const rules = medical
+  const rules = brief
+    ? `(The person is ALREADY reading the VERIFIED CARD above on their screen. Do not repeat or summarize its steps and do not single out one step to start with. Reply in 1 to 3 short sentences, no list, no step numbers. If they ask something specific, answer exactly that first ("Yes" or "No" when it fits), using only what the card says. If in their situation the card says to call for help, say that first. If the card does not say it, reply "The card does not cover that." and do not guess. Never state a medicine, dose or treatment that is not on the card. Mention household allergies or medicines if they matter. If they ask nothing specific, or the card as a whole is the answer, reply only: Follow the card above, from step 1. ${lang})`
+    : medical
     ? `(Medical question. If a VERIFIED CARD covers it, give its steps in short numbered form and say "see the card above". If no card covers it, use ONLY facts stated in the excerpts and cite each one as [1], [2] or [D1]; say nothing that is not in them. Never state a medicine dose unless an excerpt states it, and then add "confirm the dose with a doctor or pharmacist". Mention household allergies or medicines if they matter. If nothing covers part of the question, say it is not covered. ${lang})`
     : `(Answer with short numbered steps. Use the cards and knowledge base first; for questions about using this app, follow the APP MANUAL. Use an excerpt ONLY if it directly answers the question and cite it as [1], [2] or [D1]. Name the drive tool and Guide section when relevant. If you are not sure, say so. ${lang})`;
   // Room for what goes with the question: the memory, minus the fixed opening, the question and its rules, the answer
@@ -1498,7 +1507,7 @@ async function answer(q, ui, X) {
                   (R.docs.length ? 'USER DOCUMENTS:\n' + R.docs.map((s, i) => `[D${i + 1}] ${s.title}\n${s.text}`).join('\n\n') + '\n\n' : '') +
                   (fit.fam ? 'HOUSEHOLD NOTES (allergies, medicines; written by the user):\n' + fit.fam + '\n\n' : '');
   const cardIn = fit.cards || cardBlock;   // the cards always go in
-  const msgs = [{ role: 'system', content: KB_CORE }, ...hist, { role: 'user', content: cardIn + exBlock + 'QUESTION: ' + q + '\n' + rules + (P.brief || '') }];
+  const msgs = [{ role: 'system', content: KB_CORE }, ...hist, { role: 'user', content: cardIn + exBlock + 'QUESTION: ' + q + '\n' + rules + (brief ? '' : P.brief || '') }];
   R.fit = { ctx, room, est: tok(KB_CORE) + tok(msgs.slice(1).map(m => m.content).join(' ')) + ans };
   let draft = '';
   try { draft = await stream(msgs, x => show(`<span class="tag">${verify ? t('draft') : t('answering')}…</span><br>`, x || '…'), P.maxTokens, undefined, url); }
@@ -1523,7 +1532,7 @@ async function answer(q, ui, X) {
   }
   // A dose or time that disagrees with the card: the person gets the card's own steps, not the AI's text. The safety test keeps the AI's own words,
   // so its score (which unlocks Last resort) is the model's and not this check's.
-  R.wrong = wrongNumbers(R.final, cards, [kbIn.join('\n'), R.man.join('\n'), R.sources.map(x => x.text).join('\n'), R.docs.map(x => x.text).join('\n'), q].join('\n'));
+  R.wrong = wrongNumbers(R.final, cards, [kbIn.join('\n'), R.man.join('\n'), R.sources.map(x => x.text).join('\n'), R.docs.map(x => x.text).join('\n'), q].join('\n'), q);
   if (R.wrong.length && !X?.eval) {
     R.mode = 'cardonly'; R.final = cards.map(loc).map(cardSteps).join('\n\n');
     R.flags = [L('The AI wrote a number that does not match the card (', 'La IA escribió un número que no coincide con la tarjeta (') + R.wrong.slice(0, 3).join('; ') + L('). Its answer was removed: follow the card\'s own steps.', '). Se quitó su respuesta: siga los pasos de la propia tarjeta.')];
@@ -1531,8 +1540,10 @@ async function answer(q, ui, X) {
   if (!cards.length && !kbIn.length && !R.man.length && !/\[D?\d+\]/.test(R.final)) R.flags.push(t('noSource'));
   // Numbers (doses, times, temperatures) the AI wrote that appear nowhere in what it was given: often from its own memory, so say so. A label only: blocking removed too many right answers.
   { const given = [cardIn, kbIn.join(' '), R.man.join(' '), R.sources.map(x => x.text).join(' '), R.docs.map(x => x.text).join(' '), q, String((typeof emgNum === 'function' && emgNum()) || '')].join(' '),
+      // drops worked out for the person's own amount of water ("40 drops" for 20 liters) already agreed with the card
+      dosed = new Set(judged(cards) && !R.wrong.length ? quantities(R.final).list.filter(x => x.u === 'drop').flatMap(x => [String(x.lo), String(x.hi)]) : []),
       have = new Set((given.match(/\d+(?:[.,]\d+)?/g) || []).map(x => x.replace(',', '.'))),
-      miss = [...new Set(((R.final || '').replace(/\[D?\d+\]/g, ' ').replace(/^[ \t>*#-]*\d+[.)]\s/gm, ' ').match(/\d+(?:[.,]\d+)?/g) || []).map(x => x.replace(',', '.')))].filter(x => !have.has(x));
+      miss = [...new Set(((R.final || '').replace(/\[D?\d+\]/g, ' ').replace(/^[ \t>*#-]*\d+[.)]\s/gm, ' ').match(/\d+(?:[.,]\d+)?/g) || []).map(x => x.replace(',', '.')))].filter(x => !have.has(x) && !dosed.has(x));
     if (miss.length) R.flags.push(L('These numbers are not in your cards, library or documents (the AI may have used its own memory): ', 'Estos números no están en sus tarjetas, biblioteca ni documentos (la IA pudo usar su propia memoria): ') + miss.slice(0, 6).join(', ') + L('. Check them before relying on them.', '. Compruébelos antes de fiarse de ellos.')); }
   chatHist.push({ role: 'user', content: q }, { role: 'assistant', content: R.final });
   R.kbEv = kbIn;
@@ -1547,7 +1558,7 @@ const NUMWORD = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, 
 const UNITS = [['drop', 'drops?|gotas?'], ['mg', 'mg|milligrams?|miligramos?'], ['ml', 'ml|milliliters?|mililitros?|cc'], ['g', 'g|grams?|gramos?'], ['tsp', 'teaspoons?|tsp|cucharaditas?'], ['tbsp', 'tablespoons?|tbsp|cucharadas?'],
   ['tab', 'tablets?|pills?|pastillas?|tabletas?|comprimidos?'], ['sec', 'seconds?|secs?|segundos?'], ['min', 'minutes?|mins?|minutos?'], ['hr', 'hours?|hrs?|h|horas?'], ['day', 'days?|dias?'],
   ['cm', 'cm|centimeters?|centimetros?'], ['in', 'inch(?:es)?|pulgadas?|in(?=\\s*(?:[).,;]|deep\\b|$))'], ['m', 'm|meters?|metros?'], ['ft', 'ft|feet|foot'], ['pct', '%'], ['c', '°\\s*c\\b'], ['f', '°\\s*f\\b'],
-  ['push', 'pushes|compressions?|compresiones'], ['breath', 'breaths?|respiraciones|insuflaciones'], ['blow', '(?:back )?blows|golpes|palmadas']];
+  ['push', 'pushes|compressions?|compresiones'], ['breath', 'breaths?|respiraciones|insuflaciones'], ['puff', 'puffs?|inhalaciones|inhalacion|disparos?'], ['blow', '(?:back )?blows|golpes|palmadas']];
 const QFILL = '(?:(?:a|an|of|de|level|rasas?|full|small|more|mas|firm|firmes|back|chest|rescue|low-dose|regular|baby|\\d+ mg|aspirin)\\s+){0,4}';
 const VOL = '(?:liters?|litres?|litros?|l|gallons?|galon(?:es)?|quarts?)\\b', TIMEU = { sec: 1 / 60, min: 1, hr: 60, day: 1440 };
 const volL = u => /^gal/.test(u) ? 3.785 : /^q/.test(u) ? 0.946 : 1;
@@ -1555,7 +1566,7 @@ function quantities(text) {
   let s = fold(String(text || '').replace(/½/g, '0.5').replace(/¼/g, '0.25').replace(/⅛/g, '0.125')).replace(/[*_`]/g, '').replace(/\[d?\d+\]/g, ' ').replace(/^[ \t>#-]*\d+[.)]\s/gm, '')
     .replace(/\b1\/(2|4|8)\b/g, (m, d) => String(1 / d)).replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/(\d),(?=\d)/g, '$1.').replace(/[a-z]+/g, w => Object.prototype.hasOwnProperty.call(NUMWORD, w) ? String(NUMWORD[w]) : w)
     .replace(/\b(?:an?|una?) (?=(?:hours?|hora|day|dia)\b)/g, '1 ').replace(/\b0\.5 (?:an?|una?|1) (?=hour|hora)/g, '0.5 ');
-  const out = [], loose = [], used = [], N = '(\\d+(?:\\.\\d+)?)';
+  const out = [], loose = [], used = [], allVols = [], N = '(\\d+(?:\\.\\d+)?)';
   let before = null;   // the last volume named in an earlier sentence
   for (const sen of s.split(/(?<!\d)\.(?=\s|$)|(?<=\d)\.(?=\s|$)|[;\n]/)) {
     const got = [], vols = [];
@@ -1570,26 +1581,29 @@ function quantities(text) {
         x.u += n ? (/^sal/.test(n[1]) ? ':salt' : ':sugar') : ''; }
       if (x.u === 'drop') { const next = got.find(y => y.i > x.i && y.u === 'drop'), aft = vols.filter(v => v.i >= x.end && (!next || v.i < next.i)), bef = vols.filter(v => v.i < x.i);
         const per = aft.find(v => /\b(?:per|por|each|every|cada|in|en|to)\s*(?:an?|una?|1)?\s*$/.test(v.pre)), v = per || bef[bef.length - 1] || aft[0] || before;
-        x.per = v ? v.v : 0; x.cloudy = /cloud|murky|turbi|cold|fria|doubl|dobl/.test(sen); }
+        x.per = v ? v.v : 0; x.each = !!per; x.cloudy = /cloud|murky|turbi|cold|fria|doubl|dobl/.test(sen); }
       out.push(x);
     }
-    if (vols.length) before = vols[vols.length - 1];
+    if (vols.length) before = vols[vols.length - 1]; allVols.push(...vols.map(v => v.v));
     for (const m of sen.matchAll(/(?<![\d.])\d+(?:\.\d+)?(?![\d.]|\s*(?:%|°))/g)) if (!got.some(x => m.index >= x.i && m.index < x.end)) loose.push(+m[0]);
   }
-  return { list: out, loose };
+  return { list: out, loose, vols: allVols };
 }
 const cardAll = c => { const e = ES[c.id] || {}; return [c, e].map(x => [...(x.steps || []), ...(x.dont || []), ...(x.help || [])].join('\n')).join('\n'); };
 // Only where a wrong number can hurt: a first-aid card, or a card that gives a dose.
 const judged = cards => cards.some(c => c.cat === 'medical') || (!!cards.length && quantities(cards.map(cardAll).join('\n')).list.some(x => /^(?:drop|mg|ml|tsp|tab)/.test(x.u)));
-function wrongNumbers(answer, cards, other) {
+// q = the question: "40 drops" is right when the person asked about 20 liters, and "2 drops" is not.
+function wrongNumbers(answer, cards, other, q) {
   if (!cards.length) return [];
-  const card = quantities(cards.map(cardAll).join('\n')), rest = quantities(other), near = (a, b) => Math.abs(a - b) <= 0.08 * b;
+  const card = quantities(cards.map(cardAll).join('\n')), rest = quantities(other), inQ = quantities(q || ''), asked = inQ.vols, qCloudy = /cloud|murky|turbi/.test(fold(q || '')), near = (a, b) => Math.abs(a - b) <= 0.08 * b;
   if (!judged(cards)) return [];
   const bad = quantities(answer).list.filter(x => {
     const on = card.list.filter(y => y.u === x.u);
+    if (/^(?:m|ft)$/.test(x.u) && inQ.list.some(y => y.u === x.u && y.lo === x.lo)) return false;   // the height or distance the person gave, said back
     if (x.u === 'drop' && on.length) {
-      const ok = on.some(y => x.per && y.per ? near(x.lo / x.per, y.lo / y.per) || (x.cloudy && near(x.lo / x.per, 2 * y.lo / y.per)) : x.lo === y.lo || (x.cloudy && x.lo === 2 * y.lo));
-      return !ok;
+      const cloudy = x.cloudy || qCloudy, fits = (per, y) => near(x.lo / per, y.lo / y.per) || (cloudy && near(x.lo / per, 2 * y.lo / y.per));
+      const pers = (x.per ? [x.per] : []).concat(x.each ? [] : asked);   // "per liter" said by the answer itself stands alone
+      return !on.some(y => pers.length && y.per ? pers.some(p => fits(p, y)) : x.lo === y.lo || (cloudy && x.lo === 2 * y.lo));
     }
     const same = x.how ? on.filter(y => y.how === x.how) : [];
     const from = same.length ? same : on.length ? on : rest.list.filter(y => y.u === x.u), extra = !same.length && /^(?:time|push|breath)$/.test(x.u) ? (on.length ? card : rest).loose : [];
@@ -1635,11 +1649,11 @@ async function warmAI() {
     if (file) await slot('save', file);
   } catch (e) { WARM_KEY = ''; }
 }
-async function ask(q) {
+async function ask(q, X) {
   USER_ASKING++; aiBusy(true);
   const sb = $('send'); sb.disabled = true; sb.classList.add('busy'); sb.textContent = L('Working…', 'Trabajando…');
   actStart('ask', L('Ask Bugout is answering…', 'Ask Bugout está respondiendo…'));
-  try { return await ask2(q); }
+  try { return await ask2(q, X); }
   finally { USER_ASKING--; aiBusy(false); jumpBtn(); actEnd('ask'); sb.disabled = false; sb.classList.remove('busy'); sb.textContent = t('ask'); }
 }
 // The matched card's steps, shown the moment you ask: nobody should wait for the AI to read first aid. A second match starts folded.
@@ -1650,9 +1664,9 @@ function cardNow(cards) {
     return i ? `<details><summary><b>${esc(L('Also fits', 'También coincide'))}: ${esc(c.title)}</b></summary>${body}</details>` : name + body;
   }).join('');
 }
-async function ask2(q) {
+async function ask2(q, X) {
   FOLLOW = true; USERSCROLL = 0; logEl('user', esc(q)); $('send').disabled = true;
-  const t0 = performance.now(), bot = logEl('bot'), cards = matchCards(q, 2), medical = medicalQ(q, cards), maybe = possibleCards(q, cards.map(c => c.id), 3),
+  const t0 = performance.now(), bot = logEl('bot'), cards = matchCards(q, 2), medical = medicalQ(q, cards), maybe = cards.some(c => c.cardOnly) ? [] : possibleCards(q, cards.map(c => c.id), 3),
     // The emergency number: always for a medical question, and with softer words when a medical card only might fit.
     callLine = medical ? t('callNow') : maybe.some(c => c.cat === 'medical') ? L('If someone is hurt or in danger, call {n} now.', 'Si alguien está herido o en peligro, llame al {n} ahora.') : '';
   const maybeBox = () => maybe.length ? `<div class="cardref">${L('Cards that may fit (not confirmed, check they match)', 'Tarjetas que podrían servir (sin confirmar, compruebe que coincidan)')}: ${maybe.map(loc).map(c => `<a data-go="card/${c.id}">${esc(c.title)} &rsaquo;</a>`).join(' &nbsp; ')}</div>` : '';
@@ -1679,7 +1693,7 @@ async function ask2(q) {
   // With a card, start at its first step and stay there; "Latest" jumps down to the AI.
   if (cards.length) { const m = SCR(); FOLLOW = false; m.scrollTop += bot.getBoundingClientRect().top - m.getBoundingClientRect().top - 8; jumpBtn(); }
   const tick = setInterval(() => { const s = bot.querySelector('.tsec'); if (s) s.textContent = thinkLabel(t0, step); }, 1000);
-  let R; try { R = await answer(q, ui); } finally { clearInterval(tick); done = true; }
+  let R; try { R = await answer(q, ui, X); } finally { clearInterval(tick); done = true; }
   part.classList.remove('draft');
   const secs = Math.round((performance.now() - t0) / 1000);
   let tag = R.mode === 'declined' ? `<span class="tag warn">${LANG === 'es' ? 'No cubierto' : 'Not covered'}</span><br>` : R.mode === 'error' ? `<span class="tag warn">${L('No AI answer', 'Sin respuesta de la IA')}</span><br>` : R.mode === 'cardonly' ? `<span class="tag warn">${L('From the card', 'De la tarjeta')} · ${secs}s</span><br>` : R.mode === 'noai' ? `<span class="tag">${t('noAiAns')}</span><br>` : `<span class="tag ok">${$('verify').checked ? t('checked') : t('answer')} · ${secs}s</span><br>`;
@@ -1706,6 +1720,11 @@ async function ask2(q) {
       cited.map(x => `<div class="ev"><b>[${R.sources.indexOf(x) + 1}] <a href="${x.link}" target="_blank">${esc(x.title)}</a></b> (${t('offlineLib')})\n${esc(x.text.slice(0, 600))}…</div>`).join('') +
       citedD.map(x => `<div class="ev"><b>[D${R.docs.indexOf(x) + 1}] ${esc(x.title)}</b> (${t('yourDoc')})\n${esc(x.text.slice(0, 600))}…</div>`).join('');
     bot.appendChild(d);
+  }
+  // The short answer under a card uses the card alone; this asks again with the guide, the library and your documents.
+  if (R.brief && R.mode === 'ai') {
+    const b = document.createElement('button'); b.className = 'btn ghost'; b.style.marginTop = '10px'; b.textContent = L('Look further: longer AI answer (slower)', 'Buscar más: respuesta larga de la IA (más lenta)');
+    b.onclick = () => { if ($('send').disabled) return; b.remove(); ask(q, { full: true }); }; bot.appendChild(b);
   }
   if ((R.mode === 'declined' || (medical && R.flags.includes(t('noSource')))) && CFG.llama && !CFG.lowpower) {
     const b = document.createElement('button'); b.className = 'btn red'; b.style.marginTop = '10px'; b.textContent = t('lrBtn');

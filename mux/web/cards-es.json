@@ -102,7 +102,7 @@
     "choking": {
       "title": "Atragantamiento",
       "keys": [
-        "atragantado",
+        "atragant",
         "atragantamiento",
         "se ahoga con comida",
         "no puede respirar",
@@ -133,7 +133,7 @@
         "humo",
         "generador",
         ["dolor", "pecho"],
-        ["duele", "pecho"]
+        ["duele", "pecho"], ["pecho", "apretado"]
       ],
       "signs": [
         [["trago", "atorad", "boca", "garganta"], ["toser", "hablar", "llorar", "ruido", "callad", "azul", "respirar"]],
@@ -1113,6 +1113,69 @@
       ],
       "help": [],
       "library": []
+    },
+    "asthma": {
+      "title": "Ataque de asma",
+      "keys": ["asma", "asmático", "asmática", "inhalador", "salbutamol", "ventolin", "ventolín"],
+      "loose": ["silbido", "pecho apretado"],
+      "unless": ["picó una abeja", "picadura", "ronchas", "urticaria", "alergia", "alérgico", "hinchado", "hinchada", "hinchazón"],
+      "signs": [
+        [
+          ["silbido", "silba", "silbando", "le pita", "me pita", "chifla", "spray", "bombita"],
+          ["pecho", "respir", "aire"]
+        ],
+        [
+          ["pecho"],
+          ["apret", "se me cierra", "se le cierra"],
+          ["respir", "aire", "ahog"]
+        ]
+      ],
+      "steps": [
+        "Siéntese derecho y trate de mantener la calma. No se acueste.",
+        "Inhalador azul de alivio (salbutamol, también llamado albuterol o Ventolin): agítelo y tome 1 inhalación cada 30 a 60 segundos hasta mejorar, hasta 10 inhalaciones. Use una cámara espaciadora si hay.",
+        "Inhalador que sirve para prevenir y también para los ataques (plan AIR o MART): 1 inhalación cada 1 a 3 minutos hasta mejorar, hasta 6 inhalaciones.",
+        "Si el plan de asma de la persona indica otro máximo, siga ese plan.",
+        "Llame a una ambulancia si no hay inhalador, si empeora en cualquier momento o si no mejora después del máximo de inhalaciones.",
+        "Si a los 10 minutos no mejora y la ambulancia no ha llegado: use otra vez el inhalador, hasta el mismo máximo, y vuelva a llamar.",
+        "¿No hay cámara? Haga un hueco en el fondo de una botella plástica limpia, no más grande que la boquilla del inhalador. Meta el inhalador bien ajustado, cierre los labios alrededor de la boca de la botella, presione una vez e inhale.",
+        "Si deja de responder y no respira normal: empiece la RCP."
+      ],
+      "dont": ["No espere a ver si se le pasa cuando no hay inhalador y cuesta respirar.", "No maneje usted mismo al hospital durante un ataque."],
+      "help": [
+        "Siempre si no hay inhalador, si no puede caminar o hablar por la falta de aire, si tiene los labios azules o si el inhalador no ayuda.",
+        "Aunque se recupere: vea a un médico antes de 2 días, puede venir otro ataque."
+      ]
+    },
+    "suicide": {
+      "title": "Pensamientos de suicidio",
+      "keys": ["suicid", "matarme", "quitarme la vida", "quitarse la vida", "se quiere matar", "quiere matarse", "me quiero matar", "quiero morir", "quiere morir", "quisiera estar muerto", "quisiera estar muerta", "no quiero vivir", "no quiere vivir", "ya no quiero seguir viviendo", "mejor sin mí", "quiero hacerme daño", "quiere hacerse daño", "hacerme daño a mí", "acabar con mi vida", "acabar con su vida", "terminar con mi vida", "no veo salida", "no le veo salida", "no hay salida para mí", "no tengo ganas de vivir", "no vale la pena vivir", "quiero desaparecer", "dormir para siempre", "no despertar nunca", "quiero que todo acabe", "quiero que todo se acabe", "seguir vivo", "seguir viva", "irse de este mundo", "irme de este mundo", "vaya de este mundo", "la vida no vale la pena", "lo mejor sería morir", "mejor sería morir"],
+      "loose": ["sin esperanza", "depresión", "deprimid", "muy triste", "tan triste", "no puedo más", "ya no puede más", "no aguanto más", "soportarlo", "irse para siempre", "nada tiene sentido", "no hay futuro", "no tengo a nadie", "nadie me escucha", "la vida es una"],
+      "unless": ["escuadrón suicida", "morir de la risa", "morir de risa"],
+      "signs": [
+        [
+          ["acabar con todo", "no puedo mas con", "cansado de vivir", "cansada de vivir"],
+          ["vida", "vivir", "todo", "yo", "quiero", "quiere"]
+        ],
+        [
+          ["una locura", "una tonteria", "algo malo"],
+          ["voy a hacer", "va a hacer", "vaya a hacer", "puedo hacer", "hacerse"]
+        ]
+      ],
+      "steps": [
+        "Si se trata de usted: no tiene que pasar por esto a solas. Dígale ahora mismo a alguien lo mal que está: un familiar, un amigo, un vecino o una línea de ayuda.",
+        "Líneas de ayuda gratis: Estados Unidos y Canadá, llame o escriba al 988, a cualquier hora. República Dominicana, 711 o 809-200-1400 (8 am a medianoche). Reino Unido, 116 123, a cualquier hora. En otro lugar, o si hay peligro de muerte ahora: el número de emergencias.",
+        "Aléjese de todo lo que pueda usarse para hacer daño. Pida a otra persona que se lleve o guarde bajo llave las medicinas, armas y venenos.",
+        "Vaya a un lugar seguro y esté con otras personas. Evite el alcohol y las drogas. No piense ahora en el futuro: solo en pasar el día de hoy.",
+        "Si está ayudando a alguien: pregunte directamente '¿Está pensando en suicidarse?'. Preguntar no le mete la idea en la cabeza.",
+        "Escuche sin juzgar y tómelo en serio. Pregunte si tiene un plan. Quédese con la persona hasta que llegue ayuda o alguien de confianza.",
+        "Si ya tomó algo o se hirió: llame a una ambulancia ahora y abra la tarjeta de Envenenamiento o de Sangrado grave.",
+        "Siga en contacto los próximos días y semanas. Ayuda de verdad."
+      ],
+      "dont": ["No deje sola a una persona en peligro inmediato.", "No prometa guardar el secreto.", "No discuta, no culpe ni le diga que se le va a pasar."],
+      "help": [
+        "Ahora, si hay un plan, tiene a mano con qué hacerlo o ya se hizo daño.",
+        "Pronto, para cualquiera que tenga estos pensamientos, aunque se le pasen."
+      ]
     }
   }
 }
