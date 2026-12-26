@@ -1,5 +1,5 @@
 {
- "version": "2026-12-26a",
+ "version": "2026-12-26b",
  "app": "2026.12.18",
  "catalogUrl": "https://raw.githubusercontent.com/Muxumuscode/bugout-disk/main/mux/web/catalog.json",
  "appRepo": "Muxumuscode/bugout-disk",
@@ -1006,7 +1006,7 @@
    "id": "phone-apps",
    "cat": "phone",
    "level": 1,
-   "size": 203898959,
+   "size": 238870547,
    "name": {
     "en": "Phone apps (Android)",
     "es": "Apps para el teléfono (Android)"
@@ -1049,7 +1049,7 @@
      "src": {
       "type": "github",
       "repo": "meshtastic/Meshtastic-Android",
-      "asset": "^androidApp-fdroid-arm64-v8a-release\\.apk$"
+      "asset": "^androidApp-(foss-universal|fdroid-arm64-v8a)-release\\.apk$"
      }
     },
     {

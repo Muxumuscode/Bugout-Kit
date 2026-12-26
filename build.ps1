@@ -161,7 +161,7 @@ if (-not $SkipDownloads) {
   Try-Step 'platform-tools' { foreach ($os in 'windows', 'linux') { if (Fetch "https://dl.google.com/android/repository/platform-tools-latest-$os.zip" "$dl\platform-tools-$os.zip" $null) { if (-not (Test-Path "$TA\platform-tools-$os")) { Unzip "$dl\platform-tools-$os.zip" "$TA\platform-tools-$os" } } } }
   Try-Step 'Google USB driver' { if (Fetch 'https://dl.google.com/android/repository/usb_driver_r13-windows.zip' "$dl\usb_driver.zip" $null) { if (-not (Test-Path "$TA\Google-USB-Driver")) { Unzip "$dl\usb_driver.zip" "$TA\Google-USB-Driver" } } }
   $apks = @(@('Kunzisoft/KeePassDX', 'libre\.apk$', 'KeePassDX.apk'), @('organicmaps/organicmaps', '\.apk$', 'OrganicMaps.apk'), @('zhanghai/MaterialFiles', 'universal\.apk$', 'MaterialFiles.apk'),
-            @('meshtastic/Meshtastic-Android', '^androidApp-fdroid-arm64-v8a-release\.apk$', 'Meshtastic.apk'))
+            @('meshtastic/Meshtastic-Android', '^androidApp-(foss-universal|fdroid-arm64-v8a)-release\.apk$', 'Meshtastic.apk'))
   foreach ($p in $apks) { Try-Step $p[2] { $a = GH $p[0] $p[1]; $s = if ($a.digest -match 'sha256:(\w+)') { $Matches[1] }; Fetch $a.browser_download_url "$TA\APKs\$($p[2])" $s | Out-Null } }
   # Briar (phone-to-phone messages over Bluetooth/Wi-Fi): from the project's own site, it publishes no checksum.
   Try-Step 'Briar.apk' { Fetch 'https://briarproject.org/apk/briar.apk' "$TA\APKs\Briar.apk" $null | Out-Null }

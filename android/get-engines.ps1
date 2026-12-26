@@ -10,9 +10,10 @@ $ndk = Get-ChildItem "$env:LOCALAPPDATA\Android\Sdk\ndk" -Directory | Sort-Objec
 $strip = Join-Path $ndk.FullName 'toolchains\llvm\prebuilt\windows-x86_64\bin\llvm-strip.exe'
 if (-not (Test-Path $strip)) { throw 'Android NDK not found. Install it: sdkmanager "ndk;27.2.12479018"' }
 
+# kiwix stays at 3.6.0: newer ones ask Android for the network interfaces, which apps may not do, and stop.
 $pkgs = @(
   @{ Name = 'llama'; Url = 'https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-android-arm64.tar.gz'; Sha = '805DBF9A1C6AD31F5BD074EC964F35FA180EABF68AB08B625819317829CEB1A7' },
-  @{ Name = 'kiwix'; Url = 'https://download.kiwix.org/release/kiwix-tools/kiwix-tools_linux-aarch64-musl-3.6.0.tar.gz'; Sha = '782C3A15287A0F7E38E7FD30404702FF17633BD3F838100C6C736C7662459A47'   # 3.6.0: newer ones ask Android for the network interfaces, which apps may not do, and stop }
+  @{ Name = 'kiwix'; Url = 'https://download.kiwix.org/release/kiwix-tools/kiwix-tools_linux-aarch64-musl-3.6.0.tar.gz'; Sha = '782C3A15287A0F7E38E7FD30404702FF17633BD3F838100C6C736C7662459A47' }
 )
 foreach ($p in $pkgs) {
   $f = Join-Path $dl ($p.Name + '.tar.gz')
