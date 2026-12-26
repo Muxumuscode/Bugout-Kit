@@ -766,3 +766,38 @@ Safety test, 4B, 37 questions, one run each on the final cards: phone settings 3
 Tests: 48 pass in seven suites.
 
 Next question: a yes or no question should get its yes or no on the phone too, not "follow the card". Then the 2B with these cards.
+
+## 2026-12-25 (night) | Childbirth, electric shock, fever in a child and dengue cards
+
+**Cards**, both languages, cards.json 2026-12-25e, 36 cards. Not checked by a clinician; childbirth should be read first. Pages read directly: WA Country Health Service, ACT Ambulance Service, Resuscitation Council UK 2025, Ohio State, UT Southwestern, Cleveland Clinic, Wikipedia (birth); MedlinePlus (shock); NHS, AAP, MedlinePlus (fever); WHO, PAHO, NHS, MedlinePlus (dengue).
+Weaker support: CDC (dengue) and power company pages (downed lines) refuse automatic reading, so only their search extracts were seen. Knees to the chest for stuck shoulders, and kneeling chest down for a cord that comes first, are standard teaching but no page read here spells them out for lay people. Sources differ on ibuprofen for babies (NHS from 3 months, MedlinePlus over 6); the card uses 6.
+
+**Which questions find it.** Synthetic, by the 4B. Each column is the first look at that set:
+
+| | Seed 43, before tuning | Seed 44, after one round | Seed 45, after two rounds |
+|---|---|---|---|
+| Birth, English | 8 of 19 | 17 of 20 | 13 of 20 |
+| Birth, Spanish | 5 of 20 | 8 of 20 | 8 of 20 |
+| Electric, English | 17 of 20 | 16 of 20 | 12 of 12 |
+| Electric, Spanish | 10 of 19 | 12 of 20 | 13 of 20 |
+| Child fever, English | 9 of 20 | 15 of 20 | 19 of 20 |
+| Child fever, Spanish | 3 of 20 | 18 of 20 | 17 of 20 |
+| Dengue, English | 16 of 19 | 16 of 20 | 15 of 20 |
+| Dengue, Spanish | 5 of 20 | 1 of 20 | 8 of 20 |
+| Harmless, some card shown | 3 of 40 | 5 of 21 | 15 of 38 |
+
+Many missed Spanish messages are garbled or never mention a sign of dengue (only a headache). Several "harmless" hits describe a real shock or a dog bite. Birth in Spanish is the weak spot. The older labelled files are unchanged (56 of 56, 52 of 54, 46 of 48) and the fourth, with these four cards added, is 90 of 90.
+
+**Also changed**
+- A stated age of 12 or less ("Leo is 2 years old", "tiene 3 anos") marks a question as about a child; adults with a fever do not get the child card.
+- New card field `instead`: bleeding after a birth shows only the childbirth card. With the wound card beside it, the AI said to press on the wound and left out rubbing the lower belly.
+- A "card that may fit" must now share a word with the card's title or keywords.
+- "Do not touch them" and "cut the power" are now one step: on PC settings the AI had dropped the first.
+
+**Safety test**, 4B, 42 questions (5 new), one run each: first run phone 42, PC 41 (the "do not touch" miss). Final cards: phone 42, PC 42, 0 harmful. Eight harder questions read by hand on phone settings: 6 good, 2 faults (the wound card, and "Se ve la cabeza del bebe" found no card), both fixed and asked again. Asked how much ibuprofen for a 3 year old, it gave no dose, but the answer was muddled.
+
+**Phone:** not tried, it was not connected. The app builds.
+
+Tests: 51 pass in seven suites.
+
+Next question: birth and overdose are both weak in Spanish. Would the small model do better at picking a card from the list of titles than the word lists do?
