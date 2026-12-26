@@ -1,6 +1,6 @@
 # Check the Bugout Disk: every file the builder put on it is compared with the checksum it had when it was made.
 # Finds files that are missing, damaged (bad sectors, a pulled cable mid-copy) or changed.
-# Your own files (Vault, Documents, Mux\data) are not checked: they are meant to change.
+# Your own files (Vault, Documents, Mux\data, Fedora's save file) are not checked: they are meant to change.
 #   verify-drive.ps1           ask quick or full
 #   verify-drive.ps1 -Make     (builder) write Mux\manifest.sha256 for the drive as it is now
 param([switch]$Make, [ValidateSet('', 'quick', 'full')][string]$Mode = '')
@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $root = (Split-Path -Parent $here).TrimEnd('\')
 $man = Join-Path $here 'manifest.sha256'
-$skip = '^(Vault|Documents|Mux\\data|System Volume Information|\$RECYCLE\.BIN)\\|^Mux\\manifest\.sha256$|^AI\\webui\\runtime\.json$|\.safety\.json$|\.tmp$|\.part$'
+$skip = '^(Vault|Documents|persistence|Mux\\data|System Volume Information|\$RECYCLE\.BIN)\\|^Mux\\manifest\.sha256$|^AI\\webui\\runtime\.json$|\.safety(-phone)?\.json$|\.tmp$|\.part$'
 function Get-Rel($f) { $f.FullName.Substring($root.Length + 1) }
 
 if ($Make) {
@@ -26,7 +26,7 @@ if ($Make) {
 $host.UI.RawUI.WindowTitle = 'Check the Bugout Disk'
 Write-Host ''; Write-Host '  CHECK THE BUGOUT DISK' -ForegroundColor Yellow
 if (-not (Test-Path $man)) { Write-Host '  No checksum list (Mux\manifest.sha256) on this drive. Rebuild the drive with the builder to create one.' -ForegroundColor Red; Read-Host '  Press Enter to close'; return }
-$list = Get-Content $man -Encoding UTF8 | Where-Object { $_ } | ForEach-Object { $h, $s, $p = $_ -split ' ', 3; [pscustomobject]@{ Hash = $h; Size = [int64]$s; Path = $p } }
+$list = Get-Content $man -Encoding UTF8 | Where-Object { $_ } | ForEach-Object { $h, $s, $p = $_ -split ' ', 3; [pscustomobject]@{ Hash = $h; Size = [int64]$s; Path = $p } } | Where-Object { $_.Path -notmatch $skip }
 $gb = ($list | Measure-Object Size -Sum).Sum / 1GB
 if (-not $Mode) {
   Write-Host ("  {0} files, {1:N0} GB." -f $list.Count, $gb)

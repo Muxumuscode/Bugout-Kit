@@ -16,7 +16,7 @@ $data = Join-Path $here 'data'                                # family info, che
 $installed = Test-Path (Join-Path $here 'install.json')       # running from a PC install, not the drive
 $port = 8090; $llamaPort = 8080; $kiwixPort = 8081; $meshPort = 8092; $meshcorePort = 8093; $shareKiwixPort = 8082; $sharePort = 8085
 $host.UI.RawUI.WindowTitle = 'Bugout Kit - keep this window open'
-$appVersion = '2026.12.27'   # Updates compares this with other copies (PC, drive) and the newest release
+$appVersion = '2026.12.28'   # Updates compares this with other copies (PC, drive) and the newest release
 
 # Short timeout: while the AI loads its model it stops accepting connections, and a plain Connect() would block the screen for ~20 s.
 function Test-Port($p) { $c = New-Object Net.Sockets.TcpClient; try { $ok = $c.BeginConnect('127.0.0.1', $p, $null, $null).AsyncWaitHandle.WaitOne(400) -and $c.Connected; $ok } catch { $false } finally { $c.Close() } }
@@ -218,7 +218,7 @@ function Resolve-Doc($rel) {
   if (-not $rel) { return $null }
   foreach ($r in Get-Roots) {
     $full = [IO.Path]::GetFullPath((Join-Path $r $rel))
-    foreach ($d in $script:docDirs) { if ($full.StartsWith($d + '\', 'OrdinalIgnoreCase') -and (Test-Path $full -PathType Leaf)) { return $full } }
+    foreach ($d in $script:docDirs) { if ($full.StartsWith($d + '\', 'OrdinalIgnoreCase') -and (Test-Path -LiteralPath $full -PathType Leaf)) { return $full } }
   }
   $null
 }
@@ -293,21 +293,30 @@ function Eject-Drive {
 }
 function Start-Share {
   if ($script:share) { return }
+  $l = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Any, $sharePort)
+  try { $l.Start() } catch { Write-Host "   Sharing : could not start (port $sharePort is in use)" -ForegroundColor Red; return }
   $kw = $null; $exe = Find-First 'AI\kiwix-tools-win\kiwix-serve.exe'
   if ($script:zims -and $exe) { $kw = Start-Process $exe -ArgumentList (@('--address=0.0.0.0', "--port=$shareKiwixPort") + ($script:zims | ForEach-Object { "`"$_`"" })) -WindowStyle Hidden -PassThru }
-  $sync = [hashtable]::Synchronized(@{})
+  $sync = [hashtable]::Synchronized(@{ l = $l; stop = $false; lock = (New-Object object) })
   $guest = @{ platform = 'guest'; guest = $true; title = $cfg.title; emergency = $cfg.emergency; country = $cfg.country; lang = $cfg.lang; drive = $false; llama = $null; actions = @(); kiwixPort = $(if ($kw) { $shareKiwixPort } else { 0 }) }
-  $ps = [PowerShell]::Create()
-  [void]$ps.AddScript({
-    param($web, $port, $guest, $sync, $chat, $chatCode)
+  # Four workers. Browsers open spare connections that send nothing: each worker keeps those aside until something arrives,
+  # so one phone never makes the others wait.
+  $work = {
+    param($web, $l, $guest, $sync, $chat, $chatCode)
     . ([ScriptBlock]::Create($chatCode))
     $types = @{ '.html' = 'text/html; charset=utf-8'; '.json' = 'application/json; charset=utf-8'; '.js' = 'text/javascript' }
     $ok = '^(index\.html|cards\.json|cards-es\.json|emergency\.json|vendor/qrcode\.js)$'
-    $l = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Any, $port); $l.Start(); $sync.l = $l
-    while ($true) {
-      try { $c = $l.AcceptTcpClient() } catch { break }
+    $wait = New-Object Collections.ArrayList
+    while (-not $sync.stop) {
+      try { [Threading.Monitor]::Enter($sync.lock); try { if ($l.Pending()) { [void]$wait.Add(@{ c = $l.AcceptTcpClient(); t = [DateTime]::UtcNow }) } } finally { [Threading.Monitor]::Exit($sync.lock) } } catch { break }
+      $c = $null
+      foreach ($w in @($wait)) {
+        $has = $false; try { $has = $w.c.Available -gt 0 } catch {}
+        if ($has -and -not $c) { $c = $w.c; $wait.Remove($w) } elseif (-not $has -and ([DateTime]::UtcNow - $w.t).TotalSeconds -gt 20) { $w.c.Close(); $wait.Remove($w) }
+      }
+      if (-not $c) { Start-Sleep -Milliseconds 20; continue }
       try {
-        $s = $c.GetStream(); $s.ReadTimeout = 5000; $r = [IO.StreamReader]::new($s)
+        $s = $c.GetStream(); $s.ReadTimeout = 5000; $s.WriteTimeout = 20000; $r = [IO.StreamReader]::new($s)
         $line = $r.ReadLine(); $hostHdr = ''
         $len = 0; while ($h = $r.ReadLine()) { if ($h -match '^Host:\s*([^:\s]+)') { $hostHdr = $Matches[1] }; if ($h -match '^Content-Length:\s*(\d+)') { $len = [Math]::Min([int]$Matches[1], 4096) } }
         $p = [Uri]::UnescapeDataString((($line -split ' ')[1] -split '\?')[0]).TrimStart('/'); if (-not $p) { $p = 'index.html' }
@@ -326,16 +335,17 @@ function Start-Share {
         $s.Write($hd, 0, $hd.Length); $s.Write($body, 0, $body.Length); $s.Flush()
       } catch {} finally { $c.Close() }
     }
-  }).AddArgument($web).AddArgument($sharePort).AddArgument($guest).AddArgument($sync).AddArgument($script:chat).AddArgument($chatCode)
-  $h = $ps.BeginInvoke()
-  $script:share = @{ ps = $ps; sync = $sync; kiwix = $kw; url = "http://$(Get-LanIP):$sharePort/"; ssid = (Get-Ssid) }
+    foreach ($w in @($wait)) { $w.c.Close() }
+  }
+  $pss = @(1..4 | ForEach-Object { $ps = [PowerShell]::Create(); [void]$ps.AddScript($work).AddArgument($web).AddArgument($l).AddArgument($guest).AddArgument($sync).AddArgument($script:chat).AddArgument($chatCode); [void]$ps.BeginInvoke(); $ps })
+  $script:share = @{ ps = $pss; sync = $sync; kiwix = $kw; url = "http://$(Get-LanIP):$sharePort/"; ssid = (Get-Ssid) }
   Write-Host ("   Sharing : ON at {0}  (Windows may ask to allow access: choose Private networks)" -f $script:share.url) -ForegroundColor Green
 }
 function Stop-Share {
   if (-not $script:share) { return }
-  try { $script:share.sync.l.Stop() } catch {}
+  $script:share.sync.stop = $true; try { $script:share.sync.l.Stop() } catch {}
   if ($script:share.kiwix) { Stop-Process -Id $script:share.kiwix.Id -Force }
-  $script:share.ps.Dispose(); $script:share = $null
+  foreach ($p in $script:share.ps) { $p.Dispose() }; $script:share = $null
   Write-Host '   Sharing : off'
 }
 
@@ -349,7 +359,7 @@ function Read-Catalog {
   $a
 }
 $script:catalogDoc = Read-Catalog; $script:catalog = $script:catalogDoc.packs
-$script:pk = [hashtable]::Synchronized(@{ jobs = [Collections.ArrayList]::Synchronized((New-Object Collections.ArrayList)); cancel = $false; changed = $false; drop = [Collections.ArrayList]::Synchronized((New-Object Collections.ArrayList)); n = 0
+$script:pk = [hashtable]::Synchronized(@{ mfLock = (New-Object object); jobs = [Collections.ArrayList]::Synchronized((New-Object Collections.ArrayList)); cancel = $false; changed = $false; drop = [Collections.ArrayList]::Synchronized((New-Object Collections.ArrayList)); n = 0
   updates = [hashtable]::Synchronized(@{}); catText = $null; app = $appVersion; catVer = "$($script:catalogDoc.version)" })
 function Get-AppVersion($root) {
   # The app version of the copy in that root (older copies have none: 0).
@@ -489,6 +499,16 @@ function Remove-PackFiles($p, $root) {
   if ($script:rt.file -and $script:aiRoot -eq $root -and ($files | Where-Object Name -eq $script:rt.file)) { Stop-AI; $script:rt = $null }
   foreach ($f in $files) { Remove-Item -LiteralPath $f.FullName -Force; Remove-Item -LiteralPath "$($f.FullName).safety.json", "$($f.FullName).safety-phone.json" -Force -ErrorAction SilentlyContinue }
   foreach ($e in $p.files) { if (Test-WholeDir $e) { Remove-Item (Join-Path $root $e.path) -Recurse -Force } }
+  # What you removed is not "missing": it leaves the checksum list of Check the drive.
+  $mf = Join-Path $root 'Mux\manifest.sha256'
+  if (Test-Path -LiteralPath $mf) {
+    $rel = @{}; foreach ($f in $files) { $rel[$f.FullName.Substring($root.TrimEnd('\').Length + 1)] = 1 }; $pre = @(foreach ($e in $p.files) { if (Test-WholeDir $e) { ($e.path.TrimEnd('/') -replace '/', '\') + '\' } })
+    [Threading.Monitor]::Enter($script:pk.mfLock)
+    try {
+      $keep = @(foreach ($l in [IO.File]::ReadAllLines($mf)) { $n = ($l -split ' ', 3)[2]; $x = $rel[$n]; foreach ($d in $pre) { if ("$n".StartsWith($d, 'OrdinalIgnoreCase')) { $x = 1 } }; if (-not $x -or (Test-Path -LiteralPath (Join-Path $root $n))) { $l } })
+      [IO.File]::WriteAllText("$mf.tmp", (($keep -join "`r`n") + "`r`n"), (New-Object Text.UTF8Encoding $false)); Move-Item -LiteralPath "$mf.tmp" $mf -Force
+    } catch {} finally { [Threading.Monitor]::Exit($script:pk.mfLock) }
+  }
   $script:pk.changed = $true
 }
 function Invoke-PackPlan($want) {
@@ -1119,6 +1139,21 @@ $script:pkWorker = [PowerShell]::Create()
     }
     Write-Whole $mf (($lines -join "`r`n") + "`r`n")
   }
+  # The drive's checksum list (Check the drive) follows what an update or download changed, so a new edition is not reported as damage.
+  # Only what this job wrote is listed again: every other line stays, so real damage still shows.
+  function Sync-Manifest($r, $new, $gone, $dirs) {
+    $mf = "$r\Mux\manifest.sha256"; if (-not (Test-Path -LiteralPath $mf)) { return }
+    $cut = $r.TrimEnd('\').Length + 1; $rel = { param($p) [IO.Path]::GetFullPath($p).Substring($cut) }
+    $out = @{}; foreach ($g in @($gone)) { if ($g) { $out[(& $rel $g)] = 1 } }
+    $pre = @(foreach ($d in @($dirs)) { if ($d) { (& $rel $d).TrimEnd('\') + '\' } })
+    $lines = @(foreach ($n in @($new)) { if ($n -and (Test-Path -LiteralPath $n.path)) { $p = & $rel $n.path; $out[$p] = 1
+      $h = if ($n.sha) { "$($n.sha)".ToUpper() } else { (Get-FileHash -LiteralPath $n.path -Algorithm SHA256).Hash }; '{0} {1} {2}' -f $h, (Get-Item -LiteralPath $n.path -Force).Length, $p } })
+    [Threading.Monitor]::Enter($pk.mfLock)
+    try {
+      $keep = @(foreach ($l in [IO.File]::ReadAllLines($mf)) { $p = ($l -split ' ', 3)[2]; if (-not $p -or $out[$p]) { continue }; $in = $false; foreach ($x in $pre) { if ($p.StartsWith($x, 'OrdinalIgnoreCase')) { $in = $true } }; if (-not $in) { $l } })
+      Write-Whole $mf ((($keep + $lines) -join "`r`n") + "`r`n")
+    } finally { [Threading.Monitor]::Exit($pk.mfLock) }
+  }
   function Get-Url($j, $url, $dest, $sha, $base, $before = $null) {
     New-Parent $dest
     $part = "$dest.part"; $resumed = Test-Path -LiteralPath $part
@@ -1186,11 +1221,13 @@ $script:pkWorker = [PowerShell]::Create()
       if (-not $new) { throw "Nothing usable inside $(Split-Path $arc -Leaf)" }
       $old = Get-Matched $root $e.match; $old | Where-Object { $new.Name -notcontains $_.Name } | Remove-Item -Force   # older versions
       $new | Copy-Item -Destination $dir -Force
+      foreach ($o in $old) { [void]$mfGone.Add($o.FullName) }; foreach ($n in $new) { [void]$mfNew.Add(@{ path = (Join-Path $dir $n.Name) }) }
     } else {
       $top = @(Get-ChildItem $tmp); $src = if ($e.flatten -and $top.Count -eq 1 -and $top[0].PSIsContainer) { $top[0].FullName } else { $tmp }
       if (Test-Path $dir) { Close-Users $dir $true; Remove-Item $dir -Recurse -Force; if (Test-Path $dir) { throw "Could not replace $dir (a program from it is still open?)" } }
       New-Parent $dir
       Move-Item $src $dir
+      [void]$mfDirs.Add($dir); Get-ChildItem $dir -Recurse -File -Force | ForEach-Object { [void]$mfNew.Add(@{ path = $_.FullName }) }
     }
     Remove-Item -LiteralPath $arc -Force
     } finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
@@ -1198,7 +1235,7 @@ $script:pkWorker = [PowerShell]::Create()
   # An older copy of the same book (different date) is removed once the new one is in place.
   function Drop-Older($root, $e, $keep) {
     if ($e.unzip -or $e.untar -or -not $e.path.EndsWith('/')) { return }
-    $old = Get-Matched $root $e.match; $old | Where-Object { $_.Name -ne $keep } | ForEach-Object { [void]$pk.drop.Add($_.FullName) }
+    $old = Get-Matched $root $e.match; $old | Where-Object { $_.Name -ne $keep } | ForEach-Object { [void]$pk.drop.Add($_.FullName); [void]$mfGone.Add($_.FullName) }
   }
   # Fedora's save file (keeps your files between boots): Ventoy's 4 GB ext4 image, unpacked with 7-Zip.
   function Get-Persistence($j, $root, $dest) {
@@ -1330,6 +1367,7 @@ $script:pkWorker = [PowerShell]::Create()
     $j = $null
     for ($i = 0; $i -lt $pk.jobs.Count; $i++) { if ($pk.jobs[$i].state -eq 'queued') { $j = $pk.jobs[$i]; break } }
     if (-not $j) { $pk.cancel = $false; Start-Sleep -Milliseconds 500; continue }
+    $mfNew = [Collections.ArrayList]@(); $mfGone = [Collections.ArrayList]@(); $mfDirs = [Collections.ArrayList]@()   # what this job changes, for the drive's checksum list
     $j.state = 'running'; $script:tc.Clear()   # look the pages up again: they may have changed since the last job
     try {
       $p = $j.spec | ConvertFrom-Json
@@ -1429,7 +1467,7 @@ $script:pkWorker = [PowerShell]::Create()
         $base = 0
         foreach ($it in $items) {
           $rel = $it.f.FullName.Substring($j.from.TrimEnd('\').Length + 1); $dest = Join-Path $j.root $rel; $j.file = $it.f.Name
-          if (-not ((Test-Path -LiteralPath $dest) -and (Get-Item -LiteralPath $dest).Length -eq $it.f.Length)) { Copy-Big $j $it.f.FullName $dest $base }
+          if (-not ((Test-Path -LiteralPath $dest) -and (Get-Item -LiteralPath $dest).Length -eq $it.f.Length)) { Copy-Big $j $it.f.FullName $dest $base; $cs = (Get-Sources $j.from)[$it.e.match]; [void]$mfNew.Add(@{ path = $dest; sha = $(if ($cs.name -eq $it.f.Name -and [double]$cs.size -eq $it.f.Length) { $cs.sha }) }) }
           foreach ($sx in '.safety.json', '.safety-phone.json') { if (Test-Path -LiteralPath "$($it.f.FullName)$sx") { Copy-Item -LiteralPath "$($it.f.FullName)$sx" "$dest$sx" -Force } }   # its safety-test results travel with it
           $src0 = (Get-Sources $j.from)[$it.e.match]; if ($src0) { Save-Source $j.root $it.e.match $src0 }   # and the record of which edition it is
           Drop-Older $j.root $it.e $it.f.Name
@@ -1464,9 +1502,9 @@ $script:pkWorker = [PowerShell]::Create()
             $dest = Get-Dest $j.root $e $it
             if ($x.replace -and (Test-Path -LiteralPath $dest)) {
               # A newer edition under the same name (an AI model, a program): stop what uses it just before the swap.
-              $d0 = $dest; Get-Url $j $it.url $dest $it.sha $base { Close-Users $d0 $false }
+              $d0 = $dest; Get-Url $j $it.url $dest $it.sha $base { Close-Users $d0 $false }; [void]$mfNew.Add(@{ path = $dest; sha = $it.sha })
               Remove-Item -LiteralPath "$dest.safety.json", "$dest.safety-phone.json" -Force -ErrorAction SilentlyContinue   # a new model takes the safety test again
-            } elseif (-not (Test-Path -LiteralPath $dest)) { Get-Url $j $it.url $dest $it.sha $base }
+            } elseif (-not (Test-Path -LiteralPath $dest)) { Get-Url $j $it.url $dest $it.sha $base; [void]$mfNew.Add(@{ path = $dest; sha = $it.sha }) }
             Drop-Older $j.root $e $it.name
           }
           if (-not $it.special -or $it.special -eq 'pmtiles') { Save-Source $j.root $e.match $it }
@@ -1477,9 +1515,11 @@ $script:pkWorker = [PowerShell]::Create()
         if ($skipped) { $j.msg = $(if ($upd) { "Could not check, skipped: $($skipped -join ', ')" } else { "Not available yet, skipped: $($skipped -join ', ')" }) }
         if ($upd -and -not $skipped) { $pk.updates["$($p.id)@$($j.target)"] = @{ state = 'current' }; Save-Updates }
       }
+      if ($j.target -eq 'drive' -and ($mfNew.Count -or $mfGone.Count)) { $j.file = L 'updating the checksum list'; Sync-Manifest $j.root $mfNew $mfGone $mfDirs }
       $j.state = 'done'; $j.done = $j.total; $j.file = ''
     } catch {
-      $m = $_.Exception.Message; $script:gh.Clear()   # a failed download may mean the link changed: look it up again next time
+      $m = $_.Exception.Message; if ($j.target -eq 'drive' -and ($mfNew.Count -or $mfGone.Count)) { try { Sync-Manifest $j.root $mfNew $mfGone $mfDirs } catch {} }   # (what did finish)
+      $script:gh.Clear()   # a failed download may mean the link changed: look it up again next time
       if ($m -eq 'cancelled' -or $pk.cancel) {
         $j.state = 'cancelled'; $j.msg = ''
         for ($i = 0; $i -lt $pk.jobs.Count; $i++) { if ($pk.jobs[$i].state -eq 'queued') { $pk.jobs[$i].state = 'cancelled' } }
@@ -1621,8 +1661,9 @@ while ($listener.IsListening) {
       if (-not $authed -or $key -notmatch '^[a-z]{1,16}$') { $res.StatusCode = 403; Send-Bytes $res $utf8.GetBytes('no') 'text/plain' }
       elseif ($req.HttpMethod -eq 'POST') {
         $sr = New-Object IO.StreamReader($req.InputStream, $utf8); $txt = $sr.ReadToEnd()
-        if ($txt.Length -lt 1MB) { [IO.File]::WriteAllText((Join-Path $data "$key.json"), $txt, $utf8) }
-        Send-Bytes $res $utf8.GetBytes('ok') 'text/plain'
+        $f = Join-Path $data "$key.json"   # (written beside it first: a pulled drive never leaves half a file)
+        if ($txt.Length -lt 1MB) { [IO.File]::WriteAllText("$f.tmp", $txt, $utf8); Move-Item -LiteralPath "$f.tmp" $f -Force -ErrorAction Stop; Send-Bytes $res $utf8.GetBytes('ok') 'text/plain' }
+        else { $res.StatusCode = 413; Send-Bytes $res $utf8.GetBytes('too big') 'text/plain' }
       } else { $f = Join-Path $data "$key.json"; Send-Bytes $res $(if (Test-Path $f) { [IO.File]::ReadAllBytes($f) } else { [byte[]]@() }) $types['.json'] }
     }
     elseif ($path -eq 'safety') {

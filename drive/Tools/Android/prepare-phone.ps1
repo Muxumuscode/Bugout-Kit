@@ -63,7 +63,10 @@ else {
   $ai = if ($ramGB -ge 7) { 'Qwen3.5-4B-Q4_K_M.gguf' } elseif ($ramGB -ge 4) { 'Qwen3.5-2B-Q4_K_M.gguf' } else { $null }
   $files = @()
   if ($ai -and (Test-Path "$root\AI\models\$ai")) { $files += Get-Item "$root\AI\models\$ai" } elseif (-not $ai) { Say '      This phone has under 4 GB of RAM: no pocket AI (cards and books still work).' Yellow }
-  foreach ($o in 'zimgit-medicine', 'zimgit-water', 'zimgit-knots', 'wikipedia_es_medicine_nopic') { $files += Get-ChildItem "$root\Knowledge\$o*.zim" -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -Last 1 }
+  # Its safety-test result goes with the AI, and the medicine book comes in your library languages (as in the app's Set up a phone).
+  if ($files -and (Test-Path "$($files[0].FullName).safety-phone.json")) { $files += Get-Item "$($files[0].FullName).safety-phone.json" }
+  $langs = @('es'); try { $langs = @(Get-Content "$root\Mux\data\langs.json" -Raw -ErrorAction Stop | ConvertFrom-Json | ForEach-Object { $_ }) } catch {}
+  foreach ($o in @('zimgit-medicine', 'zimgit-water', 'zimgit-knots') + @($langs | ForEach-Object { "wikipedia_${_}_medicine_nopic" })) { $files += Get-ChildItem "$root\Knowledge\$o*.zim" -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -Last 1 }
   $files += Get-ChildItem $root -Filter '*.pdf'
   $files = $files | Where-Object { $_ }
   $needGB = ($files | Measure-Object Length -Sum).Sum / 1GB
