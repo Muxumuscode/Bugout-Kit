@@ -34,11 +34,9 @@ documented source (`android/get-engines.ps1` downloads and checks them).
    from the key). Done when a test covers every key of every card.
 
 ### B. The cards. InkMux needs all of this
-5. **Written 2026-12-26 on `feat/stroke-and-missing-cards`; 52 cards.** Every emergency on the first list now has a card. The last thirteen: stroke (split from heart attack),
+5. **Written 2026-12-26 on `feat/stroke-and-missing-cards`; 53 cards.** Every emergency on the first list now has a card. The last fourteen: a nail, glass or splinter in the skin, stroke (split from heart attack),
    eye injury, stab or gunshot wound, house fire, wildfire, tornado, landslide, gas leak, chemical leak, scorpion/bee/wasp sting, jellyfish, infected wound, food after a power cut.
    Still open:
-   - Something stuck in a foot or hand (nail, glass, splinter) finds no card. Common after a hurricane.
-   - "Cat clawed my eye" finds the eye card but not the rabies steps.
    - Long shared cards that could be split: heat and dehydration, hurricane and flood.
 6. **Done 2026-12-26 on the same branch.** **Say who checked them.** Nobody with medical training is available to review the cards, so the app no longer calls them verified. Each card says it was
    written with AI help from the sources named on it and that no doctor has reviewed it. "VERIFIED CARDS" stays inside the AI's instructions (changing it changes how the AI behaves) and is

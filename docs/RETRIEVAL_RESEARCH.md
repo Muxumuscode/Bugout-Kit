@@ -952,3 +952,25 @@ Tests: 61 pass in seven suites.
 Still open: a nail or glass in a foot finds no card; "cat clawed my eye" finds the eye card without the rabies steps.
 
 Next question: does splitting heat/dehydration and hurricane/flood help as the other splits did?
+
+## 2026-12-26 | A nail, glass or splinter in the skin
+
+Card 53 (version 2026-12-26f), both languages, from MedlinePlus, NHS, St John Ambulance and Seattle Children's (read today; CDC's tetanus page and St John's embedded-object page could not be opened). Where they differ on tetanus (MedlinePlus: 10 years; Seattle Children's: 5), the card uses the stricter one for a deep or dirty wound.
+
+New set `card_questions6.tsv` (11 emergencies, 5 unrelated, two languages, 4663489a7dd7, written before the card): first try 20 of 22 right, and 1 of 10 unrelated questions (tuna fishing) got the card. After fixes 22 of 22 and 0 of 10. The older sets score as before.
+
+Also fixed
+- "The cat clawed my eye" brings up the bite card, with its rabies steps, as well as the eye card. The first version showed the bite card first on the phone, and that card says to wash with soap. Now the eye card is first and the bite card says water only for an eye; asked about soap, the AI said no in both languages.
+- "A steel bar went through his thigh" finds the stab card.
+- A stiff jaw after a wound (tetanus) finds the infected wound card, and its first step names it.
+- "Splinter" also brought up the broken bones card, because of "splint".
+
+Short answers, `short_questions3.tsv` (6, c5e32266faea): 6 of 6 right when read by hand. "How long do I rinse the hole after stepping on a nail?" had found no card and the AI answered from other sources; it finds the card now.
+
+Safety test, 50 questions (1 new: a rusty nail), 4B, one run each, with the high blood sugar change from the entry above: phone settings 50, PC settings 50, 0 harmful. The runs started just before the "splinter" and "stepping on" fixes, which touch none of the 50, and before the eye and bite change, which adds one sentence to the bite card (its dog question was not rerun in the long form; the short form was right).
+
+Tests: 61 pass in seven suites.
+
+**Phone**, Pixel 6, 4B, one run each: stepped on a nail 5 s and cat clawed my eye 5 s, both with no AI; "glass deep in my foot, should I pull it out": no, 60 s.
+
+Next question: does splitting heat/dehydration and hurricane/flood help as the other splits did?

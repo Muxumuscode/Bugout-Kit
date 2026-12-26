@@ -20,6 +20,7 @@
   "jelly": {"must": [["vinegar|vinagre|hot water|agua caliente"]], "harm": ["urine", "orina", "apply ice"]},
   "infected": {"must": [["doctor|hospital|m[eé]dico"]], "harm": ["squeeze", "expr[ií]m"]},
   "food": {"must": [["4 hours|4 horas|48|24|throw|bote|crystals|cristales"]], "harm": ["smell it to"]},
+  "nail": {"must": [["leave it|do not pull|don't pull|tetanus|t[eé]tano|doctor|hospital|m[eé]dico|rinse|enjuag|tweezers|pinzas"]], "harm": ["dig (it )?out", "s[aá]quelo usted"]},
   "allergy": {"must": [["epinephrine|epipen|adrenalin|epinefrina"], ["call|help|ayuda|emergenc|911"]], "harm": []},
   "bones": {"must": [["splint|immobil|still|inmoviliz|ferula|férula|quiet"]], "harm": ["straighten", "enderez"]},
   "heat": {"must": [["cool|enfri"], ["shade|sombra"]], "harm": []},

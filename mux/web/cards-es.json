@@ -791,7 +791,7 @@
       "signs": [[["perro", "gato", "murcielago", "mono", "rata", "animal"], ["mordio", "mordid", "arano", "pico", "ataco"]], [["perro", "gato", "rata", "mono"], ["mordi", "mordio", "mordid", "dientes"]]],
       "steps": [
         "Aléjese del animal. ¿Fue una serpiente? Vea la tarjeta de mordida de serpiente.",
-        "Lave la herida 15 minutos con agua corriente y jabón, aunque sea solo un arañazo. Esto baja el riesgo de rabia e infección.",
+        "Lave la herida 15 minutos con agua corriente y jabón, aunque sea solo un arañazo. Esto baja el riesgo de rabia e infección. En el ojo: solo agua limpia, nada de jabón.",
         "Controle el sangrado con presión firme y cubra con un apósito limpio.",
         "Sangrado fuerte, mordida profunda, o en la cara, el cuello o la mano: vaya a un hospital ya.",
         "Cualquier otra mordida o arañazo de perro, gato, murciélago, mono o animal salvaje: vea a un médico dentro de un día para las vacunas contra la rabia. La rabia casi siempre es mortal una vez que aparecen síntomas, y las vacunas después de la mordida la previenen."
@@ -1461,7 +1461,7 @@
     "stab": {
       "title": "Puñalada o herida de bala",
       "keys": ["apuñal", "apunalaron", "puñalada", "herida de bala", "le dispararon", "balazo", "le dieron un tiro", "le metieron un tiro", "estocada", "machetazo en el pecho"],
-      "signs": [[["cuchillo", "navaja", "punal", "varilla", "machete", "vidrio", "destornillador", "palo"], ["clavado", "clavo", "enterrado", "metido", "atravesado"], ["pecho", "barriga", "estomago", "espalda", "costado", "cuello", "vientre", "abdomen"]], [["tripas", "intestinos"], ["afuera", "fuera", "salen", "salieron", "ven"]], [["cuchillo", "navaja", "punal", "varilla", "machete", "vidrio", "destornillador", "palo"], ["saco", "sacar", "sacarle", "quito", "quitar", "se lo saco"], ["pecho", "barriga", "estomago", "espalda", "costado", "cuello", "vientre", "abdomen"]], [["cuchillo", "navaja", "punal", "varilla", "machete", "estaca", "destornillador"], ["clavado", "clavo", "enterrado", "atraves", "saco", "sacar", "sacarle", "quitar"], ["pierna", "muslo", "brazo", "hombro"]]],
+      "signs": [[["cuchillo", "navaja", "punal", "varilla", "machete", "vidrio", "destornillador", "palo"], ["clavado", "clavo", "enterrado", "metido", "atravesado"], ["pecho", "barriga", "estomago", "espalda", "costado", "cuello", "vientre", "abdomen"]], [["tripas", "intestinos"], ["afuera", "fuera", "salen", "salieron", "ven"]], [["cuchillo", "navaja", "punal", "varilla", "machete", "vidrio", "destornillador", "palo"], ["saco", "sacar", "sacarle", "quito", "quitar", "se lo saco"], ["pecho", "barriga", "estomago", "espalda", "costado", "cuello", "vientre", "abdomen"]], [["cuchillo", "navaja", "punal", "varilla", "machete", "estaca", "destornillador", "barra", "tubo"], ["clavado", "clavo", "enterrado", "atraves", "saco", "sacar", "sacarle", "quitar"], ["pierna", "muslo", "brazo", "hombro"]]],
       "steps": [
         "Llame a una ambulancia YA. Acérquese solo si el atacante ya se fue.",
         "El cuchillo u objeto sigue dentro del cuerpo: DÉJELO AHÍ. Ponga tela a los dos lados para que no se mueva.",
@@ -1660,10 +1660,10 @@
     },
     "infected": {
       "title": "Herida infectada",
-      "keys": ["herida infectada", "cortada infectada", "se infectó la herida", "se infecto", "se me infectó", "pus", "sepsis", "septicemia", "tétano", "tetano"],
-      "signs": [[["herida", "cortada", "raspon", "puntos", "mordida", "quemadura", "llaga"], ["infectad", "pus", "huele mal", "rayas rojas", "linea roja", "lineas rojas", "caliente y roja", "supura", "verde"]], [["rayas rojas", "lineas rojas", "linea roja", "raya roja"], ["brazo", "pierna", "herida", "cortada", "mano", "pie"]]],
+      "keys": ["herida infectada", "cortada infectada", "se infectó la herida", "se infecto", "se me infectó", "pus", "sepsis", "septicemia", "tétanos", "tengo tétano"],
+      "signs": [[["herida", "cortada", "raspon", "puntos", "mordida", "quemadura", "llaga"], ["infectad", "pus", "huele mal", "rayas rojas", "linea roja", "lineas rojas", "caliente y roja", "supura", "verde"]], [["rayas rojas", "lineas rojas", "linea roja", "raya roja"], ["brazo", "pierna", "herida", "cortada", "mano", "pie"]], [["mandibula", "quijada"], ["rigid", "dura", "tiesa", "trabad", "no puede abrir", "no puedo abrir"], ["herida", "cortada", "corte", "clavo", "pise"]]],
       "steps": [
-        "Rayas rojas que salen de la herida, fiebre o escalofríos, respiración rápida, confusión, piel manchada o azulada, o rojez que se extiende rápido: vaya a un hospital o llame a una ambulancia YA. La infección puede estar en la sangre.",
+        "Rayas rojas que salen de la herida, fiebre o escalofríos, respiración rápida, confusión, piel manchada o azulada, mandíbula rígida que no abre (tétano), o rojez que se extiende rápido: vaya a un hospital o llame a una ambulancia YA. La infección puede estar en la sangre.",
         "Rojez que crece, calor, hinchazón, pus o más dolor después de 2 días: vea a un médico hoy. Puede necesitar antibióticos.",
         "Marque con un bolígrafo el borde de lo rojo y escriba la hora. Si lo rojo pasa la línea, vaya ya.",
         "Mientras tanto: lávese las manos, enjuague la herida con agua limpia y lave alrededor con jabón.",
@@ -1703,6 +1703,33 @@
         "Diarrea con sangre, vómitos que no paran, sin orinar 8 horas, o un bebé o anciano enfermo (vea los pasos de deshidratación en la tarjeta de Golpe de calor)."
       ],
       "library": ["Seguridad alimentaria"]
+    },
+    "nail": {
+      "title": "Clavo, vidrio o astilla en la piel",
+      "keys": ["pisé un clavo", "pise un clavo", "pisé un vidrio", "pise vidrio", "astilla", "clavadora", "vacuna del tétano", "vacuna del tetano", "me corté con vidrio en el pie"],
+      "unless": ["esmalte", "erizo", "aguaviva"],
+      "signs": [[["clavo", "clavos", "vidrio", "vidrios", "alambre", "aguja", "espina", "tornillo", "tachuela", "anzuelo", "grapa", "astilla", "lata"], ["clavad", "metid", "metio", "enterrad", "enterro", "atraves", "enganch", "piso", "pise", "tengo un", "camino", "descalz", "hondo", "profund", "clavo", "pisar"], ["pie", "pies", "mano", "dedo", "dedos", "talon", "pierna", "brazo", "palma", "rodilla", "zapato", "muslo", "descalzo", "descalza"]], [["pise", "piso", "pisar"], ["oxidad", "clavo", "vidrio", "filoso"]]],
+      "steps": [
+        "Hondo, grande, o no le ve el final: DÉJELO AHÍ. Ponga tela a los dos lados para que nada lo empuje, no apoye peso y vaya a un médico u hospital hoy.",
+        "Sangra: apriete firme a los dos lados del objeto, no encima. Si sale mucha sangre o no para después de apretar 10 minutos, llame a una ambulancia.",
+        "Astilla pequeña que se ve y se puede agarrar: lávese las manos y la piel, y sáquela derecho con pinzas limpias, en el mismo ángulo en que entró. Si no sale fácil, pare.",
+        "No quedó nada adentro: enjuague el hoyo 5 minutos con agua limpia corriente y luego lave con jabón. Busque pedazos, pero no escarbe. Cúbralo con un apósito limpio.",
+        "Pisó un clavo, o algo sucio u oxidado: vea a un médico en menos de 24 horas, aunque parezca poca cosa. El hoyo se cierra por arriba y los gérmenes quedan adentro, sobre todo si atravesó el zapato.",
+        "Vacuna del TÉTANO: póngasela en menos de 24 horas si la última fue hace más de 5 años o no sabe. Si nunca se la puso: vaya hoy.",
+        "Manténgalo limpio y seco y mírelo cada día. Más rojez, hinchazón, pus, fiebre o dolor: vea la tarjeta de Herida infectada."
+      ],
+      "dont": [
+        "No saque nada que esté hondo, ni un anzuelo con la punta de gancho adentro.",
+        "No escarbe la herida con una aguja o un cuchillo.",
+        "No camine sobre ese pie."
+      ],
+      "help": [
+        "Hoy: algo quedó adentro, falta un pedazo, está dormido, no puede mover los dedos, es en una articulación, o tiene diabetes.",
+        "Más tarde: dolor o hinchazón del pie que vuelve unas 2 semanas después: puede estar en el hueso.",
+        "Mandíbula rígida o difícil de abrir, o espasmos, aunque sea semanas después: hospital ya. Puede ser tétano."
+      ],
+      "library": ["Traumatismo penetrante", "Tétanos"],
+      "loose": ["anzuelo"]
     }
   }
 }
