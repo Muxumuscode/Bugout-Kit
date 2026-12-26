@@ -89,8 +89,9 @@ class Engines private constructor(private val ctx: Context) {
         drive = findDrive()
         val found = mutableListOf<File>()
         drive?.let { d -> File(d, "Knowledge").listFiles { f -> f.name.endsWith(".zim") }?.let { found += it } }
-        if (found.isEmpty()) pocketDirs().forEach { p -> p.listFiles { f -> f.name.endsWith(".zim") }?.let { found += it } }
-        zims = found.sortedBy { it.name }
+        pocketDirs().forEach { p -> p.listFiles { f -> f.name.endsWith(".zim") }?.let { found += it } }
+        // Each book once: the newest edition, from the drive or the phone.
+        zims = found.groupBy { it.name.replace(Regex("_\\d{4}-\\d\\d\\.zim$"), "") }.values.map { g -> g.maxByOrNull { it.name }!! }.sortedBy { it.name }
         // Best model that fits this phone's memory, from the drive or the pocket pack.
         val places = listOfNotNull(drive?.let { File(it, "AI/models") }) + pocketDirs()
         val ram = ramGB

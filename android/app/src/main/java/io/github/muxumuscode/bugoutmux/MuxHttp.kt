@@ -45,14 +45,14 @@ class MuxHttp(private val ctx: Context, private val kbOverride: () -> File?, pri
 
     private fun serve(s: ServerSocket, guest: Boolean) = Thread {
         while (!s.isClosed) {
-            val c = try { s.accept() } catch (e: Exception) { break }
+            val c = try { s.accept() } catch (e: Exception) { if (s.isClosed) break; Thread.sleep(200); continue }   // (a passing error must not turn the page off)
             Thread { runCatching { handle(c, guest) } }.apply { isDaemon = true }.start()
         }
     }.apply { isDaemon = true }.start()
 
     private val types = mapOf("html" to "text/html; charset=utf-8", "htm" to "text/html; charset=utf-8", "json" to "application/json; charset=utf-8",
         "md" to "text/plain; charset=utf-8", "txt" to "text/plain; charset=utf-8", "js" to "text/javascript", "mjs" to "text/javascript",
-        "css" to "text/css", "png" to "image/png", "svg" to "image/svg+xml", "pdf" to "application/pdf", "epub" to "application/epub+zip", "txt" to "text/plain; charset=utf-8", "md" to "text/plain; charset=utf-8")
+        "css" to "text/css", "wasm" to "application/wasm", "woff2" to "font/woff2", "png" to "image/png", "svg" to "image/svg+xml", "pdf" to "application/pdf", "epub" to "application/epub+zip")
     private val guestFiles = Regex("^(index\\.html|cards\\.json|cards-es\\.json|emergency\\.json|vendor/qrcode\\.js)$")
     private val docExt = Regex("(?i).*\\.(pdf|epub|txt|md|html?)$")
 
@@ -73,9 +73,11 @@ class MuxHttp(private val ctx: Context, private val kbOverride: () -> File?, pri
         val query = target.substringAfter('?', "").split('&').mapNotNull { kv -> kv.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0] to URLDecoder.decode(it[1], "UTF-8") } }.toMap()
         var path = URLDecoder.decode(target.substringBefore('?'), "UTF-8").trimStart('/')
         if (path.isEmpty()) path = "index.html"
-        var type: String? = null
+        var type: String? = null; var file: File? = null
+        val mine = query["token"] == token   // the app's own page: documents are private, and other apps on the phone can reach this address
         val body: ByteArray? = when {
             path.contains("..") -> null
+            !guest && host != "127.0.0.1" && host != "localhost" -> null   // a web site that points its own name at this phone
             path == "chat" -> { type = types["json"]   // Nearby chat: this phone's screen and the guests share one conversation
                 if (method == "POST") { val buf = CharArray(len); var got = 0
                     while (got < len) { val k = rd.read(buf, got, len - got); if (k <= 0) break; got += k }
@@ -88,16 +90,17 @@ class MuxHttp(private val ctx: Context, private val kbOverride: () -> File?, pri
                 if (method != "POST" || query["token"] != token) "no".toByteArray() else pocketApi(path, query).toByteArray() }
             path == "catalog.json" -> newerCatalog() ?: runCatching { ctx.assets.open("web/catalog.json").use { it.readBytes() } }.getOrNull()
             path == "kb.md" && kbOverride() != null -> kbOverride()!!.readBytes()   // the drive's own guide knowledge, if plugged in
-            path == "docs/list" -> { type = types["json"]
+            path == "docs/list" -> if (!mine) null else { type = types["json"]
                 JSONArray(docs().map { (r, f) -> JSONObject().put("name", f.name).put("path", r.name + "/" + f.relativeTo(r).path).put("size", f.length()) }).toString().toByteArray() }
-            path == "docs/file" -> docFile(query["p"])?.let { type = types[it.extension.lowercase()]; it.readBytes() }
+            path == "docs/file" -> if (!mine) null else docFile(query["p"])?.let { type = types[it.extension.lowercase()]; file = it; ByteArray(0) }   // sent in pieces below: a book can be hundreds of MB
             else -> runCatching { ctx.assets.open("web/$path").use { it.readBytes() } }.getOrNull()
         }
         val out = sock.getOutputStream()
         if (body == null) { out.write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray()); return }
         val t = type ?: types[path.substringAfterLast('.', "")] ?: "application/octet-stream"
-        out.write("HTTP/1.1 200 OK\r\nContent-Type: $t\r\nContent-Length: ${body.size}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n".toByteArray())
-        out.write(body); out.flush()
+        out.write("HTTP/1.1 200 OK\r\nContent-Type: $t\r\nContent-Length: ${file?.length() ?: body.size}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n".toByteArray())
+        file?.inputStream()?.use { it.copyTo(out, 1 shl 16) } ?: out.write(body)
+        out.flush()
     }
 
     /** A document path from the page must be one of the listed documents. */

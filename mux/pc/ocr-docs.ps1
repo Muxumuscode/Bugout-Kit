@@ -21,7 +21,7 @@ function Wait-Act($op) { $actTask.Invoke($null, @($op)).Wait(-1) | Out-Null }
 
 function Exit-Window($msg) { Write-Host ''; Write-Host $msg; Write-Host ''; Read-Host 'Press Enter to close this window' | Out-Null; exit }
 
-$files = @(if ($List -and (Test-Path $List)) { Get-Content $List | Where-Object { $_ -and (Test-Path $_) } })
+$files = @(if ($List -and (Test-Path $List)) { Get-Content -LiteralPath $List -Encoding UTF8 | Where-Object { $_ -and (Test-Path -LiteralPath $_) } })
 if (-not $files) { Exit-Window 'No PDFs to read.' }
 $langs = @([Windows.Media.Ocr.OcrEngine]::AvailableRecognizerLanguages | ForEach-Object { $_.LanguageTag })
 $eng = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()

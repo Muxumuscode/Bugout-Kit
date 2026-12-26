@@ -306,10 +306,13 @@ async function load(key) {
         else if (CFG.token) { const r = await fetch('store?token=' + CFG.token + '&key=' + key, { cache: 'no-store' }); if (r.ok) { const s = await r.text(); if (s) return JSON.parse(s); } } } catch (e) {}
   try { return JSON.parse(localStorage['mux_' + key] || 'null'); } catch (e) { return null; }
 }
+// Returns false when it could not be written (for example the drive was unplugged).
 async function save(key, obj) {
   const s = JSON.stringify(obj); try { localStorage['mux_' + key] = s; } catch (e) {}
-  try { if (window.MuxNative && MuxNative.save) MuxNative.save(key, s); else if (CFG.token) await fetch('store?token=' + CFG.token + '&key=' + key, { method: 'POST', body: s }); } catch (e) {}
+  try { if (window.MuxNative && MuxNative.save) MuxNative.save(key, s); else if (CFG.token) return (await fetch('store?token=' + CFG.token + '&key=' + key, { method: 'POST', body: s })).ok; } catch (e) { return false; }
+  return true;
 }
+const notSaved = () => muxToast(L('NOT saved: is the drive still plugged in? Keep this screen open and press Save again.', 'NO se guardó: ¿el disco sigue conectado? Deje esta pantalla abierta y pulse Guardar otra vez.'), 9000);
 window.muxToast = (m, ms) => { const d = $('toast'); d.textContent = m; d.style.display = 'block'; clearTimeout(d._t); d._t = setTimeout(() => d.style.display = 'none', ms || 5000); };
 
 // ---------------- emergency number for the chosen country ----------------
@@ -666,7 +669,7 @@ async function showChat() {
     if (!j.msgs || !j.msgs.length) return;
     const log = $('chLog'); if (!chatLast) log.innerHTML = '';
     const me = (localStorage.mux_chatName || '').trim(), atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
-    j.msgs.forEach(m => { chatLast = Math.max(chatLast, m.id); const d = document.createElement('div'); d.className = 'chm' + (me && m.name === me ? ' mine' : '');
+    j.msgs.forEach(m => { if (m.id <= chatLast) return; chatLast = Math.max(chatLast, m.id); const d = document.createElement('div'); d.className = 'chm' + (me && m.name === me ? ' mine' : '');
       d.innerHTML = `<b>${esc(m.name)}</b> <small>${new Date(m.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small><div>${esc(m.text).replace(/\n/g, '<br>')}</div>`; log.append(d); });
     if (atEnd || j.msgs.length) log.scrollTop = log.scrollHeight;
   };
@@ -960,7 +963,7 @@ function docGroups() {
   return Object.keys(g).sort().map(k => `<h3>${esc(k)}</h3>` + g[k].sort((a, b) => a.x.order - b.x.order || a.x.title.localeCompare(b.x.title))
     .map(({ i, d, x }) => `<div class="row" onclick="openDoc(${i})"><b>${esc(x.title)}</b>${docTag(d)}<small>${esc(d.name)} · ${(d.size / 1048576).toFixed(1)} MB</small></div>`).join('')).join('');
 }
-async function loadDocs() { DOCS = []; if (!CFG.docs) return; try { DOCS = await (await fetch('docs/list', { cache: 'no-store' })).json(); } catch (e) {} }
+async function loadDocs() { DOCS = []; if (!CFG.docs) return; try { DOCS = await (await fetch('docs/list?token=' + (CFG.token || ''), { cache: 'no-store' })).json(); } catch (e) {} }
 function showLibrary() {
   // What the library is: whole websites saved on this device, the essentials of the internet with no signal.
   $('libIntro').innerHTML = `<b>${L('Your offline internet', 'Su internet sin conexión')}</b><br><small class="note">${L('Whole websites saved on this device: Wikipedia, medical encyclopedias, repair guides (iFixit), disaster and travel guides. Search below or tap a book to browse it like a website. Ask Bugout searches them for every question and cites them.', 'Sitios web completos guardados en este aparato: Wikipedia, enciclopedias médicas, guías de reparación (iFixit), guías de desastres y de viaje. Busque abajo o toque un libro para recorrerlo como un sitio web. Ask Bugout los busca en cada pregunta y los cita.')} `
@@ -994,7 +997,7 @@ function ocrDocs() {
   act('ocrdocs', scans.map(d => d.path).join('|'));
   muxToast(L(`A window shows the progress (about a second a page; it uses Windows' own text recognition, in the languages Windows has). When it says Finished, press "${t('indexDocs')}".`, `Una ventana muestra el avance (más o menos un segundo por página; usa el reconocimiento de texto de Windows, en los idiomas que Windows tenga). Cuando diga Finished, presione "${t('indexDocs')}".`), 12000);
 }
-function openDoc(i) { const d = DOCS[i]; if (!d) return; if (has('openfile')) act('openfile', d.path); else openUrl('docs/file?p=' + encodeURIComponent(d.path)); }
+function openDoc(i) { const d = DOCS[i]; if (!d) return; if (has('openfile')) act('openfile', d.path); else openUrl('docs/file?token=' + (CFG.token || '') + '&p=' + encodeURIComponent(d.path)); }
 $('lf').onsubmit = e => { e.preventDefault(); const q = $('lq').value.trim(); if (!q || !CFG.kiwix) return;
   // One language at a time (the library server refuses mixed-language searches): the app's language if there are books in it.
   const lg = LANG === 'es' && BOOKS.some(b => b.lang === 'spa') ? 'spa' : BOOKS.some(b => b.lang === 'eng') ? 'eng' : (BOOKS[0] || {}).lang || 'eng';
@@ -1074,7 +1077,8 @@ function libNote() {
   $('libNote').textContent = (CFG.kiwix ? `${BOOKS.length} books ${CFG.drive ? 'on the drive' : 'in the pocket pack'}.` : (LANG === 'es' ? 'El servidor de la biblioteca no está corriendo. Conecte el disco.' : 'The library server is not running. Plug in the Bugout Disk to read the full library.')) + pdf;
 }
 async function docText(d) {
-  const buf = await (await fetch('docs/file?p=' + encodeURIComponent(d.path))).arrayBuffer();
+  const r = await fetch('docs/file?token=' + (CFG.token || '') + '&p=' + encodeURIComponent(d.path)); if (!r.ok) throw new Error('HTTP ' + r.status);   // not read now: tried again next time
+  const buf = await r.arrayBuffer();
   if (/\.pdf$/i.test(d.name)) {
     if (!pdfjs) { pdfjs = await import('./vendor/pdf.mjs'); pdfjs.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.mjs'; }
     const doc = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise, pages = [];
@@ -1939,12 +1943,12 @@ async function showFamily() {
     if (/^(https:\/\/meshtastic\.org\/e\/|meshcore:\/\/channel\/add\?)\S+$/.test(u) && window.qrcode) { const q = qrcode(0, 'M'); q.addData(u); q.make(); $('meshQR').innerHTML = '<div style="background:#fff;display:inline-block;padding:8px;border-radius:8px;margin-top:6px">' + q.createSvgTag(4, 0) + '</div>'; } };
   $('fam_meshLink').oninput = qr; qr();
   // It saves by itself when you leave a box, so nothing is lost if you forget the Save button.
-  $('famForm').addEventListener('change', e => { if (e.target.id && e.target.id.startsWith('fam_') && e.target.id !== 'fam_meshNet' && e.target.id !== 'fam_hasMesh') { mark(); save('family', famCollect()); } });
+  $('famForm').addEventListener('change', e => { if (e.target.id && e.target.id.startsWith('fam_') && e.target.id !== 'fam_meshNet' && e.target.id !== 'fam_hasMesh') { mark(); save('family', famCollect()).then(ok => ok || notSaved()); } });
   mark();
 }
 function famCollect() { const f = {}; FAM.forEach(k => { const e = $('fam_' + k); f[famKey(k)] = e ? e.value : ''; }); return f; }
 window.addEventListener('beforeprint', () => document.querySelectorAll('.famsec').forEach(d => d.open = true));
-$('famSave').onclick = busyBtn(async () => { await save('family', famCollect()); muxToast(t('saved')); }, W.save());
+$('famSave').onclick = busyBtn(async () => { if (await save('family', famCollect())) muxToast(t('saved')); else notSaved(); }, W.save());
 const BAG = [
   ['Water: 4 L per person per day, for 3 days', 'Agua: 4 L por persona por día, para 3 días'], ['Water purification: tablets or unscented bleach + dropper', 'Para potabilizar: pastillas o cloro sin olor + gotero'],
   ['Food for 3 days that needs no cooking, can opener', 'Comida para 3 días sin cocinar, abrelatas'], ['Medicines for 7 days + copies of prescriptions', 'Medicinas para 7 días + copias de recetas'],

@@ -66,7 +66,11 @@ class MainActivity : Activity() {
             settings.textZoom = 100
             // Android's WebView cannot show a PDF: hand library PDFs to the phone's PDF reader instead of a blank page.
             webViewClient = object : WebViewClient() {
-                override fun shouldOverrideUrlLoading(v: WebView, r: android.webkit.WebResourceRequest): Boolean = openPdfUrl(r.url.toString())
+                override fun shouldOverrideUrlLoading(v: WebView, r: android.webkit.WebResourceRequest): Boolean = openPdfUrl(r.url.toString()) || openOutside(r.url)
+                // Only this phone's own pages load inside the app: a web site here could reach your saved family info.
+                override fun shouldInterceptRequest(v: WebView, r: android.webkit.WebResourceRequest): android.webkit.WebResourceResponse? =
+                    if (r.url.scheme !in listOf("http", "https") || isLocal(r.url)) null
+                    else android.webkit.WebResourceResponse("text/plain", "utf-8", 403, "Outside", emptyMap(), java.io.ByteArrayInputStream(ByteArray(0)))
                 // The survival books list their PDFs in boxes where only the small icon is a link: make the whole box open the document.
                 override fun onPageFinished(v: WebView, url: String) { if (url.contains("/content/zimgit-")) v.evaluateJavascript(BOX_TAP, null) }
             }
@@ -140,7 +144,7 @@ class MainActivity : Activity() {
 
     private fun installed(pkg: String) = packageManager.getLaunchIntentForPackage(pkg) != null
     private fun launch(key: String) {
-        val pkg = apps[key]?.firstOrNull { installed(it) } ?: return toast("Install it first with Prepare my phone on the Bugout Disk.")
+        val pkg = apps[key]?.firstOrNull { installed(it) } ?: return toast("Install it first: Tools, This phone.")
         startActivity(packageManager.getLaunchIntentForPackage(pkg)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
     private fun openPdf(suffix: String) {
@@ -151,10 +155,19 @@ class MainActivity : Activity() {
     private val BOX_TAP = "if(!window.muxBoxTap){window.muxBoxTap=1;document.addEventListener('click',function(e){" +
         "if(e.target.closest('a,button,input'))return;var li=e.target.closest('#doc-list li'),a=li&&li.querySelector('a[href]');if(a)a.click();});}"
 
+    private fun isLocal(u: Uri) = u.host == "127.0.0.1" || u.host == "localhost"
+    /** A link to the internet (Wikipedia pages have many): the phone's browser opens it, never this app. Returns true if it took over. */
+    private fun openOutside(u: Uri): Boolean {
+        if (u.scheme in listOf("http", "https") && isLocal(u)) return false
+        if (u.scheme !in listOf("http", "https", "mailto", "tel", "geo", "sms")) return u.scheme !in listOf("about", "blob", "data")
+        runCatching { startActivity(Intent(Intent.ACTION_VIEW, u)) }.onFailure { toast("No app on this phone can open that link.") }
+        return true
+    }
+
     /** A PDF inside the library (a web address on this phone): save it to the cache and open it in the phone's PDF reader. Returns true if it took over. */
     private fun openPdfUrl(url: String, force: Boolean = false): Boolean {
         val u = Uri.parse(url)
-        if (u.scheme != "http" && u.scheme != "https") return false
+        if ((u.scheme != "http" && u.scheme != "https") || !isLocal(u)) return false
         if (!force && u.path?.endsWith(".pdf", true) != true) return false
         toast("Opening the PDF...")
         Thread {
@@ -221,7 +234,7 @@ class MainActivity : Activity() {
 
     private fun openDoc(p: String) {
         val f = http.docFile(p) ?: return toast("Document not found.")
-        val mime = if (f.extension.equals("pdf", true)) "application/pdf" else if (f.extension.startsWith("htm", true)) "text/html" else "text/plain"
+        val mime = if (f.extension.equals("pdf", true)) "application/pdf" else if (f.extension.equals("epub", true)) "application/epub+zip" else if (f.extension.startsWith("htm", true)) "text/html" else "text/plain"
         runCatching { startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(DocProvider.share(f), mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }
             .onFailure { toast("No app on this phone can open ${f.extension} files.") }
     }
@@ -258,7 +271,7 @@ class MainActivity : Activity() {
         }
         @JavascriptInterface fun aiBusy(on: Boolean) = Pocket.aiWorking(on)
         @JavascriptInterface fun load(key: String): String = storeFile(key)?.takeIf { it.isFile }?.readText() ?: ""
-        @JavascriptInterface fun save(key: String, value: String) { if (value.length < 1_000_000) storeFile(key)?.writeText(value) }
+        @JavascriptInterface fun save(key: String, value: String) { if (value.length < 1_000_000) storeFile(key)?.let { f -> val t = File(f.path + ".tmp"); t.writeText(value); t.renameTo(f) } }   // (never half written)
         @JavascriptInterface fun act(name: String, arg: String) {
             main.post {
                 when (name) {
