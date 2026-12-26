@@ -16,10 +16,23 @@ $data = Join-Path $here 'data'                                # family info, che
 $installed = Test-Path (Join-Path $here 'install.json')       # running from a PC install, not the drive
 $port = 8090; $llamaPort = 8080; $kiwixPort = 8081; $meshPort = 8092; $meshcorePort = 8093; $shareKiwixPort = 8082; $sharePort = 8085
 $host.UI.RawUI.WindowTitle = 'Bugout Kit - keep this window open'
-$appVersion = '2026.12.29'   # Updates compares this with other copies (PC, drive) and the newest release
+$appVersion = '2026.12.30'   # Updates compares this with other copies (PC, drive) and the newest release
 
 # Short timeout: while the AI loads its model it stops accepting connections, and a plain Connect() would block the screen for ~20 s.
 function Test-Port($p) { $c = New-Object Net.Sockets.TcpClient; try { $ok = $c.BeginConnect('127.0.0.1', $p, $null, $null).AsyncWaitHandle.WaitOne(400) -and $c.Connected; $ok } catch { $false } finally { $c.Close() } }
+
+function Open-AppWindow($u, $size) { if ($edge) { Start-Process $edge "--app=$u --window-size=$size" } else { Start-Process $u } }
+# Already open? Show that one: a second copy would sit on another port with its own AI and library.
+# Not on a restart (-NoWindow): there the page is waiting for this copy.
+. (Join-Path $here 'app-start.ps1')
+if (-not $NoWindow) {
+  $openUrl = Find-OpenCopy $port
+  if ($openUrl) {
+    Write-Host "`n   Bugout Kit is already open: showing it.`n   Bugout Kit ya esta abierto: se muestra.`n" -ForegroundColor Yellow
+    $edge = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe').'(default)'
+    Open-AppWindow $openUrl '1100,860'; Start-Sleep 3; exit 0
+  }
+}
 
 # --- settings (title, emergency number, country, language) ---
 $cfg = @{ title = 'Bugout Disk'; emergency = '911' }
@@ -210,8 +223,6 @@ function Update-Actions {
   $script:actions = $a
 }
 Update-Actions
-
-function Open-AppWindow($u, $size) { if ($edge) { Start-Process $edge "--app=$u --window-size=$size" } else { Start-Process $u } }
 
 # A document path from the page must stay inside a Documents\ or Knowledge\Books\ folder we listed.
 function Resolve-Doc($rel) {
@@ -1590,7 +1601,7 @@ function Get-MuxConfig {
   $script:aiReady = $ready
   $starting = $script:llama -and -not $script:llama.HasExited -and -not $ready
   $rt = $script:rt
-  [ordered]@{ platform = 'pc'; title = $cfg.title; emergency = $cfg.emergency; country = $cfg.country; lang = $cfg.lang; drive = [bool]$script:drive; installed = $installed; token = $token; packs = $true
+  [ordered]@{ platform = 'pc'; title = $cfg.title; emergency = $cfg.emergency; country = $cfg.country; lang = $cfg.lang; drive = [bool]$script:drive; installed = $installed; pid = $PID; token = $token; packs = $true
     version = $appVersion; checked = $(try { (Get-Content (Join-Path $data 'updates.json') -Raw | ConvertFrom-Json).checked } catch { $null })
     llama = $(if ($ready) { "http://127.0.0.1:$llamaPort" } else { $null }); llamaLoading = [bool](($up -and -not $ready) -or $starting); lowpower = $script:lowpower
     kiwix = $(if (Test-Port $kiwixPort) { "http://127.0.0.1:$kiwixPort" } else { $null }); docs = [bool]$script:docDirs
@@ -1602,7 +1613,7 @@ function Get-MuxConfig {
 # If this window is closed, stop the servers we started (their ids are kept up to date in data\servers.pid).
 $watch = "Wait-Process -Id $PID; Get-Content '$pidFile' -EA 0 | % { Stop-Process -Id `$_ -Force -EA 0 }; " +
   "Get-NetTCPConnection -LocalPort $shareKiwixPort -State Listen -EA 0 | % { Stop-Process -Id `$_.OwningProcess -Force -EA 0 }"
-Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile -Command `"$watch`""
+$watcher = Start-Process powershell -WindowStyle Hidden -PassThru -ArgumentList "-NoProfile -Command `"$watch`""
 
 # --- 4. serve the Mux screen (and the mesh radio client on its own port) ---
 $types = @{ '.html' = 'text/html; charset=utf-8'; '.json' = 'application/json; charset=utf-8'; '.md' = 'text/plain; charset=utf-8'; '.js' = 'text/javascript'; '.mjs' = 'text/javascript'; '.css' = 'text/css'; '.pbf' = 'application/x-protobuf'
@@ -1736,11 +1747,10 @@ while ($listener.IsListening) {
             else { Add-PackJob 'appcopy' @{ id = 'app'; size = 8MB } $q['to'] $to $roots[$from] }
           }
           'packs/restart' {
-            # Start this copy again (new app files are only read at start). The page reloads itself when it is back.
-            # Not in the middle of a download or copy, and only once this copy has really closed (else the new one opens on another port).
+            # Start again (new app files are only read at start). The page reloads itself when it is back.
+            # Not in the middle of a download or copy. The start itself happens below, once this copy has let go of its ports.
             if (@($script:pk.jobs.ToArray() | Where-Object { $_.state -in 'queued', 'running', 'checking' })) { $res.StatusCode = 409; $out = 'busy'; break }
-            $a = "-NoProfile -ExecutionPolicy Bypass -Command `"Wait-Process -Id $PID -Timeout 40 -ErrorAction SilentlyContinue; Start-Sleep 1; & '$($PSCommandPath -replace "'", "''")' -NoWindow$(if ($NoAI) { ' -NoAI' })$(if ($Force) { " -Force '$Force'" })`""
-            Start-Process powershell -ArgumentList $a; $script:quit = $true }
+            $script:quit = $true }
           'packs/bootable' {
             # Erases the drive. Only a USB drive that is not Windows' own disk, and only when the page sends back the drive letter the person typed.
             $r = $q['root']; $d = Get-SpareDrives | Where-Object { $_.root -eq $r -and $_.usb -and -not $_.system }
@@ -1778,6 +1788,19 @@ while ($listener.IsListening) {
     Write-Host '   Restarting with the new version...' -ForegroundColor Cyan
     Stop-Share; Stop-AI; Stop-PhoneTest; if ($script:kiwix -and -not $script:kiwix.HasExited) { Stop-Process -Id $script:kiwix.Id -Force }
     Remove-Item $pidFile -Force   # all stopped here: the helper that stops them after a close must not touch the new copy's
-    $listener.Stop(); break
+    if ($watcher -and -not $watcher.HasExited) { Stop-Process -Id $watcher.Id -Force }
+    $listener.Close(); break
   }
+}
+
+# Restart: this copy closes only once the new one answers. If Windows does not start it, try once more; after that,
+# run the new version in this window, so the app never stays closed.
+if ($script:quit) {
+  $more = @($(if ($NoAI) { '-NoAI' }), $(if ($Force) { '-Force'; "`"$Force`"" }))
+  foreach ($try in 1, 2) {
+    if (Start-NewCopy $PSCommandPath $more $port) { exit 0 }
+    Write-Host "   The new copy did not start (try $try)." -ForegroundColor Yellow
+  }
+  $again = @{ NoWindow = $true; NoAI = $NoAI }; if ($Force) { $again.Force = $Force }
+  & $PSCommandPath @again
 }

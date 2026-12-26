@@ -2738,7 +2738,7 @@ function renderUpdates() {
     if (rs && !rs.ok) { actEnd('restart'); muxToast(L('Something is still downloading or copying. Restart when it finishes.', 'Algo se está descargando o copiando. Reinicie cuando termine.'), 9000); await pkLoad(); renderUpdates(); pkPoll(); return; }
     clearTimeout(PK.timer); PK.gen++;
     $('upBody').innerHTML = `<p class="note">${L('Restarting Bugout Kit…', 'Reiniciando Bugout Kit…')}</p>`;
-    const t0 = Date.now(), iv = setInterval(async () => { if (Date.now() - t0 < 6000) return; if (Date.now() - t0 > 90000) { clearInterval(iv); actEnd('restart'); $('upBody').innerHTML = `<p class="note">${L('Bugout Kit did not come back. Close this window and open Bugout Kit again: the new version is in place and your data is safe.', 'Bugout Kit no volvió. Cierre esta ventana y ábralo otra vez: la versión nueva ya está y sus datos están a salvo.')}</p>`; return; } try { const r = await fetch('mux.json', { cache: 'no-store' }); if (r.ok) { clearInterval(iv); location.reload(); } } catch (e) {} }, 1500);
+    const t0 = Date.now(), iv = setInterval(async () => { if (Date.now() - t0 < 6000) return; if (Date.now() - t0 > 180000) { clearInterval(iv); actEnd('restart'); $('upBody').innerHTML = `<p class="note">${L('Bugout Kit did not come back. Close this window and open Bugout Kit again: the new version is in place and your data is safe.', 'Bugout Kit no volvió. Cierre esta ventana y ábralo otra vez: la versión nueva ya está y sus datos están a salvo.')}</p>`; return; } try { const r = await fetch('mux.json', { cache: 'no-store' }); if (r.ok) { clearInterval(iv); location.reload(); } } catch (e) {} }, 1500);
   };
 }
 

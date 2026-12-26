@@ -3,8 +3,8 @@
 # The app's first screen explains what it is for and downloads the AI and library, onto the PC
 # and/or a Bugout drive it can make from any USB drive.
 #   mux\pc\make-app-zip.ps1                       -> dist\BugoutMux-Windows.zip
-#   mux\pc\make-app-zip.ps1 -MeshFrom E:\Mux\mesh  include the offline mesh-radio app (from a built drive)
-param([string]$Out, [string]$MeshFrom = '')
+# The offline mesh-radio app goes in too (releases need it): from Bugout Kit installed on this PC, or -MeshFrom E:\Mux\mesh.
+param([string]$Out, [string]$MeshFrom = "$env:LOCALAPPDATA\BugoutMux\Mux\mesh")
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path (Split-Path $PSScriptRoot)
 if (-not $Out) { $Out = Join-Path $repo 'dist\BugoutMux-Windows.zip' }
@@ -19,7 +19,8 @@ Copy-Item "$repo\mux\web" "$app\Mux\web" -Recurse
 # What the app puts on a Bugout drive it makes: folder notes, Ask Bugout launchers, phone setup, the guide.
 New-Item -ItemType Directory -Force "$app\Mux\template" | Out-Null
 Copy-Item "$repo\drive" "$app\Mux\template\drive" -Recurse; Copy-Item "$repo\guide" "$app\Mux\template\guide" -Recurse
-if ($MeshFrom -and (Test-Path "$MeshFrom\index.html.gz")) { Copy-Item $MeshFrom "$app\Mux\mesh" -Recurse }
+if ($MeshFrom -and (Test-Path "$MeshFrom\index.html.gz")) { Copy-Item $MeshFrom "$app\Mux\mesh" -Recurse; "Mesh radio app from $MeshFrom" }
+else { Write-Host "NO MESH RADIO APP in this zip: do not release it. Give -MeshFrom a folder with index.html.gz." -ForegroundColor Red }
 Copy-Item "$repo\drive\AI\pick.ps1" "$app\AI"
 Copy-Item "$repo\drive\AI\webui\kb.md" "$app\AI\webui"
 

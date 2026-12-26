@@ -189,7 +189,8 @@ Everything else I'm building is on [projects.maxmetrics.org](https://projects.ma
 - **Windows app zip:** `mux\pc\make-app-zip.ps1`.
 - **Download list:** `mux/web/catalog.json` lists every collection and where it comes from. The app always downloads the newest edition.
 - **Card changes:** after editing `cards.json`, `cards-es.json` or `emergency.json`, raise `version` in `cards.json` and run `node tools/make-card-pack.cjs`. It writes `mux/web/pack.json`, which e-paper readers check the files against. They read it from the newest release's tag, so nothing extra is attached to a release.
-- **Releases:** to publish an app update, raise `$appVersion` in `mux\pc\bugout-mux.ps1` and the version in `android/app/build.gradle.kts`, then make a GitHub release tagged `v<version>` with the zip and the APK attached.
+- **Start and restart:** after changing `mux/pc/app-start.ps1`, or how the PC app starts or restarts, run `tools\app-start.test.ps1` (about a minute).
+- **Releases:** to publish an app update, raise `$appVersion` in `mux\pc\bugout-mux.ps1` and the version in `android/app/build.gradle.kts`, then make a GitHub release tagged `v<version>` with the zip and the APK attached. The zip is about 6 MB: at about 3 MB it is missing the mesh radio app.
 - **The app's manual:** `mux/web/manual.md` is what Ask reads to help people use the app. Every change that users can see updates it in the same commit (see [CLAUDE.md](CLAUDE.md); the commit check in `.githooks` enforces it).
 
 ## Known limitations
