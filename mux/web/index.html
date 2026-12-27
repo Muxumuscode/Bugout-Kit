@@ -460,12 +460,12 @@ function renderHome() {
     tile('&#x1FA79;', t('cardsTitle'), L(`${CARDS.length} first-aid, survival and fix-it cards`, `${CARDS.length} tarjetas de primeros auxilios, supervivencia y arreglos`), () => go('cards/all')),
     tile('&#x1F4AC;', 'Ask Bugout', CFG.lowpower ? t('lowOn') : ai ? `AI: ${esc(CFG.model || 'ready')}` : (CFG.llamaLoading ? t('aiLoading') : t('noAI')), () => go('ask')),
     tile('&#x1F468;&#x200D;&#x1F469;&#x200D;&#x1F467;', L('Family & go-bag', 'Familia y mochila'), L('Allergies, medicines, contacts, meeting points, checklist', 'Alergias, medicinas, contactos, puntos de encuentro, lista'), () => go('family')),
-    tile('&#x1F4E1;', L('Talk & signal', 'Hablar y señales'), L('No signal? Nearby Wi-Fi chat, Briar, mesh radio, SOS light', '¿Sin señal? Chat Wi-Fi cercano, Briar, radio mesh, luz SOS'), () => go('talk')),
+    tile('&#x1F4E1;', L('Talk & signal', 'Hablar y señales'), LNX() ? L('No signal? Mesh radio, SOS light, what to try', '¿Sin señal? Radio mesh, luz SOS, qué intentar') : L('No signal? Nearby Wi-Fi chat, Briar, mesh radio, SOS light', '¿Sin señal? Chat Wi-Fi cercano, Briar, radio mesh, luz SOS'), () => go('talk')),
     CFG.platform === 'pc' ? tile('&#x1F5FA;', L('Maps', 'Mapas'), has('mapview') ? L('Offline street map: move, zoom, find a place', 'Mapa de calles sin internet: mover, acercar, buscar un lugar') : L('Download your country\'s street map, then use it with no internet', 'Descargue el mapa de su país y úselo sin internet'), () => go('maps'))
       : tile('&#x1F5FA;', L('Maps', 'Mapas'), L('Offline map + GPS (Organic Maps)', 'Mapa sin internet + GPS (Organic Maps)'), () => act('maps'), !has('maps')),
     tile('&#x1F4DA;', L('Library', 'Biblioteca'), lib ? L('Offline Wikipedia, medicine, repair and survival guides: no signal needed', 'Wikipedia, medicina, reparación y supervivencia sin internet') : L('Wikipedia and more, offline: download it' + (LNX() ? '' : ' or plug in the drive'), 'Wikipedia y más, sin internet: descárguela' + (LNX() ? '' : ' o conecte el disco')), () => go('library'), !lib),
     tile('&#x1F511;', L('Vault', 'Bóveda'), CFG.vaultReady ? L('Passwords, IDs, recovery codes', 'Contraseñas, documentos, códigos') : L('Set it up: passwords, IDs, recovery codes', 'Prepárela: contraseñas, documentos, códigos'), () => go('vault')),
-    tile('&#x1F9F0;', t('toolsTitle'), L('Settings, downloads, sharing, phone setup, PC repair', 'Ajustes, descargas, compartir, teléfono, reparar PC'), () => go('tools'))
+    tile('&#x1F9F0;', t('toolsTitle'), LNX() ? L('Settings, downloads, updates, turn off', 'Ajustes, descargas, actualizaciones, apagar') : L('Settings, downloads, sharing, phone setup, PC repair', 'Ajustes, descargas, compartir, teléfono, reparar PC'), () => go('tools'))
   );
   $('mode').textContent = CFG.guest ? L('Shared', 'Compartido') : CFG.drive ? t('full') : CFG.platform === 'android' ? t('pocket') : LNX() ? L('This PC', 'Esta PC') : L('No drive', 'Sin disco');
   $('mode').classList.toggle('full', !!CFG.drive);
@@ -508,7 +508,7 @@ function renderTools() {
     ['cheatsheet', '&#x1F4C4;', L('Cheat sheet', 'Hoja resumen'), L('The one-page summary (PDF)', 'El resumen de una página (PDF)'), () => act('cheatsheet')],
     ['pocket', '&#x1F4E5;', L('This phone: downloads and updates', 'Este teléfono: descargas y actualizaciones'), L('The offline AI, first-aid books, the full library and offline apps: from the internet or the drive', 'La IA, libros de primeros auxilios, la biblioteca completa y apps sin internet: de internet o del disco'), () => CFG.pocketApi ? go('pocket') : act('pocket')],
     ['guide', '&#x1F4D6;', L('Repair guide', 'Guía de reparación'), L('The Bugout Disk field guide (PDF): booting, PC and phone repair', 'La guía del Bugout Disk (PDF): arrancar, reparar PC y teléfonos'), () => act('guide')],
-    ['quit', '&#x23FB;', L('Turn off Bugout Kit', 'Apagar Bugout Kit'), L('Stops the AI and library and frees the memory', 'Detiene la IA y la biblioteca y libera la memoria'), quitApp],
+    ['quit', '&#x1F50C;', L('Turn off Bugout Kit', 'Apagar Bugout Kit'), L('Stops the AI and library and frees the memory', 'Detiene la IA y la biblioteca y libera la memoria'), quitApp],
     ['access', '&#x1F513;', L('Allow drive access', 'Permitir acceso al disco'), L('Needed once so Bugout Kit can read the USB drive', 'Necesario una vez para leer el disco USB'), () => act('access')]
   ];
   const DISK = ['fixpc', 'verify', '_mkdrive', 'files', 'boot', 'cheatsheet', 'guide'];
@@ -712,8 +712,8 @@ async function showTalk() {
   const fam = await load('family') || {}, net = String(fam.meshNet || ''), cn = savedCountry(), mi = (await meshTable()).countries?.[cn] || {};
   const mcAct = mi.mc ? mi.mc.rep || 0 : 0, mtAct = mi.mt ? mi.mt.n || 0 : 0, mcBig = mcAct > mtAct;
   $('talkTitle').textContent = L('Talk without signal', 'Hablar sin señal');
-  $('talkNote').textContent = L('Which one? Nearby chat: anyone close by, no app needed (about 30-100 m). Briar: phone to phone, app needed. Mesh radio: kilometers, needs a LoRa radio running Meshtastic or MeshCore (the two cannot talk to each other). None of them reach ' + emgNum() + ': someone with signal has to pass the message on.',
-    '¿Cuál usar? Chat cercano: cualquiera cerca, sin app (unos 30-100 m). Briar: de teléfono a teléfono, necesita la app. Radio mesh: kilómetros, necesita un radio LoRa con Meshtastic o MeshCore (no se comunican entre sí). Ninguno llega al ' + emgNum() + ': alguien con señal tiene que pasar el mensaje.');
+  $('talkNote').textContent = L('Which one? ' + (LNX() ? '' : 'Nearby chat: anyone close by, no app needed (about 30-100 m). ') + 'Briar: phone to phone, app needed. Mesh radio: kilometers, needs a LoRa radio running Meshtastic or MeshCore (the two cannot talk to each other). None of them reach ' + emgNum() + ': someone with signal has to pass the message on.',
+    '¿Cuál usar? ' + (LNX() ? '' : 'Chat cercano: cualquiera cerca, sin app (unos 30-100 m). ') + 'Briar: de teléfono a teléfono, necesita la app. Radio mesh: kilómetros, necesita un radio LoRa con Meshtastic o MeshCore (no se comunican entre sí). Ninguno llega al ' + emgNum() + ': alguien con señal tiene que pasar el mensaje.');
   const tl = $('talkTiles'); tl.innerHTML = '';
   const mine = L(' · your family\'s network', ' · la red de su familia');
   const mt = tile('&#x1F4E1;', t('meshTile'), t('meshSub') + (net === 'meshtastic' || net === 'both' ? mine : '') + (has('mesh') ? '' : L(' (how to use it)', ' (cómo usarlo)')), () => has('mesh') ? act('mesh') : go('card/mesh'));
@@ -2380,10 +2380,10 @@ function renderMapStatus() {
     if (err && !j && !h) st += `<div class="warnbox">${esc(err.msg || L('failed', 'falló'))}</div>`;
     return `<div class="mstat"><b>${ic} ${name}</b><span>${st}</span>${btn}</div>`;
   };
-  el.innerHTML = row('&#x1F5A5;', L('This PC', 'Esta PC'), 'pc') + row('&#x1F4BE;', L('Bugout drive', 'Disco Bugout'), 'drive') +
-    `<div class="mstat"><b>&#x1F4F1; ${L('Phone', 'Teléfono')}</b><span>${mapPhoneText(p)}</span><button class="btn ghost" id="mapPh">${MAP.phone === 'loading' ? L('Checking…', 'Revisando…') : L('Check the phone', 'Revisar el teléfono')}</button></div>`;
+  el.innerHTML = row('&#x1F5A5;', L('This PC', 'Esta PC'), 'pc') + (LNX() ? '' : row('&#x1F4BE;', L('Bugout drive', 'Disco Bugout'), 'drive')) +
+    `<div class="mstat"><b>&#x1F4F1; ${L('Phone', 'Teléfono')}</b><span>${mapPhoneText(p)}</span>${LNX() ? '' : `<button class="btn ghost" id="mapPh">${MAP.phone === 'loading' ? L('Checking…', 'Revisando…') : L('Check the phone', 'Revisar el teléfono')}</button>`}</div>`;
   el.querySelectorAll('[data-mapdl]').forEach(x => x.onclick = busyBtn(() => mapGet(p, x.dataset.mapdl), W.start()));
-  $('mapPh').onclick = async () => { if (MAP.phone === 'loading') return; MAP.phone = 'loading'; renderMapStatus(); try { MAP.phone = await (await fetch('phone', { cache: 'no-store' })).json(); } catch (e) { MAP.phone = { state: 'error' }; } renderMapStatus(); };
+  if ($('mapPh')) $('mapPh').onclick = async () => { if (MAP.phone === 'loading') return; MAP.phone = 'loading'; renderMapStatus(); try { MAP.phone = await (await fetch('phone', { cache: 'no-store' })).json(); } catch (e) { MAP.phone = { state: 'error' }; } renderMapStatus(); };
 }
 function mapPhoneText(p) {
   const where = p ? pkName(p).replace(/^(Map|Mapa): /, '') : L('your area', 'su zona');
@@ -2727,7 +2727,7 @@ function renderUpdates() {
   const where = t => t === 'pc' ? L('This PC', 'Esta PC') : L('Drive', 'Disco');
   const row = (r, btn) => `<div class="pk"><div class="nm"><b>${esc(pkName(r.p))}</b> <span class="tag">${where(r.t)}</span><small>${r.u.from ? esc(r.u.from) + ' → ' : ''}${esc(r.u.to || '')}</small></div><span class="sz">${r.u.size ? fmt(r.u.size) : ''}</span>${btn}</div>`;
   let h = `<h2>${L('Updates', 'Actualizaciones')}</h2>
-    <p class="note">${L('Needs internet. Looks up the newest edition of every book, AI model and tool you have, on this PC and on the drive, and the newest Bugout Kit. Nothing changes until you press Update. Your vault, family info, documents and Fedora save file are never touched.', 'Necesita internet. Busca la edición más nueva de cada libro, modelo de IA y herramienta que tiene, en esta PC y en el disco, y la versión más nueva de Bugout Kit. Nada cambia hasta que presione Actualizar. Su bóveda, datos de familia, documentos y el archivo de Fedora nunca se tocan.')}</p>
+    <p class="note">${L('Needs internet. Looks up the newest edition of every book, AI model and tool you have' + (LNX() ? '' : ', on this PC and on the drive') + ', and the newest Bugout Kit. Nothing changes until you press Update. Your vault, family info, documents and Fedora save file are never touched.', 'Necesita internet. Busca la edición más nueva de cada libro, modelo de IA y herramienta que tiene' + (LNX() ? '' : ', en esta PC y en el disco') + ', y la versión más nueva de Bugout Kit. Nada cambia hasta que presione Actualizar. Su bóveda, datos de familia, documentos y el archivo de Fedora nunca se tocan.')}</p>
     <div class="row2"><button class="btn" id="upCheck" ${checking || busy ? 'disabled' : ''}>${checking ? L('Checking…', 'Revisando…') : L('Check for updates', 'Buscar actualizaciones')}</button></div>
     <p class="note">${days === null ? L('Never checked on this PC.', 'Nunca revisado en esta PC.') : (days ? L('Last checked ', 'Revisado hace ') + days + L(' days ago', ' días') : L('Checked today', 'Revisado hoy')) + '.'}${days !== null && days > 90 ? ' <b>' + L('Time to check again.', 'Hora de revisar de nuevo.') + '</b>' : ''}</p>`;
   // The app itself: newer release, or a newer copy on the drive / this PC.

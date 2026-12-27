@@ -41,9 +41,9 @@ try:
         j = wait(idle, 'downloads', 900); say([(x['pack'], x['state'], x['msg']) for x in j]); assert all(x['state'] == 'done' for x in j) and len(j) == 5
         c = wait(lambda: (lambda c: c if c['llama'] and c['kiwix'] else None)(get('mux.json')), 'AI and library to start', 240); say('AI:', c['model'], '| versions', os.listdir(root + '/AI/kiwix-tools-linux'))
         p.goto(U + '#home'); p.reload(); time.sleep(3); shot('4-home')
-        for v in ('tools', 'storage', 'updates', 'library', 'maps', 'talk', 'vault', 'family', 'bag', 'settings', 'docs'):
+        for v in ('home', 'tools', 'storage', 'updates', 'library', 'maps', 'talk', 'vault', 'family', 'bag', 'settings', 'docs'):
             p.evaluate('v => go(v)', v); time.sleep(2.5); shot('5-' + v); t = p.inner_text('#v-' + v) if p.query_selector('#v-' + v) else ''
-            if v in ('tools', 'storage') and ('Bugout drive' in t or 'Nearby chat' in t):
+            if v in ('home', 'tools', 'storage', 'updates', 'maps', 'talk') and any(x in t for x in ('Bugout drive', 'the drive', 'Nearby chat', 'Check the phone')):
                 bad.append(v + ' offers something this version cannot do')
         n = p.evaluate('async () => (new DOMParser().parseFromString(await (await fetch(CFG.kiwix + "/catalog/v2/entries?count=200")).text(), "application/xml")).querySelectorAll("entry").length'); say('books the page sees:', n)
         if n != 4: bad.append('the page sees %d books, not 4' % n)

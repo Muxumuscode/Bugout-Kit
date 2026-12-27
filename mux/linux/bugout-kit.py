@@ -104,6 +104,10 @@ class Engine:
                     break
                 except subprocess.TimeoutExpired:
                     pass
+            try:
+                os.killpg(p.pid, signal.SIGKILL)   # anything it left behind
+            except OSError:
+                pass
         save_pids()
 
     def answers(self, path, ms=1500):
@@ -1041,7 +1045,8 @@ ending = threading.Lock()
 def finish(again=False):
     if not ending.acquire(False):
         return
-    J['cancel'] = True; llama.stop(); kiwix.stop()
+    J['cancel'] = True; engines.acquire(timeout=10)   # kept to the end, so no engine starts while closing
+    llama.stop(); kiwix.stop()
     if again:
         log('Restarting with the new version...'); server.socket.close(); sys.stdout.flush()
         os.execv(sys.executable, [sys.executable, os.path.join(HERE, 'bugout-kit.py'), '--serve'])
@@ -1070,7 +1075,9 @@ def main():
     if '--stop' in sys.argv:
         a = running()
         if a:
-            os.kill(a['pid'], signal.SIGTERM)
+            os.kill(a['pid'], signal.SIGTERM); end = time.time() + 25
+            while time.time() < end and os.path.exists('/proc/%d' % a['pid']):
+                time.sleep(0.1)   # off means off: the engines have closed and the memory is free
         print('Bugout Kit is off.' if a else 'Bugout Kit was not running.'); return
     if '--serve' not in sys.argv:
         a = running()

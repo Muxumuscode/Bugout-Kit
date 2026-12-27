@@ -101,7 +101,7 @@ Words: storage, downloads, apply, space, download ai, download library, copy to 
 ## Bugout Kit on Linux
 Bugout Kit runs on 64-bit Intel and AMD Linux computers (Ubuntu, Debian, Fedora and others) with Python 3.8 or newer, which most desktop Linux systems already have. Install: from the release page download BugoutMux-Linux.tar.gz, unpack it, open a terminal in the bugout-kit folder and type: sh install.sh. It installs only for you, with no administrator rights and no sudo, in the folder .local/share/bugout-kit of your home, and opens the app. After that, open Bugout Kit from the apps menu, or type bugout-kit in a terminal.
 It has the emergency cards, family info, go-bag checklist, Ask Bugout (the offline AI), the library, maps, your documents, Storage and downloads, and Updates, the same as on Windows. An NVIDIA card with its driver makes the AI faster; if the card fails, the AI starts again on the processor.
-Not on Linux yet: the Bugout drive, setting up a phone, updating a reader, sharing and Nearby chat, opening the Vault from the app (KeePassXC from your system's app store opens the same .kdbx file), making scanned PDFs readable, and Fix a PC.
+Not on Linux yet: the Bugout drive, setting up or checking a phone, updating a reader, sharing and Nearby chat, opening the Vault from the app (KeePassXC from your system's app store opens the same .kdbx file), making scanned PDFs readable, and Fix a PC.
 Words: linux, ubuntu, debian, fedora, mint, install on linux, terminal / linux, ubuntu, instalar en linux, terminal
 
 ## Turn off or remove Bugout Kit on Linux
