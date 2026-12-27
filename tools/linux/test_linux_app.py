@@ -83,7 +83,7 @@ class App(unittest.TestCase):
     def test_01_same_answers_as_the_windows_app(self):
         ps = open(os.path.join(repo, 'mux/pc/bugout-mux.ps1'), encoding='utf-8').read(); keys = lambda s: set(re.findall(r'(?:^|[{;\n])\s*(\w+) = ', s))
         cut = lambda a, b: ps[ps.index(a):ps.index(b, ps.index(a))]
-        self.assertFalse(keys(cut("[ordered]@{ platform = 'pc'", '| ConvertTo-Json')) - set(self.cfg), 'mux.json')
+        self.assertFalse(keys(cut("[ordered]@{ platform = 'pc'", '| ConvertTo-Json')) - set(self.cfg) - set(self.cfg['share']), 'mux.json')
         p = self.get('packs'); top = {'pc', 'drive', 'hw', 'state', 'jobs', 'spare', 'running', 'app', 'catalog', 'updates', 'checked'}
         self.assertEqual(set(p), top); self.assertTrue(all(re.search(r'\b%s = ' % k, cut('function Get-PacksJson', 'function Add-PackJob')) for k in top))
         self.assertEqual((self.cfg['platform'], self.cfg['os'], self.cfg['llama'], self.cfg['kiwix']), ('pc', 'linux', None, None)); self.assertGreater(p['hw']['ram'], 1)
@@ -175,7 +175,7 @@ class App(unittest.TestCase):
         pids = self.engines(); r = subprocess.run(app + ['--stop'], env=self.env, capture_output=True, text=True); self.assertIn('is off', r.stdout); type(self).p.wait(15)
         for x in pids:
             self.assertFalse(os.path.exists('/proc/%d' % x) and 'Z' not in open('/proc/%d/stat' % x).read().split()[2])
-        b = os.path.join(self.home, 'bin'); os.makedirs(b); s = os.path.join(b, 'xdg-open'); open(s, 'w').write('#!/bin/sh\necho "$1" > "%s/opened"\n' % self.home); os.chmod(s, 0o755); env = dict(self.env, PATH=b + ':/usr/bin:/bin')
+        b = os.path.join(self.home, 'bin'); os.makedirs(b); s = os.path.join(b, 'xdg-open'); open(s, 'w').write('#!/bin/sh\necho "$1" > "%s/opened"\n' % self.home); os.chmod(s, 0o755); env = dict(self.env, PATH=b + ':/usr/local/bin:/usr/bin:/bin')
         for n in ('google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge', 'microsoft-edge-stable', 'brave-browser'):
             open(os.path.join(b, n), 'w').write('#!/bin/sh\necho "$1" > "%s/opened"\n' % self.home); os.chmod(os.path.join(b, n), 0o755)
         subprocess.run([os.path.join(self.home, '.local/bin/bugout-kit')], env=env, check=True, timeout=30); wait(lambda: 'http://localhost:%d/' % PORT in open(self.home + '/opened').read(), 'the window')

@@ -27,11 +27,11 @@ class H(BaseHTTPRequestHandler):
         part = b[a:z + 1]
         if CUT.get(url):
             CUT[url] -= 1; self.wfile.write(part[:len(part) // 2]); self.wfile.flush(); self.close_connection = True; self.connection.shutdown(2); return
-        if url in SLOW:
+        try:
             for i in range(0, len(part), 20000):
-                self.wfile.write(part[i:i + 20000]); time.sleep(0.05)
-        else:
-            self.wfile.write(part)
+                self.wfile.write(part[i:i + 20000]); time.sleep(0.05 if url in SLOW else 0)
+        except OSError:
+            self.close_connection = True   # the app stopped the download
     do_HEAD = do_GET
 
 
