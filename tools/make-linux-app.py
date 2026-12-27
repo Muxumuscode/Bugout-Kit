@@ -7,14 +7,23 @@ lx = re.search(r"^VERSION = '([\d.]+)'", open(os.path.join(repo, 'mux', 'linux',
 if pc != lx:
     sys.exit('Versions differ: PC app %s, Linux app %s. Raise both.' % (pc, lx))
 files = {}
-for n in ('install.sh', 'uninstall.sh', 'READ ME.txt'):
-    files[n] = os.path.join(repo, 'mux', 'linux', n)
+for n in ('install.sh', 'uninstall.sh', 'READ ME.txt', 'drive.sh'):
+    files['Mux/linux/' + n] = os.path.join(repo, 'mux', 'linux', n)
+    if n != 'drive.sh':
+        files[n] = files['Mux/linux/' + n]
 for n in ('bugout-kit.py', 'mapcut.py', 'bugout-kit.svg'):
     files['Mux/' + n] = os.path.join(repo, 'mux', 'linux', n)
-files['AI/webui/kb.md'] = os.path.join(repo, 'drive', 'AI', 'webui', 'kb.md'); web = os.path.join(repo, 'mux', 'web')
-for d, _, fs in os.walk(web):
-    for f in fs:
-        p = os.path.join(d, f); files['Mux/web/' + os.path.relpath(p, web).replace(os.sep, '/')] = p
+files['AI/webui/kb.md'] = os.path.join(repo, 'drive', 'AI', 'webui', 'kb.md')
+# The Windows part as well: a Bugout drive made on Linux must also work on Windows. (Same files as mux/pc/make-app-zip.ps1.)
+for f in os.listdir(os.path.join(repo, 'mux', 'pc')):
+    if f.endswith('.ps1') and f != 'make-app-zip.ps1':
+        files['Mux/' + f] = os.path.join(repo, 'mux', 'pc', f)
+files['Mux/backup-drivers.ps1'] = os.path.join(repo, 'backup-drivers.ps1')
+for src, to in (('mux/web', 'Mux/web/'), ('drive', 'Mux/template/drive/'), ('guide', 'Mux/template/guide/')):
+    src = os.path.join(repo, src)
+    for d, _, fs in os.walk(src):
+        for f in fs:
+            p = os.path.join(d, f); files[to + os.path.relpath(p, src).replace(os.sep, '/')] = p
 os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
 with open(out, 'wb') as raw, gzip.GzipFile('', 'wb', 9, raw, 0) as g, tarfile.open(fileobj=g, mode='w', format=tarfile.PAX_FORMAT) as t:
     for n in sorted(files):

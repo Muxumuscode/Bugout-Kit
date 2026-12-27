@@ -307,7 +307,7 @@ function Start-Share {
   $l = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Any, $sharePort)
   try { $l.Start() } catch { Write-Host "   Sharing : could not start (port $sharePort is in use)" -ForegroundColor Red; return }
   $kw = $null; $exe = Find-First 'AI\kiwix-tools-win\kiwix-serve.exe'
-  if ($script:zims -and $exe) { $kw = Start-Process $exe -ArgumentList (@('--address=0.0.0.0', "--port=$shareKiwixPort") + ($script:zims | ForEach-Object { "`"$_`"" })) -WindowStyle Hidden -PassThru }
+  if ($script:zims -and $exe) { $kw = Start-Process $exe -ArgumentList (@("--port=$shareKiwixPort") + ($script:zims | ForEach-Object { "`"$_`"" })) -WindowStyle Hidden -PassThru }
   $sync = [hashtable]::Synchronized(@{ l = $l; stop = $false; lock = (New-Object object) })
   $guest = @{ platform = 'guest'; guest = $true; title = $cfg.title; emergency = $cfg.emergency; country = $cfg.country; lang = $cfg.lang; drive = $false; llama = $null; actions = @(); kiwixPort = $(if ($kw) { $shareKiwixPort } else { 0 }) }
   # Four workers. Browsers open spare connections that send nothing: each worker keeps those aside until something arrives,
@@ -1176,7 +1176,7 @@ $script:pkWorker = [PowerShell]::Create()
     $j.file = L 'updating the checksum list'
     $lines = foreach ($l in [IO.File]::ReadAllLines($mf)) {
       $h, $n, $p = $l -split ' ', 3; $f = Join-Path $r "$p"
-      if ($p -match '^(Mux\\(?!mesh\\|meshcore\\|data\\)|AI\\(pick\.ps1|webui\\kb\.md|phone\\Ask-Bugout-knowledge\.txt)$|Bugout (Kit|Mux)\.cmd$|Install on this PC\.cmd$)') {
+      if ($p -match '^(Mux\\(?!mesh\\|meshcore\\|data\\)|AI\\(pick\.ps1|webui\\kb\.md|phone\\Ask-Bugout-knowledge\.txt)$|Bugout (Kit|Mux)\.cmd$|Install on this PC\.cmd$|(Bugout Kit|Install on this PC) \(Linux\)\.sh$)') {
         if (Test-Path -LiteralPath $f) { '{0} {1} {2}' -f (Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash, (Get-Item -LiteralPath $f).Length, $p }
         elseif ($p -ne 'Bugout Mux.cmd') { $l }
       } else { $l }
@@ -1303,6 +1303,8 @@ $script:pkWorker = [PowerShell]::Create()
   function Write-Launchers($r) {
     Remove-Item "$r\Mux\Bugout Kit.cmd", "$r\Mux\Bugout Mux.cmd", "$r\Bugout Mux.cmd", "$r\Mux\Install on this PC.cmd" -Force -ErrorAction SilentlyContinue   # Bugout Mux.cmd: the name before 2026.12.16
     Write-IfChanged "$r\Bugout Kit.cmd" "@echo off`r`ntitle Bugout Kit - keep this window open`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0Mux\bugout-mux.ps1`" %*`r`nif errorlevel 1 pause`r`n"
+    # The same for Linux, when this copy has that part (Mux\linux).
+    foreach ($x in @(@('drive.sh', 'Bugout Kit (Linux).sh'), @('install.sh', 'Install on this PC (Linux).sh'))) { $sh = "$r\Mux\linux\$($x[0])"; if (Test-Path -LiteralPath $sh) { Write-IfChanged "$r\$($x[1])" ([IO.File]::ReadAllText($sh)) } }
     Write-IfChanged "$r\Install on this PC.cmd" "@echo off`r`nrem Install Bugout Kit on this PC (Companion, Pocket or Full copy). No admin rights needed.`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0Mux\install-bugout.ps1`" %*`r`n"
   }
   function Set-DriveApp($r) {

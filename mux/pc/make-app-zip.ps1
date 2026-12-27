@@ -16,6 +16,9 @@ New-Item -ItemType Directory -Force "$app\Mux", "$app\AI\webui" | Out-Null
 Copy-Item "$repo\mux\pc\*.ps1" "$app\Mux" -Exclude 'make-app-zip.ps1'
 Copy-Item "$repo\backup-drivers.ps1" "$app\Mux" -ErrorAction SilentlyContinue
 Copy-Item "$repo\mux\web" "$app\Mux\web" -Recurse
+# The Linux part as well: a Bugout drive made on Windows must also work on Linux. (Same files as tools/make-linux-app.py.)
+Copy-Item "$repo\mux\linux\*.py", "$repo\mux\linux\bugout-kit.svg" "$app\Mux"
+New-Item -ItemType Directory -Force "$app\Mux\linux" | Out-Null; Copy-Item "$repo\mux\linux\*.sh", "$repo\mux\linux\READ ME.txt" "$app\Mux\linux"
 # What the app puts on a Bugout drive it makes: folder notes, Ask Bugout launchers, phone setup, the guide.
 New-Item -ItemType Directory -Force "$app\Mux\template" | Out-Null
 Copy-Item "$repo\drive" "$app\Mux\template\drive" -Recurse; Copy-Item "$repo\guide" "$app\Mux\template\guide" -Recurse

@@ -3,7 +3,7 @@ name: Linux app
 
 on:
   pull_request:
-    paths: ['mux/linux/**', 'mux/web/**', 'mux/pc/bugout-mux.ps1', 'tools/linux/**', 'tools/make-linux-app.py', '.github/workflows/linux.yml']
+    paths: ['mux/linux/**', 'mux/web/**', 'mux/pc/**', 'drive/**', 'guide/**', 'tools/linux/**', 'tools/make-linux-app.py', '.github/workflows/linux.yml']
   push:
     branches: [main]
     paths: ['mux/linux/**', 'mux/web/**', 'tools/linux/**', 'tools/make-linux-app.py']
@@ -31,16 +31,38 @@ jobs:
           useradd -m visitor && chmod -R a+rX . && chmod a+rx "$(dirname "$PWD")" "$PWD"
           python3 tools/make-linux-app.py /tmp/BugoutMux-Linux.tar.gz && chmod a+r /tmp/BugoutMux-Linux.tar.gz
           su visitor -c "PYTHONDONTWRITEBYTECODE=1 PATH=$PATH python3 tools/linux/test_linux_app.py /tmp/BugoutMux-Linux.tar.gz"
+  drive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - &exfat
+        name: A real exFAT drive that cannot run programs
+        run: |
+          command -v mkfs.exfat || { sudo apt-get -qq update; sudo apt-get -qq -y install exfatprogs >/dev/null; }
+          sudo modprobe exfat || { sudo apt-get -qq update; sudo apt-get -qq -y install "linux-modules-extra-$(uname -r)" >/dev/null; sudo modprobe exfat; }
+          truncate -s 5G "$RUNNER_TEMP/usb.img" && mkfs.exfat -L BUGOUT "$RUNNER_TEMP/usb.img" >/dev/null && sudo mkdir -p /media/usb
+          echo "$RUNNER_TEMP/usb.img /media/usb exfat loop,user,noexec,uid=$(id -u),gid=$(id -g),fmask=0133,dmask=0022 0 0" | sudo tee -a /etc/fstab
+          sudo systemctl daemon-reload; mount /media/usb && mount | grep /media/usb
+      - name: Make it a Bugout drive, fill it, eject it, run from it
+        run: |
+          python3 tools/make-linux-app.py "$RUNNER_TEMP/a.tar.gz"
+          TEST_DRIVE=/media/usb PYTHONDONTWRITEBYTECODE=1 python3 tools/linux/test_linux_app.py "$RUNNER_TEMP/a.tar.gz" Drive
   real:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - *exfat
       - run: pip install --quiet --break-system-packages playwright
       - name: Real downloads, library, AI and page
         run: |
           python3 tools/make-linux-app.py "$RUNNER_TEMP/a.tar.gz" && mkdir "$RUNNER_TEMP/a" && tar xzf "$RUNNER_TEMP/a.tar.gz" -C "$RUNNER_TEMP/a"
           sh "$RUNNER_TEMP/a/bugout-kit/install.sh" --no-open
+          sudo apt-get -qq update; sudo apt-get -qq -y install libegl1 libopengl0 libgl1 >/dev/null   # what a desktop has and this machine lacks: KeePassXC needs it
+          # a "terminal window" for the vault: a real one (pty) where somebody types the password twice
+          printf '%s\n' '#!/usr/bin/env python3' 'import os, pty, sys, time' 'pid, fd = pty.fork()' 'if not pid: os.execvp(sys.argv[2], sys.argv[2:])' 'n = 0' 'while True:' '    try: b = os.read(fd, 4096)' '    except OSError: break' '    if not b: break' '    open("/tmp/terminal.log", "ab").write(b)' '    if b"assword" in b and b":" in b and n < 2 and b"Choose" not in b: n += 1; time.sleep(0.5); os.write(fd, b"correct horse battery\n")' > "$RUNNER_TEMP/ptyxis"
+          chmod +x "$RUNNER_TEMP/ptyxis"; export PATH="$RUNNER_TEMP:$PATH" QT_QPA_PLATFORM=offscreen
           ~/.local/bin/bugout-kit; curl -sf localhost:8090/mux.json
           python3 tools/linux/real.py "$RUNNER_TEMP/shots"
       - uses: actions/upload-artifact@v4

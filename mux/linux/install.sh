@@ -1,5 +1,6 @@
 #!/bin/sh
 # Install Bugout Kit for this user and open it. No administrator rights, nothing outside your home folder.
+# The same file is on a Bugout drive as "Install on this PC (Linux).sh": there it needs no internet.
 #   sh install.sh             install or update, then open
 #   sh install.sh --no-open   install or update only
 set -eu
@@ -18,7 +19,7 @@ mkdir -p "$root" "$data/applications" "$data/icons/hicolor/scalable/apps" "$HOME
 if [ "$here" != "$root" ]; then
   [ ! -f "$root/Mux/bugout-kit.py" ] || python3 "$root/Mux/bugout-kit.py" --stop >/dev/null 2>&1 || true
   # The app only. Your AI, books, maps, documents and saved information in the same folder are not touched.
-  cp -R "$here/Mux" "$here/AI" "$here/install.sh" "$here/uninstall.sh" "$here/READ ME.txt" "$root/"
+  python3 -B "$here/Mux/bugout-kit.py" --copy-app "$here" "$root"
 fi
 mkdir -p "$root/Documents" "$root/Knowledge" "$root/AI/models" "$root/Maps"
 
