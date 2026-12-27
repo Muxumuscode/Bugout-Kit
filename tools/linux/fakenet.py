@@ -1,5 +1,5 @@
 """A stand-in internet for the tests: the download sites the app uses, with small files, dropped connections and newer editions."""
-import gzip, hashlib, io, json, re, struct, sys, tarfile, threading, time, urllib.parse, urllib.request, zipfile
+import hashlib, io, json, re, struct, sys, tarfile, threading, time, urllib.parse, urllib.request, zipfile
 from array import array
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 

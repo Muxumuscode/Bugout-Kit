@@ -203,7 +203,7 @@ class Drive(Base):
 
     @classmethod
     def setUpClass(c):
-        c.base = tempfile.mkdtemp(prefix='usb '); c.usb = REAL or os.path.join(c.base, 'My USB'); os.makedirs(c.usb, exist_ok=True); b = os.path.join(c.base, 'bin'); os.makedirs(b)
+        net.FILES.clear(); net.FILES.update(FRESH[0]); net.LISTS.clear(); net.LISTS.update({k: list(v) for k, v in FRESH[1].items()}); net.SLOW.clear(); net.CUT.clear(); c.base = tempfile.mkdtemp(prefix='usb '); c.usb = REAL or os.path.join(c.base, 'My USB'); os.makedirs(c.usb, exist_ok=True); b = os.path.join(c.base, 'bin'); os.makedirs(b)
         for n, s in dict(ptyxis='printf "a phrase\\na phrase\\n\\n" | "$2" "$3"', **{'xdg-open': 'echo "$1" >> "$HOME/opened"'}).items():
             open(os.path.join(b, n), 'w').write('#!/bin/sh\n' + s + '\n'); os.chmod(os.path.join(b, n), 0o755)
         open(os.path.join(c.usb, 'holiday.jpg'), 'w').write('mine')
@@ -280,7 +280,7 @@ class Drive(Base):
     def test_06_a_newer_app_goes_to_the_drive(self):
         f = self.d('Mux/bugout-mux.ps1'); t = self.read(f).decode(); v = self.get('mux.json')['version']; open(f, 'w', encoding='utf-8', newline='').write(t.replace("$appVersion = '%s'" % v, "$appVersion = '2020.1.1'"))
         open(self.d('Vault/READ ME.txt'), 'w').write('my own note'); self.assertEqual(self.get('packs')['app']['drive'], '2020.1.1'); self.assertEqual(self.post('packs/app?from=pc&to=pc')[0], 400); self.assertEqual(self.post('packs/app?from=pc&to=drive')[0], 200); self.kinds()
-        self.assertEqual(self.get('packs')['app']['drive'], v); self.assertEqual(self.read('Vault/READ ME.txt'), b'my own note'); r = self.check('--full'); self.assertIn('READ ME.txt', r.stdout); self.assertIn('(1)', r.stdout, 'only the note I changed')
+        self.assertEqual(self.get('packs')['app']['drive'], v); self.assertEqual(self.read('Vault/READ ME.txt'), b'my own note'); r = self.check('--full'); self.assertEqual(r.returncode, 0, r.stdout)   # what people write in Vault is theirs, not damage
 
     def test_07_share_and_chat(self):
         self.assertEqual(self.act('share', '1'), 200); s = self.get('mux.json')['share']; self.assertTrue(s['on'], s); u = s['url']; self.assertNotIn('127.0.0.1', u)
@@ -334,7 +334,7 @@ class Drive(Base):
         self.away(); net.SLOW.clear(); self.back(); self.want(lib_disaster=(None, True)); self.kinds(); self.assertEqual(self.read('Knowledge/zimgit-post-disaster_en_2024-08.zim'), net.FILES[u])
 
 
-NET = net.start(); TILES = net.fill(mc); net.patch.__globals__['NET'] = NET
+NET = net.start(); TILES = net.fill(mc); net.patch.__globals__['NET'] = NET; FRESH = dict(net.FILES), {k: list(v) for k, v in net.LISTS.items()}
 _real = urllib.request.urlopen
 def _maps_only(q, *a, **k):   # (the map tests run in this process)
     u = q.full_url if isinstance(q, urllib.request.Request) else q

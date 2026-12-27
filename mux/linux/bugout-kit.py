@@ -273,6 +273,16 @@ def refresh():
                 S['trouble'] = str(e); log('Problem :', e)
 
 
+def guests_library(wait=8):
+    """Whether the shared library runs. Just after sharing starts it needs a moment: wait for it, or the first phone finds nothing."""
+    end = time.time() + wait
+    while guests.alive() and guests.what != S.get('shared') and time.time() < end:
+        if guests.answers('/catalog/v2/root.xml'):
+            S['shared'] = guests.what; break
+        time.sleep(0.2)
+    return guests.alive()
+
+
 def refresh_library():
     z = zims(); exe = kiwix_exe(); want = [stamp(f) for f in ([exe] + z)] if exe and z else None
     for e, on, host, port in ((kiwix, True, '127.0.0.1', 8081), (guests, S['share'], '0.0.0.0', 8082)):
@@ -1791,7 +1801,7 @@ class Guest(Handler):
             if path == 'mux.json':
                 c = config(); host = re.sub(r'[^\w.\-]', '', (self.headers.get('Host') or '').rsplit(':', 1)[0])
                 return self.send(200, dict(platform='guest', guest=True, title=c.get('title', 'Bugout Kit'), emergency=c.get('emergency', '911'), country=c.get('country'), lang=c.get('lang'), drive=False, llama=None, actions=[],
-                                           kiwix='http://%s:%d' % (host, guests.port) if guests.alive() and host else None))
+                                           kiwix='http://%s:%d' % (host, guests.port) if host and guests_library() else None))
             if path in GUEST_FILES:
                 return self.send_file(os.path.join(WEB, *path.split('/')))
             self.send(404, 'not found')
