@@ -53,7 +53,8 @@ try:
         a = p.inner_text('#v-ask'); say('answered in %ds' % (time.time() - t)); print(a[:3000]); shot('6-ask')
         if 'boil' not in a.lower(): bad.append('the answer does not mention boiling')
         # --- a Bugout drive: a real exFAT one that cannot run programs (see linux.yml), with the real programs and the 2B AI on it ---
-        p.evaluate("go('makedrive')"); p.click('[data-prep="/media/usb"]', timeout=20000); wait(idle, 'the drive to be prepared', 120); wait(lambda: get('mux.json')['drive'], 'the drive', 20); time.sleep(8)
+        p.evaluate("go('makedrive')"); p.wait_for_selector('[data-prep="/media/usb"]', state='attached', timeout=20000); p.evaluate('''() => document.querySelector('[data-prep="/media/usb"]').click()''');   # (folded under "Other drives": it is not a USB one)
+        wait(idle, 'the drive to be prepared', 120); wait(lambda: get('mux.json')['drive'], 'the drive', 20); time.sleep(8)
         p.evaluate("async w => { go('storage'); await pkSend(w); }", {i: dict(pc=None, drive=True) for i in ('lib-basics', 'ai-2b', 'map-pn')}); j = wait(idle, 'copies to the drive', 900); say([(x['pack'], x['kind'], x['state'], x['msg']) for x in j]); assert all(x['state'] == 'done' for x in j)
         for v in ('home', 'tools', 'storage', 'makedrive', 'maps', 'updates'):
             p.evaluate('v => go(v)', v); time.sleep(3); shot('7-drive-' + v)
