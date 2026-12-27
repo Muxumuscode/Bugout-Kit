@@ -116,7 +116,10 @@ function Write-ReaderFile($s, $path, [byte[]]$data, $tick, $base, $name) {
 function Send-CardsToStream($web, $s, $pack, $tick) {
   # Returns the version the reader had ('' when none).
   $root = @(Get-ReaderList $s '/')
-  if (-not ($root -contains '.crossmux' -or $root -contains '.crosspoint')) { throw 'What is plugged in is not an InkMux reader.' }
+  # A reader that hides hidden folders (the normal setting) leaves its own out of the list, but refuses by name when asked for it.
+  $ours = $root -contains '.crossmux' -or $root -contains '.crosspoint'
+  if (-not $ours) { try { [void]@(Get-ReaderList $s '/.crossmux') } catch { $ours = "$($_.Exception.Message)" -like '*protected_path*' } }
+  if (-not $ours) { throw 'What is plugged in is not an InkMux reader.' }
   $had = ''
   if ($root -contains 'bugout' -and @(Get-ReaderList $s '/bugout') -contains 'pack.json') { $had = "$(Get-PackVersion (Read-ReaderFile $s '/bugout/pack.json'))" }
   # An unfinished copy is never taken: its pack.json goes first, and the new one is written last.
