@@ -116,6 +116,10 @@ documented source (`android/get-engines.ps1` downloads and checks them).
     changes approved (man o' war, opioid breaths), in cards 2026-12-26i.
 25. **MiniMux** (voice assistant): remind the owner to check the go-bag and update the drive, and read a card out word for word
     when asked about an emergency, never its own wording. The work is on MiniMux's side; it needs the published pack below.
+29. **A monthly check of downloads and card sources** (idea, 2026-12-27; not started). A free GitHub job, like the mesh table's:
+    does every download in `catalog.json` still answer, and did the official page behind a card change? A changed page gets a
+    Verifact Quick look at that card only, and the owner approves any change. First the cards need links: `sources` holds names,
+    not addresses. On 2026-12-27 the downloads answered (place-name files and the book split in parts: a sample of each).
 26. **The old name still matters.** The app looks for updates at `Muxumuscode/bugout-disk`, which works only through GitHub's
     redirect. Never create a new repository with that name. Move the app and `catalog.json` to `Bugout-Kit` in a release.
 
