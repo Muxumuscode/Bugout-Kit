@@ -1,0 +1,21 @@
+BUGOUT KIT for Linux - help in an emergency when there is no internet
+
+1. Open a terminal in this folder and type:   sh install.sh
+   It installs only for you (no administrator rights) and opens the app.
+2. The first screen explains what it does and downloads the AI and the library.
+3. Let the downloads finish while you still have internet. After that, everything works offline.
+
+Later: open "Bugout Kit" from your apps menu, or type  bugout-kit  in a terminal.
+Turn it off: Tools, Turn off Bugout Kit (or  bugout-kit --stop).
+Remove it:   sh ~/.local/share/bugout-kit/uninstall.sh   (your documents and saved information stay)
+
+Needs a 64-bit Intel or AMD computer and Python 3.8 or newer, which most desktop Linux systems already have.
+Not in the Linux version yet: Bugout drives, phone setup, sharing over Wi-Fi and the vault.
+
+
+BUGOUT KIT para Linux - ayuda en una emergencia cuando no hay internet
+
+1. Abra una terminal en esta carpeta y escriba:   sh install.sh
+   Se instala solo para usted (sin permisos de administrador) y abre la app.
+2. La primera pantalla explica qué hace y descarga la IA y la biblioteca.
+3. Deje terminar las descargas mientras tiene internet. Después todo funciona sin conexión.

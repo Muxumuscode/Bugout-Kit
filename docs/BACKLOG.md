@@ -89,8 +89,21 @@ documented source (`android/get-engines.ps1` downloads and checks them).
       the essentials and one for everything. Phone settings of the 9B have no safety result yet.
     - **Phone, still missing:** the app's own street map (Organic Maps does that job today); saving to an SD card; downloads past
       Android 15's limit of about 6 hours a day in the background (they go on while the app is open, and resume).
-    - **Linux, not started:** only `drive/AI/ask-bugout.sh` (AI and library) exists. It needs its own small server for `mux/web`,
-      with the same downloads, library, maps, documents and vault as the PC app.
+    - **Linux: step 1 built 2026-12-26** (`mux/linux`), not yet tried by a person on a real Linux computer. Steps 2 and 3 are not started.
+      Each release: raise `VERSION` in `mux/linux/bugout-kit.py` with the PC app's, and attach `python tools/make-linux-app.py`'s file.
+      - **What:** one small server in Python 3, standard library only (nothing to install on Ubuntu, Mint, Fedora, Debian, Bazzite or
+        SteamOS), serving the same `mux/web` page and addresses as `mux/pc/bugout-mux.ps1`. The page shows what the app says it can do,
+        so what Linux lacks stays hidden. A download of its own in each release; no administrator rights; 64-bit Intel/AMD first.
+      - **Step 1, everything on this computer:** cards, family info, checklist, AI (picked by memory and graphics card), library, maps,
+        documents, downloads that resume and are checked, updates, an entry in the apps menu.
+      - **Step 2, with the Bugout drive:** find it, use it, run from it (exFAT cannot run programs, so they are copied to the computer
+        first), copy both ways, share on the Wi-Fi, nearby chat, vault with KeePassXC.
+      - **Step 3, other devices:** set up a phone by USB, update an InkMux reader, the mesh radio pages.
+      - **Left out:** repairing Windows, driver backup, formatting or making a bootable drive (the riskiest button: it erases a disk),
+        reading scanned documents (it uses Windows' own reader), Test for phones.
+      - **Tests:** GitHub's Ubuntu machines on every change, plus Fedora in a container: the server's answers compared with the PC app's,
+        a real library and the smallest AI started and asked, a cut download resumed, an exFAT drive. A real Linux computer with a
+        screen, a graphics card and a phone still has to be tried by a person.
 
 ### F. Working with the owner's other projects (2026-12-26, ideas)
 24. **Check each card against its sources with Verifact** (the owner's private fact-checker: several AI models check each claim

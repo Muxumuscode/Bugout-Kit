@@ -3,3 +3,7 @@ mux/web/pack.json -text
 mux/web/cards.json -text
 mux/web/cards-es.json -text
 mux/web/emergency.json -text
+
+# Linux runs these: never Windows line endings.
+mux/linux/* text eol=lf
+tools/linux/* text eol=lf
