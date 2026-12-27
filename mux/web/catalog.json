@@ -1,5 +1,5 @@
 {
- "version": "2026-12-26b",
+ "version": "2026-12-26c",
  "app": "2026.12.18",
  "catalogUrl": "https://raw.githubusercontent.com/Muxumuscode/bugout-disk/main/mux/web/catalog.json",
  "appRepo": "Muxumuscode/bugout-disk",
@@ -397,6 +397,8 @@
     {
      "path": "Knowledge/",
      "match": "Knowledge/wikipedia_en_medicine_maxi_*.zim",
+     "size": 1864210320,
+     "name": {"en": "Medical Wikipedia with pictures (English)", "es": "Wikipedia médica con imágenes (inglés)"},
      "src": {
       "type": "kiwix",
       "dir": "wikipedia",
@@ -406,6 +408,8 @@
     {
      "path": "Knowledge/",
      "match": "Knowledge/mdwiki_en_all_maxi_*.zim",
+     "size": 2302838768,
+     "name": {"en": "MDWiki medical encyclopedia (English)", "es": "MDWiki: enciclopedia médica (inglés)"},
      "src": {
       "type": "kiwix",
       "dir": "other",
@@ -439,6 +443,8 @@
     {
      "path": "Knowledge/",
      "match": "Knowledge/wikipedia_es_medicine_maxi_*.zim",
+     "size": 468834575,
+     "name": {"en": "Medical Wikipedia with pictures (Spanish)", "es": "Wikipedia médica con imágenes (español)"},
      "src": {
       "type": "kiwix",
       "dir": "wikipedia",
@@ -448,6 +454,8 @@
     {
      "path": "Knowledge/",
      "match": "Knowledge/wikipedia_es_all_mini_*.zim",
+     "size": 4114469175,
+     "name": {"en": "All of Spanish Wikipedia, introductions only", "es": "Toda la Wikipedia en español, solo introducciones"},
      "src": {
       "type": "kiwix",
       "dir": "wikipedia",
@@ -1057,7 +1065,8 @@
      "match": "Tools/Android/APKs/Briar.apk",
      "src": {
       "type": "url",
-      "url": "https://briarproject.org/apk/briar.apk"
+      "url": "https://briarproject.org/apk/briar.apk",
+      "fdroid": "org.briarproject.briar.android"
      }
     },
     {

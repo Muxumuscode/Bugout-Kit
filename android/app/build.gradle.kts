@@ -21,10 +21,14 @@ android {
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
     // Engines run as programs, so they must be unpacked on the phone (lib*.so in nativeLibraryDir).
+    testOptions { unitTests.isIncludeAndroidResources = true }
     packaging { jniLibs { useLegacyPackaging = true } }
     sourceSets["main"].jniLibs.srcDir("../engines/jniLibs")          // filled by get-engines.ps1
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("muxassets"))
 }
+
+// Tests only (nothing of this is in the app): gradle testReleaseUnitTest. With BUGOUT_NET=1 they also download two small books.
+dependencies { testImplementation("junit:junit:4.13.2"); testImplementation("org.robolectric:robolectric:4.14.1") }
 
 // The phone app shows the exact same screen as the PC: copy it from ../../mux/web at build time.
 val copyMuxWeb by tasks.registering(Copy::class) {

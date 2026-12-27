@@ -79,6 +79,19 @@ documented source (`android/get-engines.ps1` downloads and checks them).
    every phone type). `catalog.json` and `build.ps1` take both names. Not yet installed over the older one on a phone.
 23. **Phone, still not tried:** a long download with the screen off (Android 15's daily limit), and Ask on your own documents.
 
+27. **Update buttons only when there is an update: built 2026-12-26, not yet tried on a real phone.** The phone reads the version
+    Android has installed; the PC reads an unpacked tool's own version. Still open: the library engine 4.0.0 (now offered over
+    3.8) has not been tried with the app; adb, Sysinternals, Kiwix desktop, Memtest86+ and Meshtastic web carry no version to compare.
+
+28. **The same kit on a PC, a phone and Linux (the owner's goal, 2026-12-26).**
+    - **Phone, built 2026-12-26, not yet tried on a real phone:** This phone offers the whole library (all of Wikipedia, iFixit,
+      MedlinePlus, Ready.gov, travel, Where There Is No Doctor) and the 9B AI on phones with 11 GB of memory, with one button for
+      the essentials and one for everything. Phone settings of the 9B have no safety result yet.
+    - **Phone, still missing:** the app's own street map (Organic Maps does that job today); saving to an SD card; downloads past
+      Android 15's limit of about 6 hours a day in the background (they go on while the app is open, and resume).
+    - **Linux, not started:** only `drive/AI/ask-bugout.sh` (AI and library) exists. It needs its own small server for `mux/web`,
+      with the same downloads, library, maps, documents and vault as the PC app.
+
 ### F. Working with the owner's other projects (2026-12-26, ideas)
 24. **Check each card against its sources with Verifact** (the owner's private fact-checker: several AI models check each claim
     against live pages). Start with doses, times, temperatures and "never do" lines. A person reads every finding before a

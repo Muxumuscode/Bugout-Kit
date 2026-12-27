@@ -533,7 +533,7 @@ function Invoke-PackPlan($want) {
     foreach ($t in 'pc', 'drive') {
       $root = $roots[$t]; if (-not $root -or $null -eq $w.$t) { continue }
       $s = Get-PackState $p $root
-      if (-not $w.$t -and $s.have -ne 'no') { Remove-PackFiles $p $root; $removed += "$($p.id)@$t" }
+      if (-not $w.$t -and $s.have -ne 'no') { Remove-PackFiles $p $root; $removed += "$($p.id)@$t"; $script:pk.updates.Remove("$($p.id)@$t") }   # (and Updates stops offering it)
     }
   }
   foreach ($t in 'pc', 'drive') {
@@ -1100,6 +1100,19 @@ $script:pkWorker = [PowerShell]::Create()
     foreach ($x in $ps) { Stop-Process -Id $x.ProcessId -Force -ErrorAction SilentlyContinue }
     if ($ps) { Start-Sleep -Milliseconds 800; $pk.changed = $true }
   }
+  # The version number in a name ("KeePassXC-2.8.0-x64" -> 2.8.0). Nothing when it has none.
+  function VerIn($t) { $m = [regex]::Match(("$t" -replace '(?<=\d), ?(?=\d)', '.'), '\d+(\.\d+)+'); if ($m.Success -and $m.Value -match '[1-9]') { $m.Value } }
+  function VerCmp($a, $b) {
+    $x = @("$a".Split('.') | ForEach-Object { [double]$_ }); $y = @("$b".Split('.') | ForEach-Object { [double]$_ })
+    for ($i = 0; $i -lt [math]::Max($x.Count, $y.Count); $i++) { $p = if ($i -lt $x.Count) { $x[$i] } else { 0 }; $q = if ($i -lt $y.Count) { $y[$i] } else { 0 }; if ($p -ne $q) { return $(if ($p -gt $q) { 1 } else { -1 }) } }
+    0
+  }
+  # The version of an unpacked tool that was put here without a record (the drive builder): from its file or folder name, or the program itself.
+  function Get-SeenVersion($f) {
+    foreach ($c in $f.Name, $f.Directory.Name, $f.VersionInfo.FileVersion, $f.VersionInfo.ProductVersion) { $v = VerIn $c; if ($v) { return $v } }
+    $j = Join-Path $f.DirectoryName 'version.json'; if (Test-Path -LiteralPath $j) { try { $v = VerIn (Get-Content -LiteralPath $j -Raw | ConvertFrom-Json).version; if ($v) { return $v } } catch {} }   # (a web app's own)
+    if ($f.Name -eq 'kiwix-serve.exe') { try { return VerIn (@(& $f.FullName --version 2>$null)[0]) } catch {} }
+  }
   # Is a newer edition of this file entry published? new / current / unknown (no record of what is here) / error.
   function Get-Stale($root, $e) {
     if ($e.src.type -in 'parts', 'ventoy-persistence') { return @{ state = 'current' } }   # a fixed book; your Fedora save file is never replaced
@@ -1108,7 +1121,13 @@ $script:pkWorker = [PowerShell]::Create()
     $have = Get-Matched $root $e.match   # (no @(): it would turn "none found" into one item)
     if ($e.unzip -or $e.untar) {
       if (-not $have.Count) { return @{ state = 'missing' } }   # not here at all: Storage adds it, Updates only refreshes
-      if (-not $rec) { return @{ state = 'unknown'; from = ''; to = $it.name; items = $its; size = $it.size } }
+      if (-not $rec) {
+        $pub = VerIn $it.name; $seen = if ($pub) { Get-SeenVersion $have[0] }
+        if ($seen) { if ((VerCmp $pub $seen) -le 0) { return @{ state = 'current'; to = $it.name } }; return @{ state = 'new'; from = $seen; to = $it.name; items = $its; size = $it.size } }
+        return @{ state = 'unknown'; from = ''; to = $it.name; items = $its; size = $it.size }
+      }
+      # Some tools are always published under the same name with no checksum: there, another size is another edition.
+      if (-not $it.sha -and $rec.name -eq $it.name -and [double]$rec.size -gt 0 -and [double]$it.size -gt 0 -and [double]$rec.size -ne [double]$it.size) { return @{ state = 'new'; from = "$($rec.date)"; to = $it.name; items = $its; size = $it.size } }
       if ($rec.name -eq $it.name -and (-not $it.sha -or -not $rec.sha -or $rec.sha -eq $it.sha)) { return @{ state = 'current'; to = $it.name } }
       return @{ state = 'new'; from = $rec.name; to = $it.name; items = $its; size = $it.size }
     }
