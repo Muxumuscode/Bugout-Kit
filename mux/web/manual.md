@@ -102,9 +102,12 @@ Words: storage, downloads, apply, space, download ai, download library, copy to 
 Bugout Kit runs on 64-bit Intel and AMD Linux computers (Ubuntu, Debian, Fedora and others) with Python 3.8 or newer, which most desktop Linux systems already have. Install: from the release page download BugoutMux-Linux.tar.gz, unpack it, open a terminal in the bugout-kit folder and type: sh install.sh. It installs only for you, with no administrator rights and no sudo, in the folder .local/share/bugout-kit of your home, and opens the app. After that, open Bugout Kit from the apps menu, or type bugout-kit in a terminal.
 It has the emergency cards, family info, go-bag checklist, Ask Bugout (the offline AI), the library, maps, your documents, Storage and downloads, and Updates, the same as on Windows. An NVIDIA card with its driver makes the AI faster; if the card fails, the AI starts again on the processor.
 Not on Linux yet: the Bugout drive, setting up a phone, updating a reader, sharing and Nearby chat, opening the Vault from the app (KeePassXC from your system's app store opens the same .kdbx file), making scanned PDFs readable, and Fix a PC.
-Closing the window leaves the AI and library running, so it opens fast next time. To stop everything and free the memory: Tools > Turn off Bugout Kit, or type bugout-kit --stop. A download that was running resumes when you open the app again and press Apply.
+Words: linux, ubuntu, debian, fedora, mint, install on linux, terminal / linux, ubuntu, instalar en linux, terminal
+
+## Turn off or remove Bugout Kit on Linux
+Closing the window leaves the AI and library running, so it opens fast next time. To stop everything and free the memory: Tools > Turn off Bugout Kit, or type bugout-kit --stop. A download that was running stops: next time, tick it again in Storage and downloads and press Apply, and it goes on from where it was.
 Remove it: in a terminal, sh ~/.local/share/bugout-kit/uninstall.sh. It deletes the app, the AI, the books and the maps, and keeps your documents and saved information (add --all to delete those too).
-Words: linux, ubuntu, debian, fedora, mint, install on linux, terminal, turn off, quit, stop the app, uninstall, remove the app / linux, ubuntu, instalar en linux, terminal, apagar, cerrar la app, detener, desinstalar, quitar la app
+Words: linux, turn off, quit, stop the app, uninstall, remove the app, delete / linux, apagar, cerrar la app, detener, desinstalar, quitar la app, borrar
 
 ## Opening Bugout Kit twice (on a PC)
 If Bugout Kit is already open, starting it again (from the shortcut or from the drive) shows the one that is open instead of starting a second one, even after you closed only its page: the small black window that says "keep this window open" is the app. To really stop it, close that black window. To run the drive's copy instead of this PC's, close the open one first.
