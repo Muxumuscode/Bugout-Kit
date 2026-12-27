@@ -5,7 +5,7 @@ temperatures, distances, "never do" lines) were compared with live official page
 approved all of part A and the boiling height in part B: **they are in card version 2026-12-26h.** The rest of part B stays as it was.
 
 What this is not: a review by a doctor or first-aid trainer. The comparison was done by an AI reading the pages. Verifact, the
-second check planned in backlog 24, has **not** run: it had no key in the browser used. Its questions are at the end.
+second check planned in backlog 24, ran on 7 questions later the same day: results at the end.
 
 ## A. Changes made (the quoted card text is the old one)
 
@@ -81,6 +81,28 @@ an inch, foot, gallon or Fahrenheit figure left out on purpose.
 - Landslide "uphill and to the side", and sheltering from chemicals with wet towels.
 - Ready.gov and the American Heart Association guideline pages refuse automatic reading, so other official pages were used.
 - Computer, phone, radio and rescue-signal cards were read for sense and Spanish only, not checked against sources.
+
+## Verifact (Quick) results, 2026-12-26
+
+One AI model wrote each answer from live pages and a model from another company checked each statement once. The pages named were
+read by those models, not opened again by hand. The owner approved both suggestions: they are in card version 2026-12-26i.
+
+**Two changes made**
+- **Man o' war and vinegar (question 1): disputed.** Vinegar for box jellyfish holds up. For the Portuguese man o' war, the Merck
+  Manual and the Red Cross advise against it and the international resuscitation review (ILCOR) backs sea water and heat; studies of
+  2017 and 2025 favor vinegar. This changes the "keep the card" advice in B1. Added at the start of step 2 of the jellyfish card:
+  "PORTUGUESE MAN O' WAR (blue or purple float): rinse with sea water, no vinegar (experts disagree on it)."
+- **Opioid breaths (question 7).** Card: 1 breath every 5 seconds. The American Heart Association (2025) says every 6; harm reduction
+  groups say 5. Now: "1 breath every 5 to 6 seconds".
+
+**The card can stay**
+- Head injury (2): no official agreed schedule exists. Checking that they wake is sensible when no doctor has seen them.
+- Gas (3): New Hampshire, Massachusetts and Ameren say leave at once, don't open windows. Pennsylvania and Cadent (UK) differ.
+- Dengue (4): CDC's page for clinicians and a WHO South-East Asia booklet allow lukewarm sponging as an extra; the UK's NICE advises
+  against it for fever under 5 years. The card leaves it out, which is not unsafe.
+- Boiling (5): CDC above 6,500 ft, EPA above 5,000 ft. The card's 1,000 m is stricter than both. (EPA's page converts 5,000 ft wrongly.)
+- Rehydration drink (6): confirmed. WHO's cholera questions and answers gives 6 level teaspoons of sugar and half of salt in 1 liter.
+  This settles the first point of section D.
 
 ## Questions for Verifact (Quick)
 
