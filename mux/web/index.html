@@ -589,6 +589,7 @@ function vaultHowTo(pc, ready) {
     <ol class="note">${steps.map(x => `<li>${x}</li>`).join('')}</ol></details>`;
 }
 async function showVault() {
+  if (CFG.platform === 'pc' && !CFG.keepass && has('vaultcheck')) await act('vaultcheck');   // look again: it may have just been downloaded
   await loadConfig(); clearInterval(vaultPoll);
   const pc = CFG.platform === 'pc', ready = !!CFG.vaultReady, where = CFG.vaultOnDrive ? L('on the Bugout Disk', 'en el Bugout Disk') : pc ? L('on this PC', 'en esta PC') : L('on this phone', 'en este teléfono');
   const vl = await load('vaultlist') || {}, vp = await load('vaultphone');
@@ -629,10 +630,11 @@ async function showVault() {
   if ($('vOpen')) $('vOpen').onclick = busyBtn(async () => { localStorage.mux_vaultTut = '1'; await act('vault'); await sleep(1500); }, W.open());
   const waitFor = (test, msg, ms) => { const t0 = Date.now(); vaultPoll = setInterval(async () => { await loadConfig(); if (test()) { clearInterval(vaultPoll); renderHome(); showVault(); } else if (Date.now() - t0 > ms) clearInterval(vaultPoll); }, 3000); $('vMsg').innerHTML = msg; };
   if ($('vCreate')) $('vCreate').onclick = busyBtn(async () => { await act('vaultcreate'); waitFor(() => CFG.vaultReady, CFG.vaultSave ? L('Waiting for the new vault…', 'Esperando la bóveda nueva…') : L('Waiting for the window… type your master password there (twice).', 'Esperando la ventana… escriba su contraseña maestra ahí (dos veces).'), 15 * 60e3); }, W.open());
-  if ($('vGet')) $('vGet').onclick = busyBtn(async () => {
-    await fetch('packs/apply?token=' + CFG.token, { method: 'POST', body: JSON.stringify({ 'tool-keepassxc': CFG.installed || !CFG.drive ? { pc: true } : { drive: true } }) });
+  const follow = () => {   // wait for the download, then show the next step
+    clearInterval(vaultPoll);
     const t0 = Date.now(); $('vMsg').textContent = L('Downloading…', 'Descargando…');
     vaultPoll = setInterval(async () => {
+      if (!$('vMsg')) { clearInterval(vaultPoll); return; }
       let jobs = []; try { jobs = await (await fetch('packs/jobs', { cache: 'no-store' })).json(); } catch (e) {}
       const j = jobs.find(x => x.pack === 'tool-keepassxc');
       if (j && /error|cancelled/.test(j.state || '')) { clearInterval(vaultPoll); $('vMsg').textContent = L('Download failed: check the internet and try again.', 'La descarga falló: revise el internet e intente otra vez.'); return; }
@@ -640,6 +642,11 @@ async function showVault() {
       if (j) $('vMsg').textContent = L('Downloading… ', 'Descargando… ') + (j.total ? Math.round(100 * j.done / j.total) + '%' : '');
       if (Date.now() - t0 > 20 * 60e3) clearInterval(vaultPoll);
     }, 2500);
+  };
+  if ($('vGet') && CFG.packs) try { if ((await (await fetch('packs/jobs', { cache: 'no-store' })).json()).some(j => j.pack === 'tool-keepassxc' && /queued|running|checking/.test(j.state)) && $('vMsg')) follow(); } catch (e) {}   // the screen was drawn again half way
+  if ($('vGet')) $('vGet').onclick = busyBtn(async () => {
+    await fetch('packs/apply?token=' + CFG.token, { method: 'POST', body: JSON.stringify({ 'tool-keepassxc': CFG.installed || !CFG.drive ? { pc: true } : { drive: true } }) });
+    follow();
   }, W.start());
 }
 

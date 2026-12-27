@@ -218,7 +218,8 @@ class Drive(Base):
     def kinds(self): wait(lambda: not any(j['state'] in ('queued', 'running', 'checking') for j in self.get('packs/jobs')), 'the jobs', 90); j = self.get('packs/jobs'); self.assertEqual({x['state'] for x in j}, {'done'}, j); return {(x['pack'], x['target']): x['kind'] for x in j}
     def state(self, i): return next({t: p[t]['have'] for t in ('pc', 'drive')} for p in self.get('packs')['state'] if p['id'] == i)
     def act(self, name, arg=''): return self.raw('act?name=%s&arg=%s&token=%s' % (name, arg, self.get('mux.json')['token']))[0]
-    def books(self, c=None): return [a for a in json.loads(urllib.request.urlopen((c or self.get('mux.json'))['kiwix'] + '/').read()) if a.endswith('.zim')]
+    def books(self, c=None):
+        u = (c or self.get('mux.json'))['kiwix']; return [a for a in json.loads(urllib.request.urlopen(u + '/').read()) if a.endswith('.zim')] if u else []   # (none while it restarts)
 
     def away(self):
         if REAL:
@@ -317,7 +318,7 @@ class Drive(Base):
             c = wait(lambda: (lambda c: c if c['kiwix'] and c['llama'] else None)(self.get('mux.json')), 'the app on the drive'); self.assertEqual((c['drive'], c['installed'], c['vaultReady']), (True, False, True)); self.assertNotIn('eject', c['actions']); self.assertEqual(len(self.books(c)), 4)
             i = self.get('packs'); self.assertEqual((i['pc']['ready'], i['drive']['root'], i['app']['installed']), (False, self.usb, False)); self.assertEqual(self.post('store?key=family', {'b': 1})[0], 200); self.assertEqual(json.loads(self.read('Mux/data/family.json')), {'b': 1})
             self.want(lib_basics=(True, None)); k = self.kinds(); self.assertEqual(k, {('app', 'pc'): 'install', ('engine-lib-linux', 'pc'): 'copy', ('lib-basics', 'pc'): 'copy'}); r = os.path.join(home, '.local/share/bugout-kit')
-            self.assertTrue(os.path.isfile(r + '/uninstall.sh') and os.path.isfile(home + '/.local/bin/bugout-kit')); wait(lambda: all(b.startswith(r) for b in self.books()), 'the copy on this computer')
+            self.assertTrue(os.path.isfile(r + '/uninstall.sh') and os.path.isfile(home + '/.local/bin/bugout-kit')); wait(lambda: (lambda l: l and all(b.startswith(r) for b in l))(self.books()), 'the copy on this computer')
             s = subprocess.run(['sh', self.d('Bugout Kit (Linux).sh'), '--stop'], env=env, capture_output=True, text=True); self.assertIn('is off', s.stdout, s.stderr); p.wait(15); self.assertEqual({f for f in os.listdir(self.d('Mux'))} - before, set(), 'nothing left on the drive')
         except BaseException:
             print(open(home + '/log').read()[-4000:]); raise

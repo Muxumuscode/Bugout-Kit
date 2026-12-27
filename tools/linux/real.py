@@ -24,6 +24,10 @@ def idle():
 
 
 def failed():
+    try:
+        print('screen:', p.inner_text('.view.on')[:1500]); shot('failed'); print(get('packs/jobs')[-3:])
+    except Exception as e:
+        print('no screen:', e)
     for n in ('app.log', 'library.log', 'ai.log'):
         f = os.path.join(root, 'Mux/data', n)
         if os.path.exists(f):
@@ -31,7 +35,8 @@ def failed():
 
 
 try:
-    with sync_playwright() as pw:
+    pw = sync_playwright().start()   # (left open, so a failure can still take a picture)
+    if True:
         b = pw.chromium.launch(channel='chrome'); p = b.new_page(viewport=dict(width=1100, height=820), locale='en-US')
         p.on('pageerror', lambda e: bad.append('page error: %s' % e)); p.on('dialog', lambda d: d.accept())
         shot = lambda n: p.screenshot(path=os.path.join(out, n + '.png'), full_page=True)
@@ -59,7 +64,8 @@ try:
         for v in ('home', 'tools', 'storage', 'makedrive', 'maps', 'updates'):
             p.evaluate('v => go(v)', v); time.sleep(3); shot('7-drive-' + v)
         # --- the vault with the real KeePassXC: a password typed twice in a "terminal" ---
-        p.evaluate("go('vault')"); time.sleep(2); p.click('#vGet'); wait(lambda: get('mux.json')['keepass'], 'KeePassXC', 300); p.wait_for_selector('#vCreate', timeout=30000); shot('8-vault-new'); p.click('#vCreate'); v = wait(lambda: get('mux.json')['vaultName'], 'the vault', 60); say('vault:', v); time.sleep(6); shot('8-vault')
+        p.evaluate("go('vault')"); time.sleep(2); p.click('#vGet'); time.sleep(1); p.evaluate('muxReload()');   # (drawn again half way: it must keep waiting)
+        wait(lambda: get('mux.json')['keepass'], 'KeePassXC', 300); p.wait_for_selector('#vCreate', timeout=30000); shot('8-vault-new'); p.click('#vCreate'); v = wait(lambda: get('mux.json')['vaultName'], 'the vault', 60); say('vault:', v); time.sleep(6); shot('8-vault')
         app = [os.path.join(root, 'Tools/Linux', x) for x in os.listdir(root + '/Tools/Linux')][0]; e = dict(os.environ, APPIMAGE_EXTRACT_AND_RUN='1', QT_QPA_PLATFORM='offscreen')
         good, wrong = [subprocess.run([app, 'cli', 'db-info', '/media/usb/Vault/' + v], input=x + '\n', capture_output=True, text=True, env=e) for x in ('correct horse battery', 'no')]; print(good.stdout, good.stderr[-500:])
         if good.returncode or not wrong.returncode: bad.append('the vault does not open with its password, or opens with another')
