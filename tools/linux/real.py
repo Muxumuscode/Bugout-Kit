@@ -28,7 +28,7 @@ def failed():
         print('screen:', p.inner_text('.view.on')[:1500]); shot('failed'); print(get('packs/jobs')[-3:])
     except Exception as e:
         print('no screen:', e)
-    for n in ('app.log', 'library.log', 'ai.log'):
+    for n in ('app.log', 'library.log', 'ai.log', '/tmp/terminal.log'):
         f = os.path.join(root, 'Mux/data', n)
         if os.path.exists(f):
             print('=====', n); print(open(f, errors='replace').read()[-3000:])
