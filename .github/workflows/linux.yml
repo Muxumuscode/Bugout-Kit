@@ -51,6 +51,7 @@ jobs:
       - name: TEMPORARY what the real KeePassXC says
         if: always()
         run: |
+          sudo apt-get -qq update; sudo apt-get -qq -y install libegl1 libopengl0 libgl1 >/dev/null
           cd "$RUNNER_TEMP"; gh release download -R keepassxreboot/keepassxc -p 'KeePassXC-*-x86_64.AppImage' || true; ls -la *.AppImage; f=$(ls *.AppImage | head -1); chmod +x "$f"; export APPIMAGE_EXTRACT_AND_RUN=1 QT_QPA_PLATFORM=offscreen
           printf 'a long phrase\na long phrase\n' | "./$f" cli db-create --set-password piped.kdbx; echo "piped: $?"
           python3 - "./$f" <<'PY'
@@ -80,6 +81,7 @@ jobs:
         run: |
           python3 tools/make-linux-app.py "$RUNNER_TEMP/a.tar.gz" && mkdir "$RUNNER_TEMP/a" && tar xzf "$RUNNER_TEMP/a.tar.gz" -C "$RUNNER_TEMP/a"
           sh "$RUNNER_TEMP/a/bugout-kit/install.sh" --no-open
+          sudo apt-get -qq update; sudo apt-get -qq -y install libegl1 libopengl0 libgl1 >/dev/null   # what a desktop has and this machine lacks: KeePassXC needs it
           # a "terminal window" for the vault: a real one (pty) where somebody types the password twice
           printf '%s\n' '#!/usr/bin/env python3' 'import os, pty, sys, time' 'pid, fd = pty.fork()' 'if not pid: os.execvp(sys.argv[2], sys.argv[2:])' 'n = 0' 'while True:' '    try: b = os.read(fd, 4096)' '    except OSError: break' '    if not b: break' '    open("/tmp/terminal.log", "ab").write(b)' '    if b"assword" in b and b":" in b and n < 2 and b"Choose" not in b: n += 1; time.sleep(0.5); os.write(fd, b"correct horse battery\n")' > "$RUNNER_TEMP/ptyxis"
           chmod +x "$RUNNER_TEMP/ptyxis"; export PATH="$RUNNER_TEMP:$PATH" QT_QPA_PLATFORM=offscreen
