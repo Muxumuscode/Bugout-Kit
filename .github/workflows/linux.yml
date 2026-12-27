@@ -1,0 +1,51 @@
+# The Linux app: installed and used on real Linux computers, with a stand-in internet (fast) and with the real one.
+name: Linux app
+
+on:
+  pull_request:
+    paths: ['mux/linux/**', 'mux/web/**', 'mux/pc/bugout-mux.ps1', 'tools/linux/**', 'tools/make-linux-app.py', '.github/workflows/linux.yml']
+  push:
+    branches: [main]
+    paths: ['mux/linux/**', 'mux/web/**', 'tools/linux/**', 'tools/make-linux-app.py']
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['ubuntu:24.04', 'debian:12', 'fedora:latest', 'python:3.8-slim']
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    timeout-minutes: 15
+    steps:
+      - name: Python only, nothing else
+        run: |
+          if command -v dnf; then dnf -y -q install python3; elif ! command -v python3; then apt-get -qq update; apt-get -qq -y install python3 >/dev/null; fi
+          python3 --version
+      - uses: actions/checkout@v4
+      - name: Install it and use everything (as an ordinary user)
+        run: |
+          useradd -m visitor && chmod -R a+rX . && chmod a+rx "$(dirname "$PWD")" "$PWD"
+          python3 tools/make-linux-app.py /tmp/BugoutMux-Linux.tar.gz && chmod a+r /tmp/BugoutMux-Linux.tar.gz
+          su visitor -c "PYTHONDONTWRITEBYTECODE=1 PATH=$PATH python3 tools/linux/test_linux_app.py /tmp/BugoutMux-Linux.tar.gz"
+  real:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet --break-system-packages playwright
+      - name: Real downloads, library, AI and page
+        run: |
+          python3 tools/make-linux-app.py "$RUNNER_TEMP/a.tar.gz" && mkdir "$RUNNER_TEMP/a" && tar xzf "$RUNNER_TEMP/a.tar.gz" -C "$RUNNER_TEMP/a"
+          sh "$RUNNER_TEMP/a/bugout-kit/install.sh" --no-open
+          nohup ~/.local/bin/bugout-kit --serve > ~/.local/share/bugout-kit/Mux/data/server.log 2>&1 &
+          for i in $(seq 40); do curl -sf localhost:8090/mux.json && break; sleep 0.5; done
+          python3 tools/linux/real.py "$RUNNER_TEMP/shots"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens
+          path: ${{ runner.temp }}/shots

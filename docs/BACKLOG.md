@@ -89,7 +89,8 @@ documented source (`android/get-engines.ps1` downloads and checks them).
       the essentials and one for everything. Phone settings of the 9B have no safety result yet.
     - **Phone, still missing:** the app's own street map (Organic Maps does that job today); saving to an SD card; downloads past
       Android 15's limit of about 6 hours a day in the background (they go on while the app is open, and resume).
-    - **Linux, planned 2026-12-26, waiting for the owner's OK.** Today only `drive/AI/ask-bugout.sh` (AI and library, old page).
+    - **Linux: step 1 built 2026-12-26** (`mux/linux`), not yet tried by a person on a real Linux computer. Steps 2 and 3 are not started.
+      Each release: raise `VERSION` in `mux/linux/bugout-kit.py` with the PC app's, and attach `python tools/make-linux-app.py`'s file.
       - **What:** one small server in Python 3, standard library only (nothing to install on Ubuntu, Mint, Fedora, Debian, Bazzite or
         SteamOS), serving the same `mux/web` page and addresses as `mux/pc/bugout-mux.ps1`. The page shows what the app says it can do,
         so what Linux lacks stays hidden. A download of its own in each release; no administrator rights; 64-bit Intel/AMD first.

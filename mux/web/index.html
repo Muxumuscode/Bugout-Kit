@@ -442,6 +442,7 @@ function tile(ic, name, sub, onclick, off) {
   d.innerHTML = `<div class="ic">${ic}</div><b>${name}</b><small>${sub}</small>`; d.onclick = onclick; return d;
 }
 const L = (en, es) => LANG === 'es' ? es : en;
+const LNX = () => CFG.os === 'linux';   // the Linux app: everything lives on this computer; no Bugout drive, phone setup or sharing yet
 function renderHome() {
   const tl = $('tiles'); tl.innerHTML = '';
   // First run on a phone with nothing on it yet: offer to set it up (the cards work either way).
@@ -462,11 +463,11 @@ function renderHome() {
     tile('&#x1F4E1;', L('Talk & signal', 'Hablar y señales'), L('No signal? Nearby Wi-Fi chat, Briar, mesh radio, SOS light', '¿Sin señal? Chat Wi-Fi cercano, Briar, radio mesh, luz SOS'), () => go('talk')),
     CFG.platform === 'pc' ? tile('&#x1F5FA;', L('Maps', 'Mapas'), has('mapview') ? L('Offline street map: move, zoom, find a place', 'Mapa de calles sin internet: mover, acercar, buscar un lugar') : L('Download your country\'s street map, then use it with no internet', 'Descargue el mapa de su país y úselo sin internet'), () => go('maps'))
       : tile('&#x1F5FA;', L('Maps', 'Mapas'), L('Offline map + GPS (Organic Maps)', 'Mapa sin internet + GPS (Organic Maps)'), () => act('maps'), !has('maps')),
-    tile('&#x1F4DA;', L('Library', 'Biblioteca'), lib ? L('Offline Wikipedia, medicine, repair and survival guides: no signal needed', 'Wikipedia, medicina, reparación y supervivencia sin internet') : L('Wikipedia and more, offline: download it or plug in the drive', 'Wikipedia y más, sin internet: descárguela o conecte el disco'), () => go('library'), !lib),
+    tile('&#x1F4DA;', L('Library', 'Biblioteca'), lib ? L('Offline Wikipedia, medicine, repair and survival guides: no signal needed', 'Wikipedia, medicina, reparación y supervivencia sin internet') : L('Wikipedia and more, offline: download it' + (LNX() ? '' : ' or plug in the drive'), 'Wikipedia y más, sin internet: descárguela' + (LNX() ? '' : ' o conecte el disco')), () => go('library'), !lib),
     tile('&#x1F511;', L('Vault', 'Bóveda'), CFG.vaultReady ? L('Passwords, IDs, recovery codes', 'Contraseñas, documentos, códigos') : L('Set it up: passwords, IDs, recovery codes', 'Prepárela: contraseñas, documentos, códigos'), () => go('vault')),
     tile('&#x1F9F0;', t('toolsTitle'), L('Settings, downloads, sharing, phone setup, PC repair', 'Ajustes, descargas, compartir, teléfono, reparar PC'), () => go('tools'))
   );
-  $('mode').textContent = CFG.guest ? L('Shared', 'Compartido') : CFG.drive ? t('full') : CFG.platform === 'android' ? t('pocket') : L('No drive', 'Sin disco');
+  $('mode').textContent = CFG.guest ? L('Shared', 'Compartido') : CFG.drive ? t('full') : CFG.platform === 'android' ? t('pocket') : LNX() ? L('This PC', 'Esta PC') : L('No drive', 'Sin disco');
   $('mode').classList.toggle('full', !!CFG.drive);
   $('lowChip').style.display = (CFG.llama || CFG.lowpower || CFG.llamaLoading) ? '' : 'none';
   $('lowChip').textContent = '⚡ ' + t('low') + (CFG.lowpower ? ' ON' : '');
@@ -480,6 +481,12 @@ function renderHome() {
   if (CFG.packs && !CFG.model && !CFG.kiwix) $('homeNote').innerHTML = L('No AI or library yet. ', 'Todavía no hay IA ni biblioteca. ') + `<a style="color:var(--blue);cursor:pointer" data-go="storage">${L('Download them now, while you have internet', 'Descárguelas ahora, mientras tiene internet')}</a>.`;
   renderEmg();
 }
+async function quitApp() {
+  const busy = (await actFetch() || []).some(actRun);   // a stopped download goes on from there next time
+  if (!confirm(L('Turn off Bugout Kit?' + (busy ? ' The download stops and resumes when you start it again.' : ''), '¿Apagar Bugout Kit?' + (busy ? ' La descarga se detiene y sigue cuando lo abra otra vez.' : '')))) return;
+  await act('quit');
+  document.body.innerHTML = `<p style="padding:40px;text-align:center">${L('Bugout Kit is off. Open it again from your apps menu. You can close this window.', 'Bugout Kit está apagado. Ábralo otra vez desde su menú de aplicaciones. Puede cerrar esta ventana.')}</p>`;
+}
 function renderTools() {
   const box = $('toolTiles'); box.innerHTML = '';
   const T2 = [
@@ -488,7 +495,7 @@ function renderTools() {
     ['share', '&#x1F4F6;', t('shareTitle'), L('Family phones read the cards and library over Wi-Fi', 'Los teléfonos de la familia leen tarjetas y biblioteca por Wi-Fi'), () => go('share')],
     ['_low', '&#x26A1;', t('low'), CFG.lowpower ? t('lowOn') : L('Turn the AI off to save battery (cards and books still work)', 'Apaga la IA para ahorrar batería (tarjetas y libros siguen)'), () => toggleLow()],
     ['_eval', '&#x1F9EA;', t('evalTitle'), L('Check the AI for wrong or dangerous answers', 'Revisa si la IA da respuestas malas o peligrosas'), () => go('eval')],
-    ['_store', '&#x1F4BE;', L('Storage and downloads', 'Espacio y descargas'), L('Choose what is on this PC and on the Bugout drive; download the AI and library', 'Elija qué hay en esta PC y en el disco Bugout; descargue la IA y la biblioteca'), () => go('storage')],
+    ['_store', '&#x1F4BE;', L('Storage and downloads', 'Espacio y descargas'), LNX() ? L('Choose what is on this PC; download the AI, library and maps', 'Elija qué hay en esta PC; descargue la IA, la biblioteca y mapas') : L('Choose what is on this PC and on the Bugout drive; download the AI and library', 'Elija qué hay en esta PC y en el disco Bugout; descargue la IA y la biblioteca'), () => go('storage')],
     ['_updates', '&#x1F504;', L('Updates', 'Actualizaciones'), (CFG.checked ? ((d) => d ? L('Last checked ', 'Revisado hace ') + d + L(' days ago. ', ' días. ') : L('Checked today. ', 'Revisado hoy. '))(Math.max(0, Math.floor((Date.now() - Date.parse(CFG.checked)) / 864e5))) : '') + L('Newer books, AI models, tools and the app (needs internet)', 'Libros, modelos de IA, herramientas y app más nuevos (necesita internet)'), () => go('updates')],
     ['_mkdrive', '&#x1F4BE;', L('Make a Bugout drive', 'Crear un disco Bugout'), L('Put Bugout on a USB drive to take anywhere, or make it bootable', 'Poner Bugout en un disco USB para llevar, o hacerlo arrancable'), () => go('makedrive')],
     ['_gs', '&#x2705;', L('Get ready checklist', 'Lista para prepararse'), L('The steps to set everything up before an emergency', 'Los pasos para dejar todo listo antes de una emergencia'), () => { localStorage.mux_gsHide = ''; go('home'); }],
@@ -501,12 +508,13 @@ function renderTools() {
     ['cheatsheet', '&#x1F4C4;', L('Cheat sheet', 'Hoja resumen'), L('The one-page summary (PDF)', 'El resumen de una página (PDF)'), () => act('cheatsheet')],
     ['pocket', '&#x1F4E5;', L('This phone: downloads and updates', 'Este teléfono: descargas y actualizaciones'), L('The offline AI, first-aid books, the full library and offline apps: from the internet or the drive', 'La IA, libros de primeros auxilios, la biblioteca completa y apps sin internet: de internet o del disco'), () => CFG.pocketApi ? go('pocket') : act('pocket')],
     ['guide', '&#x1F4D6;', L('Repair guide', 'Guía de reparación'), L('The Bugout Disk field guide (PDF): booting, PC and phone repair', 'La guía del Bugout Disk (PDF): arrancar, reparar PC y teléfonos'), () => act('guide')],
+    ['quit', '&#x23FB;', L('Turn off Bugout Kit', 'Apagar Bugout Kit'), L('Stops the AI and library and frees the memory', 'Detiene la IA y la biblioteca y libera la memoria'), quitApp],
     ['access', '&#x1F513;', L('Allow drive access', 'Permitir acceso al disco'), L('Needed once so Bugout Kit can read the USB drive', 'Necesario una vez para leer el disco USB'), () => act('access')]
   ];
   const DISK = ['fixpc', 'verify', '_mkdrive', 'files', 'boot', 'cheatsheet', 'guide'];
   const groups = [[L('Everyday', 'Uso diario'), T2.filter(x => !DISK.includes(x[0]))], [L('Bugout Disk & PC repair', 'Bugout Disk y reparar PC'), T2.filter(x => DISK.includes(x[0]))]];
   groups.forEach(([title, items]) => {
-    const tiles = items.filter(([a]) => a === '_set' || (a === '_gs' && localStorage.mux_gsHide === '1') || ((a === '_store' || a === '_mkdrive' || a === '_updates' || a === '_reader') && CFG.packs) || (a === '_low' && (CFG.llama || CFG.lowpower || CFG.llamaLoading)) || (a === '_eval' && CFG.llama && !CFG.lowpower) || has(a));
+    const tiles = items.filter(([a]) => a === '_set' || (a === '_gs' && localStorage.mux_gsHide === '1') || ((a === '_store' || a === '_mkdrive' || a === '_updates' || a === '_reader') && CFG.packs && !(LNX() && (a === '_mkdrive' || a === '_reader'))) || (a === '_low' && (CFG.llama || CFG.lowpower || CFG.llamaLoading)) || (a === '_eval' && CFG.llama && !CFG.lowpower) || has(a));
     if (!tiles.length) return;
     const h = document.createElement('h3'); h.textContent = title; h.style.margin = '16px 0 8px'; box.append(h);
     const g = document.createElement('div'); g.className = 'grid'; tiles.forEach(([a, ic, n, sub, fn]) => g.append(tile(ic, n, sub, fn))); box.append(g);
@@ -592,6 +600,9 @@ async function showVault() {
   } else if (pc && CFG.keepass) {
     status = L('No vault yet. It takes 2 minutes.', 'Todavía no hay bóveda. Toma 2 minutos.');
     btns = `<button class="btn" id="vCreate">${L('Create my vault', 'Crear mi bóveda')}</button><p class="note" id="vMsg">${L('A small window opens: type your master password there, twice. Then KeePassXC opens your new vault. It is saved ', 'Se abre una ventanita: escriba su contraseña maestra ahí, dos veces. Luego KeePassXC abre su bóveda nueva. Se guarda ')}${CFG.drive ? L('on the Bugout Disk.', 'en el Bugout Disk.') : L('on this PC (copy it to a Bugout Disk later).', 'en esta PC (cópiela a un Bugout Disk después).')}</p>`;
+  } else if (LNX()) {
+    status = L('The Linux version does not open the vault from here yet.', 'La versión de Linux todavía no abre la bóveda desde aquí.');
+    btns = `<p class="note">${L('Install KeePassXC (free) from your system\'s app store and create or open a vault there: it is the same kind of file (.kdbx) that Bugout Kit uses on Windows and Android.', 'Instale KeePassXC (gratis) desde la tienda de aplicaciones de su sistema y cree o abra ahí una bóveda: es el mismo tipo de archivo (.kdbx) que Bugout Kit usa en Windows y Android.')}</p>`;
   } else if (pc) {
     status = L('No vault yet. First get KeePassXC, the free vault program (about 40 MB, needs internet once).', 'Todavía no hay bóveda. Primero descargue KeePassXC, el programa gratuito de la bóveda (unos 40 MB, necesita internet una vez).');
     btns = `<button class="btn" id="vGet">${L('Download KeePassXC', 'Descargar KeePassXC')}</button><p class="note" id="vMsg"></p>`;
@@ -611,7 +622,7 @@ async function showVault() {
     <div class="bag" id="vList">${VAULT_LIST.map((b, i) => `<label><input type="checkbox" data-i="${i}" ${vl[i] ? 'checked' : ''}> ${esc(L(b[0], b[1]))}</label>`).join('')}</div>
     <h3>${L('Keep copies', 'Tenga copias')}</h3>
     <p class="note">${L('The file is safe to copy: without the master password it is unreadable. Keep it on the Bugout Disk, on your PC and on your phone, and update the copies every few months.', 'El archivo se puede copiar sin peligro: sin la contraseña maestra no se puede leer. Téngalo en el Bugout Disk, en su PC y en su teléfono, y actualice las copias cada pocos meses.')}</p>
-    ${pc ? `<label class="note" style="display:block"><input type="checkbox" id="vPhone" ${vp ? 'checked' : ''}> ${L('Copy my vault to my phone when I set it up', 'Copiar mi bóveda a mi teléfono al prepararlo')}</label>` : ''}`;
+    ${pc && !LNX() ? `<label class="note" style="display:block"><input type="checkbox" id="vPhone" ${vp ? 'checked' : ''}> ${L('Copy my vault to my phone when I set it up', 'Copiar mi bóveda a mi teléfono al prepararlo')}</label>` : ''}`;
   $('vList').querySelectorAll('input').forEach(c => c.onchange = () => { vl[c.dataset.i] = c.checked; save('vaultlist', vl); });
   if ($('vPhone')) $('vPhone').onchange = () => save('vaultphone', $('vPhone').checked);
   if ($('vOpen')) $('vOpen').onclick = busyBtn(async () => { localStorage.mux_vaultTut = '1'; await act('vault'); await sleep(1500); }, W.open());
@@ -707,7 +718,7 @@ async function showTalk() {
   const mine = L(' · your family\'s network', ' · la red de su familia');
   const mt = tile('&#x1F4E1;', t('meshTile'), t('meshSub') + (net === 'meshtastic' || net === 'both' ? mine : '') + (has('mesh') ? '' : L(' (how to use it)', ' (cómo usarlo)')), () => has('mesh') ? act('mesh') : go('card/mesh'));
   const mc = tile('&#x1F4F6;', L('MeshCore radio', 'Radio MeshCore'), L('Repeaters relay across a city', 'Los repetidores retransmiten por toda la ciudad') + (mcBig ? L(': the most used here', ': la más usada aquí') : '') + (net === 'meshcore' || net === 'both' ? mine : '') + (has('meshcore') ? '' : L(' (how to use it)', ' (cómo usarlo)')), () => has('meshcore') ? act('meshcore') : go('card/meshcore'));
-  tl.append(tile('&#x1F4AC;', L('Nearby chat', 'Chat cercano'), L('Text people on the same Wi-Fi or this phone\'s hotspot, no app needed', 'Mensajes con quien esté en el mismo Wi-Fi o el punto de acceso, sin app'), () => go('chat')),
+  tl.append(...(LNX() && !has('share') ? [] : [tile('&#x1F4AC;', L('Nearby chat', 'Chat cercano'), L('Text people on the same Wi-Fi or this phone\'s hotspot, no app needed', 'Mensajes con quien esté en el mismo Wi-Fi o el punto de acceso, sin app'), () => go('chat'))]),
     tile('&#x1F526;', t('sosLight'), L('Flash SOS with the screen' + (has('torch') ? ' and flashlight' : ''), 'SOS con la pantalla' + (has('torch') ? ' y la linterna' : '')), () => go('sos')));
   // The family's network first; with no choice yet, the one with more active radios in your country (from the map table).
   if (net === 'meshcore' || (!net && mcBig)) tl.append(mc, mt); else tl.append(mt, mc);
@@ -2185,16 +2196,16 @@ function renderStorage() {
   const I = PK.info, hw = I.hw, best = pkBestAI();
   renderJobs();
   const used = t => pkUser().concat(PK.cat.filter(p => p.cat === 'engine')).reduce((a, p) => a + pkSt(p.id, t).bytes, 0);
-  $('stWhere').innerHTML = `<p class="note">${L('Choose where each part lives. <b>This PC</b>: fastest, always here. <b>Drive</b>: off this PC, take it anywhere and use it on any computer. Tick both to have it in both places. Everything works with no internet once it is here.', 'Elija dónde vive cada parte. <b>Esta PC</b>: lo más rápido, siempre aquí. <b>Disco</b>: fuera de esta PC, lléveselo y úselo en cualquier computadora. Marque ambos para tenerlo en los dos. Todo funciona sin internet una vez aquí.')}</p>
+  $('stWhere').innerHTML = `<p class="note">${LNX() ? L('Tick what you want on this PC, then press Apply. Everything works with no internet once it is here.', 'Marque lo que quiera en esta PC y pulse Aplicar. Todo funciona sin internet una vez que está aquí.') : L('Choose where each part lives. <b>This PC</b>: fastest, always here. <b>Drive</b>: off this PC, take it anywhere and use it on any computer. Tick both to have it in both places. Everything works with no internet once it is here.', 'Elija dónde vive cada parte. <b>Esta PC</b>: lo más rápido, siempre aquí. <b>Disco</b>: fuera de esta PC, lléveselo y úselo en cualquier computadora. Marque ambos para tenerlo en los dos. Todo funciona sin internet una vez aquí.')}</p>
     <div class="where"><div class="card"><b>&#x1F5A5; ${L('This PC', 'Esta PC')}</b><small>${esc(I.pc.root)}<br>${L('Bugout uses', 'Bugout usa')} ${fmt(used('pc'))} · ${fmt(I.pc.free)} ${L('free', 'libres')}<br>${L('Memory for AI', 'Memoria para IA')}: ~${hw.budget} GB (${hw.ram} GB RAM)${best ? ' · ' + L('best AI here', 'mejor IA aquí') + ': ' + esc(pkName(best).replace(/^(AI|IA): /, '')) : ''}</small></div>
-    <div class="card"><b>&#x1F4BE; ${L('Bugout drive', 'Disco Bugout')}</b><small>${I.drive ? esc(I.drive.root) + (I.drive.ventoy ? ' · ' + L('bootable', 'arrancable') : '') + '<br>' + L('Bugout uses', 'Bugout usa') + ' ' + fmt(used('drive')) + ' · ' + fmt(I.drive.free) + ' ' + L('free', 'libres') +
+    ${LNX() ? '' : `<div class="card"><b>&#x1F4BE; ${L('Bugout drive', 'Disco Bugout')}</b><small>${I.drive ? esc(I.drive.root) + (I.drive.ventoy ? ' · ' + L('bootable', 'arrancable') : '') + '<br>' + L('Bugout uses', 'Bugout usa') + ' ' + fmt(used('drive')) + ' · ' + fmt(I.drive.free) + ' ' + L('free', 'libres') +
       '<br>' + L('Fill it:', 'Llenarlo:') + ' ' + [[1, L('Essentials', 'Lo esencial')], [2, L('Standard', 'Estándar')], [3, L('Everything', 'Todo')]].map(([k, n]) => `<button class="chip" data-fill="${k}">${n} (+${fmt(presetSize('drive', k).drive)})</button>`).join(' ') +
-      ` · <a style="color:var(--blue);cursor:pointer" data-go="makedrive">${L('make another', 'crear otro')}</a>` : L('None plugged in.', 'No hay ninguno conectado.') + ' ' + pkSpareHtml()}</small></div></div>`;
+      ` · <a style="color:var(--blue);cursor:pointer" data-go="makedrive">${L('make another', 'crear otro')}</a>` : L('None plugged in.', 'No hay ninguno conectado.') + ' ' + pkSpareHtml()}</small></div>`}</div>`;
   document.querySelectorAll('[data-fill]').forEach(b => b.onclick = () => {
     // Plan to add everything of that size to the drive; you see the plan and press Apply.
     const w = pkPreset('drive', +b.dataset.fill); for (const id in w) if (w[id].drive) (PK.want[id] = PK.want[id] || {}).drive = true; renderStorage();
   });
-  const groups = [['ai', L('Offline AI (Ask Bugout)', 'IA sin internet (Ask Bugout)'), L('The AI answers from the cards and books. Bigger is more accurate but needs more memory. Keep several on the drive so it works on small and big computers.', 'La IA responde con las tarjetas y libros. Más grande es más precisa pero necesita más memoria. Guarde varias en el disco para que funcione en computadoras pequeñas y grandes.')],
+  const groups = [['ai', L('Offline AI (Ask Bugout)', 'IA sin internet (Ask Bugout)'), L('The AI answers from the cards and books. Bigger is more accurate but needs more memory.' + (LNX() ? '' : ' Keep several on the drive so it works on small and big computers.'), 'La IA responde con las tarjetas y libros. Más grande es más precisa pero necesita más memoria.' + (LNX() ? '' : ' Guarde varias en el disco para que funcione en computadoras pequeñas y grandes.'))],
                   ['library', L('Offline library', 'Biblioteca sin internet'), (ST_ALLLANG ? L('Showing every language.', 'Se muestran todos los idiomas.') : L('Showing your languages', 'Se muestran sus idiomas') + ': ' + langNames(libLangs()) + L(', plus books that exist only in English.', ', más libros que solo existen en inglés.')) + ` <a style="color:var(--blue);cursor:pointer" id="stLangAll">${ST_ALLLANG ? L('Show only my languages', 'Mostrar solo mis idiomas') : L('Show all languages', 'Mostrar todos los idiomas')}</a> · <a style="color:var(--blue);cursor:pointer" data-go="settings">${L('Change languages', 'Cambiar idiomas')}</a>`],
                   ['maps', L('Offline maps', 'Mapas sin internet'), L('Street maps for the Maps screen on any PC, with place search. Phones use Organic Maps instead.', 'Mapas de calles para la pantalla Mapas en cualquier PC, con búsqueda de lugares. Los teléfonos usan Organic Maps.')],
                   ['mesh', L('Mesh radios', 'Radios mesh'), L('Text family and neighbors over LoRa radios when phones are down.', 'Mensajes a la familia y vecinos por radios LoRa cuando no hay celular.')],
@@ -2202,14 +2213,14 @@ function renderStorage() {
                   ['phone', L('For phones', 'Para teléfonos'), L('Set up an Android phone with no internet: Bugout Kit, maps, vault, mesh, messages. On the drive they set up any phone anywhere; on this PC they are used by Tools > Set up a phone.', 'Prepare un Android sin internet: Bugout Kit, mapas, bóveda, mesh, mensajes. En el disco preparan cualquier teléfono; en esta PC los usa Herramientas > Preparar un teléfono.')],
                   ['boot', L('Start a PC from the drive (bootable drive)', 'Arrancar una PC desde el disco (disco arrancable)'), I.drive && I.drive.ventoy ? L('Turn the PC on with the drive plugged in and choose it in the boot menu (often F12, F11, F8 or Esc).', 'Encienda la PC con el disco conectado y elíjalo en el menú de arranque (casi siempre F12, F11, F8 o Esc).') : L('These need a bootable Bugout drive: ', 'Necesitan un disco Bugout arrancable: ') + `<a style="color:var(--blue);cursor:pointer" data-go="makedrive">${L('make one', 'crear uno')}</a>.`]];
   const stShow = p => (p.cat !== 'library' || ST_ALLLANG || langWanted(p) || pkSt(p.id, 'pc').have !== 'no' || pkSt(p.id, 'drive').have !== 'no' || pkWant(p.id, 'pc') || pkWant(p.id, 'drive')) && (p.cat !== 'maps' || pkSt(p.id, 'pc').have !== 'no' || pkSt(p.id, 'drive').have !== 'no' || pkWant(p.id, 'pc') || pkWant(p.id, 'drive') || (p.country === savedCountry() && !p.area));
-  $('stList').innerHTML = groups.map(([c, h, n]) => `<h3>${h}</h3>${n ? `<p class="note">${n}</p>` : ''}` + (c === 'maps' ? `<p class="note">${L('Shown: the maps you have and your country\'s. Every other country, state and province is on the Maps screen.', 'Se muestran: los mapas que tiene y el de su país. Todos los demás países, estados y provincias están en la pantalla Mapas.')} <a data-go="maps">${L('Open Maps', 'Abrir Mapas')}</a></p>` : '') + PK.cat.filter(p => p.cat === c && stShow(p)).map(p => {
+  $('stList').innerHTML = groups.filter(([c]) => !LNX() || PK.cat.some(p => p.cat === c)).map(([c, h, n]) => `<h3>${h}</h3>${n ? `<p class="note">${n}</p>` : ''}` + (c === 'maps' ? `<p class="note">${L('Shown: the maps you have and your country\'s. Every other country, state and province is on the Maps screen.', 'Se muestran: los mapas que tiene y el de su país. Todos los demás países, estados y provincias están en la pantalla Mapas.')} <a data-go="maps">${L('Open Maps', 'Abrir Mapas')}</a></p>` : '') + PK.cat.filter(p => p.cat === c && stShow(p)).map(p => {
     const tags = [];
     if (p.cat === 'library' && p.lang) tags.push(`<span class="tag">${p.lang.map(l => l.toUpperCase()).join('+')}</span>`) + (langFallback(p) ? tags.push(`<span class="tag warn">${L('English only: not published in your language', 'Solo en inglés: no existe en su idioma')}</span>`) : 0);
-    if (c === 'ai') { if (best && p.id === best.id) tags.push(`<span class="tag ok">${L('Best for this PC', 'La mejor para esta PC')}</span>`); else if (p.needGB > hw.budget) tags.push(`<span class="tag warn">${L('Too big for this PC (fine on the drive for bigger computers)', 'Muy grande para esta PC (bien en el disco para computadoras más grandes)')}</span>`); if (I.running === p.files[0].path.split('/').pop()) tags.push(`<span class="tag">${L('running now', 'en uso')}</span>`); }
+    if (c === 'ai') { if (best && p.id === best.id) tags.push(`<span class="tag ok">${L('Best for this PC', 'La mejor para esta PC')}</span>`); else if (p.needGB > hw.budget) tags.push(`<span class="tag warn">${LNX() ? L('Too big for this PC', 'Muy grande para esta PC') : L('Too big for this PC (fine on the drive for bigger computers)', 'Muy grande para esta PC (bien en el disco para computadoras más grandes)')}</span>`); if (I.running === p.files[0].path.split('/').pop()) tags.push(`<span class="tag">${L('running now', 'en uso')}</span>`); }
     const box = t => { const s = pkSt(p.id, t), dis = !pkOk(p, t) && s.have === 'no';
       const why = dis ? (t === 'pc' ? L('drive only', 'solo disco') : I.drive && p.needs ? L('bootable only', 'solo arrancable') : '') : '';
       return `<label class="${dis ? 'dis' : ''}"><input type="checkbox" data-pk="${p.id}" data-t="${t}" ${pkWant(p.id, t) ? 'checked' : ''} ${dis ? 'disabled' : ''}>${t === 'pc' ? L('This PC', 'Esta PC') : L('Drive', 'Disco')}<span class="st ${s.have === 'yes' ? 'y' : s.have === 'partial' ? 'p' : ''}">${s.have === 'yes' ? '✓ ' + L('here', 'aquí') : s.have === 'partial' ? L('part', 'parcial') : why}</span></label>`; };
-    return `<div class="pk"><div class="nm"><b>${esc(pkName(p))}</b> ${tags.join(' ')}<small>${esc(pkDesc(p))}</small></div><span class="sz">${fmt(p.size)}</span>${box('pc')}${box('drive')}</div>`;
+    return `<div class="pk"><div class="nm"><b>${esc(pkName(p))}</b> ${tags.join(' ')}<small>${esc(pkDesc(p))}</small></div><span class="sz">${fmt(p.size)}</span>${box('pc')}${LNX() ? '' : box('drive')}</div>`;
   }).join('')).join('') + `<p class="note">${L('Sizes are estimates; new editions can be a little bigger. Each download is checked against the checksum its publisher posts (when there is one), and an interrupted download resumes where it stopped.', 'Los tamaños son aproximados. Cada descarga se revisa con el checksum que publica su fuente (cuando lo hay), y una descarga interrumpida sigue donde quedó.')}</p>`;
   if ($('stLangAll')) $('stLangAll').onclick = () => { ST_ALLLANG = !ST_ALLLANG; renderStorage(); };
   document.querySelectorAll('#stList input[data-pk]').forEach(cb => cb.onchange = () => { (PK.want[cb.dataset.pk] = PK.want[cb.dataset.pk] || {})[cb.dataset.t] = cb.checked; renderFoot(); });
@@ -2790,17 +2801,18 @@ function presetSize(where, level) {
 }
 async function showSetup() {
   if (!PK.info) await pkLoad();
+  if (LNX()) { SET.where = 'pc'; if (SET.step === 1) SET.step = 2; }   // no drive to choose
   const b = $('setupBody'), I = PK.info, step = SET.step;
   const skip = `<p class="note" style="margin-top:14px"><a style="color:var(--blue);cursor:pointer" id="setSkip">${L('Skip for now (set it up later in Tools, Storage)', 'Omitir por ahora (después en Herramientas, Espacio)')}</a></p>`;
   if (!I) { b.innerHTML = `<p class="note">${esc(t('aiDown'))}</p>`; return; }
   if (step === 0) {
-    b.innerHTML = `<div class="steps">1 / 3</div><h2>${L('Welcome to Bugout Kit', 'Bienvenido a Bugout Kit')}</h2>
+    b.innerHTML = `<div class="steps">1 / ${LNX() ? 2 : 3}</div><h2>${L('Welcome to Bugout Kit', 'Bienvenido a Bugout Kit')}</h2>
       <p>${L('Bugout Kit is for emergencies <b>when there is no internet</b>: a hurricane, a blackout, a cell network that is down, or being far from help. Everything in it works offline.', 'Bugout Kit es para emergencias <b>cuando no hay internet</b>: un huracán, un apagón, la red celular caída o estar lejos de ayuda. Todo funciona sin conexión.')}</p>
       <ul class="wel"><li>&#x2705; ${L('<b>Emergency cards</b>: first aid, survival, disasters, fixing things. Already here.', '<b>Tarjetas de emergencia</b>: primeros auxilios, supervivencia, desastres, arreglos. Ya están aquí.')}</li>
       <li>&#x2705; ${L('<b>Family info, go-bag checklist, SOS light, mesh radio.</b> Already here.', '<b>Datos de la familia, lista de la mochila, luz SOS, radio mesh.</b> Ya están aquí.')}</li>
       <li>&#x2B07; ${L('<b>An offline AI</b> that answers from the cards and books, and checks itself.', '<b>Una IA sin internet</b> que responde con las tarjetas y libros, y se verifica.')}</li>
       <li>&#x2B07; ${L('<b>An offline library</b>: medicine, water, repairs, disasters, Wikipedia.', '<b>Una biblioteca sin internet</b>: medicina, agua, reparaciones, desastres, Wikipedia.')}</li></ul>
-      <p>${L('The AI and library are big, so you choose where they go. <b>Set it up now, while you still have internet.</b> After that, nothing needs a connection.', 'La IA y la biblioteca son grandes, así que usted elige dónde van. <b>Prepárelo ahora, mientras tiene internet.</b> Después nada necesita conexión.')}</p>
+      <p>${LNX() ? L('The AI and library are big, so you choose how much to get. <b>Set it up now, while you still have internet.</b> After that, nothing needs a connection.', 'La IA y la biblioteca son grandes, así que usted elige cuánto descargar. <b>Prepárelo ahora, mientras tiene internet.</b> Después nada necesita conexión.') : L('The AI and library are big, so you choose where they go. <b>Set it up now, while you still have internet.</b> After that, nothing needs a connection.', 'La IA y la biblioteca son grandes, así que usted elige dónde van. <b>Prepárelo ahora, mientras tiene internet.</b> Después nada necesita conexión.')}</p>
       <div class="row2"><button class="btn" id="setNext">${L('Next', 'Siguiente')}</button><button class="btn ghost" id="setLang">${LANG === 'en' ? 'Español' : 'English'}</button></div>` + skip;
     $('setLang').onclick = () => { LANG = LANG === 'en' ? 'es' : 'en'; localStorage.mux_lang = LANG; applyLang(); renderHome(); renderTools(); showSetup(); };
   } else if (step === 1) {
@@ -2817,7 +2829,7 @@ async function showSetup() {
   } else {
     const lv = (k, h, s) => { const z = presetSize(SET.where, k); return `<div class="choice ${SET.level === k ? 'on' : ''}" data-lv="${k}"><b>${h}</b>${k === 1 ? `<span class="rec">${L('start here', 'empiece aquí')}</span>` : ''}<small>${s}<br>${SET.where !== 'drive' ? L('This PC', 'Esta PC') + ': ' + fmtAdd(z.pc) : ''}${SET.where === 'both' ? ' · ' : ''}${SET.where !== 'pc' ? L('Drive', 'Disco') + ': ' + fmtAdd(z.drive) : ''}</small></div>`; };
     const best = pkBestAI();
-    b.innerHTML = `<div class="steps">3 / 3</div><h2>${L('How much?', '¿Cuánto?')}</h2>
+    b.innerHTML = `<div class="steps">${LNX() ? '2 / 2' : '3 / 3'}</div><h2>${L('How much?', '¿Cuánto?')}</h2>
       <div class="field"><label>${L('Library languages', 'Idiomas de la biblioteca')}</label>${langBoxes('setLangs')}<small class="note" style="display:block">${L('Books come in the languages you tick. Those that exist only in English (survival, after a disaster, field medicine) come in English.', 'Los libros vienen en los idiomas que marque. Los que solo existen en inglés (supervivencia, después de un desastre, medicina de campo) vienen en inglés.')}</small></div>
       <p class="note">${L('This PC can run', 'Esta PC puede correr')}: <b>${best ? esc(pkName(best)) : L('no AI model (too little memory): cards and library still work', 'ningún modelo de IA (poca memoria): tarjetas y biblioteca sí funcionan')}</b> (${PK.info.hw.ram} GB RAM).</p>` +
       lv(1, L('Essentials', 'Lo esencial'), L('The AI plus first aid, water, survival, field medicine and medicine books.', 'La IA más libros de primeros auxilios, agua, supervivencia, medicina de campo y medicina.')) +
@@ -2831,7 +2843,7 @@ async function showSetup() {
     $('setPick').onclick = async () => { await save('setup', { done: true, where: SET.where, level: SET.level }); PK.want = pkPreset(SET.where, SET.level); go('storage'); };
   }
   if ($('setNext')) $('setNext').onclick = () => { SET.step++; showSetup(); };
-  if ($('setBack')) $('setBack').onclick = () => { SET.step--; showSetup(); };
+  if ($('setBack')) $('setBack').onclick = () => { SET.step -= LNX() ? 2 : 1; showSetup(); };
   $('setSkip').onclick = async () => { await save('setup', { done: true, skipped: true }); go('home'); };
 }
 
