@@ -112,7 +112,8 @@ documented source (`android/get-engines.ps1` downloads and checks them).
     against live pages). Start with doses, times, temperatures and "never do" lines. A person reads every finding before a
     card changes. It does not replace a doctor's review, and the cards must not say that it does.
     **First pass 2026-12-26, against live pages, without Verifact:** `docs/CARD_SOURCE_CHECK.md` has the findings. The owner approved 8 fixes and a
-    lower boiling height (cards 2026-12-26h). Still to do: Verifact Quick on the 7 questions listed there.
+    lower boiling height (cards 2026-12-26h). Verifact Quick ran on its 7 questions 2026-12-26: two
+    suggested wordings (man o' war, opioid breaths) wait for the owner.
 25. **MiniMux** (voice assistant): remind the owner to check the go-bag and update the drive, and read a card out word for word
     when asked about an emergency, never its own wording. The work is on MiniMux's side; it needs the published pack below.
 26. **The old name still matters.** The app looks for updates at `Muxumuscode/bugout-disk`, which works only through GitHub's
