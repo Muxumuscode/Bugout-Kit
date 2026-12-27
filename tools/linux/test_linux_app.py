@@ -49,7 +49,10 @@ class App(unittest.TestCase):
         c.home = tempfile.mkdtemp(prefix='bugout home '); c.root = os.path.join(c.home, '.local/share/bugout-kit'); x = os.path.join(c.home, 'dl'); tarfile.open(TAR).extractall(x)
         c.env = {k: v for k, v in os.environ.items() if not k.startswith(('BUGOUT_', 'XDG_'))}; c.env.update(HOME=c.home, BUGOUT_PORT=str(PORT)); c.p = None
         r = subprocess.run(['sh', os.path.join(x, 'bugout-kit', 'install.sh'), '--no-open'], env=c.env, capture_output=True, text=True); assert r.returncode == 0, r.stdout + r.stderr
-        c.start()
+        try:
+            c.start()
+        except BaseException:
+            print(open(os.path.join(c.home, 'log')).read()); c.p.kill(); raise
 
     @classmethod
     def start(c):
@@ -58,7 +61,7 @@ class App(unittest.TestCase):
 
     @classmethod
     def tearDownClass(c):
-        c.p.terminate(); c.p.wait(15); print(open(os.path.join(c.home, 'log')).read()[-1500:]); shutil.rmtree(c.home)
+        c.p.terminate(); c.p.wait(15); print(open(os.path.join(c.home, 'log')).read()[-6000:]); shutil.rmtree(c.home)
 
     @classmethod
     def raw(c, path, data=None, **h):
@@ -137,7 +140,7 @@ class App(unittest.TestCase):
     def test_08_stop_and_go_on(self):
         u = net.Z + 'other/zimgit-post-disaster_en_2024-08.zim'; net.SLOW.add(u); self.apply(lib_disaster=True); part = self.f('Knowledge', 'zimgit-post-disaster_en_2024-08.zim.part')
         wait(lambda: os.path.getsize(part) > 200000, 'a part'); self.post('packs/cancel'); self.assertEqual(self.idle()['lib-disaster']['state'], 'cancelled'); self.assertEqual(self.have('lib-disaster'), 'no')
-        self.assertEqual(self.post('packs/restart')[0], 200) if False else None; net.SLOW.clear(); n = len(net.HITS); self.apply(lib_disaster=True); self.assertEqual(self.idle()['lib-disaster']['state'], 'done')
+        net.SLOW.clear(); n = len(net.HITS); self.apply(lib_disaster=True); self.assertEqual(self.idle()['lib-disaster']['state'], 'done')
         self.assertTrue([r for x, r in net.HITS[n:] if x == u and r and int(r[6:-1]) > 200000], net.HITS[n:]); self.assertEqual(open(part[:-5], 'rb').read(), net.FILES[u])
 
     def test_09_maps_and_places(self):
@@ -192,4 +195,4 @@ def _maps_only(q, *a, **k):   # (the map tests run in this process)
     return _real(urllib.request.Request('http://127.0.0.1:%d/%s' % (NET, u.split('://', 1)[1]), headers=dict(q.header_items())), *a, **k) if u.startswith('https://') else _real(q, *a, **k)
 urllib.request.urlopen = _maps_only
 if __name__ == '__main__':
-    unittest.main(verbosity=2, failfast=False)
+    unittest.main(verbosity=2, warnings='ignore')

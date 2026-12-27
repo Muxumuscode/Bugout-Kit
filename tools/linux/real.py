@@ -24,7 +24,7 @@ def idle():
 
 
 def failed():
-    for n in ('server.log', 'library.log', 'ai.log'):
+    for n in ('app.log', 'library.log', 'ai.log'):
         f = os.path.join(root, 'Mux/data', n)
         if os.path.exists(f):
             print('=====', n); print(open(f, errors='replace').read()[-3000:])

@@ -23,7 +23,7 @@ jobs:
     steps:
       - name: Python only, nothing else
         run: |
-          if command -v dnf; then dnf -y -q install python3; elif ! command -v python3; then apt-get -qq update; apt-get -qq -y install python3 >/dev/null; fi
+          if command -v dnf; then dnf -y -q install python3 util-linux; elif ! command -v python3; then apt-get -qq update; apt-get -qq -y install python3 >/dev/null; fi
           python3 --version
       - uses: actions/checkout@v4
       - name: Install it and use everything (as an ordinary user)
@@ -41,8 +41,7 @@ jobs:
         run: |
           python3 tools/make-linux-app.py "$RUNNER_TEMP/a.tar.gz" && mkdir "$RUNNER_TEMP/a" && tar xzf "$RUNNER_TEMP/a.tar.gz" -C "$RUNNER_TEMP/a"
           sh "$RUNNER_TEMP/a/bugout-kit/install.sh" --no-open
-          nohup ~/.local/bin/bugout-kit --serve > ~/.local/share/bugout-kit/Mux/data/server.log 2>&1 &
-          for i in $(seq 40); do curl -sf localhost:8090/mux.json && break; sleep 0.5; done
+          ~/.local/bin/bugout-kit; curl -sf localhost:8090/mux.json
           python3 tools/linux/real.py "$RUNNER_TEMP/shots"
       - uses: actions/upload-artifact@v4
         if: always()

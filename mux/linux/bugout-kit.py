@@ -1095,7 +1095,8 @@ def main():
         sys.exit('Bugout Kit is already running.')
     global server
     stop_leftovers(); shutil.rmtree(os.path.join(DATA, 'dl', 'app'), ignore_errors=True); read_catalog(); load_updates()
-    for port in range(int(os.environ.get('BUGOUT_PORT', 8090)), 8200):
+    first = int(os.environ.get('BUGOUT_PORT') or 8090)
+    for port in range(first, first + 100):
         try:
             server = ThreadingHTTPServer(('127.0.0.1', port), Handler); break
         except OSError:
