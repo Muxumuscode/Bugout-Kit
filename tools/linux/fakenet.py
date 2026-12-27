@@ -54,7 +54,7 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200); self.end_headers(); self.wfile.write(json.dumps(sys.argv).encode())
     def log_message(self, *a): pass
-HTTPServer((next((a.split('=')[1] for a in sys.argv if a.startswith('--address=')), '127.0.0.1'), port), H).serve_forever()
+HTTPServer((next((a.split('=')[1] for a in sys.argv if a.startswith('--address=')), '' if '--port=%d' % port in sys.argv else '127.0.0.1'), port), H).serve_forever()
 '''
 LLAMAFILE = b'#!/bin/sh\nexec python3 - "$0" "$@" <<\'PY\'\n' + ENGINE + b'\nPY\n'
 KEEPASS = b'''#!/bin/sh

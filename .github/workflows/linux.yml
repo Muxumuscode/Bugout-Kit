@@ -48,28 +48,6 @@ jobs:
         run: |
           python3 tools/make-linux-app.py "$RUNNER_TEMP/a.tar.gz"
           TEST_DRIVE=/media/usb PYTHONDONTWRITEBYTECODE=1 python3 tools/linux/test_linux_app.py "$RUNNER_TEMP/a.tar.gz" Drive
-      - name: TEMPORARY what the real KeePassXC says
-        if: always()
-        run: |
-          sudo apt-get -qq update; sudo apt-get -qq -y install libegl1 libopengl0 libgl1 >/dev/null
-          cd "$RUNNER_TEMP"; gh release download -R keepassxreboot/keepassxc -p 'KeePassXC-*-x86_64.AppImage' || true; ls -la *.AppImage; f=$(ls *.AppImage | head -1); chmod +x "$f"; export APPIMAGE_EXTRACT_AND_RUN=1 QT_QPA_PLATFORM=offscreen
-          printf 'a long phrase\na long phrase\n' | "./$f" cli db-create --set-password piped.kdbx; echo "piped: $?"
-          python3 - "./$f" <<'PY'
-          import os, pty, sys, time
-          pid, fd = pty.fork()
-          if not pid: os.execvp(sys.argv[1], [sys.argv[1], 'cli', 'db-create', '--set-password', 'pty.kdbx'])
-          n = 0
-          while True:
-              try: b = os.read(fd, 4096)
-              except OSError: break
-              if not b: break
-              print(repr(b), flush=True)
-              if b'assword' in b and n < 2: n += 1; time.sleep(0.5); os.write(fd, b'a long phrase\n')
-          print('status', os.waitpid(pid, 0))
-          PY
-          ls -la *.kdbx
-        env:
-          GH_TOKEN: ${{ github.token }}
   real:
     runs-on: ubuntu-latest
     timeout-minutes: 40

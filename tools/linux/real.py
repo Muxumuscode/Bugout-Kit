@@ -28,7 +28,7 @@ def failed():
         print('screen:', p.inner_text('.view.on')[:1500]); shot('failed'); print(get('packs/jobs')[-3:])
     except Exception as e:
         print('no screen:', e)
-    for n in ('app.log', 'library.log', 'ai.log', '/tmp/terminal.log'):
+    for n in ('app.log', 'library.log', 'ai.log', 'share.log', '/tmp/terminal.log'):
         f = os.path.join(root, 'Mux/data', n)
         if os.path.exists(f):
             print('=====', n); print(open(f, errors='replace').read()[-3000:])
@@ -65,10 +65,11 @@ try:
             p.evaluate('v => go(v)', v); time.sleep(3); shot('7-drive-' + v)
         # --- the vault with the real KeePassXC: a password typed twice in a "terminal" ---
         p.evaluate("go('vault')"); time.sleep(2); p.click('#vGet'); time.sleep(1); p.evaluate('muxReload()');   # (drawn again half way: it must keep waiting)
-        wait(lambda: get('mux.json')['keepass'], 'KeePassXC', 300); p.wait_for_selector('#vCreate', timeout=30000); shot('8-vault-new'); p.click('#vCreate'); v = wait(lambda: get('mux.json')['vaultName'], 'the vault', 60); say('vault:', v); time.sleep(6); shot('8-vault')
+        wait(lambda: get('mux.json')['keepass'], 'KeePassXC', 300); p.wait_for_selector('#vCreate', timeout=30000); shot('8-vault-new'); p.click('#vCreate'); v = wait(lambda: get('mux.json')['vaultName'], 'the vault', 60); say('vault:', v); p.wait_for_selector('#vOpen', timeout=20000); time.sleep(2); shot('8-vault')
         app = [os.path.join(root, 'Tools/Linux', x) for x in os.listdir(root + '/Tools/Linux')][0]; e = dict(os.environ, APPIMAGE_EXTRACT_AND_RUN='1', QT_QPA_PLATFORM='offscreen')
         good, wrong = [subprocess.run([app, 'cli', 'db-info', '/media/usb/Vault/' + v], input=x + '\n', capture_output=True, text=True, env=e) for x in ('correct horse battery', 'no')]; print(good.stdout, good.stderr[-500:])
         if good.returncode or not wrong.returncode: bad.append('the vault does not open with its password, or opens with another')
+        x = subprocess.run('timeout 4 %s/AI/kiwix-tools-linux/*/kiwix-serve --address=0.0.0.0 --port=9977 %s/Knowledge/*.zim' % (root, root), shell=True, capture_output=True, text=True); say('0.0.0.0:', x.returncode, (x.stdout + x.stderr)[-300:])
         # --- sharing and chat, from a "phone" on the network ---
         p.evaluate("go('chat')"); time.sleep(2); p.click('#chShare'); p.wait_for_selector('#chStop', timeout=20000); shot('9-chat-owner'); u = get('mux.json')['share']['url']; say('shared at', u)
         q = b.new_context(viewport=dict(width=390, height=800), locale='es-DO', is_mobile=True).new_page(); q.on('pageerror', lambda e: bad.append('guest page error: %s' % e)); q.goto(u + '#chat'); q.wait_for_selector('#chName', timeout=20000); q.fill('#chName', 'Leo'); q.fill('#chText', '¿Están bien?'); q.click('#chForm button')

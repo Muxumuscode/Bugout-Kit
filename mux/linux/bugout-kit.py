@@ -285,14 +285,14 @@ def guests_library(wait=8):
 
 def refresh_library():
     z = zims(); exe = kiwix_exe(); want = [stamp(f) for f in ([exe] + z)] if exe and z else None
-    for e, on, host, port in ((kiwix, True, '127.0.0.1', 8081), (guests, S['share'], '0.0.0.0', 8082)):
+    for e, on, host, port in ((kiwix, True, ['--address=127.0.0.1'], 8081), (guests, S['share'], [], 8082)):   # (no address: every network. It refuses 0.0.0.0)
         w = want if on else None
         if w != e.what or (w and not e.alive()):
             e.stop()
             if e is kiwix:
                 S['lib'] = False
             if w:
-                n = free_port(port, host='' if e is guests else host); e.start([runnable(exe), '--address=' + host, '--port=%d' % n] + z, n, w)
+                n = free_port(port, host='127.0.0.1' if host else ''); e.start([runnable(exe)] + host + ['--port=%d' % n] + z, n, w)
                 log('Library : %d books%s' % (len(z), ' (for the people you share with)' if e is guests else ''))
 
 

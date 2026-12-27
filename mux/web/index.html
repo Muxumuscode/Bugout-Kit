@@ -511,10 +511,10 @@ function renderTools() {
     ['quit', '&#x1F50C;', L('Turn off Bugout Kit', 'Apagar Bugout Kit'), L('Stops the AI and library and frees the memory', 'Detiene la IA y la biblioteca y libera la memoria'), quitApp],
     ['access', '&#x1F513;', L('Allow drive access', 'Permitir acceso al disco'), L('Needed once so Bugout Kit can read the USB drive', 'Necesario una vez para leer el disco USB'), () => act('access')]
   ];
-  const DISK = ['fixpc', 'verify', '_mkdrive', 'files', 'boot', 'cheatsheet', 'guide'];
+  const DISK = ['fixpc', 'verify', '_mkdrive', '_eject', 'files', 'boot', 'cheatsheet', 'guide'];
   const groups = [[L('Everyday', 'Uso diario'), T2.filter(x => !DISK.includes(x[0]))], [LNX() ? L('Bugout drive', 'Disco Bugout') : L('Bugout Disk & PC repair', 'Bugout Disk y reparar PC'), T2.filter(x => DISK.includes(x[0]))]];
   groups.forEach(([title, items]) => {
-    const tiles = items.filter(([a]) => a === '_set' || (a === '_gs' && localStorage.mux_gsHide === '1') || ((a === '_store' || a === '_mkdrive' || a === '_updates' || a === '_reader') && CFG.packs && !(LNX() && a === '_reader')) || (a === '_low' && (CFG.llama || CFG.lowpower || CFG.llamaLoading)) || (a === '_eval' && CFG.llama && !CFG.lowpower) || has(a));
+    const tiles = items.filter(([a]) => a === '_set' || a === '_eject' || (a === '_gs' && localStorage.mux_gsHide === '1') || ((a === '_store' || a === '_mkdrive' || a === '_updates' || a === '_reader') && CFG.packs && !(LNX() && a === '_reader')) || (a === '_low' && (CFG.llama || CFG.lowpower || CFG.llamaLoading)) || (a === '_eval' && CFG.llama && !CFG.lowpower) || has(a));
     if (!tiles.length) return;
     const h = document.createElement('h3'); h.textContent = title; h.style.margin = '16px 0 8px'; box.append(h);
     const g = document.createElement('div'); g.className = 'grid'; tiles.forEach(([a, ic, n, sub, fn]) => g.append(tile(ic, n, sub, fn))); box.append(g);
@@ -567,7 +567,7 @@ const VAULT_LIST = [
   ['Two-factor backup codes and BitLocker recovery keys', 'Códigos de respaldo de dos pasos y claves de recuperación BitLocker'],
   ['Wi-Fi, router and alarm codes', 'Claves del Wi-Fi, router y alarma'],
   ['Phone numbers you\'d need if your phone is lost', 'Teléfonos que necesitaría si pierde el suyo']];
-let vaultPoll = null;
+let vaultPoll = null, vaultNew = 0;   // vaultNew: until when to wait for the vault being made
 function vaultHowTo(pc, ready) {
   const first = ready && !localStorage.mux_vaultTut;
   const steps = pc ? [
@@ -628,8 +628,13 @@ async function showVault() {
   $('vList').querySelectorAll('input').forEach(c => c.onchange = () => { vl[c.dataset.i] = c.checked; save('vaultlist', vl); });
   if ($('vPhone')) $('vPhone').onchange = () => save('vaultphone', $('vPhone').checked);
   if ($('vOpen')) $('vOpen').onclick = busyBtn(async () => { localStorage.mux_vaultTut = '1'; await act('vault'); await sleep(1500); }, W.open());
-  const waitFor = (test, msg, ms) => { const t0 = Date.now(); vaultPoll = setInterval(async () => { await loadConfig(); if (test()) { clearInterval(vaultPoll); renderHome(); showVault(); } else if (Date.now() - t0 > ms) clearInterval(vaultPoll); }, 3000); $('vMsg').innerHTML = msg; };
-  if ($('vCreate')) $('vCreate').onclick = busyBtn(async () => { await act('vaultcreate'); waitFor(() => CFG.vaultReady, CFG.vaultSave ? L('Waiting for the new vault…', 'Esperando la bóveda nueva…') : L('Waiting for the window… type your master password there (twice).', 'Esperando la ventana… escriba su contraseña maestra ahí (dos veces).'), 15 * 60e3); }, W.open());
+  const waitVault = () => {
+    clearInterval(vaultPoll);
+    vaultPoll = setInterval(async () => { await loadConfig(); if (CFG.vaultReady) { clearInterval(vaultPoll); vaultNew = 0; renderHome(); showVault(); } else if (Date.now() > vaultNew) clearInterval(vaultPoll); }, 3000);
+    $('vMsg').textContent = CFG.vaultSave ? L('Waiting for the new vault…', 'Esperando la bóveda nueva…') : L('Waiting for the window… type your master password there (twice).', 'Esperando la ventana… escriba su contraseña maestra ahí (dos veces).');
+  };
+  if ($('vCreate')) $('vCreate').onclick = busyBtn(async () => { vaultNew = Date.now() + 15 * 60e3; await act('vaultcreate'); if ($('vMsg')) waitVault(); }, W.open());
+  if ($('vCreate') && Date.now() < vaultNew) waitVault();   // the screen was drawn again while the vault is being made
   const follow = () => {   // wait for the download, then show the next step
     clearInterval(vaultPoll);
     const t0 = Date.now(); $('vMsg').textContent = L('Downloading…', 'Descargando…');

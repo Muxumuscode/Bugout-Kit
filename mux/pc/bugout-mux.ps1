@@ -307,7 +307,7 @@ function Start-Share {
   $l = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Any, $sharePort)
   try { $l.Start() } catch { Write-Host "   Sharing : could not start (port $sharePort is in use)" -ForegroundColor Red; return }
   $kw = $null; $exe = Find-First 'AI\kiwix-tools-win\kiwix-serve.exe'
-  if ($script:zims -and $exe) { $kw = Start-Process $exe -ArgumentList (@('--address=0.0.0.0', "--port=$shareKiwixPort") + ($script:zims | ForEach-Object { "`"$_`"" })) -WindowStyle Hidden -PassThru }
+  if ($script:zims -and $exe) { $kw = Start-Process $exe -ArgumentList (@("--port=$shareKiwixPort") + ($script:zims | ForEach-Object { "`"$_`"" })) -WindowStyle Hidden -PassThru }
   $sync = [hashtable]::Synchronized(@{ l = $l; stop = $false; lock = (New-Object object) })
   $guest = @{ platform = 'guest'; guest = $true; title = $cfg.title; emergency = $cfg.emergency; country = $cfg.country; lang = $cfg.lang; drive = $false; llama = $null; actions = @(); kiwixPort = $(if ($kw) { $shareKiwixPort } else { 0 }) }
   # Four workers. Browsers open spare connections that send nothing: each worker keeps those aside until something arrives,
