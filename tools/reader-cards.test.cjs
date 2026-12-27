@@ -9,7 +9,7 @@ const skip = process.platform !== 'win32';
 const crc = b => { const o = Buffer.alloc(4); o.writeUInt32LE(zlib.crc32 ? zlib.crc32(b) : 0); return o; };
 const ps = script => new Promise(ok => { const p = spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', `$ErrorActionPreference='Stop'; . '${path.join(root, 'mux', 'pc', 'reader-cards.ps1')}'; try { ${script} } catch { "FAILED: $($_.Exception.Message)" }`]); let o = ''; p.stdout.on('data', d => o += d); p.stderr.on('data', d => o += d); p.on('close', () => ok(o.trim())); });
 
-function fakeReader({ files = {}, dirs = ['.crossmux'], home = true, cutAfter = 0, badCrc = false }) {
+function fakeReader({ files = {}, dirs = ['.crossmux'], home = true, cutAfter = 0, badCrc = false, hides = false }) {
   const log = [];
   const server = net.createServer(async sock => {
     let buf = Buffer.alloc(0), wake = null, gone = false; sock.on('error', () => {}); sock.on('close', () => { gone = true; wake && wake(); });
@@ -22,6 +22,7 @@ function fakeReader({ files = {}, dirs = ['.crossmux'], home = true, cutAfter = 
         log.push(cmd + ' ' + p); say('[123] [INF] [MAIN] a log line with ERR: in it\n');
         const size = cmd === 'W' ? (await take(4)).readUInt32LE() : 0;
         if (!home) { say('ERR:not_on_home\n'); continue; }
+        if (cmd === 'A' && p.startsWith('/.')) { say(hides ? 'ERR:protected_path\n' : 'ERR:opendir\n'); continue; }
         if (cmd === 'A') { say(`DIR:${p}\n`); const pre = p === '/' ? '/' : p + '/', seen = new Set();
           if (p === '/') dirs.forEach(d => say(`d|${d}\n`));
           for (const f of Object.keys(files)) if (f.startsWith(pre)) { const r = f.slice(pre.length), d = r.split('/')[0]; if (!seen.has(d)) { seen.add(d); say(r.includes('/') ? `d|${d}\n` : `f|${d}|${files[f].length}|0\n`); } }
@@ -48,6 +49,10 @@ test('by cable: every file arrives whole, pack.json last, in the waiting folder'
 test('by cable: says what the reader had, and first removes an unfinished copy\'s pack.json', { skip }, async () => {
   const r = await fakeReader({ files: { '/bugout/pack.json': Buffer.from('{"version":"2026-01-02b"}'), '/bugout-new/pack.json': Buffer.from('{}') } }); const out = await send(r.port); r.close();
   assert.equal(out, 'OK had=[2026-01-02b]'); assert.ok(r.log.indexOf('R /bugout-new/pack.json') < r.log.findIndex(l => l[0] === 'W')); same(r.files, '/bugout-new');
+});
+test('by cable: a reader that hides hidden folders (the normal setting) is known too', { skip }, async () => {
+  const r = await fakeReader({ dirs: ['Books'], hides: true }); const out = await send(r.port); r.close();
+  assert.equal(out, 'OK had=[]'); same(r.files, '/bugout-new');
 });
 test('another gadget with the same USB number is left alone', { skip }, async () => {
   const r = await fakeReader({ dirs: ['music'] }); const out = await send(r.port); r.close();

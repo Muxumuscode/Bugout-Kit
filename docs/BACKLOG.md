@@ -155,7 +155,7 @@ folder to the reader's SD card. The reader only shows what the pack holds; all t
    with a warning that it sits unencrypted on the card: no IDs, passwords or recovery codes (those stay in the vault).
 5. **Size.** Report the pack's size before writing; aim for under 50 MB.
 
-**Keeping readers current (built 2026-12-26, not yet tried on a real reader).** One pack, two ways to get it:
+**Keeping readers current (built 2026-12-26; the cable way worked on a real LilyGo 2026-12-27, Wi-Fi and SD card not yet tried).** One pack, two ways to get it:
 - **The pack:** `mux/web/pack.json` names the three data files with one version, size and SHA-256 each. After any change to
   them, raise `version` in `cards.json` and run `node tools/make-card-pack.cjs`; the release zip refuses to build otherwise.
 - **The reader over Wi-Fi:** it reads the files at the newest release's tag, so it only gets released cards and nothing extra

@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.realpath(__file__))     # <root>/Mux
 sys.path.insert(0, HERE)
 import mapcut
 
-VERSION = '2027.1.2'   # same number as the Windows and phone apps; Updates compares it with the newest release
+VERSION = '2027.1.3'   # same number as the Windows and phone apps; Updates compares it with the newest release
 ROOT = os.environ.get('BUGOUT_ROOT') or os.path.dirname(HERE)      # this copy: the install folder, or the drive
 FROM_DRIVE = bool(os.environ.get('BUGOUT_FROM_DRIVE'))            # set by the launcher on the drive
 PC = os.path.join(os.environ.get('XDG_DATA_HOME') or os.path.expanduser('~/.local/share'), 'bugout-kit') if FROM_DRIVE else ROOT   # where this computer's copy is, or would be
