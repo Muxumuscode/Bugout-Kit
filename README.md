@@ -31,7 +31,7 @@ Download from the **[latest release](https://github.com/Muxumuscode/Bugout-Kit/r
 - Install it, open it, and **Tools → This phone** downloads the pocket pack: the AI your phone can run, survival books, and medicine in your languages (3-4 GB). **With enough space, "Get everything" downloads the full library too** (all of Wikipedia, medical encyclopedias, repair and travel guides; about 80 GB in English): no PC and no drive needed. It also offers the other offline apps (KeePassDX, Organic Maps, Material Files, Meshtastic, Briar).
 - Or set the phone up from a PC with no internet: in the PC app, **Tools → Set up a phone**.
 
-**Linux, 64-bit Intel or AMD (new: in releases after 2027.1.1):** `BugoutMux-Linux.tar.gz` (about 3 MB). Needs only Python 3.8 or newer, which most desktop systems already have.
+**Linux, 64-bit Intel or AMD (new):** [BugoutMux-Linux.tar.gz](https://github.com/Muxumuscode/Bugout-Kit/releases/latest/download/BugoutMux-Linux.tar.gz) (about 3 MB). Needs only Python 3.8 or newer, which most desktop systems already have.
 - Unpack it, open a terminal in the `bugout-kit` folder and type `sh install.sh`. No administrator rights are needed. Then open Bugout Kit from the apps menu.
 - It has the cards, family info, AI, library, maps, documents and updates. **Not on Linux yet:** Bugout drives, phone setup, reader updates, sharing and nearby chat, and opening the vault from the app.
 - It is tested automatically on Ubuntu, Debian and Fedora. Reports from real computers are welcome.

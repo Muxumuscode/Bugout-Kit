@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.realpath(__file__))     # <root>/Mux
 sys.path.insert(0, HERE)
 import mapcut
 
-VERSION = '2027.1.1'   # same number as the Windows and phone apps; Updates compares it with the newest release
+VERSION = '2027.1.2'   # same number as the Windows and phone apps; Updates compares it with the newest release
 ROOT = os.environ.get('BUGOUT_ROOT') or os.path.dirname(HERE)
 WEB = os.path.join(HERE, 'web')
 DATA = os.path.join(ROOT, 'Mux', 'data')
