@@ -234,6 +234,9 @@ Remove-Item "$root\Mux\template" -Recurse -Force -ErrorAction SilentlyContinue; 
 Copy-Item "$PSScriptRoot\drive" "$root\Mux\template\drive" -Recurse; Copy-Item "$PSScriptRoot\guide" "$root\Mux\template\guide" -Recurse
 Copy-Item "$PSScriptRoot\mux\pc\Bugout Kit.cmd" "$root\Bugout Kit.cmd" -Force; Remove-Item "$root\Bugout Mux.cmd" -Force -ErrorAction SilentlyContinue   # its name before 2026.12.16
 Copy-Item "$PSScriptRoot\mux\pc\Install on this PC.cmd" "$root\Install on this PC.cmd" -Force
+Copy-Item "$PSScriptRoot\mux\linux\*.py", "$PSScriptRoot\mux\linux\bugout-kit.svg" "$root\Mux" -Force   # the Linux app, run from the drive or installed from it
+New-Item -ItemType Directory -Force "$root\Mux\linux" | Out-Null; Copy-Item "$PSScriptRoot\mux\linux\*.sh", "$PSScriptRoot\mux\linux\READ ME.txt" "$root\Mux\linux" -Force
+Copy-Item "$PSScriptRoot\mux\linux\drive.sh" "$root\Bugout Kit (Linux).sh" -Force; Copy-Item "$PSScriptRoot\mux\linux\install.sh" "$root\Install on this PC (Linux).sh" -Force
 [IO.File]::WriteAllText("$root\Mux\mux.config.json", (@{ title = $title; emergency = $cfg.emergencyNumber } | ConvertTo-Json), (New-Object Text.UTF8Encoding $false))
 Log '        launchers, knowledge base and folder notes copied'
 

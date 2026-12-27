@@ -54,9 +54,14 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200); self.end_headers(); self.wfile.write(json.dumps(sys.argv).encode())
     def log_message(self, *a): pass
-HTTPServer(('127.0.0.1', port), H).serve_forever()
+HTTPServer((next((a.split('=')[1] for a in sys.argv if a.startswith('--address=')), '127.0.0.1'), port), H).serve_forever()
 '''
 LLAMAFILE = b'#!/bin/sh\nexec python3 - "$0" "$@" <<\'PY\'\n' + ENGINE + b'\nPY\n'
+KEEPASS = b'''#!/bin/sh
+# stands in for KeePassXC: "cli db-create" makes the file from a password typed twice; anything else is its window
+if [ "$1 $2" = "cli db-create" ]; then read a; read b; [ "$a" = "$b" ] && [ ! -e "$4" ] && echo "vault $a" > "$4"; exit $?; fi
+echo "$1" >> "$HOME/keepass-opened"
+'''
 Z = 'https://download.kiwix.org/zim/'
 
 
@@ -99,6 +104,13 @@ def fill(mc):
     book('other', 'zimgit-post-disaster_en_2024-08.zim', b'after' * 200000)
     k = 'https://download.kiwix.org/release/kiwix-tools/'; n = 'kiwix-tools_linux-x86_64-%s.tar.gz'
     listing(k, [n % '3.8.1', n % '3.10.0', 'kiwix-tools_win-x86_64-4.0.0.zip']); FILES[k + n % '3.10.0'] = tgz({'kiwix-tools_linux-x86_64-3.10.0/kiwix-serve': ENGINE})
+    o = io.BytesIO()
+    with zipfile.ZipFile(o, 'w') as z:
+        z.writestr('kiwix-tools_win-x86_64-4.0.0/kiwix-serve.exe', 'MZ')
+    FILES[k + 'kiwix-tools_win-x86_64-4.0.0.zip'] = o.getvalue(); o = io.BytesIO()
+    with zipfile.ZipFile(o, 'w') as z:
+        z.writestr('KeePassXC-2.8.0-x64/KeePassXC.exe', 'MZ')
+    release('keepassxreboot/keepassxc', '2.8.0', {'KeePassXC-2.8.0-x64.zip': o.getvalue(), 'KeePassXC-2.8.0-x86_64.AppImage': KEEPASS})
     release('Mozilla-Ocho/llamafile', '0.10', {'llamafile-0.10.0': LLAMAFILE, 'llamafile-0.10.0.zip': b'no'})
     for m, f in (('Qwen3.5-2B-GGUF', 'Qwen3.5-2B-Q4_K_M.gguf'), ('Qwen3.5-4B-GGUF', 'Qwen3.5-4B-Q4_K_M.gguf')):
         b = f.encode() * 5000; FILES['https://huggingface.co/api/models/unsloth/%s/tree/main' % m] = json.dumps([dict(path=f, size=len(b), lfs=dict(oid=sha(b)))]).encode()

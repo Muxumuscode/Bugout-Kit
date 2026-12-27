@@ -10,7 +10,7 @@ Turn it off: Tools, Turn off Bugout Kit (or  bugout-kit --stop).
 Remove it:   sh ~/.local/share/bugout-kit/uninstall.sh   (your documents and saved information stay)
 
 Needs a 64-bit Intel or AMD computer and Python 3.8 or newer, which most desktop Linux systems already have.
-Not in the Linux version yet: Bugout drives, phone setup, sharing over Wi-Fi and the vault.
+Not in the Linux version yet: phone setup, reader updates, mesh radio pages and bootable drives.
 
 
 BUGOUT KIT para Linux - ayuda en una emergencia cuando no hay internet

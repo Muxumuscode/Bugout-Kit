@@ -33,7 +33,8 @@ Download from the **[latest release](https://github.com/Muxumuscode/Bugout-Kit/r
 
 **Linux, 64-bit Intel or AMD (new):** [BugoutMux-Linux.tar.gz](https://github.com/Muxumuscode/Bugout-Kit/releases/latest/download/BugoutMux-Linux.tar.gz) (about 3 MB). Needs only Python 3.8 or newer, which most desktop systems already have.
 - Unpack it, open a terminal in the `bugout-kit` folder and type `sh install.sh`. No administrator rights are needed. Then open Bugout Kit from the apps menu.
-- It has the cards, family info, AI, library, maps, documents and updates. **Not on Linux yet:** Bugout drives, phone setup, reader updates, sharing and nearby chat, and opening the vault from the app.
+- It has the cards, family info, AI, library, maps, documents, updates, Bugout drives (use one, fill one, run from one), sharing and nearby chat, and the vault. **Not on Linux yet:** phone setup, reader updates, the mesh radio pages, and making a drive bootable.
+- On a Bugout drive made with this version or newer: open a terminal in the drive's folder and type `sh "Bugout Kit (Linux).sh"`. Nothing is installed.
 - It is tested automatically on Ubuntu, Debian and Fedora. Reports from real computers are welcome.
 
 **Sizes.**

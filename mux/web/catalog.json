@@ -1,5 +1,5 @@
 {
- "version": "2026-12-26c",
+ "version": "2026-12-26d",
  "app": "2026.12.18",
  "catalogUrl": "https://raw.githubusercontent.com/Muxumuscode/bugout-disk/main/mux/web/catalog.json",
  "appRepo": "Muxumuscode/bugout-disk",
@@ -743,6 +743,7 @@
    "cat": "tools",
    "level": 1,
    "places": [
+    "pc",
     "drive"
    ],
    "size": 196139125,
