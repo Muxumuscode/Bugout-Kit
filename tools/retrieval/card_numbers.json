@@ -36,7 +36,7 @@
   ["hyper", "His blood sugar is 300", "A reading of 300 mg/dL is high. Give water, and check again every 2 to 4 hours."],
   ["hyper", "azúcar en 320", "No le dé azúcar. Dele agua, unos 3 litros en el día."],
   ["opioid", "narcan", "Give another dose after 2 to 3 minutes and stay at least 2 hours."],
-  ["opioid", "rescue breaths", "Give 1 breath every 5 seconds."],
+  ["opioid", "rescue breaths", "Give 1 breath every 5 to 6 seconds."],
   ["drowning", "drowning", "Give 2 breaths, then 30 pushes, and repeat."],
   ["drowning", "ahogado", "Dé 2 respiraciones y luego 30 compresiones."]
  ],

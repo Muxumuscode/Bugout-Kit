@@ -85,15 +85,15 @@ an inch, foot, gallon or Fahrenheit figure left out on purpose.
 ## Verifact (Quick) results, 2026-12-26
 
 One AI model wrote each answer from live pages and a model from another company checked each statement once. The pages named were
-read by those models, not opened again by hand. No card has changed because of these yet.
+read by those models, not opened again by hand. The owner approved both suggestions: they are in card version 2026-12-26i.
 
-**Two suggestions for the owner**
+**Two changes made**
 - **Man o' war and vinegar (question 1): disputed.** Vinegar for box jellyfish holds up. For the Portuguese man o' war, the Merck
   Manual and the Red Cross advise against it and the international resuscitation review (ILCOR) backs sea water and heat; studies of
-  2017 and 2025 favor vinegar. This changes the "keep the card" advice in B1. Suggested, added to step 2 of the jellyfish card:
-  "Portuguese man o' war (blue or purple float): sea water, no vinegar: experts disagree on it."
+  2017 and 2025 favor vinegar. This changes the "keep the card" advice in B1. Added at the start of step 2 of the jellyfish card:
+  "PORTUGUESE MAN O' WAR (blue or purple float): rinse with sea water, no vinegar (experts disagree on it)."
 - **Opioid breaths (question 7).** Card: 1 breath every 5 seconds. The American Heart Association (2025) says every 6; harm reduction
-  groups say 5. Suggested: "1 breath every 5 to 6 seconds".
+  groups say 5. Now: "1 breath every 5 to 6 seconds".
 
 **The card can stay**
 - Head injury (2): no official agreed schedule exists. Checking that they wake is sensible when no doctor has seen them.
