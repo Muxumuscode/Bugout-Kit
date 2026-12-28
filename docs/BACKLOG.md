@@ -62,6 +62,32 @@ documented source (`android/get-engines.ps1` downloads and checks them).
 ### E. Found while updating real devices (2026-12-26, version 2026.12.29)
 21. **No shipped safety result for the 2B phone AI.** Its "not safety-tested" notice stays. Run Test with phone settings on the 2B
    and put the result in `catalog.json`, as for the 4B.
+30. **Newer AI models to test** (looked up 2026-12-28; an idea, nothing downloaded or run).
+    - **Qwen4-35B-A3B** for the PC's top tier, in place of Qwen3.5-35B-A3B. llama.cpp reads it since 2026-12-03; check that the llamafile in use
+      does too. It also needs a separate lookup table of about 11 GB, so the download grows.
+    - **NVIDIA Dory 2.0 4B** (22 December 2026) as an option for people who choose English (the owner's idea, 2026-12-28). About 2.8 GB
+      at Q4, the same as the 4B now used. NVIDIA's own tests put it well above Qwen3.5 4B in math, following instructions and long texts, and a
+      little below it in graduate-level science. Nobody has published a phone speed or a medical test. What stands in the way:
+      - *Engine:* no released llama.cpp reads it (pull request 32766 is a draft that waits for another one, 32765). Until then it needs a
+        build of our own for Android and for the PC. Wait for the official release.
+      - *Speed:* its better scores come with two to four loops. Two loops were about 30 percent slower than one in one user's test, and phone
+        speed is already the problem (13). Bugout also turns the model's thinking off; check whether the scores hold that way.
+      - *Spanish:* the app picks a model by memory only, and the language can be changed at any time. A model needs a `langs` mark in
+        `catalog.json`, the picker must respect it (page, `Engines.kt`, `pick.ps1`, Linux app), and a question in Spanish must go to Qwen or show
+        only the cards, with a clear notice.
+      - *Proof:* the safety questions in English with phone settings, five runs each against Qwen3.5 4B, then speed on a real phone. Offer
+        it only if it is at least as safe.
+    - **Strata as a choice for PCs** (the owner, 2026-12-28: everyone gets the best option for the device they install on, with its limits
+      said plainly). A free (MIT) engine that splits a big model between the graphics card and RAM; Windows, Linux and Mac. It serves the same
+      kind of address as llamafile, so Ask Bugout could use it in place of llamafile. Never the default; llamafile stays as the fallback.
+      - *Who sees it:* PCs with an RTX 20 card or newer (or a supported AMD, Intel or Apple one), enough memory for the model, and disk space.
+        GTX 10 cards are experimental there: do not offer it.
+      - *What the page must say:* not for phones; a big download (engine 0.6 to 0.9 GB for NVIDIA, model 11 to 28 GB, lookup table 11 GB); set it up
+        with internet, before an emergency; made for one kind of computer, so it does not travel on the drive like llamafile.
+      - *Offline:* its guide says the engine can be installed from a file already downloaded. Try it with the network off, first start included.
+      - *Before building:* compare it with llama.cpp on the same PC and model; llama.cpp has a similar feature now, and if the gain is small
+        this is not worth a second engine. It changes almost daily: pin one version.
+    - Any new model or engine must pass the safety questions in both languages before it is offered.
 22. **Meshtastic's phone app: done 2026-12-26.** From 2.8.6 its file is `androidApp-foss-universal-release.apk` (same app, for
    every phone type). `catalog.json` and `build.ps1` take both names. Not yet installed over the older one on a phone.
 23. **Phone, still not tried:** a long download with the screen off (Android 15's daily limit), and Ask on your own documents.
