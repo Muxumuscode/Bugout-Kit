@@ -62,6 +62,16 @@ documented source (`android/get-engines.ps1` downloads and checks them).
 ### E. Found while updating real devices (2026-12-26, version 2026.12.29)
 21. **No shipped safety result for the 2B phone AI.** Its "not safety-tested" notice stays. Run Test with phone settings on the 2B
    and put the result in `catalog.json`, as for the 4B.
+30. **Newer AI models to test** (looked up 2026-12-28; an idea, nothing downloaded or run).
+    - **Qwen4-35B-A3B** for the PC's top tier, in place of Qwen3.5-35B-A3B. llama.cpp reads it since 2026-12-03; check that the llamafile in use
+      does too. It also needs a separate lookup table of about 11 GB, so the download grows.
+    - **NVIDIA Dory 2.0 4B** (22 December 2026): about 2.8 GB at Q4, like the 4B now used. NVIDIA's own tests put it well above Qwen3.5 4B in math,
+      following instructions and long texts, and a little below it in graduate-level science. **English only**, so it cannot replace
+      the 4B, which also answers in Spanish. No released llama.cpp reads it (pull request 32766 is a draft). Each extra loop makes every
+      word slower, and phone speed is already the problem (13). Look again when llama.cpp releases it.
+    - **Strata** (a faster engine for big models on graphics cards): not for the kit. It has no phone version, fetches its engine from the
+      internet on first start, and the packages for NVIDIA cards are 0.6 to 0.9 GB. llama.cpp now has a similar feature.
+    - Either model must pass the safety questions in both languages before it is offered.
 22. **Meshtastic's phone app: done 2026-12-26.** From 2.8.6 its file is `androidApp-foss-universal-release.apk` (same app, for
    every phone type). `catalog.json` and `build.ps1` take both names. Not yet installed over the older one on a phone.
 23. **Phone, still not tried:** a long download with the screen off (Android 15's daily limit), and Ask on your own documents.
