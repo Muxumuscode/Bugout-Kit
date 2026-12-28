@@ -30,8 +30,6 @@ documented source (`android/get-engines.ps1` downloads and checks them).
    - *Keep phones charged*: allows running the car with the garage door fully open. CDC says never in an attached garage,
      even with the door open; the same card's "Don't" list already says not in a garage.
    Done when: fixed in both languages, then every other card is re-checked against current guidance, not only WikiMed.
-4. **Fixed 2026-12-25 on `fix/card-safety`, with a test over every key.** **Two search words never match**: "can't breathe" and "won't turn on" (the apostrophe is removed from the question but not
-   from the key). Done when a test covers every key of every card.
 
 ### B. The cards. InkMux needs all of this
 5. **Written 2026-12-26 on `feat/stroke-and-missing-cards`; 53 cards.** Every emergency on the first list now has a card. The last fourteen: a nail, glass or splinter in the skin, stroke (split from heart attack),
@@ -43,17 +41,10 @@ documented source (`android/get-engines.ps1` downloads and checks them).
    removed from its answers. If a clinician ever reads them, start with childbirth, stab wounds and infant CPR.
 
 ### C. Getting it to people
-7. **Published 2026-12-26 as 2026.12.26**, with a new safety-test version (50 questions) and its result in `catalog.json`.
-8. **Build the phone app normally.** Done 2026-12-25: it builds with the Java 17 already on the PC once Java's local pipe files go to a
-   short folder (see README, For developers). The Dec 24 PDF fix had never been on the owner's phone, only web pages were replaced there;
-   it is now, and the whole box in the PDF books opens the document (before, only the small icon was a link).
-8b. **The AI can stay off after an update.** Fixed 2026-12-25: the app has one AI, one library server and one page server, shared by every copy of
-   the screen, and starts the AI again if it stops by itself (3 times, then when the app is opened again). Reproduced on the owner's phone
-   with the old build (a second copy: no AI, page on port 8091, where saved family info looks empty) and gone with the new one.
 9. **Signing key.** Releases are signed with this PC's Android debug key. If that file is lost, nobody can update without
    uninstalling, which erases family info. The owner says it is backed up (2026-12-26; the copy was not compared). Kept as it is.
-10. **Run the tests on every pull request.** The only workflow is the monthly mesh table. Add the four node test files and
-    the card checks from A.
+10. **Run the rest of the tests on every pull request.** The card, card pack and Linux tests run (checked 2026-12-27). Not yet:
+    `ask-fixes`, `med-routing`, `question-language`, `memory-conformance`, `reviewed-chat` and `reader-cards`.
 11. **Family info does not move between devices.** The PC, drive and phone each keep their own copy, and phone setup does not
     copy it. Someone who fills it in on the PC has an empty form on the phone. Add an export and import, with a clear
     note that it is not encrypted, or say plainly in the form that each device needs its own.
@@ -69,10 +60,6 @@ documented source (`android/get-engines.ps1` downloads and checks them).
 18. **Untested:** 9B and 35B on the PC; battery and heat on the phone.
 
 ### E. Found while updating real devices (2026-12-26, version 2026.12.29)
-19. **Restart after an update: done 2026-12-26 (version 2026.12.30).** The old copy closes only once the new one answers, tries
-   twice, and then runs the new version in its own window (`mux/pc/app-start.ps1`, `tools/app-start.test.ps1`). The restart into
-   2026.12.30 is still done by the old version. Why Windows once did not start the new copy is not known.
-20. **A second copy: done 2026-12-26 (version 2026.12.30).** Opening Bugout Kit while it is open shows the open one.
 21. **No shipped safety result for the 2B phone AI.** Its "not safety-tested" notice stays. Run Test with phone settings on the 2B
    and put the result in `catalog.json`, as for the 4B.
 22. **Meshtastic's phone app: done 2026-12-26.** From 2.8.6 its file is `androidApp-foss-universal-release.apk` (same app, for
@@ -169,7 +156,7 @@ folder to the reader's SD card. The reader only shows what the pack holds; all t
 - **Same question, same card:** `tools/retrieval/reader_cases.cjs` lists what the app answers to every question file, and
   InkMux's `test/bugout` runs those through the reader's own search (`.github/workflows/cards.yml` runs it here too). Still by
   hand before publishing new cards: InkMux's `scripts/bugout_fit_check.py` (does each card fit the screen).
-- **Still open:** try the cable on a real T5 (only tested against a stand-in); the same button in the phone app.
+- **Still open:** try Wi-Fi and the SD card on a real T5; the same button in the phone app.
 
 **Safety rules carried over.** The reader never generates medical text: it only shows checked cards and books. A search with
 no match says "Not covered". Ask MiniMux (an online assistant some readers have) may appear only when online and labeled
