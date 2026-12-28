@@ -65,10 +65,18 @@ documented source (`android/get-engines.ps1` downloads and checks them).
 30. **Newer AI models to test** (looked up 2026-12-28; an idea, nothing downloaded or run).
     - **Qwen4-35B-A3B** for the PC's top tier, in place of Qwen3.5-35B-A3B. llama.cpp reads it since 2026-12-03; check that the llamafile in use
       does too. It also needs a separate lookup table of about 11 GB, so the download grows.
-    - **NVIDIA Dory 2.0 4B** (22 December 2026): about 2.8 GB at Q4, like the 4B now used. NVIDIA's own tests put it well above Qwen3.5 4B in math,
-      following instructions and long texts, and a little below it in graduate-level science. **English only**, so it cannot replace
-      the 4B, which also answers in Spanish. No released llama.cpp reads it (pull request 32766 is a draft). Each extra loop makes every
-      word slower, and phone speed is already the problem (13). Look again when llama.cpp releases it.
+    - **NVIDIA Dory 2.0 4B** (22 December 2026) as an option for people who choose English (the owner's idea, 2026-12-28). About 2.8 GB
+      at Q4, the same as the 4B now used. NVIDIA's own tests put it well above Qwen3.5 4B in math, following instructions and long texts, and a
+      little below it in graduate-level science. Nobody has published a phone speed or a medical test. What stands in the way:
+      - *Engine:* no released llama.cpp reads it (pull request 32766 is a draft that waits for another one, 32765). Until then it needs a
+        build of our own for Android and for the PC. Wait for the official release.
+      - *Speed:* its better scores come with two to four loops. Two loops were about 30 percent slower than one in one user's test, and phone
+        speed is already the problem (13). Bugout also turns the model's thinking off; check whether the scores hold that way.
+      - *Spanish:* the app picks a model by memory only, and the language can be changed at any time. A model needs a `langs` mark in
+        `catalog.json`, the picker must respect it (page, `Engines.kt`, `pick.ps1`, Linux app), and a question in Spanish must go to Qwen or show
+        only the cards, with a clear notice.
+      - *Proof:* the safety questions in English with phone settings, five runs each against Qwen3.5 4B, then speed on a real phone. Offer
+        it only if it is at least as safe.
     - **Strata** (a faster engine for big models on graphics cards): not for the kit. It has no phone version, fetches its engine from the
       internet on first start, and the packages for NVIDIA cards are 0.6 to 0.9 GB. llama.cpp now has a similar feature.
     - Either model must pass the safety questions in both languages before it is offered.
