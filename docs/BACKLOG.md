@@ -280,6 +280,18 @@ documented source (`android/get-engines.ps1` downloads and checks them).
     **Test with item 30's Last resort run:** the 4B and 9B from memory, with today's search, and with the smart search, same questions. Needs the drive's
     English medical books. Count answers made worse by a wrong article too. It never unlocks LFM3 or Granite.
 
+34. **What smart search could make the AIs better at** (ideas, 2026-12-29; the owner asked for the list; none tested). Most useful first:
+    1. **Ask Bugout answers more questions with a source:** fewer "I couldn't find a source" when the words were misspelled or everyday ones.
+    2. **The right part of an article:** give the AI the section that answers (treatment, dose warnings, repair steps), not the first lines. Helps every model.
+    3. **Last resort** needed less often, and better informed when it is (item 33).
+    4. **The small phone AI (LFM3)** can use all the library, not just cards and the manual: it finds the article and points at the passage.
+    5. **Repairs:** from "the washer won't drain" to the iFixit guide and its step.
+    6. **Finding the emergency card** from everyday or misspelled words, shown as "possible card", never as sure (`possible cards` in the app is the start).
+    7. **Your own documents:** the same search over PDFs and manuals.
+    8. **Both languages:** ask in Spanish, find the article that exists only in English, and say so.
+    9. **Chat (item 31)** can check a fact in the library before saying it, and link the article.
+    10. **Comparing two sources** (Wikipedia and MedlinePlus) and saying when they disagree.
+
 ### F. Working with the owner's other projects (2026-12-26, ideas)
 24. **Check each card against its sources with Verifact** (the owner's private fact-checker: several AI models check each claim
     against live pages). Start with doses, times, temperatures and "never do" lines. A person reads every finding before a
