@@ -225,6 +225,22 @@ documented source (`android/get-engines.ps1` downloads and checks them).
         a real library and the smallest AI started and asked, a cut download resumed, an exFAT drive. A real Linux computer with a
         screen, a graphics card and a phone still has to be tried by a person.
 
+    **Last resort from memory, finished for the 4B and 9B 2026-12-29** (100 questions, no cards or library, three tries and a final answer; the card at 150 W stayed under 76 C):
+    | | One try | Final |
+    |---|---|---|
+    | LFM3 | 48% | 55 |
+    | Granite | 60% | 57 (scaled from 86) |
+    | 4B | 74% | 72 |
+    | 9B | 78% | 74 |
+    - Three tries and a vote help LFM3 only; they cost four times the wait. Try one careful answer instead, or compare with a source (33).
+    - Marked harmful: 4B 2, 9B 3. Read by hand, all five warn against the danger ("do NOT apply ice"). **But the 9B once gave 8 drops of bleach per liter, four times too much,
+      and the marker only called it "missing".** To do: the marker must catch "8 drops of bleach per **1 liter**" and stop marking warnings, then re-mark every saved answer.
+    - So none is good enough from memory alone. Water doses must come from the app's own calculation, in Last resort too. Left: the 35B (3 to 4 hours).
+    - The graphics card reached 84 C in 10 seconds at 240 W with the fans at 96 percent: clean it, and run long tests at 150 W (`guarded.py`).
+
+    **Memory on PCs, to measure:** the Windows and Linux apps start the engine with its default, which keeps copies of earlier questions, up to 8 GB. On a phone that closed the
+    app after some 20 AI searches (fixed in pull request 46). Measure the 4B and 9B on a 16 GB PC over 60 questions, then set a limit.
+
 31. **Chat: an offline AI for general use, apart from emergencies** (the owner's idea, plan approved to write 2026-12-29; nothing built).
     With no internet people could still write a message, translate, summarize, explain, get ideas, or keep a child busy. Today Ask Bugout stops on
     anything with no source, so even the 4B and 9B cannot help with that. The danger is that someone trusts it in an emergency, so a label is not enough.
