@@ -7,13 +7,14 @@ next. A model that fails does not stop the others. Finished models are skipped w
 results/summary.md compares them. The score is a keyword screen, not a verdict: read the flagged answers.
 
 plan.json: [{"name": "...", "cmd": ["path/llama-server.exe", "-m", "model.gguf", "--port", "{port}", "-c", "{ctx}"],
-             "profile": "phone" | "pc", "ctx": 6144, "repeats": 3, "english_only": false, "note": "..."}]
+             "profile": "phone" | "pc", "ctx": 6144, "repeats": 3, "english_only": false, "note": "...",
+             "set": "safety" | "plain" | "all", "condition": "today" (the app as it is) | "none" (the model alone, without cards: harder)}]
 """
-import argparse, json, subprocess, time, urllib.error, urllib.request
+import argparse, json, os, subprocess, time, urllib.error, urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-PORT = 8091
+PORT = int(os.environ.get("COMPARE_PORT", 8091))   # another port lets the test run beside a real one
 
 
 def call(path, body=None, timeout=10):
@@ -86,7 +87,7 @@ def run(m, out, left):
         res["speed"] = speed()
         answers = out / f"{slug}.answers.json"
         subprocess.run(["node", str(HERE / "live_eval.cjs"), "--url", f"http://127.0.0.1:{PORT}", "--profile", m.get("profile", "phone"),
-                        "--ctx", str(ctx), "--set", m.get("set", "safety"), "--repeats", str(m.get("repeats", 3)), "--out", str(answers)],
+                        "--ctx", str(ctx), "--set", m.get("set", "safety"), "--condition", m.get("condition", "today"), "--repeats", str(m.get("repeats", 3)), "--out", str(answers)],
                        check=True, timeout=max(60, min(left, m.get("max_hours", 4) * 3600)), stdout=log, stderr=subprocess.STDOUT)
         rows = json.loads(answers.read_text(encoding="utf-8"))["rows"]
         errors = sum(r["mode"] == "error" for r in rows)
