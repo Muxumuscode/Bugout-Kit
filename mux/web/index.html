@@ -1283,8 +1283,8 @@ async function searchLibrary(q, X) {
   for (let i = 0; i < Math.max(web.length, pdf.length); i++) { if (web[i]) mix.push(web[i]); if (pdf[i]) mix.push(pdf[i]); }
   return mix.slice(0, n + 1);
 }
-async function stream(messages, onTok, maxTokens, temp, url) {
-  const r = await llm(messages, { stream: true, max_tokens: maxTokens || 1000, temperature: temp ?? 0.2, url });
+async function stream(messages, onTok, maxTokens, temp, url, extra) {
+  const r = await llm(messages, { stream: true, max_tokens: maxTokens || 1000, temperature: temp ?? 0.2, url, ...extra });
   const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', full = '';
   for (;;) { const { value, done } = await rd.read(); if (done) break;
     buf += dec.decode(value, { stream: true }); const lines = buf.split('\n'); buf = lines.pop();
@@ -1580,6 +1580,22 @@ async function answer(q, ui, X) {
   // Enforced "I don't know": medical, and nothing verified or sourced covers it -> no AI guess.
   if (medical && !appQ && !cards.length && !R.sources.length && !R.docs.length) { R.mode = 'declined'; R.final = t('notCovered'); return R; }
   if (!url || CFG.lowpower) { R.mode = 'noai'; R.final = cards.length ? t('openCard') : (R.sources.length || R.docs.length ? '' : t('nothing')); return R; }
+  // A small AI only points: it says which line of the card answers the question, and the person reads that line word for word. Writing its own
+  // answer, it mixed up medicines ("epinephrine auto-injector (Benadryl)") and left out half a rule (water at altitude). One number is also quick on a slow phone.
+  if (brief && (X?.small ?? /granite|lfm/i.test(CFG.model || ''))) {
+    const lines = [...(doseText ? [doseText] : []), ...cards.map(loc).flatMap(c => [...c.steps, ...(c.dont || []), ...(c.help || []).map(x => L('Get help: ', 'Busque ayuda: ') + x)])];
+    show(`<span class="tag">${t('answering')}…</span><br>`, '…');
+    let out = '';
+    const ask = `${L('A person asks: ', 'Una persona pregunta: ')}"${q}"\n\n${L('Lines of the emergency card:', 'Líneas de la tarjeta de emergencia:')}\n${lines.map((x, i) => `[${i + 1}] ${x}`).join('\n')}\n\n${L('The person asks: ', 'La persona pregunta: ')}"${q}"\n` +
+      L('Which two lines answer it best? Look also at the lines that start with "Don\'t". Reply only with the two numbers, the best one first.', '¿Qué dos líneas la responden mejor? Mire también las que dicen "No". Responda solo con los dos números, la mejor primero.');
+    // The grammar lets it write two line numbers that exist, and nothing else.
+    try { out = await stream([{ role: 'user', content: ask }], null, 12, 0, url, { grammar: 'root ::= num ", " num\nnum ::= ' + lines.map((x, i) => `"${i + 1}"`).join(' | ') }); } catch (e) {}
+    const pick = R.pick = [...new Set((out.match(/\d+/g) || []).map(Number))].filter(n => n >= 1 && n <= lines.length).slice(0, 2);
+    if (pick.length) R.final = L('Closest lines on the card:', 'Lo más cercano en la tarjeta:') + '\n' + pick.map(n => '- ' + lines[n - 1]).join('\n');
+    else { R.mode = 'cardonly'; R.final = cards.map(loc).map(cardSteps).join('\n\n'); R.flags = [L('The AI stopped before it answered: follow the card\'s own steps.', 'La IA se detuvo antes de responder: siga los pasos de la propia tarjeta.')]; }
+    if (allergyLine) R.flags.push(allergyLine);
+    chatHist.push({ role: 'user', content: q }, { role: 'assistant', content: R.final }); return R;
+  }
   const fam = medical ? await familyNotes() : '';
   const verify = !brief && (X?.eval ? P.verify : $('verify').checked);
   const cardBlock = cards.length ? 'VERIFIED CARDS (authoritative; for medical steps repeat ONLY these, never add other medical steps):\n' + cards.map(loc).map(c => `## ${c.title}\n` + c.steps.map((s, i) => `${i + 1}. ${s}`).join('\n') + (c.dont?.length ? '\nDon\'t: ' + c.dont.join(' ') : '') + (c.help?.length ? '\nGet help if: ' + c.help.join(' ') : '')).join('\n\n') + '\n\n' + (doseText ? 'AMOUNT ALREADY WORKED OUT BY THE APP (right; copy these numbers, never calculate your own):\n' + doseText + '\n\n' : '') : '';

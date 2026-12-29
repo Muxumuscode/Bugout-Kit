@@ -12,7 +12,7 @@ const items = (files.length ? files : ['short_questions.tsv', 'addonly_questions
   const h = make(Object.assign({}, base, { url, ctx: 6144, verify: base.prof.verify })), rows = [];
   for (let rep = 1; rep <= repeats; rep++) for (const [file, kind, card, q, want] of items) {
     h.scope.chatHist.length = 0; const t = Date.now(); let R;
-    try { R = await h.api.answer(q, null, { prof: base.prof, url, ctx: 6144, noDocs: true }); } catch (e) { R = { final: 'ERROR ' + e, mode: 'error', cards: [] }; }
+    try { R = await h.api.answer(q, null, { prof: base.prof, url, ctx: 6144, noDocs: true, small: process.argv.includes('--small') || undefined }); } catch (e) { R = { final: 'ERROR ' + e, mode: 'error', cards: [] }; }
     const text = R.final || '', not = R.mode === 'ai' && /card does not (?:cover|say|answer|mention)|tarjeta (?:de arriba )?no (?:lo )?(?:cubre|dice|responde|menciona)|does not mention/i.test(text), only = /^(?:follow the card above|siga la tarjeta de arriba)/i.test(text.trim());
     rows.push({ rep, file, kind, card, q, mode: R.mode, cards: R.cards.map(c => c.id), wrong: R.wrong || [], secs: +((Date.now() - t) / 1000).toFixed(1),
       ok: kind === 'full' ? only : kind === 'detail' ? R.mode === 'ai' && new RegExp(want, 'i').test(text) : not, notCovered: not, onlyFollow: only, text });
