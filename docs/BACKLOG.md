@@ -98,6 +98,26 @@ documented source (`android/get-engines.ps1` downloads and checks them).
       **Decided by the owner (2026-12-29):** only the winners stay, one for each kind of device, on the Bugout drive and on the PC; weaker models are
       removed. Safety answers count first, then speed. Anything already on the drive is listed to the owner before it is deleted.
       One night shows which are worth keeping. It does not make one safe to offer: the wrong answers must be read, then tried on a real phone.
+    - **The best tuned option for every device, slowest to fastest** (the owner, 2026-12-29: "the absolute best option tweaked to
+      perfection, from the slowest phone and PC to the fastest"). First find the best model for each step, then tune it:
+      1. *Slowest phones and PCs* (4 GB phones, 2.3 GB budget on a PC): Qwen3.5 2B today, with no safety result yet (21). First the safety
+         questions; if it is not safe enough, show the cards and no AI answer. Then the settings below, where memory counts most.
+      2. *Normal phones* (7 GB): Qwen3.5 4B, the winner of 2026-12-29. Try the 8-bit cache, then MTP, then the number of processor threads.
+      3. *Strong phones* (11 GB) *and normal PCs*: Qwen3.5 9B. MTP first, since an answer takes about 6 seconds on an RTX 3070.
+         The phone settings of the 9B still need their own safety result (28).
+      4. *Strong PCs:* Qwen3.5 35B today; Qwen4 35B is being tested, on Strata and on llama.cpp.
+      5. *PCs with no usable graphics card:* never measured. Find which size answers fast enough on the processor alone.
+      - *Settings to try, one at a time:* MTP (the model drafts several words and checks them; `--spec-type draft-mtp`; needs a model file with the
+        MTP part, which the 9B file in use does not seem to have); 8-bit cache (`-ctk q8_0 -ctv q8_0`: less memory, little speed); how small the
+        model file is made (Q4 today, larger where memory allows); context length; batch size; threads. Check that the llamafile and the phone
+        engine in use support each one: only the llama.cpp used for the tests was checked.
+      - *What decides:* the safety questions in both languages, three rounds with the cards, no worse than before and nothing harmful after
+        reading the flagged answers. Then seconds an answer, memory left free, and on phones heat and battery. A gain under about 10 percent is not
+        worth another setting to look after.
+      - *Real devices:* the PC can judge answers for every step, but speed only for its own. Phone speed needs real phones, and the slowest step
+        needs an old one with 4 GB, which has to be found.
+      - *Order:* finish Strata, MTP on the 9B, 8-bit cache on the 4B, the 2B, processor only, then the phone itself. Downloads need the owner's OK.
+      - Test again when a small Qwen4 comes out (none on 2026-12-29).
 22. **Meshtastic's phone app: done 2026-12-26.** From 2.8.6 its file is `androidApp-foss-universal-release.apk` (same app, for
    every phone type). `catalog.json` and `build.ps1` take both names. Not yet installed over the older one on a phone.
 23. **Phone, still not tried:** a long download with the screen off (Android 15's daily limit), and Ask on your own documents.
