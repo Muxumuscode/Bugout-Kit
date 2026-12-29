@@ -298,6 +298,11 @@ def refresh_library():
                 log('Library : %d books%s' % (len(z), ' (for the people you share with)' if e is guests else ''))
 
 
+# The AI engine keeps copies of earlier questions, up to 8 GB, about 300 MB each. None are kept now, only a few marks inside
+# the current one, so the knowledge base is not read again. (Variables: an older engine just ignores them.)
+os.environ.update(LLAMA_ARG_CACHE_RAM='0', LLAMA_ARG_CTX_CHECKPOINTS='4')
+
+
 def refresh_ai():
     rt = None if S['low'] or os.environ.get('BUGOUT_NO_AI') else pick_ai(); exe = first('AI', 'llamafile.exe')
     want = rt and [stamp(exe), stamp(rt['path']), S['cpu']]

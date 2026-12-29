@@ -126,6 +126,9 @@ function Select-AI {
   }
   $best
 }
+# The AI engine keeps copies of earlier questions, up to 8 GB, about 300 MB each: a 16 GB PC was full after some 10 to 20 questions.
+# None are kept now, only a few marks inside the current one, so the knowledge base is not read again. (Variables: an older engine just ignores them.)
+$env:LLAMA_ARG_CACHE_RAM = '0'; $env:LLAMA_ARG_CTX_CHECKPOINTS = '4'
 function Start-AI {
   if ($NoAI -or $script:lowpower) { return }
   $b = Select-AI; if (-not $b) { return }

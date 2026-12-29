@@ -46,5 +46,7 @@ if [ -n "$KS" ] && ls ../Knowledge/*.zim >/dev/null 2>&1; then
   /tmp/kiwix-serve --address=127.0.0.1 --port=8081 ../Knowledge/*.zim & KPID=$!
 fi
 ( for i in $(seq 1 200); do sleep 3; curl -s http://127.0.0.1:8080/health | grep -q ok && { xdg-open http://127.0.0.1:8080/ >/dev/null 2>&1; break; }; done ) &
+# No copies of earlier questions: they filled the memory, up to 8 GB
+export LLAMA_ARG_CACHE_RAM=0 LLAMA_ARG_CTX_CHECKPOINTS=4
 /tmp/llamafile -m "models/$MODEL" --server --host 127.0.0.1 --port 8080 --path webui -c "$CTX"
 [ -n "$KPID" ] && kill "$KPID" 2>/dev/null
