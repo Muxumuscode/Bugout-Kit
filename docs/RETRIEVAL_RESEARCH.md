@@ -1088,6 +1088,8 @@ the results) and 30 unseen ones, written before the code and run once (`library_
   With the 4B's suggestions: English 23 of 30 by pattern (no AI: 18), median 13.3 s, one useless list; Spanish 26 of 30 (no AI: 22), median 17.2 s, slowest 20.2 s, 7 useless lists.
 - **A real question in Ask, right after them** ("How do I store drinking water for a month"): 514 tokens came back from the file, 506 new ones were read, and the right card was chosen in 31 s.
   Normal mode. The part of the knowledge base that is always sent is 515 tokens; its first read took 19 s with the screen on.
-- Still open: LFM3's English suggestions on the phone, and the PC app, which starts the engine with the same default.
+- **LFM3 in English, with the fix:** 22 of 30 by pattern (no AI: 18), median 3.9 s, slowest 5.1 s, 4 useless lists of 14 by pattern (one of those did name "Neck lump"). No more empty lists.
+- **Closing and opening the app:** the 4B was ready in 15 s and did not read the knowledge base again.
+- Still open: the PC app, which starts the engine with the same default.
 
 **For the peer:** let the model propose names, look them up in what really exists, and show only those. The same idea fits finding a person, note or to-do said or spelled wrong.
