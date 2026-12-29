@@ -113,6 +113,9 @@ documented source (`android/get-engines.ps1` downloads and checks them).
         their tools were deleted.
       - *8-bit cache on the 4B: measured 2026-12-29, not worth it.* It frees 87 MB of about 3 GB with the phone settings, because only one layer in four of
         this model keeps an ordinary cache. Below the 10 percent line, so the safety questions were not run for it.
+      - *To do: check the models on the owner's Bugout drive* (asked for 2026-12-29; it was unplugged). List the AI models and the engine on it, compare them with
+        the winners by checksum, and try the drive's AI from the drive itself with a few safety questions. Then propose what to update and what to
+        remove, and ask before changing or deleting anything. If the 9B with MTP wins, check first that the drive's engine can use it.
       - *Not settled:* PCs with 32 GB or more, where a fuller Qwen4 may be both smart and fast. That needs such a PC. Qwen3.5 35B, offered there today, was
         not tested either.
       - *Strata as a product:* it needed a special engine package for this model, several tries, and nearly all the memory. Not worth offering now.
