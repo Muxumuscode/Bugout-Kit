@@ -28,12 +28,12 @@ class Engines private constructor(private val ctx: Context) {
         const val KIWIX_PORT = 8081
         private const val TAG = "BugoutMux"
 
-        /** Most accurate first. needGB = total phone RAM needed (model + context + Android itself). */
+        /** Most accurate first. needGB = total phone RAM needed (model + context + Android itself).
+         *  The 2B is left out on purpose: it failed the safety questions. Smaller phones show the cards and the library, with no AI. */
         data class Tier(val file: String, val name: String, val needGB: Double, val ctx: Int)
         val TIERS = listOf(
             Tier("Qwen3.5-9B-Q4_K_M.gguf", "Qwen3.5-9B (strong)", 11.0, 8192),
-            Tier("Qwen3.5-4B-Q4_K_M.gguf", "Qwen3.5-4B (good)", 7.0, 6144),
-            Tier("Qwen3.5-2B-Q4_K_M.gguf", "Qwen3.5-2B (basic)", 4.0, 4096)
+            Tier("Qwen3.5-4B-Q4_K_M.gguf", "Qwen3.5-4B (good)", 7.0, 6144)
         )
         // The pocket pack: small enough to live on the phone, useful without the drive.
         val POCKET_ZIMS = listOf("zimgit-medicine", "zimgit-water", "zimgit-knots", "wikipedia_es_medicine_nopic")
@@ -239,7 +239,7 @@ class Engines private constructor(private val ctx: Context) {
             put("ctx", tier?.ctx ?: 4096); put("excerpts", 2); put("aiStarted", aiStarted)
             put("safety", safety() ?: JSONObject.NULL)
             vaultFile().let { put("vaultReady", it != null); put("vaultName", it?.name ?: JSONObject.NULL); put("vaultOnDrive", it != null && drive != null && it.startsWith(drive!!)) }
-            put("ram", "%.1f".format(ramGB)); put("canReadDrives", canReadDrives())
+            put("ram", "%.1f".format(ramGB)); put("weak", ramGB < TIERS.last().needGB); put("oldAi", pocketDirs().any { File(it, "Qwen3.5-2B-Q4_K_M.gguf").isFile }); put("canReadDrives", canReadDrives())
             put("actions", JSONArray(actions)); put("lowpower", lowpower)
             extra.keys().forEach { k -> put(k, extra.get(k)) }
         }.toString()

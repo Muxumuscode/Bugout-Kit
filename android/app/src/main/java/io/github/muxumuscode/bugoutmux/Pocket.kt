@@ -171,6 +171,7 @@ object Pocket {
         val arr = JSONArray()
         for (it in items()) {
             val f = local(it); val dv = onDrive(it)
+            if (it.id == "ai-2b" && f == null) continue   // failed the safety questions: listed only where it still is, so it can be removed
             // Compared again each time: the app may have been installed or updated since the check.
             val inst = if (it.kind == "app") installedVer(it) else null; val dl = if (it.kind == "app") f?.let { x -> apkVer(x) } else null
             val u = upItems.optJSONObject(it.id); val seen = it.kind == "app" && u != null && u.optString("status") != "error"

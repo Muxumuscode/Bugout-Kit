@@ -1,4 +1,4 @@
-"""The installed Linux app with the real internet, the real library program and the real (smallest) AI, used through its own page in Chrome.
+"""The installed Linux app with the real internet, the real library program and the real (smallest, 4B) AI, used through its own page in Chrome.
    python3 tools/linux/real.py <folder for pictures>     (needs: pip install playwright, Google Chrome, 5 GB free)"""
 import json, os, subprocess, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
@@ -41,7 +41,7 @@ try:
         p.on('pageerror', lambda e: bad.append('page error: %s' % e)); p.on('dialog', lambda d: d.accept())
         shot = lambda n: p.screenshot(path=os.path.join(out, n + '.png'), full_page=True)
         p.goto(U); p.wait_for_selector('#setNext', timeout=20000); shot('1-welcome'); p.click('#setNext'); p.wait_for_selector('[data-wh]'); shot('2-how-much'); body = p.inner_text('#setupBody'); assert '2 / 3' in body and 'Both' in body, body; p.click('[data-wh=pc]'); p.click('#setNext'); p.wait_for_selector('#setGo'); shot('2-how-much-b')
-        want = {i: dict(pc=True, drive=None) for i in ('lib-basics', 'ai-2b', 'map-pn')}
+        want = {i: dict(pc=True, drive=None) for i in ('lib-basics', 'ai-4b', 'map-pn')}
         p.evaluate("async w => { await save('setup', { done: true, where: 'pc', level: 1 }); go('storage'); await pkSend(w); }", want); time.sleep(6); shot('3-downloading')
         j = wait(idle, 'downloads', 900); say([(x['pack'], x['state'], x['msg']) for x in j]); assert all(x['state'] == 'done' for x in j) and len(j) == 5
         c = wait(lambda: (lambda c: c if c['llama'] and c['kiwix'] else None)(get('mux.json')), 'AI and library to start', 240); say('AI:', c['model'], '| versions', os.listdir(root + '/AI/kiwix-tools-linux'))
@@ -57,10 +57,10 @@ try:
         p.evaluate("go('ask')"); time.sleep(1); p.fill('#q', 'How do I make water safe to drink?'); t = time.time(); p.click('#send'); p.wait_for_function("!document.querySelector('#send').disabled", timeout=900000)
         a = p.inner_text('#v-ask'); say('answered in %ds' % (time.time() - t)); print(a[:3000]); shot('6-ask')
         if 'boil' not in a.lower(): bad.append('the answer does not mention boiling')
-        # --- a Bugout drive: a real exFAT one that cannot run programs (see linux.yml), with the real programs and the 2B AI on it ---
+        # --- a Bugout drive: a real exFAT one that cannot run programs (see linux.yml), with the real programs and the 4B AI on it ---
         p.evaluate("go('makedrive')"); p.wait_for_selector('[data-prep="/media/usb"]', state='attached', timeout=20000); p.evaluate('''() => document.querySelector('[data-prep="/media/usb"]').click()''');   # (folded under "Other drives": it is not a USB one)
         wait(idle, 'the drive to be prepared', 120); wait(lambda: get('mux.json')['drive'], 'the drive', 20); time.sleep(8)
-        p.evaluate("async w => { go('storage'); await pkSend(w); }", {i: dict(pc=None, drive=True) for i in ('lib-basics', 'ai-2b', 'map-pn')}); j = wait(idle, 'copies to the drive', 900); say([(x['pack'], x['kind'], x['state'], x['msg']) for x in j]); assert all(x['state'] == 'done' for x in j)
+        p.evaluate("async w => { go('storage'); await pkSend(w); }", {i: dict(pc=None, drive=True) for i in ('lib-basics', 'ai-4b', 'map-pn')}); j = wait(idle, 'copies to the drive', 900); say([(x['pack'], x['kind'], x['state'], x['msg']) for x in j]); assert all(x['state'] == 'done' for x in j)
         for v in ('home', 'tools', 'storage', 'makedrive', 'maps', 'updates'):
             p.evaluate('v => go(v)', v); time.sleep(3); shot('7-drive-' + v)
         # --- the vault with the real KeePassXC: a password typed twice in a "terminal" ---

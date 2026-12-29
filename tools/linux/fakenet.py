@@ -112,7 +112,7 @@ def fill(mc):
         z.writestr('KeePassXC-2.8.0-x64/KeePassXC.exe', 'MZ')
     release('keepassxreboot/keepassxc', '2.8.0', {'KeePassXC-2.8.0-x64.zip': o.getvalue(), 'KeePassXC-2.8.0-x86_64.AppImage': KEEPASS})
     release('Mozilla-Ocho/llamafile', '0.10', {'llamafile-0.10.0': LLAMAFILE, 'llamafile-0.10.0.zip': b'no'})
-    for m, f in (('Qwen3.5-2B-GGUF', 'Qwen3.5-2B-Q4_K_M.gguf'), ('Qwen3.5-4B-GGUF', 'Qwen3.5-4B-Q4_K_M.gguf')):
+    for m, f in (('Qwen3.5-4B-GGUF', 'Qwen3.5-4B-Q4_K_M.gguf'), ('Qwen3.5-9B-MTP-GGUF', 'Qwen3.5-9B-Q4_K_M.gguf')):
         b = f.encode() * 5000; FILES['https://huggingface.co/api/models/unsloth/%s/tree/main' % m] = json.dumps([dict(path=f, size=len(b), lfs=dict(oid=sha(b)))]).encode()
         FILES['https://huggingface.co/unsloth/%s/resolve/main/%s' % (m, f)] = b
     FILES['https://build-metadata.protomaps.dev/builds.json'] = json.dumps([dict(key='20261201.pmtiles'), dict(key='20261130.pmtiles')]).encode()

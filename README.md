@@ -73,7 +73,8 @@ Tap **Ask** on a PC or phone. Nothing touches the internet.
   | 35B-A3B | ~24 GB |
   | 9B | ~8 GB |
   | 4B | ~5 GB (phones with 7 GB RAM or more) |
-  | 2B | ~3 GB (phones with 4 GB RAM or more) |
+
+  Anything smaller gets the emergency cards and the library, with no AI. We dropped the 2B: it missed 18 of 150 safety answers and once made up a dose for a child. On NVIDIA cards with 8 GB or more the 9B writes about 50% faster, by guessing the next words and checking them.
 
 - **Looks things up before answering.** It searches the emergency cards, the Bugout guide, the library (including the PDFs in the survival books) and your documents, and answers from what it found. Medical questions search the medical books first, repair questions iFixit, and survival questions the disaster and survival books.
 - **Helps you use the app.** It has the app's manual ([mux/web/manual.md](mux/web/manual.md)), so you can ask "how do I set up a mesh radio?" or "where do my documents go?".
@@ -107,10 +108,10 @@ Bugout Kit is built with AI help, and it is meant for the worst day of someone's
 - **The cards make the difference, and that was measured too.** Without the cards, the phone's AI got 33 of those 50 questions right, and it gave about four times the
   right dose of bleach for drinking water. With the cards it got all 50.
 - **Our own models can fail too.** The smallest one, for phones and computers with little memory, got 132 out of 150 and once made up a medicine dose for a child.
-  The plan is for those devices to show the cards with no AI answer.
+  It was dropped: those devices show the cards with no AI answer.
 - **More than 1,000 test questions** are kept in this repository, in everyday words, in English and Spanish, with questions that should
   *not* bring up a card among them. They check that "my arm is gushing" finds the bleeding card, and that an unrelated question does not.
-- **72 automatic tests** cover the cards, the doses and times in answers, and how a medical question is routed. The card tests run on every change.
+- **79 automatic tests** cover the cards, the doses and times in answers, and how a medical question is routed. The card tests run on every change.
 - **The cards were compared with official pages.** All 53 were read in both languages, and the claims that could hurt someone if wrong were compared with
   sources such as the NHS, CDC and MedlinePlus. What was changed, and where the sources disagree, is in [docs/CARD_SOURCE_CHECK.md](docs/CARD_SOURCE_CHECK.md).
 - **The Linux app** is installed and used automatically on Ubuntu, Debian and Fedora: it makes a drive, fills it, ejects it and runs from it.
@@ -163,7 +164,7 @@ In an emergency, your phone is the device you'll have with you. Bugout Kit works
 | | Phone alone | Drive plugged in by USB-C |
 |---|---|---|
 | Emergency cards | All of them | All of them |
-| Ask Bugout | Pocket AI: Qwen3.5-4B (2B on phones under 7 GB RAM, 9B from 11 GB) | The most accurate model the phone can run, read straight from the drive |
+| Ask Bugout | Pocket AI: Qwen3.5-4B (9B from 11 GB of RAM; none under 7 GB) | The most accurate model the phone can run, read straight from the drive |
 | Library | The essentials, or as much of the full library as fits, up to all of Wikipedia | Everything on the drive |
 | Space used | ~25 MB (just the app), 3-4 GB (essentials) or about 80 GB (everything, in English) | Nothing extra |
 

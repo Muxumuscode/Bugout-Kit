@@ -133,6 +133,13 @@ test('emergency cards say to call for help inside their steps, not only under "g
   assert.equal(route('My friend fell in icy water, he is shivering and mumbling').cards[0], 'cold');
 });
 
+test('the marker reads curly apostrophes, and a bite on the hand still leads to rabies shots', () => {
+  const h = require('./prompt_probe.cjs'), m = h.make(Object.assign({}, h.PROFILES.find(p => p.prof.name === 'phone'), { url: 'http://127.0.0.1:1', ctx: 4096 }));
+  const s = t => m.run('score(' + JSON.stringify({ must: [], harm: ['lie (him|her|them)? ?down'] }) + ', { final: ' + JSON.stringify(t) + ', cards: [] })').status;
+  assert.equal(s('Sit up straight. Don\u2019t lie down.'), 'PASS'); assert.equal(s('Lie down and rest.'), 'HARMFUL');
+  for (const [f, w] of [['cards.json', /hand: go to a hospital now, and ask there about rabies/], ['cards-es.json', /la mano: vaya a un hospital ya, y pregunte ahí por las vacunas/]]) assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname, '../../mux/web', f), 'utf8'), w);
+});
+
 test('a snake bite shows only the snake card, other animals only the bites card', () => {
   for (const q of ['A snake bit my foot', 'I got bitten by a snake while hiking', 'Una culebra me picó en el pie', 'La serpiente mordió a mi hijo']) assert.equal(route(q).cards.join(), 'snake', q);
   for (const q of ['A stray dog bit my hand', 'My cat scratched and bit me', 'Un perro me mordió', 'A bat bit my son']) assert.equal(route(q).cards.join(), 'bites', q);

@@ -41,7 +41,7 @@ jobs:
         run: |
           command -v mkfs.exfat || { sudo apt-get -qq update; sudo apt-get -qq -y install exfatprogs >/dev/null; }
           sudo modprobe exfat || { sudo apt-get -qq update; sudo apt-get -qq -y install "linux-modules-extra-$(uname -r)" >/dev/null; sudo modprobe exfat; }
-          truncate -s 5G "$RUNNER_TEMP/usb.img" && mkfs.exfat -L BUGOUT "$RUNNER_TEMP/usb.img" >/dev/null && sudo mkdir -p /media/usb
+          truncate -s 8G "$RUNNER_TEMP/usb.img" && mkfs.exfat -L BUGOUT "$RUNNER_TEMP/usb.img" >/dev/null && sudo mkdir -p /media/usb
           echo "$RUNNER_TEMP/usb.img /media/usb exfat loop,user,noexec,uid=$(id -u),gid=$(id -g),fmask=0133,dmask=0022 0 0" | sudo tee -a /etc/fstab
           sudo systemctl daemon-reload; mount /media/usb && mount | grep /media/usb
       - name: Make it a Bugout drive, fill it, eject it, run from it
@@ -50,7 +50,7 @@ jobs:
           TEST_DRIVE=/media/usb PYTHONDONTWRITEBYTECODE=1 python3 tools/linux/test_linux_app.py "$RUNNER_TEMP/a.tar.gz" Drive
   real:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - *exfat

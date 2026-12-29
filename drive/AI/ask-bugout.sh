@@ -1,7 +1,7 @@
 #!/bin/sh
 # Ask Bugout for Linux / Fedora - accuracy-first model picker.
 # Run:  sh ask-bugout.sh            (auto: most accurate model that fits)
-#       sh ask-bugout.sh 9B         (force a model: 35B, 9B, 4B or 2B)
+#       sh ask-bugout.sh 9B         (force a model: 35B, 9B or 4B)
 cd "$(dirname "$0")"
 FORCE="$1"
 
@@ -25,8 +25,8 @@ pick() { # file needMB ctx label
 pick Qwen3.5-35B-A3B-Q4_K_M.gguf 24576 16384 "Qwen3.5-35B-A3B (best accuracy)" ||
 pick Qwen3.5-9B-Q4_K_M.gguf       7680 16384 "Qwen3.5-9B (strong)" ||
 pick Qwen3.5-4B-Q4_K_M.gguf       4300 12288 "Qwen3.5-4B (good)" ||
-pick Qwen3.5-2B-Q4_K_M.gguf          0  8192 "Qwen3.5-2B (basic fallback)" ||
-{ MODEL=Qwen3.5-4B-Q4_K_M.gguf; CTX=12288; LABEL="Qwen3.5-4B"; }
+{ echo "No AI here: this computer has room for about ${BUDGET_MB} MB, and the smallest AI that passed our safety questions needs 4300 MB (or its file is missing)."
+  echo "The emergency cards and the library work without it: open Bugout Kit on the drive."; exit 1; }
 
 echo "============================================================"
 echo " ASK BUGOUT - accuracy first, speed second"
