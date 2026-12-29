@@ -1090,6 +1090,17 @@ the results) and 30 unseen ones, written before the code and run once (`library_
   Normal mode. The part of the knowledge base that is always sent is 515 tokens; its first read took 19 s with the screen on.
 - **LFM3 in English, with the fix:** 22 of 30 by pattern (no AI: 18), median 3.9 s, slowest 5.1 s, 4 useless lists of 14 by pattern (one of those did name "Neck lump"). No more empty lists.
 - **Closing and opening the app:** the 4B was ready in 15 s and did not read the knowledge base again.
-- Still open: the PC app, which starts the engine with the same default.
+- **The PC app had it too, worse** (RTX 3070 8 GB, 16 GB of memory, llamafile 0.10.7, a different question with about 2,000 tokens of excerpts each time). The AI's own memory, as started by the app:
+  the 4B grew from 4.2 to 9.5 GB in 19 questions, the 9B from 7.5 to 9.8 GB in 8. Both times the test stopped itself with 1.3 GB left on the PC.
+  | 4B setting | Questions | Memory after | Knowledge base read again |
+  |---|---|---|---|
+  | As it was | 19 | 9.5 GB, growing | no |
+  | No copies, no marks | 60 | 4.2 GB, flat | yes |
+  | No copies, 2 marks | 20 | 4.3 GB, flat | yes |
+  | **No copies, 4 marks (chosen)** | 20 | 4.4 GB, flat | no |
+  The 9B with the chosen setting: 7.8 GB, flat, 25 questions. Speed the same or slightly better.
+- The apps set it with `LLAMA_ARG_CACHE_RAM` and `LLAMA_ARG_CTX_CHECKPOINTS`, which an older engine ignores.
+- Still open: a request with other instructions in between (the library's title suggestions) makes the AI read the knowledge base again. That is instant on a graphics card;
+  without one, about 12 s (44 tokens a second, 4B, Ryzen 5 5600G). The Linux app was not run by hand.
 
 **For the peer:** let the model propose names, look them up in what really exists, and show only those. The same idea fits finding a person, note or to-do said or spelled wrong.

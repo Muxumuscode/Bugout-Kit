@@ -96,5 +96,8 @@ else { Write-Host '   (No library files in Knowledge\ - guide-only mode)' }
 Start-Job -ScriptBlock { for ($i = 0; $i -lt 200; $i++) { Start-Sleep 3; try { if ((Invoke-RestMethod 'http://127.0.0.1:8080/health' -TimeoutSec 2).status -eq 'ok') { Start-Process 'http://127.0.0.1:8080/'; break } } catch {} } } | Out-Null
 Write-Host '   Loading the model (big models can take a minute or two)...'
 
+# The AI engine keeps copies of earlier questions, up to 8 GB, about 300 MB each: a 16 GB PC was full after some 10 to 20 questions.
+# None are kept now, only a few marks inside the current one, so the knowledge base is not read again. (Variables: an older engine just ignores them.)
+$env:LLAMA_ARG_CACHE_RAM = '0'; $env:LLAMA_ARG_CTX_CHECKPOINTS = '4'
 & .\llamafile.exe -m "models\$($choice.File)" --server --host 127.0.0.1 --port 8080 --path webui -c $choice.Ctx -np 1 @extra
 Get-Process kiwix-serve -ErrorAction SilentlyContinue | Stop-Process -Force
