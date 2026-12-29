@@ -1052,3 +1052,44 @@ On the PC's processor alone (4 threads, llama.cpp 13792; the phone has b13171, w
 Read by hand, ten questions about the app with no card: seven good, two half right (working without internet, is the vault encrypted), one wrong ("¿Cómo agrego las alergias de mi familia?" finds the allergy card first).
 
 Open: any real phone, library passages, the family allergies question, and whether the 4B and 9B on phones also grow in memory (they start without those two settings; they need the copies to reuse the knowledge base, so test before changing). The same way of pointing could make the 4B safer and faster.
+
+## 2026-12-29 | Library search: titles first, spelling, and an AI that only suggests articles
+
+Question: can people find the right article with everyday or misspelled words? 24 practice searches (`library_search_es.tsv`, two patterns widened after reading
+the results) and 30 unseen ones, written before the code and run once (`library_search_es2.tsv`, 08ffae128192). Book: Spanish medicine Wikipedia, 2026-10.
+
+| Right article shown | Practice (24) | Unseen (30) |
+|---|---|---|
+| Before: first result | 10 | 13 |
+| Before: first five | 14 | 20 |
+| Now, no AI: first result | 18 | 15 |
+| Now, no AI: first five | 19 | 22 |
+| First five plus LFM3's suggestions | 20 | 26 |
+| First five plus the 4B's suggestions | 23 | 27 |
+
+- **How:** exact and matching titles, then word search, leaving one word out when nothing has them all. A word no article has is replaced by a title word at most two letters away.
+- **Useless suggestion lists:** LFM3 16 of 34, 4B 6 of 33. So LFM3's go below the results. Letting the model's pick replace the first result was worse than no AI with LFM3 (14 against 17 of 24).
+- **Speed** on a PC's processor (3 threads): under 0.2 s with no AI, LFM3 up to 4.7 s, the 4B up to 9.2 s.
+- **Limits:** one book, Spanish, health only; a pattern judges titles, not whether the article helps (some calls are generous, such as a vaccine article for shingles). English, repairs, all of Wikipedia and a phone are untested.
+- Repeat: `node tools/retrieval/library_search_eval.cjs <searches> <library url> [AI url]`.
+
+**On a real phone, the same day** (Pixel 6, 8 GB, engine b13171, the phone's own library):
+
+- **No AI:** Spanish unseen set as on the PC (22 of 30 in the first five), 0.1 to 0.9 s. English (`library_search_en.tsv`, 30 searches written before running, 0314df9b3bfa): 18 of 30
+  in the first five by pattern, 24 by hand: six top results such as "Migrane" and "Chicken pocks" are Wikipedia's own misspelled names for the right article.
+- **LFM3, Spanish:** 25 of 30, median 5.5 s. **In English it mostly suggested nothing:** it wrote its thinking first, which the app drops. A grammar without `<` fixes that
+  on the PC; the phone run with the fix is still to do.
+- **The 4B:** 10 to 17 s with the app on screen, 50 to 80 s once the screen locked (Android moves the app to the slow cores).
+- **A crash found.** After some 20 AI searches Android closed the app (LOW_MEMORY, app on screen). The engine keeps copies of earlier questions, up to 8 GB: with the 4B the
+  AI's own memory went from 2.9 to 4.4 GB in 12 searches, about 100 MB each. With `--cache-ram 0 --ctx-checkpoints 0` it stays at 3.0 GB.
+- **Without copies the knowledge base must come back before each question.** The app's old file did not help: it ended after "Ready?", and this model cannot go back, so it read
+  everything again (57 s for 800 tokens). A file that ends exactly where the question starts works: 784 of 801 tokens reused, 2.3 s.
+- **The fix held:** 60 searches in a row in the real app (33 with AI), screen on. The AI's memory, swap included, stayed at 3.0 to 3.1 GB, about 1 GB of the phone's memory stayed free, and Android never closed the app.
+  With the 4B's suggestions: English 23 of 30 by pattern (no AI: 18), median 13.3 s, one useless list; Spanish 26 of 30 (no AI: 22), median 17.2 s, slowest 20.2 s, 7 useless lists.
+- **A real question in Ask, right after them** ("How do I store drinking water for a month"): 514 tokens came back from the file, 506 new ones were read, and the right card was chosen in 31 s.
+  Normal mode. The part of the knowledge base that is always sent is 515 tokens; its first read took 19 s with the screen on.
+- **LFM3 in English, with the fix:** 22 of 30 by pattern (no AI: 18), median 3.9 s, slowest 5.1 s, 4 useless lists of 14 by pattern (one of those did name "Neck lump"). No more empty lists.
+- **Closing and opening the app:** the 4B was ready in 15 s and did not read the knowledge base again.
+- Still open: the PC app, which starts the engine with the same default.
+
+**For the peer:** let the model propose names, look them up in what really exists, and show only those. The same idea fits finding a person, note or to-do said or spelled wrong.
