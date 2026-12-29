@@ -5,7 +5,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const rd = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8').replaceAll('\r', '');
-const packs = JSON.parse(rd('mux/web/catalog.json')).packs, ai = packs.filter(p => p.cat === 'ai'), live = ai.filter(p => !p.retired);
+const packs = JSON.parse(rd('mux/web/catalog.json')).packs, ai = packs.filter(p => p.cat === 'ai'), live = ai.filter(p => !p.retired && !p.phoneOnly), phone = ai.filter(p => !p.retired);
 const file = p => p.files[0].path.split('/').pop();
 const js = rd('mux/web/index.html').split('<script>')[1].split('</script>')[0];
 
@@ -19,7 +19,8 @@ test('Windows, Linux and the download list pick the same models with the same me
 
 test('the phone picks only models that are still offered', () => {
   const kt = [...rd('android/app/src/main/java/io/github/muxumuscode/bugoutmux/Engines.kt').matchAll(/Tier\("([^"]+)"/g)].map(m => m[1]);
-  assert.ok(kt.length); kt.forEach(f => assert.ok(live.some(p => file(p) === f), f));
+  assert.ok(kt.length); kt.forEach(f => assert.ok(phone.some(p => file(p) === f), f));
+  for (const p of ai.filter(p => p.phoneOnly)) assert.ok(kt.includes(file(p)), p.id);
 });
 
 test('the faster setting is tied to the exact 9B file in the download list', () => {
@@ -31,7 +32,7 @@ test('a retired model is never the best one, never in a preset, and shows only w
   const code = [cut('const pkSt =', '\n'), cut('const pkUser =', '\n'), cut('function pkBestAI', '\n}\n') + '\n}', cut('function pkPreset', '\n}\n') + '\n}'].join('\n');
   const run = (budget, state, call) => vm.runInNewContext(code + '\n(' + call + ')', { PK: { cat: packs, info: { hw: { budget }, drive: {}, state } }, pkOk: () => true, savedCountry: () => 'US', langWanted: () => true });
   assert.equal(run(3, [], 'pkBestAI()'), undefined); assert.equal(run(200, [], 'pkBestAI()').id, 'ai-35b'); assert.equal(run(5, [], 'pkBestAI()').id, 'ai-4b');
-  assert.ok(!run(5, [], 'pkUser()').some(p => p.retired)); assert.ok(!run(200, [], "Object.keys(pkPreset('both', 3))").includes('ai-2b'));
+  assert.ok(!run(5, [], 'pkUser()').some(p => p.retired || p.phoneOnly)); assert.ok(!run(200, [], "Object.keys(pkPreset('both', 3))").includes('ai-2b'));
   const have = [{ id: 'ai-2b', pc: { have: 'yes', bytes: 1 }, drive: { have: 'no', bytes: 0 } }];
   assert.ok(run(5, have, 'pkUser()').some(p => p.id === 'ai-2b')); assert.equal(JSON.stringify(run(5, have, "pkPreset('both', 3)['ai-2b']")), '{"pc":true,"drive":false}');   // kept until the person removes it
 });

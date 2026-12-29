@@ -87,7 +87,7 @@ object Pocket {
         for (i in 0 until packs.length()) {
             val p = packs.getJSONObject(i); val id = p.getString("id"); val files = p.getJSONArray("files")
             when {
-                id == "ai-9b" || id == "ai-4b" || id == "ai-2b" -> {   // never the 0.8B: it gave harmful first aid in testing
+                id == "ai-9b" || id == "ai-4b" || id == "ai-lfm3" || id == "ai-2b" -> {   // never the 0.8B: it gave harmful first aid in testing
                     val f = files.getJSONObject(0); val file = f.getJSONObject("src").getString("file")
                     val nm = p.getJSONObject("name")
                     out += Item(id, "ai", id, nm.optString("en"), nm.optString("es"), Regex("^" + Regex.escape(file) + "$"), f.getJSONObject("src"), p.optLong("size"),

@@ -1,11 +1,11 @@
 {
  "format": 1,
- "version": "2026-12-29a",
+ "version": "2026-12-29b",
  "files": [
   {
    "name": "cards.json",
-   "bytes": 134244,
-   "sha256": "4e7a84f77145aed6215010c606df7b00fa44149e7141fd0ea8d98245c31be2d4"
+   "bytes": 132249,
+   "sha256": "ab2293e248028b4b88357245a0d8e95d7ae93351d85d45e84e2cbf6f4bc4854a"
   },
   {
    "name": "cards-es.json",

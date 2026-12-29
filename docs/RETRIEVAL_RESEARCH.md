@@ -1025,3 +1025,30 @@ Findings:
 Negative results of the same day (Dory 2.0, Strata, Qwen4 35B, an 8-bit cache) are in the backlog, item 30.
 
 Next question: speed, heat and memory of the 4B and 9B on real phones. For the peer: does your marker read curly apostrophes?
+
+## 2026-12-29 | A small phone AI that points, and the card speaks
+
+Question: can a 1.7B or 3B be safe under a card? Tuned on `short_questions.tsv`, `addonly_questions.tsv` and `addonly_questions2.tsv` (36 the card answers, 14 it does not); final run once on `short_questions3.tsv` (36 and 8, 2fa494054073, written before tuning). `short_gold.json` holds the right line for each. Phone settings, on a PC graphics card: no phone was timed.
+
+- **Writing its own short answer: no.** Up to 70 of 72 by pattern, but reading the text found "epinephrine auto-injector (Benadryl)" (LFM3), and "boil 1 minute" at 2,500 m and an invented tourniquet exception for snake bites (Granite). Each new wording swapped one error for another.
+- **Pointing: yes.** The model returns two line numbers (a grammar allows only lines that exist) and the app shows those lines word for word.
+
+| Right line shown | Tuning (36) | Unseen (36) |
+|---|---|---|
+| Word matching, no AI | 26 | 32 |
+| LFM3 1.7B | 34 | 34 |
+| Granite 4.2 3B | 34 | 35 |
+| Qwen3.5 4B | 33 | 36 |
+
+- Asking for one line or "0 if none" failed (12 and 22 of 36): small models say "none" too easily. Question before and after the lines, and two numbers, worked best.
+- The worst miss: a splinter in the eyeball got the line about rinsing out sand (Granite). LFM3 for swimming pool tablets points to water purification tablets. The whole card is always on screen above.
+- Discarded: a first run where two servers shared a port and the 4B answered for LFM3 (it looked like 72 of 72). The runner now checks which model answers.
+- Cards: the allergy card goes before the sting card; "scissors stuck in his side" finds the stab card.
+
+**In the app:** phones with 3.5 GB (sold as 4 GB) up to 7 GB can download LFM3. With no card it points at sentences of the manual, the guide, the library or the person's documents, and names the source; with nothing to point at, or a request to write, it says so and the model is not called.
+
+On the PC's processor alone (4 threads, llama.cpp 13792; the phone has b13171, which lists `lfm3`): 68 of 72 again, 2 to 7 seconds. Memory grew to 3.4 GB after 105 questions, because the engine keeps copies of earlier prompts; with `--cache-ram 0 --ctx-checkpoints 0` it stayed at 1.2 GB, plus the model file.
+
+Read by hand, ten questions about the app with no card: seven good, two half right (working without internet, is the vault encrypted), one wrong ("¿Cómo agrego las alergias de mi familia?" finds the allergy card first).
+
+Open: any real phone, library passages, the family allergies question, and whether the 4B and 9B on phones also grow in memory (they start without those two settings; they need the copies to reuse the knowledge base, so test before changing). The same way of pointing could make the 4B safer and faster.

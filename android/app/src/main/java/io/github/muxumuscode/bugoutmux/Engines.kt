@@ -29,11 +29,14 @@ class Engines private constructor(private val ctx: Context) {
         private const val TAG = "BugoutMux"
 
         /** Most accurate first. needGB = total phone RAM needed (model + context + Android itself).
-         *  The 2B is left out on purpose: it failed the safety questions. Smaller phones show the cards and the library, with no AI. */
-        data class Tier(val file: String, val name: String, val needGB: Double, val ctx: Int)
+         *  The 2B is left out on purpose: it failed the safety questions. The LFM3 never writes an answer: it points at a line of the card, the guide
+         *  or a book, and the screen shows that line word for word (pointer() in index.html). "4 GB" phones report about 3.6. */
+        data class Tier(val file: String, val name: String, val needGB: Double, val ctx: Int, val args: List<String> = emptyList())
         val TIERS = listOf(
             Tier("Qwen3.5-9B-Q4_K_M.gguf", "Qwen3.5-9B (strong)", 11.0, 8192),
-            Tier("Qwen3.5-4B-Q4_K_M.gguf", "Qwen3.5-4B (good)", 7.0, 6144)
+            Tier("Qwen3.5-4B-Q4_K_M.gguf", "Qwen3.5-4B (good)", 7.0, 6144),
+            Tier("LFM3-1.7B-QAD-Q4_0.gguf", "LFM3-1.7B (finds the line)", 3.5, 4096,
+                listOf("--cache-ram", "0", "--ctx-checkpoints", "0"))   // no copies of earlier questions: they grew by about 25 MB each, up to 8 GB
         )
         // The pocket pack: small enough to live on the phone, useful without the drive.
         val POCKET_ZIMS = listOf("zimgit-medicine", "zimgit-water", "zimgit-knots", "wikipedia_es_medicine_nopic")
@@ -142,7 +145,7 @@ class Engines private constructor(private val ctx: Context) {
             val slots = File(ctx.filesDir, "slots").apply { mkdirs() }
             slots.listFiles()?.sortedByDescending { it.lastModified() }?.drop(1)?.forEach { it.delete() }
             llama = run("libllamaserver.so", listOf("-m", m.absolutePath, "--host", "127.0.0.1", "--port", "$LLAMA_PORT",
-                "-c", "${t.ctx}", "-np", "1", "-t", "$threads", "--slot-save-path", slots.absolutePath))   // one slot: requests queue, full context each
+                "-c", "${t.ctx}", "-np", "1", "-t", "$threads", "--slot-save-path", slots.absolutePath) + t.args)   // one slot: requests queue, full context each
             aiStarted = System.currentTimeMillis()
             llama?.let { watch(it, aiStarted) }
         }

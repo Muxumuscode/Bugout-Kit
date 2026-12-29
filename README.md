@@ -74,7 +74,7 @@ Tap **Ask** on a PC or phone. Nothing touches the internet.
   | 9B | ~8 GB |
   | 4B | ~5 GB (phones with 7 GB RAM or more) |
 
-  Anything smaller gets the emergency cards and the library, with no AI. We dropped the 2B: it missed 18 of 150 safety answers and once made up a dose for a child. On NVIDIA cards with 8 GB or more the 9B writes about 50% faster, by guessing the next words and checking them.
+  Phones with 4 to 6 GB can use LFM3 1.7B (1 GB). It never writes an answer: it points at a line of the emergency card, the guide or a book, and the app shows that line word for word. Anything smaller gets the emergency cards and the library, with no AI. We dropped the 2B: it missed 18 of 150 safety answers and once made up a dose for a child. On NVIDIA cards with 8 GB or more the 9B writes about 50% faster, by guessing the next words and checking them.
 
 - **Looks things up before answering.** It searches the emergency cards, the Bugout guide, the library (including the PDFs in the survival books) and your documents, and answers from what it found. Medical questions search the medical books first, repair questions iFixit, and survival questions the disaster and survival books.
 - **Helps you use the app.** It has the app's manual ([mux/web/manual.md](mux/web/manual.md)), so you can ask "how do I set up a mesh radio?" or "where do my documents go?".
@@ -140,7 +140,7 @@ In an emergency, your phone is the device you'll have with you. Bugout Kit works
 | | Phone alone | Drive plugged in by USB-C |
 |---|---|---|
 | Emergency cards | All of them | All of them |
-| Ask Bugout | Pocket AI: Qwen3.5-4B (9B from 11 GB of RAM; none under 7 GB) | The most accurate model the phone can run, read straight from the drive |
+| Ask Bugout | Pocket AI: Qwen3.5-4B (9B from 11 GB of RAM). With 4 to 6 GB: LFM3, which shows the right line of a card or book instead of writing | The most accurate model the phone can run, read straight from the drive |
 | Library | The essentials, or as much of the full library as fits, up to all of Wikipedia | Everything on the drive |
 | Space used | ~25 MB (just the app), 3-4 GB (essentials) or about 80 GB (everything, in English) | Nothing extra |
 
@@ -218,7 +218,7 @@ Every other tool, library, book and model is downloaded from its own project and
 - **Boot and rescue:** Ventoy, Fedora, Hiren's BootCD PE, Rescuezilla, SystemRescue, Memtest86+, ShredOS.
 - **Library content:** Kiwix and the Wikimedia / WikiMed / MDWiki / iFixit / zimgit content, MedlinePlus, Ready.gov, Wikivoyage, and Hesperian (Where There Is No Doctor, downloaded for personal use, not redistributed).
 - **Apps:** KeePassXC, KeePassDX, Organic Maps, Sysinternals, voidtools, Notepad++, VideoLAN, 7-Zip, Material Files, Meshtastic, MeshCore, Briar.
-- **AI:** llamafile / llama.cpp, Qwen and Unsloth.
+- **AI:** llamafile / llama.cpp, Qwen, Unsloth and Liquid AI (LFM3, under its own LFM licence: free except for companies with large revenue).
 - **First-aid card guidance:** American Red Cross, American Heart Association, CDC, WHO, Resuscitation Council UK, Epilepsy Foundation.
 
 **Not medical advice.** The offline medical content and the AI are for information when help isn't reachable. Always contact emergency services when you can.

@@ -62,7 +62,7 @@ if ($Mode -eq 'Drive') { Say '      Just the app. Emergency cards work without t
 else {
   $ai = if ($ramGB -ge 7) { 'Qwen3.5-4B-Q4_K_M.gguf' } else { $null }
   $files = @()
-  if ($ai -and (Test-Path "$root\AI\models\$ai")) { $files += Get-Item "$root\AI\models\$ai" } elseif (-not $ai) { Say '      This phone has under 7 GB of RAM, too little for an AI that passed our safety questions: no pocket AI (cards and books still work).' Yellow }
+  if ($ai -and (Test-Path "$root\AI\models\$ai")) { $files += Get-Item "$root\AI\models\$ai" } elseif (-not $ai) { Say '      This phone has under 7 GB of RAM: no pocket AI is copied (cards and books still work). With 4 GB or more it can download its own small AI, 1 GB: Tools, This phone.' Yellow }
   # Its safety-test result goes with the AI, and the medicine book comes in your library languages (as in the app's Set up a phone).
   if ($files -and (Test-Path "$($files[0].FullName).safety-phone.json")) { $files += Get-Item "$($files[0].FullName).safety-phone.json" }
   $langs = @('es'); try { $langs = @(Get-Content "$root\Mux\data\langs.json" -Raw -ErrorAction Stop | ConvertFrom-Json | ForEach-Object { $_ }) } catch {}
