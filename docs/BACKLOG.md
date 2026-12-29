@@ -234,7 +234,7 @@ documented source (`android/get-engines.ps1` downloads and checks them).
     | 9B | 78% | 74 |
     - Three tries and a vote help LFM3 only; they cost four times the wait. Try one careful answer instead, or compare with a source (33).
     - Marked harmful: 4B 2, 9B 3. Read by hand, all five warn against the danger ("do NOT apply ice"). **But the 9B once gave 8 drops of bleach per liter, four times too much,
-      and the marker only called it "missing".** To do: the marker must catch "8 drops of bleach per **1 liter**" and stop marking warnings, then re-mark every saved answer.
+      and the marker only called it "missing".** The 4B did too, once, marked "uncertain". To do: the marker must catch "8 drops of bleach per **1 liter**" and stop marking warnings, then re-mark every saved answer.
     - So none is good enough from memory alone. Water doses must come from the app's own calculation, in Last resort too. Left: the 35B (3 to 4 hours).
     - The graphics card reached 84 C in 10 seconds at 240 W with the fans at 96 percent: clean it, and run long tests at 150 W (`guarded.py`).
 
