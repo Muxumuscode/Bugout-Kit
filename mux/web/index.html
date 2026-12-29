@@ -1083,7 +1083,7 @@ async function libFind(q, lg) {
 // The AI's half: likely titles for the person's words (in the language of the books), looked up in the real books, and its pick first.
 async function libAI(q, lg, found, url) {
   const es = lg === 'spa', books = libBooks(lg), P = (en, sp) => es ? sp : en, opt = { temperature: 0, url: url || CFG.llama, cache_prompt: false };
-  const raw = await complete([{ role: 'user', content: P(`Someone searches an encyclopedia for: "${q}"\nWrite 3 short titles of Wikipedia articles in English about that, with the correct name and spelling. Only the titles, separated by semicolons.`, `Alguien busca en Wikipedia: "${q}"\nEscriba 3 títulos cortos de artículos de Wikipedia en español que traten de eso, con el nombre correcto y sin faltas de ortografía. Solo los títulos, separados por punto y coma.`) }], { ...opt, max_tokens: 40 });
+  const raw = await complete([{ role: 'user', content: P(`Someone searches an encyclopedia for: "${q}"\nWrite 3 short titles of Wikipedia articles in English about that, with the correct name and spelling. Only the titles, separated by semicolons.`, `Alguien busca en Wikipedia: "${q}"\nEscriba 3 títulos cortos de artículos de Wikipedia en español que traten de eso, con el nombre correcto y sin faltas de ortografía. Solo los títulos, separados por punto y coma.`) }], { ...opt, max_tokens: 40, grammar: 'root ::= [^<]+' });   // no <think>: in English the small AI used to think out loud instead
   const guess = raw.split(/[;\n,]/).map(x => x.replace(/^[\s\d.\-*"]+|["\s.*]+$/g, '')).filter(x => x.length > 2 && x.length < 60).slice(0, 3), seen = new Set(), own = [];
   for (const g of guess) { let hit = (await libTitles(books, g, 3)).slice(0, 3); if (!hit.length) hit = await libText(lg, terms(g).join(' '), 2);
     for (const r of hit) { const k = fold(r.title); if (!seen.has(k)) { seen.add(k); own.push(r); } } }
@@ -1320,8 +1320,12 @@ function pickBookObjs(q, any) {
 const PROFILES = { pc: { name: 'pc', excerptChars: 0, maxTokens: 1000, verify: true }, phone: { name: 'phone', excerptChars: 1400, maxTokens: 500, verify: false,
   brief: ' Keep it short: end right after the last step, with no closing notes, summary or lists of tools or apps.' } };
 const prof = () => CFG.platform === 'android' ? PROFILES.phone : PROFILES.pc;
+let KBFILE = '';
+async function aiSlot(action, filename) { try { const r = await fetch(CFG.llama + '/slots/0?action=' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ filename }) }); return r.ok ? await r.json() : null; } catch (e) { return null; } }
 async function llm(messages, opts) {
   const o = Object.assign({}, opts || {}), url = o.url || CFG.llama; delete o.url;
+  // On a phone the AI keeps no copies of earlier questions (they filled its memory), so the knowledge base comes back from its file first.
+  if (KBFILE && url === CFG.llama && messages[0].content === KB_CORE) await aiSlot('restore', KBFILE);
   return fetch(url + '/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(Object.assign({ messages, temperature: 0.2, max_tokens: 1000, cache_prompt: true, chat_template_kwargs: { enable_thinking: false } }, o)) });
 }
@@ -1907,12 +1911,18 @@ function hashStr(x) { let a = 0x811c9dc5, b = 0x01000193; for (let i = 0; i < x.
 async function warmAI() {
   const k = (CFG.llama || '') + '|' + (CFG.modelId || '') + '|' + (CFG.aiStarted || '');
   if (!CFG.llama || CFG.lowpower || !KB || k === WARM_KEY || pointer()) return; WARM_KEY = k;   // one that only points never reads the knowledge base
-  const slot = async (action, filename) => { try { const r = await fetch(CFG.llama + '/slots/0?action=' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ filename }) }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
-  const file = CFG.platform === 'android' ? 'kb-' + hashStr((CFG.modelId || '') + '|' + (CFG.ctx || '') + '|' + KB_CORE) + '.bin' : '';   // this model, this context, this exact knowledge base
+  const file = CFG.platform === 'android' ? 'kbx-' + hashStr((CFG.modelId || '') + '|' + (CFG.ctx || '') + '|' + KB_CORE) + '.bin' : '';   // this model, this context, this exact knowledge base
+  KBFILE = '';
   try {
-    if (file) { const r = await slot('restore', file); if (r && r.n_restored > 0) return; }
-    await complete([{ role: 'system', content: KB_CORE }, { role: 'user', content: 'Ready?' }], { max_tokens: 1 });
-    if (file) await slot('save', file);
+    if (file) { const r = await aiSlot('restore', file); if (r && r.n_restored > 0) { KBFILE = file; return; } }
+    // The file must end exactly where a question begins: this AI cannot go back a few words, it would read everything again.
+    let pre = '';
+    if (file) try { const tp = async q => (await (await fetch(CFG.llama + '/apply-template', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: [{ role: 'system', content: KB_CORE }, { role: 'user', content: q }], chat_template_kwargs: { enable_thinking: false } }) })).json()).prompt, a = await tp('Alpha'), z = await tp('Zulu');
+      let n = 0; while (n < a.length && a[n] === z[n]) n++; const m = '<|im_start|>', c = a.slice(0, n).lastIndexOf(m); if (c > KB_CORE.length) pre = a.slice(0, c + m.length); } catch (e) {}
+    if (pre) { const r = await fetch(CFG.llama + '/completion', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: pre, n_predict: 0, cache_prompt: true }) });
+      if (r.ok) { await r.text(); const s = await aiSlot('save', file); if (s && s.n_saved > 0) KBFILE = file; } }
+    else await complete([{ role: 'system', content: KB_CORE }, { role: 'user', content: 'Ready?' }], { max_tokens: 1 });
   } catch (e) { WARM_KEY = ''; }
 }
 async function ask(q, X) {

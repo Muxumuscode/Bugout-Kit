@@ -1073,4 +1073,17 @@ the results) and 30 unseen ones, written before the code and run once (`library_
 - **Limits:** one book, Spanish, health only; a pattern judges titles, not whether the article helps (some calls are generous, such as a vaccine article for shingles). English, repairs, all of Wikipedia and a phone are untested.
 - Repeat: `node tools/retrieval/library_search_eval.cjs <searches> <library url> [AI url]`.
 
+**On a real phone, the same day** (Pixel 6, 8 GB, engine b13171, the phone's own library):
+
+- **No AI:** Spanish unseen set as on the PC (22 of 30 in the first five), 0.1 to 0.9 s. English (`library_search_en.tsv`, 30 searches written before running, 0314df9b3bfa): 18 of 30
+  in the first five by pattern, 24 by hand: six top results such as "Migrane" and "Chicken pocks" are Wikipedia's own misspelled names for the right article.
+- **LFM3, Spanish:** 25 of 30, median 5.5 s. **In English it mostly suggested nothing:** it wrote its thinking first, which the app drops. A grammar without `<` fixes that
+  on the PC; the phone run with the fix is still to do.
+- **The 4B:** 10 to 17 s with the app on screen, 50 to 80 s once the screen locked (Android moves the app to the slow cores).
+- **A crash found.** After some 20 AI searches Android closed the app (LOW_MEMORY, app on screen). The engine keeps copies of earlier questions, up to 8 GB: with the 4B the
+  AI's own memory went from 2.9 to 4.4 GB in 12 searches, about 100 MB each. With `--cache-ram 0 --ctx-checkpoints 0` it stays at 3.0 GB.
+- **Without copies the knowledge base must come back before each question.** The app's old file did not help: it ended after "Ready?", and this model cannot go back, so it read
+  everything again (57 s for 800 tokens). A file that ends exactly where the question starts works: 784 of 801 tokens reused, 2.3 s.
+- Still open: 20 or more searches in a row in the real app, Ask with the full knowledge base, and the PC app, which starts the engine with the same default.
+
 **For the peer:** let the model propose names, look them up in what really exists, and show only those. The same idea fits finding a person, note or to-do said or spelled wrong.

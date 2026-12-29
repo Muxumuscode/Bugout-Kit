@@ -12,9 +12,11 @@ const complete = async (messages, o) => { const { url, ...rest } = o; const r = 
   body: JSON.stringify({ messages, ...rest, chat_template_kwargs: { enable_thinking: false } }) }); return (await r.json()).choices[0].message.content; };
 const lg = /_en/.test(file) ? 'eng' : 'spa';
 (async () => {
-  const id = /href="\/content\/([^"]+)"/.exec(await (await fetch(kiwix + '/catalog/v2/entries')).text())[1];
+  // Every book of that language, as in the app.
+  const books = (await (await fetch(kiwix + '/catalog/v2/entries?count=200')).text()).split('<entry>').slice(1).map(e => ({ lang: /<language>([^<]*)/.exec(e)?.[1], name: /<name>([^<]*)/.exec(e)?.[1] || '', title: /<title>([^<]*)/.exec(e)?.[1] || '', content: /href="\/content\/([^"]+)"/.exec(e)?.[1] })).filter(b => b.lang === lg && b.content && !/zimgit/.test(b.name));
+  console.log('books: ' + books.map(b => b.content).join(', '));
   const api = new Function('CFG', 'BOOKS', 'complete', line('const fold =') + '\n' + cut('const STOP =', 'const terms =') + '\n' + line('const terms =') + '\n' + cut('const libWords =', 'let LIBRUN') + '\nreturn { libFind, libAI };')
-    ({ kiwix, llama }, [{ name: id, title: id, lang: lg, content: id }], complete);
+    ({ kiwix, llama }, books, complete);
   let good = 0, bad = 0, a = 0, b = 0, c = 0, n = 0, slow = 0, slowAI = 0;
   for (const l of fs.readFileSync(file, 'utf8').trim().split('\n')) {
     const [q, want] = l.split('\t'), re = new RegExp(want, 'i'); n++;
