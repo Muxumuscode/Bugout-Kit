@@ -124,6 +124,9 @@ documented source (`android/get-engines.ps1` downloads and checks them).
         (b) the more dangerous card first when two match (allergic reaction before bee sting); (c) the app itself adds a key card step the AI left out
         (call for help, epinephrine, waiting time), for every model; (d) no long AI answers on medical questions there. Judge it on questions
         never used while tuning, not only on the 50. LFM3 fits 4 GB phones, Granite about 6 GB. Ship only if nothing harmful and no key step is missing on screen.
+        *First round done 2026-12-29* (branch `claude/small-phone-ai`): letting them write failed (mixed-up medicines), so the AI now points at the card's line and
+        the app shows it word for word. Unseen questions: LFM3 34 of 36, Granite 35, the 4B 36, no AI 32. LFM3 is the pick: half the size, and enough for 4 GB phones.
+        Left: what it may do with no card (library and app questions), offering it in the app, the manual, and a real phone. Then see if the 4B should point too.
       - *Qwen4 35B on llama.cpp with better settings* (five layers on the graphics card, batch of 2048): about 31 s a request, 0.1 GB of RAM left. Stopped
         before its score. MTP added almost nothing to it. Still the candidate for 32 GB.
       - Nothing else was flagged harmful with the cards. Without them, the 4B, the 9B, Dory and the Compact Qwen4 all gave 8 drops of
