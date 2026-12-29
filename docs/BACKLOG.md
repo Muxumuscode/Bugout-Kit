@@ -116,6 +116,9 @@ documented source (`android/get-engines.ps1` downloads and checks them).
         worth another setting to look after.
       - *Real devices:* the PC can judge answers for every step, but speed only for its own. Phone speed needs real phones, and the slowest step
         needs an old one with 4 GB, which has to be found.
+        *A second phone, offered by the owner (2026-12-29):* a Note 10, exact model and memory still to be read in Settings > About phone.
+        Samsung Note 10 (8 GB): the 4B on an older chip. Note 10 Plus (12 GB): perhaps the 9B. Redmi Note 10 (4 or 6 GB): the 2B, the slowest step.
+        On a Samsung the 2B can be run too, for its speed only. Needs Android 11, about 10 GB free and USB debugging.
       - *Order:* finish Strata, MTP on the 9B, 8-bit cache on the 4B, the 2B, processor only, then the phone itself. Downloads need the owner's OK.
       - Test again when a small Qwen4 comes out (none on 2026-12-29).
 22. **Meshtastic's phone app: done 2026-12-26.** From 2.8.6 its file is `androidApp-foss-universal-release.apk` (same app, for
