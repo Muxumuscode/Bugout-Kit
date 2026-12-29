@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: 22
       - name: Card pack and card safety
-        run: node --test tools/card-pack.test.cjs tools/retrieval/card-safety.test.cjs tools/retrieval/card-numbers.test.cjs
+        run: node --test tools/card-pack.test.cjs tools/retrieval/card-safety.test.cjs tools/retrieval/card-numbers.test.cjs tools/retrieval/score.test.cjs
       - uses: actions/checkout@v4
         with:
           repository: Muxumuscode/InkMux
