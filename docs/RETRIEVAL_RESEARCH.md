@@ -1087,7 +1087,7 @@ the results) and 30 unseen ones, written before the code and run once (`library_
 - **The fix held:** 60 searches in a row in the real app (33 with AI), screen on. The AI's memory, swap included, stayed at 3.0 to 3.1 GB, about 1 GB of the phone's memory stayed free, and Android never closed the app.
   With the 4B's suggestions: English 23 of 30 by pattern (no AI: 18), median 13.3 s, one useless list; Spanish 26 of 30 (no AI: 22), median 17.2 s, slowest 20.2 s, 7 useless lists.
 - **A real question in Ask, right after them** ("How do I store drinking water for a month"): 514 tokens came back from the file, 506 new ones were read, and the right card was chosen in 31 s.
-  The phone was in low-power mode, whose knowledge base is short (515 tokens, first read in 19 s).
-- Still open: Ask with the full knowledge base (battery saver off), LFM3's English suggestions on the phone, and the PC app, which starts the engine with the same default.
+  Normal mode. The part of the knowledge base that is always sent is 515 tokens; its first read took 19 s with the screen on.
+- Still open: LFM3's English suggestions on the phone, and the PC app, which starts the engine with the same default.
 
 **For the peer:** let the model propose names, look them up in what really exists, and show only those. The same idea fits finding a person, note or to-do said or spelled wrong.
