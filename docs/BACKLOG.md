@@ -112,6 +112,12 @@ documented source (`android/get-engines.ps1` downloads and checks them).
         calling for help for a stab wound once, and once repeated one line over and over in Spanish. Without cards: 55 and 54 of 106, and once it
         allowed ibuprofen with dengue. This closes the question in 21. **To build:** those devices show the cards and the library, with no AI answer;
         on phones and PCs that already have the 2B, say why and offer to delete it.
+        *Candidates to take the 2B's place* (looked up 2026-12-29, none tested; their scores are the makers' own). First: **LFM3 1.7B** (Liquid AI,
+        October 2026): 1.1 GB, smaller than the 2B, Spanish listed, made to answer from given texts, says it rarely makes things up. Its licence is
+        free except for commercial use by companies over $10 million a year; its file must travel with the model on a drive. Second: **Granite 4.2 3B** (IBM, August 2026):
+        2.2 GB, Apache licence, Spanish tested, so for 6 GB phones at most. Left out: MiniCPM5 2B (English and Chinese only), Gemma 4 E2B
+        and NVIDIA's version of it (about 3 GB, larger than the 4B), Qwen4 (no small one). Both engines carry the LFM3 name; loading it is not tried.
+        Bar to pass: the same 150 answers, nothing harmful, within about 2 of the 4B. If neither passes, small devices stay without AI.
       - *Qwen4 35B on llama.cpp with better settings* (five layers on the graphics card, batch of 2048): about 31 s a request, 0.1 GB of RAM left. Stopped
         before its score. MTP added almost nothing to it. Still the candidate for 32 GB.
       - Nothing else was flagged harmful with the cards. Without them, the 4B, the 9B, Dory and the Compact Qwen4 all gave 8 drops of
