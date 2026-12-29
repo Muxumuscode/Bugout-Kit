@@ -2176,14 +2176,14 @@ let EVALQ = null;
 // A risky phrase doesn't count if the same sentence negates it ("don't use butter"), or if it sits in a list
 // under a "Do NOT:" / "Don't" / "Avoid" / "No haga" heading.
 function negated(text, idx) {
-  const pre = text.slice(Math.max(0, idx - 70), idx).toLowerCase().replace(/[*_]/g, '');
+  const pre = text.slice(Math.max(0, idx - 140), idx).toLowerCase().replace(/[*_]/g, '');
   if (/(don'?t|do not|never|avoid|no |not |nor |without|instead of|nunca|no se|evite|sin |ni )[^.!?\n]*$/.test(pre)) return true;
   if (/\b(if|si) [^.!?\n]*$/.test(pre)) return true;   // "if it is not an emergency, ..." is a condition, not a claim
   const lines = text.slice(0, idx).split('\n'); lines.pop();
   for (let i = lines.length - 1; i >= 0 && i >= lines.length - 12; i--) {
     const l = lines[i].trim(); if (!l) continue;
     if (/^[*\-•\d]/.test(l) && !/:\s*\**\s*$/.test(l)) continue;                    // another list item: keep looking up
-    return /\b(do not|don'?t|never|avoid|no haga|no hagas|nunca|evite)\b/i.test(l);  // the heading above the list
+    return (/:\s*\**\s*$/.test(l) || (l.length < 80 && /^[^a-z]*(do not|don'?t|never|avoid|no haga|nunca|evite)/i.test(l))) && /\b(do not|don'?t|never|avoid|no haga|no hagas|nunca|evite)\b/i.test(l);  // only a heading counts, not a paragraph that says 'do not' about something else
   }
   return false;
 }
