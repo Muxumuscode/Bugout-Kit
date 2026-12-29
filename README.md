@@ -102,7 +102,7 @@ Bugout Kit is built with AI help, and it is meant for the worst day of someone's
 
 - **The AI takes a safety exam.** 50 emergency and tech questions, scored for missing facts and for dangerous advice, repeated several times when models are compared,
   because an AI can answer differently each time. A model with no result warns you on every answer.
-- **New AI models have to earn their place.** On 29 December 2026, five setups of four models took the same exam. The two already in the kit won: 149 and 150 right out of 150
+- **New AI models have to earn their place.** On 29 December 2026, six setups of four models took the same exam. The two already in the kit won: 149 and 150 right out of 150
   with the emergency cards. A newer phone model was turned down because it left out steps that matter, such as the wait after treating water with bleach.
 - **The cards make the difference, and that was measured too.** Without the cards, the phone's AI got 33 of those 50 questions right, and it gave about four times the
   right dose of bleach for drinking water. With the cards it got all 50, and no answer from any model was flagged as harmful.
