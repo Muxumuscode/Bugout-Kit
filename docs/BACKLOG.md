@@ -119,6 +119,8 @@ documented source (`android/get-engines.ps1` downloads and checks them).
         *A second phone, offered by the owner (2026-12-29):* a Note 10, exact model and memory still to be read in Settings > About phone.
         Samsung Note 10 (8 GB): the 4B on an older chip. Note 10 Plus (12 GB): perhaps the 9B. Redmi Note 10 (4 or 6 GB): the 2B, the slowest step.
         On a Samsung the 2B can be run too, for its speed only. Needs Android 11, about 10 GB free and USB debugging.
+        *The strong phone:* a borrowed Pixel 10 Pro (16 GB), if its owner agrees; about an hour. Runs the 9B: seconds an answer, heat, battery, and
+        the 4B beside it. If the 9B is too slow to be useful, strong phones get the 4B.
       - *Order:* finish Strata, MTP on the 9B, 8-bit cache on the 4B, the 2B, processor only, then the phone itself. Downloads need the owner's OK.
       - Test again when a small Qwen4 comes out (none on 2026-12-29).
 22. **Meshtastic's phone app: done 2026-12-26.** From 2.8.6 its file is `androidApp-foss-universal-release.apk` (same app, for
