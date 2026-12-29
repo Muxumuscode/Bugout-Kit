@@ -109,6 +109,8 @@ documented source (`android/get-engines.ps1` downloads and checks them).
         free. The smaller file lost what made the model smarter: level with the 9B, almost three times slower. **Out for a 16 GB PC.**
       - Nothing was flagged harmful with the cards, in any model. Without them, the 4B, the 9B, Dory and the Compact Qwen4 all gave 8 drops of
         bleach a litre, about four times the card's dose.
+      - *Kept on the test PC:* the two winners, and the fuller Qwen4 (27 GB, the owner's choice) for when there is more memory. Dory, Strata and
+        their tools were deleted.
       - *Not settled:* PCs with 32 GB or more, where a fuller Qwen4 may be both smart and fast. That needs such a PC. Qwen3.5 35B, offered there today, was
         not tested either.
       - *Strata as a product:* it needed a special engine package for this model, several tries, and nearly all the memory. Not worth offering now.
