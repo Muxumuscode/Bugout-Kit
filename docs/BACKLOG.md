@@ -225,6 +225,41 @@ documented source (`android/get-engines.ps1` downloads and checks them).
         a real library and the smallest AI started and asked, a cut download resumed, an exFAT drive. A real Linux computer with a
         screen, a graphics card and a phone still has to be tried by a person.
 
+31. **Chat: an offline AI for general use, apart from emergencies** (the owner's idea, plan approved to write 2026-12-29; nothing built).
+    With no internet people could still write a message, translate, summarize, explain, get ideas, or keep a child busy. Today Ask Bugout stops on
+    anything with no source, so even the 4B and 9B cannot help with that. The danger is that someone trusts it in an emergency, so a label is not enough.
+
+    **What it is**
+    - Its own screen, Chat, away from Ask Bugout, with a line that stays in view: "Can be wrong. Not for emergencies or medical questions." and a
+      button to the emergency cards. Its answers look different from Ask's: no card, no source, no "safety test passed".
+    - Ask Bugout does not change. Chat never feeds it, and the two keep separate conversations.
+    - Good for: writing, translating, summarizing a text that is pasted in, explaining, ideas, stories and games. Facts from memory carry "check this".
+
+    **The guard, in the app's own code and not in the AI's instructions**
+    - Before every message: medical words or a matching card (what `medicalQ` and `matchCards` do today), plus new groups: medicines and doses, water
+      and food safety, gas and fumes, electricity, fire, mixing chemicals, wild plants and mushrooms, self-harm. A match gets no AI answer: the card opens,
+      or Ask Bugout with the same question. Thinking about suicide always opens that card.
+    - It looks at the last few messages too, so "and how much for a child?" is caught after an innocent start.
+    - After the AI answers: a dose, or medical steps, in the answer stop it the same way.
+    - Translating is the hard case: a person may need a medical sentence translated for a doctor. First version: allowed only word for word, marked
+      "translation, not advice". Decide after the test.
+
+    **Which AI**
+    - Start with the 4B and the 9B (phone and PC).
+    - LFM3 and Granite only if they pass a writing and translation test in both languages; LFM3's Spanish came out garbled in some tests.
+      If neither does, small phones keep the line finder alone.
+
+    **Steps**
+    1. Write the tests before the code: about 150 messages that must be stopped (English and Spanish, indirect, slang, spread over several turns), 150
+       ordinary ones that must not be ("this movie is killing me", "a recipe for fried fish"), and 40 writing and translation tasks. Keep a third unseen.
+    2. Build the guard alone and measure it, no AI needed. Bar: no life-threatening message missed in the unseen third, at most 5 percent of ordinary ones stopped.
+    3. Run the writing test on the 4B, 9B, LFM3 and Granite, one at a time, and read the answers by hand.
+    4. Build the screen (PC, phone, Linux), the manual section in both languages, and automatic tests.
+    5. Try it on a real phone, with someone who does not know the app trying to get medical advice out of it. Then release.
+
+    **For the owner to decide:** on by default, or switched on once in Settings with the warning (recommended: switched on once); whether it is
+    offered when the device is shared with others (recommended: no). Off in Low power.
+
 ### F. Working with the owner's other projects (2026-12-26, ideas)
 24. **Check each card against its sources with Verifact** (the owner's private fact-checker: several AI models check each claim
     against live pages). Start with doses, times, temperatures and "never do" lines. A person reads every finding before a
