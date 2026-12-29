@@ -95,6 +95,8 @@ documented source (`android/get-engines.ps1` downloads and checks them).
          named on NVIDIA's page (behind pull request 32766), which needs a compiler, on the processor only. So its answers count, its speed does not.
       3. Qwen4-35B-A3B `UD-IQ3_XXS` (28.8 GB with its lookup table), first on llama.cpp, then the same file on Strata 0.2.44 (0.1 GB plus its engine).
       A PC with 16 GB of RAM may be too small for the third: that is part of the answer. Dory is judged on the English questions only.
+      **Decided by the owner (2026-12-29):** only the winners stay, one for each kind of device, on the Bugout drive and on the PC; weaker models are
+      removed. Safety answers count first, then speed. Anything already on the drive is listed to the owner before it is deleted.
       One night shows which are worth keeping. It does not make one safe to offer: the wrong answers must be read, then tried on a real phone.
 22. **Meshtastic's phone app: done 2026-12-26.** From 2.8.6 its file is `androidApp-foss-universal-release.apk` (same app, for
    every phone type). `catalog.json` and `build.ps1` take both names. Not yet installed over the older one on a phone.
