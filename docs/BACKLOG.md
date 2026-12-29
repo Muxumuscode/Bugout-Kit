@@ -111,6 +111,8 @@ documented source (`android/get-engines.ps1` downloads and checks them).
         bleach a litre, about four times the card's dose.
       - *Kept on the test PC:* the two winners, and the fuller Qwen4 (27 GB, the owner's choice) for when there is more memory. Dory, Strata and
         their tools were deleted.
+      - *8-bit cache on the 4B: measured 2026-12-29, not worth it.* It frees 87 MB of about 3 GB with the phone settings, because only one layer in four of
+        this model keeps an ordinary cache. Below the 10 percent line, so the safety questions were not run for it.
       - *Not settled:* PCs with 32 GB or more, where a fuller Qwen4 may be both smart and fast. That needs such a PC. Qwen3.5 35B, offered there today, was
         not tested either.
       - *Strata as a product:* it needed a special engine package for this model, several tries, and nearly all the memory. Not worth offering now.
