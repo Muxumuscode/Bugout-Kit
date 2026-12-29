@@ -271,6 +271,15 @@ documented source (`android/get-engines.ps1` downloads and checks them).
     only articles that exist, opened as they are; (c) then show the closest passage of the article, word for word; (d) a bigger test first: 100
     searches, both languages, health, repair and general, a third unseen. Health searches keep the emergency card on top.
 
+33. **Smart search for Last resort** (the owner's idea, 2026-12-29; not tested).
+    Last resort already gets two library articles, but found with today's weak search, and only the first 1,200 characters of each: usually the
+    definition, not what to do. It also opens mostly when the search found nothing.
+    (a) Use the smart search of item 32 first: when it finds a good source, the person gets a normal answer with its source and Last resort is not needed.
+    (b) When it is still needed, give it the passages about what to do (treatment, first aid), not the start of the article.
+    (c) Prefer practical books: MedlinePlus, Where There Is No Doctor, the military field manuals; Wikipedia after those.
+    **Test with item 30's Last resort run:** the 4B and 9B from memory, with today's search, and with the smart search, same questions. Needs the drive's
+    English medical books. Count answers made worse by a wrong article too. It never unlocks LFM3 or Granite.
+
 ### F. Working with the owner's other projects (2026-12-26, ideas)
 24. **Check each card against its sources with Verifact** (the owner's private fact-checker: several AI models check each claim
     against live pages). Start with doses, times, temperatures and "never do" lines. A person reads every finding before a
