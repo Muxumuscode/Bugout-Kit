@@ -126,7 +126,9 @@ documented source (`android/get-engines.ps1` downloads and checks them).
         never used while tuning, not only on the 50. LFM3 fits 4 GB phones, Granite about 6 GB. Ship only if nothing harmful and no key step is missing on screen.
         *First round done 2026-12-29* (branch `claude/small-phone-ai`): letting them write failed (mixed-up medicines), so the AI now points at the card's line and
         the app shows it word for word. Unseen questions: LFM3 34 of 36, Granite 35, the 4B 36, no AI 32. LFM3 is the pick: half the size, and enough for 4 GB phones.
-        Left: what it may do with no card (library and app questions), offering it in the app, the manual, and a real phone. Then see if the 4B should point too.
+        Built into the phone app the same day.
+        Left: a real 4 GB phone (speed, memory, download), library passages, "how do I add my family's allergies" (finds the allergy card), and if the 4B should point too.
+        Also: the engine keeps copies of old questions (up to 8 GB). Off for LFM3; check whether the 4B and 9B grow the same way on a phone.
         *Last resort, tested as people get it* (three tries, no cards, no library; `D:/model-tests/lr_run.py`), started 2026-12-29. LFM3: one try 48% right, after the self-check 55%.
         Granite: 60% and 57% (86 of 100 questions, the graphics card stopped). LFM3 twice said not to start CPR without training, and once gave a tablespoon of bleach per gallon:
         neither may ever have Last resort. Still to run: the 4B, the 9B and a 35B. Then base the unlock on this test, not on the one with the cards.
