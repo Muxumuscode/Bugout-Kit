@@ -113,6 +113,12 @@ documented source (`android/get-engines.ps1` downloads and checks them).
         their tools were deleted.
       - *8-bit cache on the 4B: measured 2026-12-29, not worth it.* It frees 87 MB of about 3 GB with the phone settings, because only one layer in four of
         this model keeps an ordinary cache. Below the 10 percent line, so the safety questions were not run for it.
+      - *MTP on the 9B, tested 2026-12-29: it wins.* Same model and compression, a file that includes the MTP part (`unsloth/Qwen3.5-9B-MTP-GGUF`,
+        5.87 GB), two tokens ahead. 150 of 150 with the cards; 80 of 106 without, twice (82 before: the same within chance); 4 s an answer instead of 6.
+        In the kit's own llamafile 0.10.7, with a context of 16384: 66 to about 98 tokens a second, 0.4 GB more on the graphics card (7.1 of 8 GB in all, with
+        Windows). **To build:** the new file in `catalog.json` and `build.ps1`; `--spec-type draft-mtp --spec-draft-n-max 2` in `pick.ps1`, only for a model file
+        that has the MTP part; the same on Linux; offer to delete the old file afterwards. Try it on a PC with little graphics memory and on one with none
+        before turning it on there. Phones: a separate test on a real one.
       - *To do: check the models on the owner's Bugout drive* (asked for 2026-12-29; it was unplugged). List the AI models and the engine on it, compare them with
         the winners by checksum, and try the drive's AI from the drive itself with a few safety questions. Then propose what to update and what to
         remove, and ask before changing or deleting anything. If the 9B with MTP wins, check first that the drive's engine can use it.
