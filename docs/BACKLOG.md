@@ -60,8 +60,8 @@ documented source (`android/get-engines.ps1` downloads and checks them).
 18. **Untested:** 9B and 35B on the PC; battery and heat on the phone.
 
 ### E. Found while updating real devices (2026-12-26, version 2026.12.29)
-21. **No shipped safety result for the 2B phone AI.** Its "not safety-tested" notice stays. Run Test with phone settings on the 2B
-   and put the result in `catalog.json`, as for the 4B.
+21. ~~No shipped safety result for the 2B phone AI.~~ Done 2026-12-29: tested, 132 of 150 and one made-up dose, so the 2B is no longer used.
+   Phones under 7 GB of memory and weak PCs show the cards and the library, with no AI.
 30. **Newer AI models to test** (looked up 2026-12-28; an idea, nothing downloaded or run).
     - **Qwen4-35B-A3B** for the PC's top tier, in place of Qwen3.5-35B-A3B. llama.cpp reads it since 2026-12-03; check that the llamafile in use
       does too. It also needs a separate lookup table of about 11 GB, so the download grows.

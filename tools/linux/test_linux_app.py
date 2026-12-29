@@ -122,21 +122,28 @@ class App(Base):
         s, b, _ = self.raw('index.html'); self.assertEqual(b, open(os.path.join(repo, 'mux/web/index.html'), 'rb').read()); self.assertEqual(self.raw('kb.md')[0], 200)
 
     def test_05_downloads_ai_and_library_with_a_bad_connection(self):
-        net.CUT[net.Z + 'other/zimgit-medicine_en_2024-08.zim'] = 3; r = self.apply(lib_basics=True, ai_2b=True); self.assertEqual(r['queued'], 4)
-        j = self.idle(); self.assertEqual({k: v['state'] for k, v in j.items()}, {'engine-lib-linux': 'done', 'engine-ai-win': 'done', 'lib-basics': 'done', 'ai-2b': 'done'}, j)
+        net.CUT[net.Z + 'other/zimgit-medicine_en_2024-08.zim'] = 3; r = self.apply(lib_basics=True, ai_4b=True); self.assertEqual(r['queued'], 4)
+        j = self.idle(); self.assertEqual({k: v['state'] for k, v in j.items()}, {'engine-lib-linux': 'done', 'engine-ai-win': 'done', 'lib-basics': 'done', 'ai-4b': 'done'}, j)
         self.assertEqual(list(j)[:2] and {list(j)[0], list(j)[1]}, {'engine-lib-linux', 'engine-ai-win'}, 'engines first'); self.assertEqual(self.have('lib-basics'), 'yes')
         self.assertEqual(open(self.f('Knowledge', 'zimgit-medicine_en_2024-08.zim'), 'rb').read(), b'medicine' * 90000)
         self.assertTrue(any(u.endswith('medicine_en_2024-08.zim') and r for u, r in net.HITS), 'resumed')
-        c = wait(lambda: (lambda c: c if c['kiwix'] and c['llama'] else None)(self.get('mux.json')), 'the engines'); self.assertEqual(c['model'], 'Qwen3.5-2B (basic fallback)'); self.assertIn('lowpower', c['actions'])
+        c = wait(lambda: (lambda c: c if c['kiwix'] and c['llama'] else None)(self.get('mux.json')), 'the engines'); self.assertEqual(c['model'], 'Qwen3.5-4B (good)'); self.assertIn('lowpower', c['actions'])
         args = json.loads(urllib.request.urlopen(c['kiwix'] + '/').read()); self.assertEqual(sum(a.endswith('.zim') for a in args), 4)
-        args = json.loads(urllib.request.urlopen(c['llama'] + '/').read()); self.assertIn('--server', args); self.assertIn('8192', args); self.assertIn('127.0.0.1', args)
+        args = json.loads(urllib.request.urlopen(c['llama'] + '/').read()); self.assertIn('--server', args); self.assertIn('12288', args); self.assertIn('127.0.0.1', args)
 
     def test_06_picks_the_better_ai_and_low_power(self):
-        self.apply(ai_4b=True); self.idle(); c = wait(lambda: (lambda c: c if c['llama'] and '4B' in c['model'] else None)(self.get('mux.json')), 'the better AI')
+        self.apply(ai_9b=True); self.idle(); c = wait(lambda: (lambda c: c if c['llama'] and '9B' in c['model'] else None)(self.get('mux.json')), 'the better AI')
         self.assertEqual(self.post('safety', {'modelId': c['modelId'], 'n': 50})[0], 200); self.assertEqual(self.get('safety')['modelId'], c['modelId'])
         self.raw('act?name=lowpower&arg=1&token=' + c['token']); c2 = self.get('mux.json'); self.assertEqual((c2['llama'], c2['llamaLoading'], c2['lowpower']), (None, False, True)); self.assertTrue(c2['kiwix'])
         self.raw('act?name=lowpower&arg=0&token=' + c['token']); wait(lambda: self.get('mux.json')['llama'], 'the AI again')
-        self.apply(ai_4b=False); self.assertEqual(self.have('ai-4b'), 'no'); wait(lambda: '2B' in (self.get('mux.json')['model'] or ''), 'back to the small one'); self.assertFalse(os.path.exists(self.f('AI/models/Qwen3.5-4B-Q4_K_M.gguf.safety.json')))
+        self.apply(ai_9b=False); self.assertEqual(self.have('ai-9b'), 'no'); wait(lambda: '4B' in (self.get('mux.json')['model'] or ''), 'back to the small one'); self.assertFalse(os.path.exists(self.f('AI/models/Qwen3.5-9B-Q4_K_M.gguf.safety.json')))
+
+    def test_06b_the_old_small_ai_is_never_used_and_can_be_removed(self):
+        self.assertFalse(self.get('mux.json')['oldAi']); self.assertFalse(self.get('mux.json')['weak'])
+        open(self.f('AI', 'models', 'Qwen3.5-2B-Q4_K_M.gguf'), 'wb').write(b'old' * 9000); self.assertTrue(self.get('mux.json')['oldAi']); self.assertNotEqual(self.have('ai-2b'), 'no')
+        self.apply(ai_4b=False); wait(lambda: not self.get('mux.json')['llama'] and not self.get('mux.json')['model'], 'no AI at all, rather than the old one')
+        self.apply(ai_2b=False); self.assertEqual(self.have('ai-2b'), 'no'); self.assertFalse(self.get('mux.json')['oldAi'])
+        self.apply(ai_4b=True); self.idle(); wait(lambda: (lambda c: c['llama'] and '4B' in c['model'])(self.get('mux.json')), 'the AI again')
 
     def test_07_a_damaged_download_is_refused(self):
         u = net.Z + 'other/zimgit-post-disaster_en_2024-08.zim'; good = net.FILES[u]; net.FILES[u] = b'X' + good[1:]
@@ -247,13 +254,13 @@ class Drive(Base):
             self.assertTrue(os.path.isfile(self.d(f)), f)
 
     def test_02_fill_both_places(self):
-        self.want(lib_basics=(True, None), ai_2b=(True, None)); self.kinds(); n = len(net.HITS); r = self.want(lib_basics=(None, True), ai_2b=(None, True)); self.assertEqual(r['queued'], 5, r); k = self.kinds()
-        self.assertEqual(k, {('engine-ai-win', 'drive'): 'copy', ('engine-lib-linux', 'drive'): 'copy', ('engine-lib-win', 'drive'): 'download', ('lib-basics', 'drive'): 'copy', ('ai-2b', 'drive'): 'copy', ('finish', 'drive'): 'extras'})
+        self.want(lib_basics=(True, None), ai_4b=(True, None)); self.kinds(); n = len(net.HITS); r = self.want(lib_basics=(None, True), ai_4b=(None, True)); self.assertEqual(r['queued'], 5, r); k = self.kinds()
+        self.assertEqual(k, {('engine-ai-win', 'drive'): 'copy', ('engine-lib-linux', 'drive'): 'copy', ('engine-lib-win', 'drive'): 'download', ('lib-basics', 'drive'): 'copy', ('ai-4b', 'drive'): 'copy', ('finish', 'drive'): 'extras'})
         self.assertFalse([u for u, _ in net.HITS[n:] if '.zim' in u or 'gguf' in u], 'copied, not downloaded'); self.assertEqual(self.state('lib-basics'), dict(pc='yes', drive='yes')); self.assertTrue(os.path.isfile(self.d('AI/kiwix-tools-win/kiwix-serve.exe')))
         self.assertEqual(json.loads(self.read('Mux/data/sources.json')).keys(), json.load(open(self.f('Mux/data/sources.json'))).keys() | {'AI/kiwix-tools-win/kiwix-serve.exe'}); self.assertTrue(all(b.startswith(self.root) for b in self.books()), self.books())
 
     def test_03_use_what_is_only_on_the_drive(self):
-        self.want(lib_basics=(False, None), ai_2b=(False, None), lib_disaster=(None, True)); self.kinds(); self.assertEqual(self.state('lib-basics'), dict(pc='no', drive='yes'))
+        self.want(lib_basics=(False, None), ai_4b=(False, None), lib_disaster=(None, True)); self.kinds(); self.assertEqual(self.state('lib-basics'), dict(pc='no', drive='yes'))
         c = wait(lambda: (lambda c: c if c['kiwix'] and c['llama'] and len(self.books(c)) == 5 else None)(self.get('mux.json')), 'the engines with the drive'); self.assertTrue(all(b.startswith(self.usb) for b in self.books(c)))
         self.away(); c = self.get('mux.json'); self.assertEqual((c['kiwix'], c['model'], c['llama']), (None, None, None)); self.assertIsNone(self.get('packs')['drive']); self.assertEqual(self.want(lib_basics=(None, True))['queued'], 0)
         self.back(); wait(lambda: self.get('mux.json')['kiwix'] and self.get('mux.json')['llama'], 'the engines again')

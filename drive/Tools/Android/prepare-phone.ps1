@@ -5,7 +5,7 @@
   the offline library, and buttons for the vault, maps and guide. Pick how much lives on the phone:
 
     Pocket (default)  Bugout Kit + a pocket pack that works with NO drive and NO signal:
-                      a small offline AI (4B, or 2B on phones under 7 GB RAM), the medical and
+                      a small offline AI (the 4B, on phones with 7 GB of RAM or more), the medical and
                       water field guides, and the guide PDFs. About 2.8 GB.
     Drive             Bugout Kit only (~25 MB). Without the drive you still get the
                       emergency cards; plug the drive in for the AI and library.
@@ -60,9 +60,9 @@ Say "`n  2/3 What lives on the phone" Cyan
 $dst = '/sdcard/Bugout/pocket'
 if ($Mode -eq 'Drive') { Say '      Just the app. Emergency cards work without the drive; plug it in for everything else.' }
 else {
-  $ai = if ($ramGB -ge 7) { 'Qwen3.5-4B-Q4_K_M.gguf' } elseif ($ramGB -ge 4) { 'Qwen3.5-2B-Q4_K_M.gguf' } else { $null }
+  $ai = if ($ramGB -ge 7) { 'Qwen3.5-4B-Q4_K_M.gguf' } else { $null }
   $files = @()
-  if ($ai -and (Test-Path "$root\AI\models\$ai")) { $files += Get-Item "$root\AI\models\$ai" } elseif (-not $ai) { Say '      This phone has under 4 GB of RAM: no pocket AI (cards and books still work).' Yellow }
+  if ($ai -and (Test-Path "$root\AI\models\$ai")) { $files += Get-Item "$root\AI\models\$ai" } elseif (-not $ai) { Say '      This phone has under 7 GB of RAM, too little for an AI that passed our safety questions: no pocket AI (cards and books still work).' Yellow }
   # Its safety-test result goes with the AI, and the medicine book comes in your library languages (as in the app's Set up a phone).
   if ($files -and (Test-Path "$($files[0].FullName).safety-phone.json")) { $files += Get-Item "$($files[0].FullName).safety-phone.json" }
   $langs = @('es'); try { $langs = @(Get-Content "$root\Mux\data\langs.json" -Raw -ErrorAction Stop | ConvertFrom-Json | ForEach-Object { $_ }) } catch {}
