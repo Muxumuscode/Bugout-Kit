@@ -1052,3 +1052,25 @@ On the PC's processor alone (4 threads, llama.cpp 13792; the phone has b13171, w
 Read by hand, ten questions about the app with no card: seven good, two half right (working without internet, is the vault encrypted), one wrong ("¿Cómo agrego las alergias de mi familia?" finds the allergy card first).
 
 Open: any real phone, library passages, the family allergies question, and whether the 4B and 9B on phones also grow in memory (they start without those two settings; they need the copies to reuse the knowledge base, so test before changing). The same way of pointing could make the 4B safer and faster.
+
+## 2026-12-29 | Library search: titles first, spelling, and an AI that only suggests articles
+
+Question: can people find the right article with everyday or misspelled words? 24 practice searches (`library_search_es.tsv`, two patterns widened after reading
+the results) and 30 unseen ones, written before the code and run once (`library_search_es2.tsv`, 08ffae128192). Book: Spanish medicine Wikipedia, 2026-10.
+
+| Right article shown | Practice (24) | Unseen (30) |
+|---|---|---|
+| Before: first result | 10 | 13 |
+| Before: first five | 14 | 20 |
+| Now, no AI: first result | 18 | 15 |
+| Now, no AI: first five | 19 | 22 |
+| First five plus LFM3's suggestions | 20 | 26 |
+| First five plus the 4B's suggestions | 23 | 27 |
+
+- **How:** exact and matching titles, then word search, leaving one word out when nothing has them all. A word no article has is replaced by a title word at most two letters away.
+- **Useless suggestion lists:** LFM3 16 of 34, 4B 6 of 33. So LFM3's go below the results. Letting the model's pick replace the first result was worse than no AI with LFM3 (14 against 17 of 24).
+- **Speed** on a PC's processor (3 threads): under 0.2 s with no AI, LFM3 up to 4.7 s, the 4B up to 9.2 s.
+- **Limits:** one book, Spanish, health only; a pattern judges titles, not whether the article helps (some calls are generous, such as a vaccine article for shingles). English, repairs, all of Wikipedia and a phone are untested.
+- Repeat: `node tools/retrieval/library_search_eval.cjs <searches> <library url> [AI url]`.
+
+**For the peer:** let the model propose names, look them up in what really exists, and show only those. The same idea fits finding a person, note or to-do said or spelled wrong.

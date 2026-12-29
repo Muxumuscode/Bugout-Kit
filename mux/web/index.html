@@ -179,7 +179,8 @@
   <section class="view" id="v-library">
     <h2 data-t="libTitle"></h2>
     <div class="card" id="libIntro" style="margin-bottom:12px"></div>
-    <form class="askbar" id="lf" style="position:static;padding-top:0"><input type="search" id="lq"><button class="btn" data-t="search"></button></form>
+    <form class="askbar" id="lf" style="position:static;padding-top:0"><input type="search" id="lq" autocomplete="off"><button class="btn" data-t="search"></button></form>
+    <div id="lres" aria-live="polite"></div>
     <div class="books" id="books"></div>
     <h3 data-t="docsTitle"></h3>
     <div class="books" id="docs"></div>
@@ -1003,6 +1004,7 @@ function showLibrary() {
   $('books').innerHTML = CFG.kiwix ? BOOKS.map(b => `<div class="row" onclick="openUrl('${CFG.kiwix}/content/${b.content}')"><b>${esc(b.title)}</b><small>${esc(b.summary.slice(0, 60))}</small></div>`).join('') : '';
   renderDocs();
   libNote();
+  if (!$('lres').innerHTML) try { const s = JSON.parse(sessionStorage.libres || 'null'); if (s && s.lang === LANG) { $('lq').value = s.q; $('lres').innerHTML = s.html; } } catch (e) {}
 }
 function docsHow() {
   const where = CFG.platform === 'android' ? L("in the Documents folder of the Bugout drive, or copy them from a PC by USB cable into this phone's folder Android/data/io.github.muxumuscode.bugoutmux/files/Documents", 'en la carpeta Documents del disco Bugout, o cópielos desde una PC por cable USB a la carpeta de este teléfono Android/data/io.github.muxumuscode.bugoutmux/files/Documents')
@@ -1030,10 +1032,94 @@ function ocrDocs() {
   muxToast(L(`A window shows the progress (about a second a page; it uses Windows' own text recognition, in the languages Windows has). When it says Finished, press "${t('indexDocs')}".`, `Una ventana muestra el avance (más o menos un segundo por página; usa el reconocimiento de texto de Windows, en los idiomas que Windows tenga). Cuando diga Finished, presione "${t('indexDocs')}".`), 12000);
 }
 function openDoc(i) { const d = DOCS[i]; if (!d) return; if (has('openfile')) act('openfile', d.path); else openUrl('docs/file?token=' + (CFG.token || '') + '&p=' + encodeURIComponent(d.path)); }
-$('lf').onsubmit = e => { e.preventDefault(); const q = $('lq').value.trim(); if (!q || !CFG.kiwix) return;
-  // One language at a time (the library server refuses mixed-language searches): the app's language if there are books in it.
-  const lg = LANG === 'es' && BOOKS.some(b => b.lang === 'spa') ? 'spa' : BOOKS.some(b => b.lang === 'eng') ? 'eng' : (BOOKS[0] || {}).lang || 'eng';
-  openUrl(CFG.kiwix + '/search?books.filter.lang=' + lg + '&pattern=' + encodeURIComponent(q)); };
+// ---- Library search: matching titles first, then the articles that hold the words; misspelled words are put right from the titles that exist.
+// With an AI, "Did you mean" adds articles for everyday words. The AI only proposes titles: everything shown is a real article, opened as it is.
+const libWords = s => fold(s).match(/[a-z0-9]+/g) || [];
+function editDist(a, b) {
+  let p = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
+  return p[b.length];
+}
+const libBooks = lg => BOOKS.filter(b => b.lang === lg && b.content && !/zimgit/.test(b.name));   // the zimgit books are lists of PDFs: Ask reads those
+async function libTitles(books, term, count) {
+  const all = await Promise.all(books.map(async b => { try {
+    const s = await (await fetch(CFG.kiwix + '/suggest?count=' + count + '&content=' + encodeURIComponent(b.content) + '&term=' + encodeURIComponent(term))).json();
+    return s.filter(x => x.kind === 'path' && x.path).map(x => ({ title: x.value, link: CFG.kiwix + '/content/' + b.content + '/' + x.path.replace(/[%?#]/g, encodeURIComponent), book: b.title })); } catch (e) { return []; } }));
+  return all.flat();
+}
+async function libText(lg, pattern, n) {
+  if (!pattern) return [];
+  try { const x = new DOMParser().parseFromString(await (await fetch(CFG.kiwix + '/search?format=xml&books.filter.lang=' + lg + '&pageLength=' + n + '&pattern=' + encodeURIComponent(pattern))).text(), 'application/xml');
+    return [...x.querySelectorAll('item')].map(it => { const l = it.querySelector('link')?.textContent || ''; return { title: it.querySelector('title')?.textContent || '', link: /^https?:/.test(l) ? l : CFG.kiwix + l, book: it.querySelector('book > title')?.textContent || '' }; }).filter(x => x.title);
+  } catch (e) { return []; }
+}
+// "apendisitis" -> "apendicitis": only a word no article has, and only when a title has one that is nearly the same.
+async function libFix(q, lg, books) {
+  const out = [];
+  for (const w of q.split(/\s+/)) {
+    const f = libWords(w).join('');
+    if (f.length < 5 || /\d/.test(f) || STOP.has(f) || (await libText(lg, w, 1)).length) { out.push(w); continue; }
+    const known = (await libTitles(books, w, 5)).filter(t => libWords(t.title).includes(f)).length;   // a name can hold the mistake: "Diabetis UK"
+    if (known > 1) { out.push(w); continue; }
+    let best = null, d = f.length > 6 ? 3 : 2;   // up to 2 letters off, 1 in a short word
+    for (const n of new Set([Math.ceil(f.length / 2), 3, 2])) for (const t of await libTitles(books, f.slice(0, n), n === 2 ? 200 : 60)) for (const x of t.title.match(/[\p{L}\d]+/gu) || []) {
+      const k = editDist(f, fold(x)); if (k && k < d) { d = k; best = x.toLowerCase(); } }
+    out.push(best && (!known || (await libText(lg, best, 1)).length) ? best : w);
+  }
+  return out.join(' ');
+}
+async function libFind(q, lg) {
+  const books = libBooks(lg), fixed = await libFix(q, lg, books), ws = [...new Set(terms(fixed))], key = ws.join(' ') || fixed;
+  const [t1, t2, x1] = await Promise.all([libTitles(books, fixed, 6), key !== fold(fixed) ? libTitles(books, key, 6) : [], libText(lg, key, 10)]);
+  // Every word must be in the article: with none, leave one word out at a time.
+  let text = x1; if (!text.length && ws.length > 2) text = (await Promise.all(ws.slice(0, 6).map((w, i) => libText(lg, ws.filter((y, j) => j !== i).join(' '), 4)))).flat();
+  const full = libWords(fixed).join(' '), seen = new Set(), list = [];
+  const add = (r, base) => { const k = fold(r.title) + '|' + r.book; if (seen.has(k)) return; seen.add(k);
+    const T = libWords(r.title), hit = ws.filter(w => T.some(x => x.startsWith(w.slice(0, Math.max(4, w.length - 2))))).length;
+    list.push(Object.assign(r, { n: base + (T.join(' ') === full || T.join(' ') === key ? 100 : 0) + (ws.length ? 40 * hit / ws.length : 0) - Math.min(T.length, 10) })); };
+  [...t1, ...t2].forEach((r, i) => add(r, 20 - i)); text.forEach((r, i) => add(r, 25 - 2 * i));
+  return { fixed: fold(fixed) === fold(q) ? '' : fixed, exact: list.some(r => libWords(r.title).join(' ') === full), list: list.sort((a, b) => b.n - a.n).slice(0, 10) };
+}
+// The AI's half: likely titles for the person's words (in the language of the books), looked up in the real books, and its pick first.
+async function libAI(q, lg, found, url) {
+  const es = lg === 'spa', books = libBooks(lg), P = (en, sp) => es ? sp : en, opt = { temperature: 0, url: url || CFG.llama, cache_prompt: false };
+  const raw = await complete([{ role: 'user', content: P(`Someone searches an encyclopedia for: "${q}"\nWrite 3 short titles of Wikipedia articles in English about that, with the correct name and spelling. Only the titles, separated by semicolons.`, `Alguien busca en Wikipedia: "${q}"\nEscriba 3 títulos cortos de artículos de Wikipedia en español que traten de eso, con el nombre correcto y sin faltas de ortografía. Solo los títulos, separados por punto y coma.`) }], { ...opt, max_tokens: 40 });
+  const guess = raw.split(/[;\n,]/).map(x => x.replace(/^[\s\d.\-*"]+|["\s.*]+$/g, '')).filter(x => x.length > 2 && x.length < 60).slice(0, 3), seen = new Set(), own = [];
+  for (const g of guess) { let hit = (await libTitles(books, g, 3)).slice(0, 3); if (!hit.length) hit = await libText(lg, terms(g).join(' '), 2);
+    for (const r of hit) { const k = fold(r.title); if (!seen.has(k)) { seen.add(k); own.push(r); } } }
+  if (!own.length) return [];
+  const all = own.concat(found.filter(r => !seen.has(fold(r.title)))).slice(0, 12);
+  const r = await complete([{ role: 'user', content: P('Someone searches for: ', 'Alguien busca: ') + `"${q}"\n` + P('Articles:', 'Artículos:') + '\n' + all.map((x, i) => `[${i + 1}] ${x.title}`).join('\n') + '\n' + P('Someone searches for: ', 'Alguien busca: ') + `"${q}"\n` + P('Which article helps them most? Reply only with the number.', '¿Qué artículo le sirve más? Responda solo con el número.') }],
+    { ...opt, max_tokens: 4, grammar: 'root ::= ' + all.map((x, i) => `"${i + 1}"`).join(' | ') });
+  const best = all[parseInt(r, 10) - 1]; return [...new Set([best, ...own].filter(Boolean))].slice(0, 3);
+}
+let LIBRUN = 0, LIBTYPE = 0;
+const libLang = () => LANG === 'es' && BOOKS.some(b => b.lang === 'spa') ? 'spa' : BOOKS.some(b => b.lang === 'eng') ? 'eng' : (BOOKS[0] || {}).lang || 'eng';   // one language at a time: the library server refuses mixed searches
+const libRow = r => `<button class="pk" style="width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit" data-lopen="${esc(r.link)}"><span class="nm"><b>${esc(r.title)}</b><small>${esc(r.book || '')}</small></span></button>`;
+async function libSearch(q) {
+  const run = ++LIBRUN, lg = libLang(), box = $('lres'), all = CFG.kiwix + '/search?books.filter.lang=' + lg + '&pattern=';
+  if (!libBooks(lg).length) return openUrl(all + encodeURIComponent(q));
+  // On a phone an article opens in place of this screen: Back finds the results again.
+  const keep = () => { try { sessionStorage.libres = JSON.stringify({ q, lang: LANG, html: box.innerHTML }); } catch (e) {} };
+  box.innerHTML = `<p class="note">${L('Searching…', 'Buscando…')}</p>`;
+  const f = await libFind(q, lg); if (run !== LIBRUN) return;
+  const card = matchCards(q, 1)[0], ai = !!CFG.llama && !CFG.lowpower && !EVAL_RUNNING, low = pointer();   // the small AI is wrong about half the time: its ideas go below the results
+  box.innerHTML = (card ? `<button class="btn red" style="margin-bottom:10px" data-lcard="${esc(card.id)}">${L('Emergency card: ', 'Tarjeta de emergencia: ')}${esc(loc(card).title)}</button>` : '') + (low ? '' : '<div id="lai"></div>') +
+    (f.fixed ? `<p class="note">${L('Showing results for', 'Resultados para')} <b>${esc(f.fixed)}</b></p>` : '') + (f.list.length ? f.list.map(libRow).join('') : `<p class="note">${L('No article has those words.', 'Ningún artículo tiene esas palabras.')}</p>`) +
+    (low ? '<div id="lai"></div>' : '') + `<div class="row2" style="margin:8px 0 14px"><button class="btn ghost" data-lopen="${esc(all + encodeURIComponent(f.fixed || q))}">${L('All results', 'Todos los resultados')}</button><button class="btn ghost" data-lclear="1">${L('Close', 'Cerrar')}</button></div>`;
+  keep(); if (!ai || f.exact) return;   // the article they named is there: nothing to suggest
+  $('lai').innerHTML = `<p class="note">${L('The AI is looking for a better match…', 'La IA busca algo que se acerque más…')}</p>`;
+  let m = []; try { m = await libAI(f.fixed || q, lg, f.list); } catch (e) {}
+  if (run !== LIBRUN || !$('lai')) return;
+  m = m.filter(r => !f.list.length || r.link !== f.list[0].link);   // already first below
+  $('lai').innerHTML = m.length ? `<p class="note"><b>${L('Did you mean', '¿Quiso decir')}</b> (${L('suggested by the AI, it can be wrong', 'lo sugiere la IA, puede equivocarse')})</p>` + m.map(libRow).join('') + (low ? '' : `<p class="note"><b>${L('Results', 'Resultados')}</b></p>`) : ''; keep();
+}
+$('lf').onsubmit = e => { e.preventDefault(); clearTimeout(LIBTYPE); const q = $('lq').value.trim(); if (q && CFG.kiwix) libSearch(q); };
+// Titles while typing, straight from the books (no AI).
+$('lq').oninput = () => { clearTimeout(LIBTYPE); const q = $('lq').value.trim(), run = ++LIBRUN; if (q.length < 3 || !CFG.kiwix) { $('lres').innerHTML = ''; return; }
+  LIBTYPE = setTimeout(async () => { const r = (await libTitles(libBooks(libLang()), q, 6)).slice(0, 8); if (run === LIBRUN) $('lres').innerHTML = r.map(libRow).join(''); }, 250); };
+$('lres').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.lopen) openUrl(d.lopen); else if (d.lcard) go('card/' + d.lcard); else if (d.lclear) { LIBRUN++; $('lres').innerHTML = ''; $('lq').value = ''; try { delete sessionStorage.libres; } catch (e) {} } };
 async function openArticle(title) {
   for (const b of pickBookObjs(title, true)) {
     try { const s = await (await fetch(CFG.kiwix + '/suggest?count=1&content=' + encodeURIComponent(b.content) + '&term=' + encodeURIComponent(title))).json();
