@@ -88,6 +88,14 @@ documented source (`android/get-engines.ps1` downloads and checks them).
       - *Before building:* compare it with llama.cpp on the same PC and model; llama.cpp has a similar feature now, and if the gain is small
         this is not worth a second engine. It changes almost daily: pin one version.
     - Any new model or engine must pass the safety questions in both languages before it is offered.
+    - **First test night, planned 2026-12-28** (nothing downloaded yet; the owner says when). Runner: `tools/retrieval/compare_models.py`, one model at a
+      time, writes `summary.md`. On a PC with an RTX 3070 (8 GB) and 16 GB of RAM, about 48 GB of downloads in this order, so the most useful comes first:
+      1. Qwen3.5 4B and 9B (2.7 and 5.7 GB, `unsloth`) on llama.cpp b13792 for Windows with CUDA (0.8 GB): the numbers to beat; the 9B was never tested.
+      2. Dory 2.0 4B: NVIDIA's own file (8.2 GB; no smaller official one), made smaller here (about 2.8 GB). No released llama.cpp runs it: build the branch
+         named on NVIDIA's page (behind pull request 32766), which needs a compiler, on the processor only. So its answers count, its speed does not.
+      3. Qwen4-35B-A3B `UD-IQ3_XXS` (28.8 GB with its lookup table), first on llama.cpp, then the same file on Strata 0.2.44 (0.1 GB plus its engine).
+      A PC with 16 GB of RAM may be too small for the third: that is part of the answer. Dory is judged on the English questions only.
+      One night shows which are worth keeping. It does not make one safe to offer: the wrong answers must be read, then tried on a real phone.
 22. **Meshtastic's phone app: done 2026-12-26.** From 2.8.6 its file is `androidApp-foss-universal-release.apk` (same app, for
    every phone type). `catalog.json` and `build.ps1` take both names. Not yet installed over the older one on a phone.
 23. **Phone, still not tried:** a long download with the screen off (Android 15's daily limit), and Ask on your own documents.
