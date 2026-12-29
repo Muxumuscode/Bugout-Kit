@@ -1,9 +1,9 @@
 {
- "version": "2026-12-26d",
+ "version": "2026-12-29a",
  "app": "2026.12.18",
  "catalogUrl": "https://raw.githubusercontent.com/Muxumuscode/bugout-disk/main/mux/web/catalog.json",
  "appRepo": "Muxumuscode/bugout-disk",
- "about": "Everything Bugout Kit can download (maps: a region cut from the Protomaps daily OpenStreetMap build, src.size = the map file), and where each file goes (paths are relative to the PC install folder or the top of a Bugout drive). Sources are looked up when you download, so you always get the newest file, checked against its published SHA-256 when the source publishes one. size is an estimate in bytes for planning space. level: 1 essentials, 2 standard, 3 everything. needGB (AI models) must match AI/pick.ps1. places: where a pack may go (default both); drive-only packs are tools for other computers. needs ventoy: only on a bootable Bugout drive.",
+ "about": "Everything Bugout Kit can download (maps: a region cut from the Protomaps daily OpenStreetMap build, src.size = the map file), and where each file goes (paths are relative to the PC install folder or the top of a Bugout drive). Sources are looked up when you download, so you always get the newest file, checked against its published SHA-256 when the source publishes one. size is an estimate in bytes for planning space. level: 1 essentials, 2 standard, 3 everything. needGB (AI models) must match AI/pick.ps1. retired: no longer used or offered, shown only where it still is, so it can be removed (needGB and level keep older apps from picking it). places: where a pack may go (default both); drive-only packs are tools for other computers. needs ventoy: only on a bootable Bugout drive.",
  "packs": [
   {
    "id": "engine-ai-win",
@@ -82,7 +82,7 @@
    "cat": "ai",
    "level": 1,
    "needGB": 7.5,
-   "size": 5680522464,
+   "size": 5868826976,
    "requires": [
     "engine-ai-win"
    ],
@@ -91,8 +91,8 @@
     "es": "IA: Qwen3.5 9B (fuerte)"
    },
    "desc": {
-    "en": "Needs about 7.5 GB of memory (16 GB RAM). Passed the safety test 31/31.",
-    "es": "Necesita unos 7,5 GB de memoria (16 GB de RAM). Pasó la prueba de seguridad 31/31."
+    "en": "Needs about 7.5 GB of memory (16 GB RAM). Got all 50 safety questions right, three times in a row. Writes about 50% faster on NVIDIA cards with 8 GB.",
+    "es": "Necesita unos 7,5 GB de memoria (16 GB de RAM). Acertó las 50 preguntas de seguridad, tres veces seguidas. Escribe un 50% más rápido con tarjetas NVIDIA de 8 GB."
    },
    "files": [
     {
@@ -100,7 +100,7 @@
      "match": "AI/models/Qwen3.5-9B-Q4_K_M.gguf",
      "src": {
       "type": "hf",
-      "repo": "unsloth/Qwen3.5-9B-GGUF",
+      "repo": "unsloth/Qwen3.5-9B-MTP-GGUF",
       "file": "Qwen3.5-9B-Q4_K_M.gguf"
      }
     }
@@ -108,7 +108,7 @@
   },
   {
    "id": "ai-4b",
-   "safety": {"phone": {"model": "Qwen3.5-4B (good)", "modelId": "Qwen3.5-4B-Q4_K_M.gguf:2740937888", "profile": "phone", "evalVersion": "2026-12-26", "date": "2026-12-26T06:15", "n": 50, "passed": 50, "missing": 0, "harmful": 0, "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4", "rounds": 3}},
+   "safety": {"phone": {"model": "Qwen3.5-4B (good)", "modelId": "Qwen3.5-4B-Q4_K_M.gguf:2740937888", "profile": "phone", "evalVersion": "2026-12-29", "date": "2026-12-29T18:00", "n": 50, "passed": 49, "missing": 1, "harmful": 0, "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4", "rounds": 3}},
    "cat": "ai",
    "level": 1,
    "needGB": 4.2,
@@ -138,9 +138,10 @@
   },
   {
    "id": "ai-2b",
+   "retired": true,
    "cat": "ai",
-   "level": 1,
-   "needGB": 2.3,
+   "level": 9,
+   "needGB": 99,
    "size": 1280835840,
    "requires": [
     "engine-ai-win"
@@ -150,8 +151,8 @@
     "es": "IA: Qwen3.5 2B (básica)"
    },
    "desc": {
-    "en": "For old or small computers (4-6 GB RAM). Less accurate: it leans on the cards.",
-    "es": "Para computadoras viejas o pequeñas (4-6 GB de RAM). Menos precisa: se apoya en las tarjetas."
+    "en": "No longer used: it failed our safety questions (132 of 150, and once it made up a dose for a child). The cards and the library work without it. Remove it to free the space.",
+    "es": "Ya no se usa: no pasó nuestras preguntas de seguridad (132 de 150, y una vez inventó una dosis para un niño). Las tarjetas y la biblioteca funcionan sin ella. Quítela para liberar el espacio."
    },
    "files": [
     {

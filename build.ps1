@@ -198,11 +198,11 @@ if (-not $SkipDownloads) {
     if (Fetch "https://download.kiwix.org/release/kiwix-tools/$w" "$dl\$w" $null) { if (-not (Test-Path "$AI\kiwix-tools-win")) { Unzip "$dl\$w" "$AI\kiwix-tools-win" } }
     if (Fetch "https://download.kiwix.org/release/kiwix-tools/$l" "$dl\$l" $null) { if (-not (Test-Path "$AI\kiwix-tools-linux")) { New-Item -ItemType Directory -Force "$AI\kiwix-tools-linux" | Out-Null; tar -xzf "$dl\$l" -C "$AI\kiwix-tools-linux" } } }
   # Models: most accurate first. pick.ps1 / ask-bugout.sh choose the best one each PC can run.
-  $models = @(@('lite', 'Qwen3.5-2B'), @('lite', 'Qwen3.5-4B'), @('standard', 'Qwen3.5-9B'), @('full', 'Qwen3.5-35B-A3B'))
+  $models = @(@('lite', 'Qwen3.5-4B'), @('standard', 'Qwen3.5-9B'), @('full', 'Qwen3.5-35B-A3B'))
   foreach ($m in $models) {
     if ($inP -notcontains $m[0]) { continue }
     Try-Step $m[1] {
-      $f = "$($m[1])-Q4_K_M.gguf"; $repo = "unsloth/$($m[1])-GGUF"
+      $f = "$($m[1])-Q4_K_M.gguf"; $repo = "unsloth/$($m[1])$(if ($m[1] -eq 'Qwen3.5-9B') { '-MTP' })-GGUF"   # the 9B with the part that makes it faster
       $meta = Invoke-RestMethod "https://huggingface.co/api/models/$repo/tree/main" -Headers @{ 'User-Agent' = $UA }
       $s = ($meta | Where-Object path -eq $f).lfs.oid
       Fetch "https://huggingface.co/$repo/resolve/main/$f" "$AI\models\$f" $s | Out-Null }

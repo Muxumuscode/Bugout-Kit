@@ -130,8 +130,9 @@ function Start-AI {
   if ($NoAI -or $script:lowpower) { return }
   $b = Select-AI; if (-not $b) { return }
   $script:rt = $b.rt; $script:aiRoot = $b.root; $ai = Join-Path $b.root 'AI'
+  $extra = @(if (-not $script:plainAi) { $script:rt.extra | Where-Object { $_ } }); $script:aiExtra = $extra.Count -gt 0   # extra speed settings, when this PC can use them (see pick.ps1)
   $script:llama = Start-Process (Join-Path $ai 'llamafile.exe') -WorkingDirectory $ai -WindowStyle Hidden -PassThru `
-    -ArgumentList @('-m', "models\$($script:rt.file)", '--server', '--host', '127.0.0.1', '--port', "$llamaPort", '-c', "$($script:rt.ctx)", '-np', '1')   # one slot: questions queue instead of splitting the memory
+    -ArgumentList (@('-m', "models\$($script:rt.file)", '--server', '--host', '127.0.0.1', '--port', "$llamaPort", '-c', "$($script:rt.ctx)", '-np', '1') + $extra)   # one slot: questions queue instead of splitting the memory
   Write-Host ("   AI      : {0} - {1}{2}" -f $script:rt.model, $script:rt.speed, $(if ($b.root -eq $script:drive) { ' (from the drive)' } else { ' (from this PC)' }))
   Save-Pids
 }
@@ -602,7 +603,7 @@ function Find-Adb { $f = Find-PhoneFile 'Tools\Android\platform-tools-windows\*\
 function Invoke-Adb($adb, [string[]]$a) { $o = & $adb @a 2>&1; ($o | ForEach-Object { "$_" }) -join "`n" }
 # --- Test for phones: run a phone AI model here with the phone's settings (the page runs the questions) ---
 # The result is saved beside the model as <model>.safety-phone.json and goes to the phone with the model.
-$script:phoneModels = [ordered]@{ 'Qwen3.5-4B-Q4_K_M.gguf' = 'Qwen3.5-4B (good)'; 'Qwen3.5-2B-Q4_K_M.gguf' = 'Qwen3.5-2B (basic)' }
+$script:phoneModels = [ordered]@{ 'Qwen3.5-4B-Q4_K_M.gguf' = 'Qwen3.5-4B (good)' }
 $script:phoneTest = $null; $phoneTestPort = 8079
 function Get-PhoneTests {
   @(foreach ($k in $script:phoneModels.Keys) {
@@ -618,8 +619,8 @@ function Start-PhoneTest($file) {
   if (-not $script:phoneModels.Contains("$file")) { return @{ msg = 'not a phone model' } }
   $f = Find-PhoneFile "AI\models\$file"; $lf = Find-PhoneFile 'AI\llamafile.exe'
   if (-not $f -or -not $lf) { return @{ msg = 'The model or the AI program is not on this PC or the drive.' } }
-  # Same settings as the phone app: context 6144 for the 4B, 4096 for the 2B, one slot.
-  $ctx = if ($file -match '4B') { 6144 } else { 4096 }
+  # Same settings as the phone app: context 6144 for the 4B, one slot.
+  $ctx = 6144
   $script:phoneTest = Start-Process $lf.FullName -WorkingDirectory $lf.DirectoryName -WindowStyle Hidden -PassThru `
     -ArgumentList @('-m', "`"$($f.FullName)`"", '--server', '--host', '127.0.0.1', '--port', "$phoneTestPort", '-c', "$ctx", '-np', '1')
   @{ url = "http://127.0.0.1:$phoneTestPort"; modelId = "$($f.Name):$($f.Length)"; model = $script:phoneModels[$file] }
@@ -653,10 +654,10 @@ function Get-PhoneInfo {
     $have = if ($pkgs) { [bool]($pkgs | Where-Object { $_ -match "^($($script:phoneApps[$n]))$" }) } else { $null }
     $out.apps += [ordered]@{ name = $n; onPhone = $have; src = $(if ($apkSrc[$n]) { $apkSrc[$n].FullName }); size = $(if ($apkSrc[$n]) { $apkSrc[$n].Length } else { 0 }) }
   }
-  # The pocket pack: the most accurate small AI this phone can run (4B from 7 GB of RAM, 2B from 4 GB), the first-aid books, the guide PDFs.
-  $aiFile = if ($null -eq $ram -or $ram -ge 7) { 'Qwen3.5-4B-Q4_K_M.gguf' } elseif ($ram -ge 4) { 'Qwen3.5-2B-Q4_K_M.gguf' }
+  # The pocket pack: the most accurate small AI this phone can run (the 4B, from 7 GB of RAM; smaller phones get none: the 2B failed the safety questions), the first-aid books, the guide PDFs.
+  $aiFile = if ($null -eq $ram -or $ram -ge 7) { 'Qwen3.5-4B-Q4_K_M.gguf' }
   $out.ai = $aiFile
-  $want = @(); if ($aiFile) { $want += @{ pat = "AI\models\$aiFile"; pack = $(if ($aiFile -match '4B') { 'ai-4b' } else { 'ai-2b' }) } }
+  $want = @(); if ($aiFile) { $want += @{ pat = "AI\models\$aiFile"; pack = 'ai-4b' } }
   foreach ($z in (Get-PocketZims)) { $want += @{ pat = "Knowledge\$z*.zim"; pack = $(if ($z -match 'wikipedia_es') { 'lib-es-med' } elseif ($z -match 'wikipedia_en') { 'lib-en-med' } else { 'lib-basics' }) } }
   foreach ($w in $want) {
     $f = Find-PhoneFile $w.pat
@@ -1613,6 +1614,8 @@ function Invoke-MuxAction($name, $arg) {
 
 function Get-MuxConfig {
   Update-Drive; Sync-Packs
+  # The AI stopped by itself with the extra speed settings on (a game may hold the graphics memory): start it once more without them.
+  if ($script:aiExtra -and -not $script:plainAi -and $script:llama -and $script:llama.HasExited) { $script:plainAi = $true; Write-Host '   AI      : stopped, starting it again without the extra speed'; Stop-AI; Start-AI }
   $up = Test-Port $llamaPort
   $ready = $false
   if ($up) {
@@ -1628,7 +1631,7 @@ function Get-MuxConfig {
     kiwix = $(if (Test-Port $kiwixPort) { "http://127.0.0.1:$kiwixPort" } else { $null }); docs = [bool]$script:docDirs
     vaultReady = [bool]($v = Get-VaultDb); vaultName = $(if ($v) { Split-Path $v -Leaf } else { $null }); vaultOnDrive = [bool]($v -and $script:drive -and $v.StartsWith("$($script:drive)")); keepass = [bool]$script:keepass
     share = @{ on = [bool]$script:share; url = $(if ($script:share) { $script:share.url } else { $null }); ssid = $(if ($script:share) { $script:share.ssid } else { $null }) }
-    model = $rt.model; modelId = $(if ($rt.file -and $script:aiRoot) { $m = Get-Item (Join-Path $script:aiRoot "AI\models\$($rt.file)"); "$($m.Name):$($m.Length)" } else { $null }); speed = $rt.speed; ctx = $rt.ctx; excerpts = $rt.excerpts; actions = $script:actions } | ConvertTo-Json -Compress
+    model = $rt.model; modelId = $(if ($rt.file -and $script:aiRoot) { $m = Get-Item (Join-Path $script:aiRoot "AI\models\$($rt.file)"); "$($m.Name):$($m.Length)" } else { $null }); speed = $rt.speed; ctx = $rt.ctx; excerpts = $rt.excerpts; weak = (-not $rt -and (Get-Hardware).budget -lt 4.2); oldAi = [bool](Get-Roots | Where-Object { Test-Path (Join-Path $_ 'AI\models\Qwen3.5-2B-Q4_K_M.gguf') }); actions = $script:actions } | ConvertTo-Json -Compress
 }
 
 # If this window is closed, stop the servers we started (their ids are kept up to date in data\servers.pid).

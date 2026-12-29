@@ -35,9 +35,9 @@ STORE = DATA if FROM_DRIVE else os.path.join(DATA, 'store')       # family info 
 UA = 'BugoutMux/1.0 (offline emergency kit)'
 APP_ASSET = 'BugoutMux-Linux.tar.gz'
 GB = 1 << 30
-# Most accurate first; the same table as drive/AI/pick.ps1: need = weights + context + overhead, in GB.
+# Most accurate first; the same table as drive/AI/pick.ps1: need = weights + context + overhead, in GB. The 2B is left out on purpose: it failed the safety questions.
 TIERS = [('Qwen3.5-35B-A3B (best accuracy)', 'Qwen3.5-35B-A3B-Q4_K_M.gguf', 24.0, 16384, 3), ('Qwen3.5-9B (strong)', 'Qwen3.5-9B-Q4_K_M.gguf', 7.5, 16384, 3),
-         ('Qwen3.5-4B (good)', 'Qwen3.5-4B-Q4_K_M.gguf', 4.2, 12288, 2), ('Qwen3.5-2B (basic fallback)', 'Qwen3.5-2B-Q4_K_M.gguf', 2.3, 8192, 2)]
+         ('Qwen3.5-4B (good)', 'Qwen3.5-4B-Q4_K_M.gguf', 4.2, 12288, 2)]
 DOC_DIRS = ('Documents', os.path.join('Knowledge', 'Books'))
 DOC_EXT = ('.pdf', '.epub', '.txt', '.md', '.html', '.htm')
 TYPES = {'.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
@@ -213,7 +213,9 @@ def pick_ai():
     here = [(t, f) for t, f in ((t, first('AI', 'models', t[1])) for t in TIERS) if f]
     if not here or not first('AI', 'llamafile.exe'):
         return None
-    hw = hardware(); t, f = next((x for x in here if hw['budget'] >= x[0][2]), here[-1])
+    hw = hardware(); t, f = next((x for x in here if hw['budget'] >= x[0][2]), (None, None))
+    if not t:
+        return None   # too little memory for an AI we trust: the cards and the library
     speed = 'fast (fits entirely on the graphics card)' if hw['vram'] >= t[2] else 'moderate (split between graphics card and RAM) - answers may take 30 s to 2 min' if hw['vram'] >= 4 \
         else 'slow (CPU only) - answers may take 1 to 5 min'
     return dict(model=t[0], file=t[1], path=f, need=t[2], ctx=t[3], excerpts=t[4], speed=speed)
@@ -1536,7 +1538,7 @@ def mux_json():
                 kiwix='http://127.0.0.1:%d' % kiwix.port if S['lib'] else None, docs=True, vaultReady=bool(db), vaultName=os.path.basename(db) if db else None, vaultOnDrive=bool(db and S['drive'] and db.startswith(S['drive'] + os.sep)),
                 keepass=bool(keepass()), vaultSave=None if db or terminal() else vault_target(), trouble=S['trouble'],
                 share=dict(on=bool(sh), url=sh.get('url'), ssid=sh.get('ssid')), model=rt.get('model'), modelId='%s:%d' % (rt['file'], os.path.getsize(m)) if os.path.isfile(m) else None,
-                speed=rt.get('speed'), ctx=rt.get('ctx'), excerpts=rt.get('excerpts'), actions=actions())
+                speed=rt.get('speed'), ctx=rt.get('ctx'), excerpts=rt.get('excerpts'), weak=not rt and hardware()['budget'] < TIERS[-1][2], oldAi=bool(first('AI', 'models', 'Qwen3.5-2B-Q4_K_M.gguf')), actions=actions())
 
 
 def packs_json():
