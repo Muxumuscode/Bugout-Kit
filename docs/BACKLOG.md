@@ -123,6 +123,10 @@ documented source (`android/get-engines.ps1` downloads and checks them).
         loses, and why. Keep a table of every model tested: score with and without the cards, in each language, harmful answers, seconds an answer
         on each real device, memory and download size. Build it on `compare_models.py` after this round, with these results as the first rows.
         Safety stays a pass or fail and is never averaged with speed, so a fast model cannot make up for a dangerous answer.
+      - *No pile of old models* (the owner, 2026-12-29): when a new model takes an old one's place, the app offers to delete the old one, on the
+        phone, the PC and the drive, and says how much space it frees. It asks, never deletes by itself, and only after the new file is
+        complete, its checksum is right and it has answered a question. On the drive, a smaller model that weaker computers or phones still use
+        is not obsolete: only the one replaced for the same step is offered. `catalog.json` needs a mark for which model replaces which.
       - *Real devices:* the PC can judge answers for every step, but speed only for its own. Phone speed needs real phones, and the slowest step
         needs an old one with 4 GB, which has to be found.
         *A second phone, offered by the owner (2026-12-29):* a Note 10, exact model and memory still to be read in Settings > About phone.
