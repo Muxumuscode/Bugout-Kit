@@ -260,6 +260,17 @@ documented source (`android/get-engines.ps1` downloads and checks them).
     **For the owner to decide:** on by default, or switched on once in Settings with the warning (recommended: switched on once); whether it is
     offered when the device is shared with others (recommended: no). Off in Low power.
 
+32. **Smart library search: the AI finds, the book speaks** (the owner's idea, 2026-12-29; tried, not built).
+    Today the Library box searches words inside the articles: fast, but no help with typos, no suggestions while typing, and everyday words often find the
+    wrong thing. Ask Bugout already lets the 4B and 9B guess titles; the Library box does not, and LFM3 does not.
+    Tried on the real Spanish medicine Wikipedia with 14 searches, on a PC's processor (small set, only medicine, titles judged by a pattern): the best
+    result was right 5 times today, 8 with LFM3 (2 to 4 seconds) and 10 with the 4B (4 to 8 seconds). "Azucar alta en la sangre" finds corn syrup today and
+    Hiperglucemia with the 4B. LFM3 sent "se me duermen las manos" to "Senoritas de Hiroshima", so its pick must never replace the normal results.
+    `D:/model-tests/ai_search.py`.
+    **Plan:** (a) with no AI: matching titles first, suggestions while typing, and typo help; (b) with an AI: up to three "Did you mean" articles above the normal results,
+    only articles that exist, opened as they are; (c) then show the closest passage of the article, word for word; (d) a bigger test first: 100
+    searches, both languages, health, repair and general, a third unseen. Health searches keep the emergency card on top.
+
 ### F. Working with the owner's other projects (2026-12-26, ideas)
 24. **Check each card against its sources with Verifact** (the owner's private fact-checker: several AI models check each claim
     against live pages). Start with doses, times, temperatures and "never do" lines. A person reads every finding before a
