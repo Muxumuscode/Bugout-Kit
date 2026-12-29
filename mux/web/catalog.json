@@ -1,5 +1,5 @@
 {
- "version": "2026-12-29a",
+ "version": "2026-12-29b",
  "app": "2026.12.18",
  "catalogUrl": "https://raw.githubusercontent.com/Muxumuscode/bugout-disk/main/mux/web/catalog.json",
  "appRepo": "Muxumuscode/bugout-disk",
@@ -132,6 +132,34 @@
       "type": "hf",
       "repo": "unsloth/Qwen3.5-4B-GGUF",
       "file": "Qwen3.5-4B-Q4_K_M.gguf"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ai-lfm3",
+   "phoneOnly": true,
+   "cat": "ai",
+   "level": 1,
+   "needGB": 1.6,
+   "size": 1049615680,
+   "requires": [],
+   "name": {
+    "en": "AI: LFM3 1.7B (small phones: finds the right line)",
+    "es": "IA: LFM3 1.7B (teléfonos pequeños: encuentra la línea)"
+   },
+   "desc": {
+    "en": "For phones with 4 to 6 GB of memory. It shows the line of the card, the guide or a book that fits your question, word for word. It does not write answers or chat.",
+    "es": "Para teléfonos con 4 a 6 GB de memoria. Muestra la línea de la tarjeta, la guía o un libro que responde su pregunta, palabra por palabra. No escribe respuestas ni conversa."
+   },
+   "files": [
+    {
+     "path": "AI/models/LFM3-1.7B-QAD-Q4_0.gguf",
+     "match": "AI/models/LFM3-1.7B-QAD-Q4_0.gguf",
+     "src": {
+      "type": "hf",
+      "repo": "LiquidAI/LFM3-1.7B-GGUF",
+      "file": "LFM3-1.7B-QAD-Q4_0.gguf"
      }
     }
    ]

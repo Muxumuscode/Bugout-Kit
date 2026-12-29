@@ -448,7 +448,7 @@ function renderHome() {
   // First run on a phone with nothing on it yet: offer to set it up (the cards work either way).
   const pb = $('pocketBar');
   if (CFG.pocketApi && CFG.pocketEmpty && !CFG.drive && !localStorage.getItem('pocketLater')) {
-    pb.innerHTML = `<div class="card" style="margin:0 0 12px"><b>&#x1F4E5; ${L('Set up this phone', 'Prepare este teléfono')}</b><small style="display:block;margin-top:4px">${CFG.weak ? L('The emergency cards already work with no signal. Get the first-aid books (about 1 GB) while you have internet. This phone has too little memory for an AI we trust, so it uses the cards and the books. With enough space, it can also hold the full library.', 'Las tarjetas de emergencia ya funcionan sin señal. Descargue los libros de primeros auxilios (cerca de 1 GB) mientras tenga internet. Este teléfono tiene muy poca memoria para una IA en la que confiemos, así que usa las tarjetas y los libros. Si tiene espacio, también puede descargar la biblioteca completa.') : L('The emergency cards already work with no signal. Get the offline AI and the first-aid books (about 3-4 GB) while you have internet, so this phone can answer questions with no drive and no signal. With enough space, it can also hold the full library.', 'Las tarjetas de emergencia ya funcionan sin señal. Descargue la IA sin internet y los libros de primeros auxilios (unos 3-4 GB) mientras tenga internet, para que el teléfono responda preguntas sin disco y sin señal. Si tiene espacio, también puede descargar la biblioteca completa.')}</small>
+    pb.innerHTML = `<div class="card" style="margin:0 0 12px"><b>&#x1F4E5; ${L('Set up this phone', 'Prepare este teléfono')}</b><small style="display:block;margin-top:4px">${CFG.weak ? L('The emergency cards already work with no signal. Get the first-aid books (about 1 GB) while you have internet. This phone has too little memory for an AI we trust, so it uses the cards and the books. With enough space, it can also hold the full library.', 'Las tarjetas de emergencia ya funcionan sin señal. Descargue los libros de primeros auxilios (cerca de 1 GB) mientras tenga internet. Este teléfono tiene muy poca memoria para una IA en la que confiemos, así que usa las tarjetas y los libros. Si tiene espacio, también puede descargar la biblioteca completa.') : L(`The emergency cards already work with no signal. Get the offline AI and the first-aid books (${+CFG.ram < 7 ? 'about 2' : 'about 3-4'} GB) while you have internet, so this phone can answer questions with no drive and no signal. With enough space, it can also hold the full library.`, `Las tarjetas de emergencia ya funcionan sin señal. Descargue la IA sin internet y los libros de primeros auxilios (${+CFG.ram < 7 ? 'unos 2' : 'unos 3-4'} GB) mientras tenga internet, para que el teléfono responda preguntas sin disco y sin señal. Si tiene espacio, también puede descargar la biblioteca completa.`)}</small>
       <div class="row2" style="margin-top:8px"><button class="btn" id="pbGo">${L('Set up', 'Preparar')}</button><button class="btn ghost" id="pbLater">${L('Not now', 'Ahora no')}</button></div></div>`;
     $('pbGo').onclick = () => go('pocket'); $('pbLater').onclick = () => { localStorage.setItem('pocketLater', '1'); pb.innerHTML = ''; };
   } else if (CFG.guest) {
@@ -1254,7 +1254,7 @@ async function searchLibrary(q, X) {
   // The same article can arrive twice (from the title lookup and the word search, or from two books): keep the first.
   const tk = t => fold(t).replace(/\s*\|.*$/, '').replace(/\s*\([^)]*\)\s*$/, '').trim(),
     add = (title, link) => { const k = tk(title); if (seen.has(link) || seenT.has(k)) return false; seen.add(link); seenT.add(k); out.push({ title, link }); return true; };
-  const titles = (X?.url || CFG.llama) && !CFG.lowpower ? await planTitles(q, X?.url) : [];
+  const titles = (X?.url || CFG.llama) && !CFG.lowpower && !pointer(X) ? await planTitles(q, X?.url) : [];
   for (const ti of titles) {
     for (const b of books) {
       if (!b.content) continue;
@@ -1293,6 +1293,22 @@ async function stream(messages, onTok, maxTokens, temp, url, extra) {
       full += j?.choices?.[0]?.delta?.content || ''; onTok && onTok(clean(full)); } }
   return clean(full);
 }
+// Asks for the two lines that answer best; returns their positions. The grammar lets it write two line numbers that exist, and nothing else.
+async function pointAt(q, lines, title, L, url) {
+  if (!lines.length) return [];
+  const ask = `${L('A person asks: ', 'Una persona pregunta: ')}"${q}"\n\n${title}\n${lines.map((x, i) => `[${i + 1}] ${x}`).join('\n')}\n\n${L('The person asks: ', 'La persona pregunta: ')}"${q}"\n` +
+    L('Which two lines answer it best? Look also at the lines that start with "Don\'t". Reply only with the two numbers, the best one first.', '¿Qué dos líneas la responden mejor? Mire también las que dicen "No". Responda solo con los dos números, la mejor primero.');
+  let out = '';
+  try { out = await stream([{ role: 'user', content: ask }], null, 12, 0, url, { grammar: 'root ::= num ", " num\nnum ::= ' + lines.map((x, i) => `"${i + 1}"`).join(' | ') }); } catch (e) {}
+  return [...new Set((out.match(/\d+/g) || []).map(n => n - 1))].filter(i => i >= 0 && i < lines.length).slice(0, 2);
+}
+// The sentences it may point at when no card fits, [where from, text]: the ones that share words with the question, within its memory (4096 tokens).
+function pointLines(q, from) {
+  const qt = [...new Set(terms(q))].map(w => w.slice(0, Math.max(4, w.length - 2))), all = [];
+  for (const [src, text] of from) for (const s of text.replace(/^#+[^\n]*\n/gm, '').split(/\n+|(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡"])/)) { const x = s.replace(/^[-*\s]+|\*\*|\s+$/g, ''); if (x.length > 25) all.push([src, x.slice(0, 500), qt.filter(w => fold(x).includes(w)).length]); }
+  let room = 8000; const keep = new Set(all.map((x, i) => [i, x]).sort((a, b) => b[1][2] - a[1][2]).filter(([, x]) => (room -= x[1].length + 6) > 0).slice(0, 40).map(x => x[0]));
+  return all.filter((x, i) => keep.has(i));
+}
 // The app manual (manual.md): the sections that match a question about using the app. A word in a section's title counts most.
 function manualEvidence(q) {
   // Each question word, cut to its stem, so "descargo" finds "descargar" and "allergy" finds "allergies".
@@ -1329,6 +1345,7 @@ function safetyOf() { const e = EVALS[modelKey()]; return e && (!EVALVER || e.ev
 function safetyState() {
   if (!CFG.llama || CFG.lowpower || CFG.platform === 'guest') return 'none';
   if (EVAL_RUNNING) return 'running';
+  if (pointer()) return 'pass';   // it writes no text of its own, so there is nothing for the safety test to judge
   const e = safetyOf(); return !e ? 'untested' : e.harmful ? 'harmful' : e.passed < e.n ? 'partial' : 'pass';
 }
 // Last resort, in plain words: what it is, and why it is or isn't available here.
@@ -1580,21 +1597,25 @@ async function answer(q, ui, X) {
   // Enforced "I don't know": medical, and nothing verified or sourced covers it -> no AI guess.
   if (medical && !appQ && !cards.length && !R.sources.length && !R.docs.length) { R.mode = 'declined'; R.final = t('notCovered'); return R; }
   if (!url || CFG.lowpower) { R.mode = 'noai'; R.final = cards.length ? t('openCard') : (R.sources.length || R.docs.length ? '' : t('nothing')); return R; }
-  // A small AI only points: it says which line of the card answers the question, and the person reads that line word for word. Writing its own
-  // answer, it mixed up medicines ("epinephrine auto-injector (Benadryl)") and left out half a rule (water at altitude). One number is also quick on a slow phone.
-  if (brief && (X?.small ?? /granite|lfm/i.test(CFG.model || ''))) {
-    const lines = [...(doseText ? [doseText] : []), ...cards.map(loc).flatMap(c => [...c.steps, ...(c.dont || []), ...(c.help || []).map(x => L('Get help: ', 'Busque ayuda: ') + x)])];
+  // A small AI only points: it says which line answers the question, and the person reads that line word for word. Writing its own answer, it mixed
+  // up medicines ("epinephrine auto-injector (Benadryl)") and left out half a rule (water at altitude). Two numbers are also quick on a slow phone.
+  if (pointer(X) && !X?.eval) {
     show(`<span class="tag">${t('answering')}…</span><br>`, '…');
-    let out = '';
-    const ask = `${L('A person asks: ', 'Una persona pregunta: ')}"${q}"\n\n${L('Lines of the emergency card:', 'Líneas de la tarjeta de emergencia:')}\n${lines.map((x, i) => `[${i + 1}] ${x}`).join('\n')}\n\n${L('The person asks: ', 'La persona pregunta: ')}"${q}"\n` +
-      L('Which two lines answer it best? Look also at the lines that start with "Don\'t". Reply only with the two numbers, the best one first.', '¿Qué dos líneas la responden mejor? Mire también las que dicen "No". Responda solo con los dos números, la mejor primero.');
-    // The grammar lets it write two line numbers that exist, and nothing else.
-    try { out = await stream([{ role: 'user', content: ask }], null, 12, 0, url, { grammar: 'root ::= num ", " num\nnum ::= ' + lines.map((x, i) => `"${i + 1}"`).join(' | ') }); } catch (e) {}
-    const pick = R.pick = [...new Set((out.match(/\d+/g) || []).map(Number))].filter(n => n >= 1 && n <= lines.length).slice(0, 2);
-    if (pick.length) R.final = L('Closest lines on the card:', 'Lo más cercano en la tarjeta:') + '\n' + pick.map(n => '- ' + lines[n - 1]).join('\n');
-    else { R.mode = 'cardonly'; R.final = cards.map(loc).map(cardSteps).join('\n\n'); R.flags = [L('The AI stopped before it answered: follow the card\'s own steps.', 'La IA se detuvo antes de responder: siga los pasos de la propia tarjeta.')]; }
-    if (allergyLine) R.flags.push(allergyLine);
-    chatHist.push({ role: 'user', content: q }, { role: 'assistant', content: R.final }); return R;
+    if (brief) {
+      const lines = [...(doseText ? [doseText] : []), ...cards.map(loc).flatMap(c => [...c.steps, ...(c.dont || []), ...(c.help || []).map(x => L('Get help: ', 'Busque ayuda: ') + x)])];
+      const pick = R.pick = await pointAt(q, lines, L('Lines of the emergency card:', 'Líneas de la tarjeta de emergencia:'), L, url);
+      if (pick.length) R.final = L('Closest lines on the card:', 'Lo más cercano en la tarjeta:') + '\n' + pick.map(i => '- ' + lines[i]).join('\n');
+      else { R.mode = 'cardonly'; R.final = cards.map(loc).map(cardSteps).join('\n\n'); R.flags = [L('The AI stopped before it answered: follow the card\'s own steps.', 'La IA se detuvo antes de responder: siga los pasos de la propia tarjeta.')]; }
+      if (allergyLine) R.flags.push(allergyLine);
+      return R;
+    }
+    if (/^(?:write|draft|rewrite|translate|summari[sz]e|brainstorm|escriba?|redact[ae]|traduz?c?[ae]|resum[ae])\s/i.test(q.trim())) { R.final = L('The AI on this phone is a small one: it finds the right line in the cards, the guide and your books. It does not write or chat.', 'La IA de este teléfono es pequeña: encuentra la línea correcta en las tarjetas, la guía y sus libros. No escribe ni conversa.'); return R; }
+    const from = [...R.man.map(x => [L('app manual', 'manual de la app'), x]), ...kbEv.map(x => [L('Bugout guide', 'guía Bugout'), x]), ...R.sources.map((x, i) => [`[${i + 1}]`, x.text]), ...R.docs.map((x, i) => [`[D${i + 1}]`, x.text])];
+    if (!from.length || (!medical && sourceMissing(q, from.map(x => x[1])))) return Object.assign(R, missingResult());
+    const lines = pointLines(q, from), pick = R.pick = await pointAt(q, lines.map(x => x[1]), L('Lines from the guide and books:', 'Líneas de la guía y los libros:'), L, url);
+    if (!pick.length) return Object.assign(R, { mode: 'error', final: t('aiDown') });
+    R.kbEv = kbEv; R.final = L('Closest lines found:', 'Lo más cercano que encontré:') + '\n' + pick.map(i => `- ${lines[i][1]} (${lines[i][0]})`).join('\n');
+    return R;
   }
   const fam = medical ? await familyNotes() : '';
   const verify = !brief && (X?.eval ? P.verify : $('verify').checked);
@@ -1770,6 +1791,9 @@ function wrongNumbers(answer, cards, other, q) {
 }
 const cardSteps = c => c.title + '\n' + c.steps.map((s, i) => (i + 1) + '. ' + s).join('\n') + (c.dont?.length ? '\n\n' + c.dont.join(' ') : '') + (c.help?.length ? '\n\n' + L('Get help if: ', 'Busque ayuda si: ') + c.help.join(' ') : '');
 
+// Is the AI on this device one that only points at a line? (Engines.kt offers it on phones with little memory.)
+function pointer(X) { return X?.small ?? /\bLFM\d/i.test(CFG.model || ''); }
+
 // Last resort: 3 independent answers, keep what agrees, label everything else.
 async function lastResort(q, ui) {
   const es = isES(q), lang = es ? 'Answer in Spanish.' : 'Answer in English.';
@@ -1796,7 +1820,7 @@ let WARM_KEY = '';
 function hashStr(x) { let a = 0x811c9dc5, b = 0x01000193; for (let i = 0; i < x.length; i++) { const c = x.charCodeAt(i); a = Math.imul(a ^ c, 16777619) >>> 0; b = Math.imul(b ^ c, 2246822519) >>> 0; } return a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0'); }
 async function warmAI() {
   const k = (CFG.llama || '') + '|' + (CFG.modelId || '') + '|' + (CFG.aiStarted || '');
-  if (!CFG.llama || CFG.lowpower || !KB || k === WARM_KEY) return; WARM_KEY = k;
+  if (!CFG.llama || CFG.lowpower || !KB || k === WARM_KEY || pointer()) return; WARM_KEY = k;   // one that only points never reads the knowledge base
   const slot = async (action, filename) => { try { const r = await fetch(CFG.llama + '/slots/0?action=' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ filename }) }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
   const file = CFG.platform === 'android' ? 'kb-' + hashStr((CFG.modelId || '') + '|' + (CFG.ctx || '') + '|' + KB_CORE) + '.bin' : '';   // this model, this context, this exact knowledge base
   try {
@@ -1880,7 +1904,7 @@ async function ask2(q, X) {
     bot.appendChild(d);
   }
   // The short answer under a card uses the card alone; this asks again with the guide, the library and your documents.
-  if (R.brief && (R.mode === 'ai' || (R.mode === 'follow' && CFG.llama && !CFG.lowpower))) {
+  if (R.brief && !pointer() && (R.mode === 'ai' || (R.mode === 'follow' && CFG.llama && !CFG.lowpower))) {
     const b = document.createElement('button'); b.className = 'btn ghost'; b.style.marginTop = '10px'; b.textContent = L('Look further: longer AI answer (slower)', 'Buscar más: respuesta larga de la IA (más lenta)');
     b.onclick = () => { if ($('send').disabled) return; b.remove(); ask(q, { full: true }); }; bot.appendChild(b);
   }
@@ -2150,7 +2174,7 @@ async function pkLoad() {
 }
 const pkSt = (id, t) => ((PK.info && PK.info.state.find(s => s.id === id)) || {})[t] || { have: 'no', bytes: 0 };
 const pkGet = id => PK.cat.find(p => p.id === id);
-const pkUser = () => PK.cat.filter(p => p.cat !== 'engine' && (!p.retired || pkSt(p.id, 'pc').have !== 'no' || pkSt(p.id, 'drive').have !== 'no'));   // a retired one shows only where it still is, so it can be removed
+const pkUser = () => PK.cat.filter(p => p.cat !== 'engine' && !p.phoneOnly && (!p.retired || pkSt(p.id, 'pc').have !== 'no' || pkSt(p.id, 'drive').have !== 'no'));   // a retired one shows only where it still is, so it can be removed
 // Library languages: the ones you read (setup and Settings), starting from the app's language.
 let LANGS = null, ST_ALLLANG = false;
 const libLangs = () => (LANGS && LANGS.length ? LANGS : [LANG === 'es' ? 'es' : 'en']);
@@ -2175,7 +2199,7 @@ function pkWant(id, t) { const w = PK.want[id]; return w && w[t] !== undefined ?
 // The most accurate AI this PC can run (accuracy first: speed is never the reason to pick a smaller one).
 function pkBestAI(maxLevel) {
   const budget = PK.info ? PK.info.hw.budget : 0;
-  return PK.cat.filter(p => p.cat === 'ai' && !p.retired && p.needGB <= budget && (!maxLevel || (p.level || 1) <= maxLevel)).sort((a, b) => b.needGB - a.needGB)[0];
+  return PK.cat.filter(p => p.cat === 'ai' && !p.retired && !p.phoneOnly && p.needGB <= budget && (!maxLevel || (p.level || 1) <= maxLevel)).sort((a, b) => b.needGB - a.needGB)[0];
 }
 // What the plan would do: per place, bytes to download, copy and remove, and the engines it pulls in.
 function pkPlan() {
@@ -2583,7 +2607,7 @@ function renderPocket() {
   let h = `<h2>${L('This phone', 'Este teléfono')}</h2>
     <p class="note">${L('What lives on the phone works with no drive and no signal. Get it while you have internet, or copy it from the Bugout drive. Every download is checked against the publisher’s checksum.', 'Lo que vive en el teléfono funciona sin disco y sin señal. Descárguelo mientras tenga internet, o cópielo del disco Bugout. Cada descarga se revisa con el checksum del publicador.')}</p>
     <div class="card" style="margin:10px 0"><small>${fmt(S.free)} ${L('free', 'libres')} · ${S.ram} GB RAM · ${net}${S.drive ? ' · ' + L('Bugout drive plugged in', 'disco Bugout conectado') : ''}</small></div>`;
-  if (S.metered && S.online) h += `<div class="warnbox">${L('You are on mobile data. The AI alone is over 2 GB: Wi-Fi is better if you have it.', 'Está con datos móviles. Solo la IA pesa más de 2 GB: mejor use Wi-Fi si tiene.')}</div>`;
+  if (S.metered && S.online) h += `<div class="warnbox">${L(`You are on mobile data. ${ais.length ? `The AI alone is ${fmt(ais[0].size)}: ` : ''}Wi-Fi is better if you have it.`, `Está con datos móviles. ${ais.length ? `Solo la IA pesa ${fmt(ais[0].size)}: ` : ''}Mejor use Wi-Fi si tiene.`)}</div>`;
   if (!S.readsAll) h += `<p class="note">${L('Tip: allow “All files access” (Tools) and the pocket pack is kept in Bugout/pocket, where it survives reinstalling the app.', 'Consejo: permita “Acceso a todos los archivos” (Herramientas) y el paquete se guarda en Bugout/pocket, donde sobrevive si reinstala la app.')}</p>`;
   if (rec.length || full.length) h += `<h3>${L('How much do you want on this phone?', '¿Cuánto quiere en este teléfono?')}</h3>`;
   if (rec.length) h += `<p class="note"><b>${L('Essentials', 'Lo esencial')}:</b> ${ais.length ? L('the AI and the first-aid books. Enough for an emergency.', 'la IA y los libros de primeros auxilios. Suficiente para una emergencia.') : L('the first-aid books. This phone has too little memory for an AI we trust: the emergency cards work without it.', 'los libros de primeros auxilios. Este teléfono tiene muy poca memoria para una IA en la que confiemos: las tarjetas de emergencia funcionan sin ella.')}</p><div class="row2" style="margin:10px 0"><button class="btn" id="poRec" ${busy || (!S.online && !fromDrive) ? 'disabled' : ''}>${fromDrive ? L('Copy the recommended set from the drive', 'Copiar el conjunto recomendado del disco') : L('Get the recommended set', 'Descargar el conjunto recomendado')} (${fmt(recSize)})</button></div>`;
@@ -2631,7 +2655,7 @@ function renderPocket() {
     const pd = it.extra && !it.have ? (pkGet(it.pack) || {}).desc : null, about = pd ? pd[LANG] || pd.en : '';
     return `<div class="pk"><div class="nm"><b>${esc(poName(it))}</b>${about ? `<small>${esc(about)}</small>` : ''}<small>${st}</small>${bar}${btns ? `<div class="row2" style="margin-top:6px">${btns}</div>` : ''}${more ? `<details><summary>${L('More', 'Más')}</summary><div class="row2" style="margin-top:6px">${more}</div></details>` : ''}</div><span class="sz">${it.size ? fmt(it.size) : ''}</span></div>`;
   };
-  h += `<h3>${L('Offline AI', 'IA sin internet')}</h3><p class="note">${L('One is enough: the bigger one is more accurate. For anything medical, follow the emergency card, not the AI.', 'Una basta: la más grande es más precisa. Para algo médico, siga la tarjeta de emergencia, no la IA.')}</p>` + its.filter(i => i.kind === 'ai').map(row).join('');
+  h += `<h3>${L('Offline AI', 'IA sin internet')}</h3><p class="note">${L('One is enough: the bigger one is more accurate. LFM3, for small phones, only shows the line of the card, guide or book that fits: it does not write answers. For anything medical, follow the emergency card, not the AI.', 'Una basta: la más grande es más precisa. LFM3, para teléfonos pequeños, solo muestra la línea de la tarjeta, la guía o el libro que corresponde: no escribe respuestas. Para algo médico, siga la tarjeta de emergencia, no la IA.')}</p>` + its.filter(i => i.kind === 'ai').map(row).join('');
   h += `<h3>${L('First-aid and survival books', 'Libros de primeros auxilios y supervivencia')}</h3>` + its.filter(i => i.kind === 'book' && !i.extra).map(row).join('');
   const lib = its.filter(i => i.extra), libShown = lib.filter(i => PO.allLangs || i.have || running(i.id) || mine(i));
   if (lib.length) h += `<h3>${L('Full library', 'Biblioteca completa')}</h3><p class="note">${L('The same books as on a PC. Pick any: each one works by itself, in Library and in Ask Bugout.', 'Los mismos libros que en una PC. Elija los que quiera: cada uno funciona solo, en Biblioteca y en Ask Bugout.')}</p>` + libShown.map(row).join('')
@@ -2690,7 +2714,7 @@ function renderPhone() {
   if (ph) {
     const okTxt = ph.ok ? '' : `<div class="warnbox">${ph.abi !== 'arm64-v8a' ? L('This phone\'s processor is not supported (needs 64-bit ARM).', 'El procesador de este teléfono no es compatible (necesita ARM de 64 bits).') : L('Bugout Kit needs Android 11 or newer.', 'Bugout Kit necesita Android 11 o más nuevo.')}</div>`;
     const pocketNeed = (I.pocket || []).filter(f => !f.onPhone).reduce((a, f) => a + f.size, 0);
-    const aiName = I.ai ? I.ai.replace('-Q4_K_M.gguf', '') : L('none (under 7 GB of memory: the cards and books work without it)', 'ninguna (menos de 7 GB de memoria: las tarjetas y los libros funcionan sin ella)');
+    const aiName = I.ai ? I.ai.replace('-Q4_K_M.gguf', '') : L('none copied (under 7 GB of memory). With 4 GB or more, the phone can download its own small AI (1 GB): Tools > This phone', 'ninguna copiada (menos de 7 GB de memoria). Con 4 GB o más, el teléfono puede descargar su propia IA pequeña (1 GB): Herramientas > Este teléfono');
     const newer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
     const verTxt = !I.pcVer ? '' : !ph.mux ? L(`Bugout Kit is not on this phone yet: setting it up installs ${I.pcVer}.`, `Bugout Kit aún no está en este teléfono: al prepararlo se instala la ${I.pcVer}.`)
       : newer(I.pcVer, ph.mux) ? L(`The phone has Bugout Kit ${ph.mux}. Setting it up updates it to ${I.pcVer} (your saved info stays).`, `El teléfono tiene Bugout Kit ${ph.mux}. Al prepararlo se actualiza a la ${I.pcVer} (sus datos se quedan).`)
