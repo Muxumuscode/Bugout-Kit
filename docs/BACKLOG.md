@@ -267,6 +267,8 @@ documented source (`android/get-engines.ps1` downloads and checks them).
     result was right 5 times today, 8 with LFM3 (2 to 4 seconds) and 10 with the 4B (4 to 8 seconds). "Azucar alta en la sangre" finds corn syrup today and
     Hiperglucemia with the 4B. LFM3 sent "se me duermen las manos" to "Senoritas de Hiroshima", so its pick must never replace the normal results.
     `D:/model-tests/ai_search.py`.
+    **Built 2026-12-29 on `claude/smart-search` (pull request 46), waits for the merge of 44 and 45:** (a) and (b). Unseen searches with the right article in view: 20 of 30
+    before, 22 with no AI, 26 with LFM3, 27 with the 4B. **Left:** (c), a try on a real phone, and English, repairs and all of Wikipedia.
     **Plan:** (a) with no AI: matching titles first, suggestions while typing, and typo help; (b) with an AI: up to three "Did you mean" articles above the normal results,
     only articles that exist, opened as they are; (c) then show the closest passage of the article, word for word; (d) a bigger test first: 100
     searches, both languages, health, repair and general, a third unseen. Health searches keep the emergency card on top.
