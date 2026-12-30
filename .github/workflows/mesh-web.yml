@@ -1,0 +1,17 @@
+name: Mesh browser smoke
+on:
+  push:
+    branches: [codex/mesh-field]
+    paths: ['tools/mesh/**', 'mux/web/**', '.github/workflows/mesh-web.yml']
+permissions:
+  contents: read
+jobs:
+  chrome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node tools/mesh/test.cjs
+      - run: node tools/mesh/browser.cjs

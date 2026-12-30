@@ -9,7 +9,7 @@ for(const question of ['How do I pin the Mesh shortcut on my home screen?', '¿C
   assert.match(manual.manualEvidence(question)[0].text,/^## Bugout Mesh shortcut/)
 }
 let tick, online=true, posts=0, warning='', messages=[], rendered=[], codes=[]
-const nodes={}, $=id=>nodes[id]??={value:'',append:x=>rendered.push(x)}
+const nodes={}, $=id=>nodes[id]??={value:'',focus(){},append:x=>rendered.push(x)}
 const client={ $,AbortController,setTimeout,clearTimeout,clearInterval,setInterval:f=>{tick=f},
   L:x=>x,t:x=>x,esc:String,emgNum:()=>911,has:()=>true,busyBtn:f=>f,W:new Proxy({},{get:()=>()=>''}),
   localStorage:{},document:{createElement:()=>({})},muxToast:x=>warning=x,loadConfig:async()=>{},
@@ -49,5 +49,47 @@ async function test(){
   assert.match(codes[1],/#chat/)
   assert.match($('chatBody').innerHTML,/meshPin/)
   console.log('PASS manual EN/ES, roster, disconnect, draft retention, recovery, deduplication, host invites')
+  assert.match(manual.manualEvidence('How does screen off hosting boost work?')[0].text,/^## Field 2/)
+  client.crypto=require('node:crypto').webcrypto
+  const requests=[],quick=[]
+  let room='trip', loseResponse=true
+  client.CFG={guest:true,meshField:true,meshPresence:true}
+  client.document.createElement=()=>({style:{},append(x){this.reply=x}})
+  $('quickChat').append=x=>quick.push(x)
+  client.fetch=async(url,opt)=>{
+    if(url==='chat'){
+      requests.push(JSON.parse(opt.body))
+      if(loseResponse) throw Error()
+      return {ok:true,json:async()=>({ok:true,id:2})}
+    }
+    return {ok:true,json:async()=>url==='presence'?{people:['Ana']}:{room,msgs:messages}}
+  }
+  await client.showChat()
+  await flush()
+  $('chText').value=''
+  quick[0].onclick()
+  assert.equal($('chText').value,"I'm OK")
+  quick[1].onclick()
+  assert.equal($('chText').value,"I'm OK")
+  assert.equal(requests.length,0)
+  const send=()=>$('chForm').onsubmit({preventDefault(){}})
+  await send()
+  assert.match($('receipt').textContent,/unconfirmed/)
+  loseResponse=false
+  await send()
+  await flush()
+  assert.equal(requests.length,2)
+  assert.deepEqual(requests[0],requests[1])
+  assert.match(requests[0].requestId,/^[0-9a-f]{32}$/)
+  assert.equal(requests[0].room,'trip')
+  assert.match($('receipt').textContent,/Accepted by host #2/)
+  rendered.at(-1).reply.onclick()
+  assert.equal($('chText').value,'Received #1')
+  room='new group'
+  await tick()
+  assert.equal($('chLog').innerHTML,'')
+  assert.equal($('chText').value,'')
+  assert.match($('receipt').textContent,/Room changed/)
+  console.log('PASS Field 2 draft shortcuts, retry identity, receipts, reply and session reset')
 }
 test().catch(e=>{console.error(e);process.exitCode=1})
