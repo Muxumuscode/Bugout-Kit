@@ -94,3 +94,56 @@ The [Chrome and Node tests](https://github.com/Muxumuscode/Bugout-Kit/actions/ru
 passed for the same UI. APK SHA-256
 `891704576cb0fc04f5b91c9a327a8ed04255a724a35572d1aeca11a59aecd66a`.
 Physical hotspot, lock-screen delivery and battery use remain unverified.
+
+## Field 3 | Offline phrasebook
+
+Only one build should share on port 8085. Stop earlier builds before
+opening Bugout Field 3. Re-scan the chat code to load the new client.
+The guest needs only a browser. Try this with mobile data off.
+
+- Host selects Español under the message log and sends Estoy bien.
+- Guest selects Kreyòl ayisyen and sees Mwen anfòm below the Spanish.
+  Switch to Français and look for Je vais bien without resending.
+- On the guest, tap Confirmer and send. The host should see Recibido
+  followed by the same number. It is an unverified public reply.
+- Open More phrases. Test water, transport and a meeting point.
+  Try a longer message such as No estoy bien. Verify the original
+  appears alone. Custom text added to a template is not translated.
+- Test a language change while typing. The draft should stay untouched.
+
+All clients use the same 29 static rows with four columns plus a
+numbered confirmation format. The host stores only the original text.
+Each client matches the whole string in memory after NFC normalization,
+case folding, whitespace folding and apostrophe normalization. No fuzzy
+matching, substring matching, machine translation or network lookup.
+This is a chat phrasebook. Other Kit screens retain their own languages.
+
+The Node matrix tests all 464 combinations including same-language
+lookups. It tests consistency, not linguistic quality. Have fluent
+speakers review local wording and register before wider use. Keep
+originals visible and confirm important details directly. Do not
+depend on this public room for emergency communications.
+
+### Next translation experiments
+
+- Review French and Haitian Creole with native speakers. Track ambiguous
+  or dialect-specific phrases separately from software defects.
+- Evaluate optional on-device translation packs separately from the
+  small APK. Measure cold startup, disk size, memory and battery use on
+  Android with the network disabled. Never forward chat to a cloud API.
+- Hold out negations, numbers, locations, code switching and short
+  questions. Require review of meaning and harmful errors before enabling
+  arbitrary text. Label machine output and preserve the source message.
+
+### One-phone phrase card
+
+Run `node tools/mesh/phrase-card.cjs > Bugout-Phrases.html` to build
+a self-contained, offline file from the same rows. Open the file in a
+browser, choose two languages and tap a phrase. The top panel shows the
+translation. Swap directions to let someone answer. The card has no
+chat connection or external dependencies. A browser with scripting
+disabled displays the full four-language list.
+
+Field 3 [Chrome and Node checks](https://github.com/Muxumuscode/Bugout-Kit/actions/runs/52823968987)
+passed for the host and guest using a simulated network. Verify actual
+QR joining, local language selection and acknowledgments on two phones.
