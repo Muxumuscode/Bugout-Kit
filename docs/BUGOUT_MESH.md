@@ -147,3 +147,55 @@ disabled displays the full four-language list.
 Field 3 [Chrome and Node checks](https://github.com/Muxumuscode/Bugout-Kit/actions/runs/52823968987)
 passed for the host and guest using a simulated network. Verify actual
 QR joining, local language selection and acknowledgments on two phones.
+
+## Field 4 | Live Wi-Fi relays
+
+Field 4 is an experimental public group chat. Stop earlier builds first
+(they all listen on port 8085). Install Field 4 on A and B. C only needs
+a browser. Turn off mobile data. Use non-sensitive test text.
+
+1. **A hosts.** Start a hotspot from the app. Open Invite people. Show
+   the Wi-Fi QR to B and keep the displayed IP and relay code handy.
+2. **B links.** Connect B to A's Wi-Fi and stay connected without internet.
+   Open Field 4 on B, leaving sharing off. Choose Join & relay. Verify
+   the suggested IP against A. Enter A's six digits and tap Link & share.
+   B should show one Wi-Fi relay. Exchange a message before proceeding.
+3. **B extends coverage.** Under Invite people start B's hotspot. Check
+   that B still shows one connected relay. If Android drops the first
+   Wi-Fi, try the phone's Wi-Fi sharing option in system settings before
+   linking. Some hardware cannot maintain both links. Skip the second
+   hotspot and use shared Wi-Fi to test forwarding only in that case.
+4. **C joins B.** Make sure C joins B's SSID, then scan B's chat QR.
+   If the advertised address is for the wrong interface, use B's gateway
+   address shown under C's Wi-Fi details at http://GATEWAY:8085/#chat.
+   Confirm C sees a relay count of one. Check A and C can exchange
+   numbered confirmations. Keep the phones awake for the first test.
+5. **Prove the hop.** Move C out of A's range while remaining connected
+   to B. Send fresh messages both ways. Disable B's upstream Wi-Fi.
+   Expect disconnected status, no host receipt and no automatic send.
+   Reconnect B to the same A while keeping the hotspot alive. Recheck
+   history and retry unchanged drafts only if needed. If A restarts,
+   stop the old links and pair again from the root with new codes.
+
+Each relay forwards only room reads, message submissions and presence
+to one private IPv4 address on a directly attached Android Wi-Fi network.
+Each link checks the parent's room ID and depth. The parent depth must
+decrease by one at every step. Maximum three relays. The root assigns
+all message numbers and holds the last 300 messages. The code helps avoid
+pairing the wrong room. It does not encrypt the connection, restrict
+browser access or verify identity. A relay shares the room on its local
+interfaces. Stop sharing to close that path. No automatic discovery of
+alternate parents, private messaging, unattended forwarding after a
+disconnect, offline queue or radio integration in this build.
+
+Test logs should record phone models, Android versions, whether dual
+Wi-Fi worked, received message numbers, timeouts and battery changes.
+Keep room codes, names, credentials, addresses and message text private.
+
+[Android build and Robolectric test](https://github.com/Muxumuscode/Bugout-Kit/actions/runs/52825424039)
+passed for 5f5ccb3. FieldRoomTest used two loopback TCP listeners, not
+physical radios. It checked the return message, IDs, roster, wrong code,
+hop limit, changed session and link failure. The [browser smoke test](https://github.com/Muxumuscode/Bugout-Kit/actions/runs/52825424130)
+used synthetic responses. APK SHA-256
+`ffe4f1d24d1ca02dcb12b9ff9ede1689a60119a417bc93316a9ef2509c6e551f`.
+Real network selection, hotspot concurrency and range need device tests.

@@ -110,5 +110,21 @@ async function test(){
   assert.equal($('chText').value,'')
   assert.match($('receipt').textContent,/Room changed/)
   console.log('PASS Field 2 draft shortcuts, retry identity, receipts, reply and session reset')
+  const actions=[]
+  client.CFG={platform:'android',mesh4:true,meshField:true,share:{on:false}}
+  client.window.MuxNative={wifiGateway:()=>'192.168.12.1'}
+  client.act=(...args)=>actions.push(args)
+  client.sleep=async()=>{}
+  await client.showChat()
+  assert.match($('chatBody').innerHTML,/Join & relay/)
+  assert.equal($('relayIp').value,'192.168.12.1')
+  $('relayPin').value='123'
+  await $('relayJoin').onclick()
+  assert.equal(actions.length,0)
+  $('relayIp').value='http://192.168.12.1:8085/#chat'
+  $('relayPin').value='123456'
+  await $('relayJoin').onclick()
+  assert.deepEqual(actions,[['meshJoin','192.168.12.1|123456']])
+  console.log('PASS Field 4 gateway prefill, code validation and room URL to native link action')
 }
 test().catch(e=>{console.error(e);process.exitCode=1})
