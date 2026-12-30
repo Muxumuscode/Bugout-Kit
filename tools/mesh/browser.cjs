@@ -3,7 +3,7 @@ const http = require('node:http'), fs = require('node:fs'), {execFile}=require('
 const chrome = require('node:util').promisify(execFile)
 const assert = require('node:assert/strict')
 const html=fs.readFileSync('mux/web/index.html','utf8')
-const cfg={meshField:true,meshPresence:true,platform:'android',share:{on:true,url:'http://192.168.1.1/'},
+const cfg={mesh4:true,relayDepth:1,relayCode:"654321",relayParent:"192.168.7.1",meshField:true,meshPresence:true,platform:'android',share:{on:true,url:'http://192.168.1.1/'},
   hotspot:{ssid:'Test',pass:'12345678'},actions:['hotspot','meshShortcut'],emergency:'911'}
 const server=http.createServer(async(req,res)=>{
   const path=req.url.split('?')[0]
@@ -16,7 +16,7 @@ const server=http.createServer(async(req,res)=>{
   if(['/cards.json','/cards-es.json','/emergency.json','/manual.md','/vendor/qrcode.js'].includes(path))
     return res.end(fs.readFileSync('mux/web'+path))
   if(path==='/mux.json')return res.end(JSON.stringify({...cfg,guest:true,platform:'guest',actions:[]}))
-  if(path==='/chat')return res.end(JSON.stringify({room:'trial',msgs:[{id:3,name:'Ana',text:'Estoy bien',t:12}]}))
+  if(path==='/chat')return res.end(JSON.stringify({room:'trial',depth:1,msgs:[{id:3,name:'Ana',text:'Estoy bien',t:12}]}))
   if(path==='/presence')return res.end(JSON.stringify({people:['Ana','José']}))
   res.writeHead(404);res.end()
 })
@@ -26,9 +26,9 @@ server.listen(0,'127.0.0.1',async()=>{
       const url='http://127.0.0.1:'+server.address().port+'/'+role+'#chat'
       const {stdout}=await chrome(process.env.CHROME||'google-chrome',['--headless','--disable-gpu','--no-first-run','--window-size=390,844','--virtual-time-budget=8500','--dump-dom',url],{maxBuffer:16000000,timeout:30000})
       const page=stdout.replace(/<script[^>]*>[\s\S]*?<\/script>/gi,'')
-      for(const term of ['Estoy bien','José','id="quickChat"',role==='host'?'↳ Mwen anfòm':'↳ Je vais bien',role==='host'?'Konfime #3':'Confirmer #3'])
+      for(const term of ['Wi-Fi relays: 1','Estoy bien','José','id="quickChat"',role==='host'?'↳ Mwen anfòm':'↳ Je vais bien',role==='host'?'Konfime #3':'Confirmer #3'])
         assert.ok(page.includes(term),role+' missing '+term)
-      for(const term of ['id="meshBoost"','id="meshPin"','id="meshStop"'])
+      for(const term of ['654321','id="meshBoost"','id="meshPin"','id="meshStop"'])
         assert.equal(page.includes(term),role==='host',role+' '+term)
       if(role==='host')assert.ok((page.match(/<svg/g)||[]).length>=2,'two QR images')
       console.log('PASS Chrome mobile window',role)

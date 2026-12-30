@@ -20,6 +20,8 @@ class MuxHttp(private val ctx: Context, private val kbOverride: () -> File?, pri
     var port = 8090; private set
     private var server: ServerSocket? = null
     @Volatile private var shareServer: ServerSocket? = null
+    @Volatile internal var mesh: MeshRoom? = null
+        private set
     @Volatile var guestConfig: (String) -> String = { "{}" }
     /** Only the app's own screen knows this: other apps on the phone can reach 127.0.0.1 too, so every change needs it. */
     val token: String = java.util.UUID.randomUUID().toString().replace("-", "")
@@ -43,15 +45,25 @@ class MuxHttp(private val ctx: Context, private val kbOverride: () -> File?, pri
     fun stop() { runCatching { server?.close() }; stopShare() }
 
     /** Returns the address other devices should open, or null if no Wi-Fi/hotspot address was found. */
-    @Synchronized fun startShare(): String? {
-        if (shareServer == null && BuildConfig.MESH_FIELD) Chat.freshRoom()
+    @Synchronized fun startShare(): String? = openShare(null)
+
+    @Synchronized internal fun join(link: MeshLink): String? {
+        check(!sharing)
+        return openShare(link)
+    }
+
+    private fun openShare(link: MeshLink?): String? {
+        if (shareServer == null && BuildConfig.MESH_FIELD) {
+            Chat.freshRoom()
+            mesh = MeshRoom(link)
+        }
         if (shareServer == null) shareServer = runCatching { ServerSocket(SHARE_PORT, 32) }.getOrNull()?.also { serve(it, guest = true) }
-        if (!sharing) return null
+        if (!sharing) { mesh = null; return null }
         val ip = lanIp()
         if (ip == null) stopShare()
         return ip?.let { "http://$it:$SHARE_PORT/" }
     }
-    @Synchronized fun stopShare() { runCatching { shareServer?.close() }; shareServer = null; if (BuildConfig.MESH_FIELD) Chat.freshRoom() else Chat.resetPresence() }
+    @Synchronized fun stopShare() { runCatching { shareServer?.close() }; shareServer = null; mesh = null; if (BuildConfig.MESH_FIELD) Chat.freshRoom() else Chat.resetPresence() }
     val sharing get() = shareServer?.isClosed == false
 
     private fun serve(s: ServerSocket, guest: Boolean) = Thread {
@@ -72,16 +84,28 @@ class MuxHttp(private val ctx: Context, private val kbOverride: () -> File?, pri
         r.walkTopDown().filter { it.isFile && docExt.matches(it.name) }.map { r to it }.toList() }
         .distinctBy { (r, f) -> r.name + "/" + f.relativeTo(r).path }   // the same book on the phone and the drive: once
 
-    private fun handle(c: Socket, guest: Boolean) = c.use { sock ->
+    internal fun handle(c: Socket, guest: Boolean, session: MeshRoom? = mesh) = c.use { sock ->
+        val peer = if (guest) sock.inetAddress.hostAddress ?: "guest" else "host"
         sock.soTimeout = 5000
         val rd = sock.getInputStream().bufferedReader()
         val line = rd.readLine() ?: return
         var host = ""; var len = 0
         while (true) { val h = rd.readLine() ?: break; if (h.isEmpty()) break
             if (h.startsWith("Host:", true)) host = h.substring(5).trim().substringBefore(':')
-            if (h.startsWith("Content-Length:", true)) len = (h.substring(15).trim().toIntOrNull() ?: 0).coerceIn(0, 4096) }
+            if (h.startsWith("Content-Length:", true)) len = h.substring(15).trim().toIntOrNull() ?: 0 }
         val method = line.substringBefore(' ')
         val target = line.split(" ").getOrElse(1) { "/" }
+        require(len in 0..(if (target=="/mesh4") 12288 else 4096))
+        fun readAscii(): String {
+            val chars = CharArray(len)
+            var pos = 0
+            while (pos < len) {
+                val count = rd.read(chars,pos,len-pos)
+                require(count > 0)
+                pos += count
+            }
+            return String(chars)
+        }
         val query = target.substringAfter('?', "").split('&').mapNotNull { kv -> kv.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0] to URLDecoder.decode(it[1], "UTF-8") } }.toMap()
         var path = URLDecoder.decode(target.substringBefore('?'), "UTF-8").trimStart('/')
         if (path.isEmpty()) path = "index.html"
@@ -94,6 +118,27 @@ class MuxHttp(private val ctx: Context, private val kbOverride: () -> File?, pri
                 file = it
                 type = "application/vnd.android.package-archive"
                 ByteArray(0)
+            }
+            guest && BuildConfig.MESH_FIELD && session != null && target == "/mesh4" && method == "POST" -> {
+                type = types["json"]
+                runCatching {
+                    val req = JSONObject(String(java.util.Base64.getDecoder().decode(readAscii()),Charsets.UTF_8))
+                    session.receive(peer,req).toString().toByteArray()
+                }.getOrNull()
+            }
+            BuildConfig.MESH_FIELD && (path=="chat" || path=="presence") && (guest || session!=null) -> {
+                type = types["json"]
+                runCatching {
+                    val active = requireNotNull(session)
+                    val op = when {
+                        path=="presence" && method=="POST" -> "people"
+                        path=="chat" && method=="POST" -> "send"
+                        path=="chat" && method=="GET" -> "read"
+                        else -> error("Unsupported method")
+                    }
+                    active.call(op,peer,if (method=="POST") readAscii() else "{}", query["since"]?.toLongOrNull() ?: 0L)
+                        .toString().toByteArray()
+                }.getOrNull()
             }
             path == "presence" && method == "POST" && sharing -> {
                 type = types["json"]
@@ -134,9 +179,16 @@ class MuxHttp(private val ctx: Context, private val kbOverride: () -> File?, pri
     /** A document path from the page must be one of the listed documents. */
     fun docFile(p: String?): File? = p?.let { want -> docs().firstOrNull { (r, f) -> r.name + "/" + f.relativeTo(r).path == want }?.second }
 
+    fun gateway(): String? = runCatching {
+        val cm = ctx.getSystemService(android.net.ConnectivityManager::class.java)!!
+        cm.allNetworks.filter { cm.getNetworkCapabilities(it)?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)==true }
+            .flatMap { cm.getLinkProperties(it)?.routes.orEmpty() }
+            .firstOrNull { it.isDefaultRoute && it.gateway is Inet4Address && it.gateway?.isSiteLocalAddress==true }?.gateway?.hostAddress
+    }.getOrNull()
+
     private fun lanIp(): String? = runCatching {
         NetworkInterface.getNetworkInterfaces().toList().filter { it.isUp && !it.isLoopback }
-            .sortedBy { n -> if (Regex("^(ap|swlan|softap)").containsMatchIn(n.name)) 0 else if (n.name.startsWith("wlan")) 1 else 2 }   // a hotspot first
+            .sortedBy { n -> if (Regex("^(ap|swlan|softap|wlan1)").containsMatchIn(n.name)) 0 else if (n.name.startsWith("wlan")) 1 else 2 }   // a hotspot first
             .flatMap { it.inetAddresses.toList() }.firstOrNull { it is Inet4Address && it.isSiteLocalAddress }?.hostAddress
     }.getOrNull()
 

@@ -730,17 +730,26 @@ async function showChat() {
     top = `<div class="card" style="margin:0 0 10px">
       <h3 style="margin-top:0">1. ${L('Everyone joins the same Wi-Fi', 'Todos se unen al mismo Wi-Fi')}</h3>${s1}${ask}
       <h3>2. ${L('Open the chat', 'Abran el chat')}</h3><div class="note">${L('Once on that Wi-Fi, scan this with the camera (or type the address in the browser):', 'Ya en ese Wi-Fi, escaneen esto con la cámara (o escriban la dirección en el navegador):')}</div><b style="font-size:18px">${esc(url)}#chat</b><br>${qrTag(url + '#chat')}
-      <h3>3. ${L('Type your name and say hello', 'Escriban su nombre y saluden')}</h3><div class="note">${L('No app and no internet needed. Range: about 30-100 m.', 'Sin app y sin internet. Alcance: unos 30-100 m.')}</div>
+      <h3>3. ${L('Type your name and say hello', 'Escriban su nombre y saluden')}</h3><div class="note">${L('No app or internet needed. Range varies.', 'Sin app ni internet. El alcance varía.')}</div>
       <button class="btn ghost" id="chStop" style="margin-top:10px">${L('Stop sharing', 'Dejar de compartir')}</button></div>`;
   }
   if (owner && !on && CFG.platform === 'android' && has('hotspot')) top += `<button class="btn" id="hsOn" style="margin:0 0 10px">${L('No Wi-Fi? Start a hotspot for the chat', '¿Sin Wi-Fi? Crear un punto de acceso para el chat')}</button>`;
+  if (owner && CFG.mesh4 && !on) top += `<details class="card"><summary>📡 ${L('Join & relay a Field 4 room','Unirse y retransmitir una sala Field 4')}</summary>
+    <p class="note">${L('Join the host Wi-Fi first. Get the address and six digits from Invite people. Linking shares this public room with others on your Wi-Fi.','Primero conéctate al Wi-Fi del anfitrión. Busca la dirección y los seis dígitos en Invitar. Al enlazar, compartes la sala pública en tu Wi-Fi.')}</p>
+    <div class="field"><input id="relayIp" inputmode="decimal" placeholder="192.168.…" aria-label="IP"></div>
+    <div class="field"><input id="relayPin" inputmode="numeric" maxlength="6" placeholder="${L('Relay code','Código de enlace')}"></div>
+    <button class="btn" id="relayJoin">${L('Link & share','Enlazar y compartir')}</button>
+    <p class="note" role="status" id="relayResult"></p></details>`;
+  if (owner && CFG.mesh4 && on && CFG.relayDepth<3) top += `<p class="note">${L('Field 4 relay code · Share only with trusted relays','Código Field 4 · Solo para retransmisores de confianza')}</p><b style="font-size:24px;letter-spacing:4px">${esc(CFG.relayCode)}</b>`;
   if (owner && has('meshShortcut')) top += `<button class="btn ghost" id="meshPin">${L('Add Mesh to home screen', 'Añadir Mesh al inicio')}</button>`;
   if (owner && on && url) top = `<details class="card"><summary>${L('Invite people · Wi-Fi and chat QR codes', 'Invitar · códigos QR de Wi-Fi y chat')}</summary>${top}</details><button id="meshStop" class="btn ghost">${L('Stop sharing', 'Dejar de compartir')}</button>`;
+  if (owner && CFG.mesh4 && on && CFG.relayParent) top += `<div class="card"><b>📡 ${L('Relay via','Enlace vía')} ${esc(CFG.relayParent)}</b>
+    <p class="note">${L('To extend range, start a second hotspot under Invite people. Both Wi-Fi links must stay up. If Wi-Fi drops, try Wi-Fi sharing in Android Settings and relink.','Para ampliar el alcance, crea otro punto de acceso en Invitar. Ambos enlaces deben seguir activos. Si se corta el Wi-Fi, prueba compartir Wi-Fi en Ajustes y vuelve a enlazar.')}</p></div>`;
   if (!owner) top = `<details class="card"><summary>${L('Keep a shortcut to this room', 'Guardar acceso a esta sala')}</summary>
     <p class="note">${L('Use your browser menu or Share → Add to Home Screen. This link only works while the host shares at this address. Re-scan if it changes.', 'Use el menú del navegador o Compartir → Añadir al inicio. El enlace requiere el mismo anfitrión y dirección. Si cambia, escanee otra vez.')}</p>
-    ${CFG.installerBytes > 0 && /Android/i.test(navigator.userAgent) ? `<p class="note">${L('Optional test app to host a separate room. It does not relay this chat. Only install from a trusted host and network.', 'App de prueba opcional para crear otra sala. No retransmite este chat. Instale solo si confía en el anfitrión y la red.')}</p><a class="btn ghost" href="/Bugout-Field.apk" download="Bugout-Field.apk">${L('Get Bugout Field', 'Descargar Bugout Field')} · ${fmt(CFG.installerBytes)}</a>` : ''}</details>`;
+    ${CFG.installerBytes > 0 && /Android/i.test(navigator.userAgent) ? `<p class="note">${L('Optional Android test app to host or relay a room. Ask the host for the relay code. Only install from a trusted host and network.', 'App Android opcional para crear o retransmitir una sala. Pide el código de enlace al anfitrión. Instale solo si confía en el anfitrión y la red.')}</p><a class="btn ghost" href="/Bugout-Field.apk" download="Bugout-Field.apk">${L('Get Bugout Field', 'Descargar Bugout Field')} · ${fmt(CFG.installerBytes)}</a>` : ''}</details>`;
   $('chatBody').innerHTML = `<h2>Bugout Mesh</h2>
-    <p class="note">${L('Local room · Everyone here can read messages. No radio or relays.', 'Sala local · Todos aquí pueden leer los mensajes. Sin radio ni repetidores.')}</p>${top}
+    <p class="note">${L('Local room · Everyone here can read messages. No radio. Wi-Fi relays may extend this room.', 'Sala local · Todos aquí pueden leer los mensajes. Sin radio. Otros equipos pueden retransmitir esta sala por Wi-Fi.')}</p>${top}
     <p id="meshState" role="status" class="note"></p>
     <div id="meshPeople" style="overflow-wrap:anywhere"></div>
     <div class="field" style="margin:0 0 8px"><input type="text" id="chName" maxlength="24" placeholder="${L('Your name', 'Su nombre')}" value="${esc(localStorage.mux_chatName || '')}"></div>
@@ -754,6 +763,20 @@ async function showChat() {
   if ($('wfMake')) $('wfMake').onclick = () => { const n = $('wfName').value.trim(); if (!n) { $('wfName').focus(); return; } localStorage.mux_wifiName = n; localStorage['mux_wifiPass_' + n] = $('wfPass').value; if (!$('wfPass').value) localStorage['mux_wifiOpen_' + n] = '1'; showChat(); };
   if ($('hsOn')) $('hsOn').onclick = busyBtn(async () => { act('hotspot', '1'); await sleep(5000); showChat(); }, L('Starting the hotspot…', 'Encendiendo el punto de acceso…'));
   if ($('chStop')) $('chStop').onclick = busyBtn(async () => { await act('share', '0'); if (CFG.hotspot) act('hotspot', '0'); await sleep(1500); showChat(); }, W.stop());
+  if ($('relayJoin') && CFG.mesh4 && !on && owner) {
+    const ip = $('relayIp'), pin = $('relayPin'), status = $('relayResult');
+    if (window.MuxNative && window.MuxNative.wifiGateway) ip.value = window.MuxNative.wifiGateway();
+    $('relayJoin').onclick = busyBtn(async () => {
+      const address = ip.value.trim().replace(/^http:\/\//i,'').replace(/(:8085)?\/?(#chat)?$/,'');
+      if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(address) || !/^\d{6}$/.test(pin.value.trim())) {
+        status.textContent = L('Enter the host IP and six digits.','Escribe la IP del anfitrión y seis dígitos.'); return;
+      }
+      status.textContent = L('Checking the room…','Verificando la sala…');
+      act('meshJoin',address+'|'+pin.value.trim());
+      await sleep(6500);
+      if (generation===chatGeneration) status.textContent = L('Check Wi-Fi, address and relay code.','Revisa el Wi-Fi, la dirección y el código.');
+    },L('Linking…','Enlazando…'));
+  }
   if ($('meshPin')) $('meshPin').onclick = () => act('meshShortcut');
   if ($('meshStop')) $('meshStop').onclick = () => $('chStop').click();
   const nameField = $('chName'), people = $('meshPeople'), state = $('meshState');
@@ -835,7 +858,7 @@ async function showChat() {
         roomId = j.room;
         updateBoost();
       }
-      if (room) state.textContent = L('Connected · local Wi-Fi','Conectado · Wi-Fi local');
+      if (room) state.textContent = j.depth>0 ? L('Connected · Wi-Fi relays: ','Conectado · retransmisores Wi-Fi: ')+j.depth : L('Connected · local Wi-Fi','Conectado · Wi-Fi local');
       if (CFG.meshPresence && room) {
         const roster = await getJSON('presence', {method:'POST', headers:{'Content-Type':'application/json'}, body:asciiJson({name:localStorage.mux_chatName || ''})});
         if (generation !== chatGeneration) return;

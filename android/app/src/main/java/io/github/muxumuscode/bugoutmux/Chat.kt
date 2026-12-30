@@ -29,6 +29,7 @@ object Chat {
     private var room = java.util.UUID.randomUUID().toString()
     private val receipts = linkedMapOf<String, Long>()
 
+    @Synchronized fun roomId(): String = room
     @Synchronized fun freshRoom() {
         room = java.util.UUID.randomUUID().toString()
         msgs.clear(); last.clear(); participants.clear(); receipts.clear()

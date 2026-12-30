@@ -61,6 +61,8 @@ async function test(){
   assert.equal(client.meshTranslation('Mwen anfòm',1),'Estoy bien')
   assert.equal(client.meshTranslation('Reçu #18',2),'Resevwa #18')
   console.log('PASS 464 phrase combinations, confirmation numbers and unmatched messages')
+  for(const q of ['How to extend WiFi range with a relay?', '¿Cómo ampliar alcance con un repetidor WiFi?'])
+    assert.match(manual.manualEvidence(q)[0].text,/^## Field 4/)
   client.crypto=require('node:crypto').webcrypto
   const requests=[],quick=[]
   let room='trip', loseResponse=true

@@ -219,6 +219,28 @@ class MainActivity : Activity() {
         cm.cameraIdList.firstOrNull { cm.getCameraCharacteristics(it).get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true } } }.getOrNull() }
     private fun torch(on: Boolean) { torchId?.let { id -> runCatching { (getSystemService(CAMERA_SERVICE) as CameraManager).setTorchMode(id, on) } } }
 
+    @Volatile private var joining = false
+    private fun joinRoom(arg: String) {
+        if (!BuildConfig.MESH_FIELD || http.sharing || joining) return
+        joining = true
+        Thread {
+            val result = runCatching {
+                val link = MeshLink.wifi(applicationContext,arg.substringBefore('|'),arg.substringAfter('|'))
+                synchronized(http) {
+                    check(!isDestroyed && !isFinishing)
+                    shareUrl = requireNotNull(http.join(link))
+                }
+            }
+            joining = false
+            main.post {
+                if (!isDestroyed) {
+                    if (result.isSuccess) web.evaluateJavascript("if(location.hash === '#chat') showChat()", null)
+                    else toast("Could not link. Check Wi-Fi, Field 4 address and relay code.")
+                }
+            }
+        }.start()
+    }
+
     private fun boost(on: Boolean) {
         if (!BuildConfig.MESH_FIELD) return
         val service = Intent(this, MeshService::class.java)
@@ -249,7 +271,7 @@ class MainActivity : Activity() {
                     val c = r.softApConfiguration
                     @Suppress("DEPRECATION") val ssid = if (Build.VERSION.SDK_INT >= 33) c.wifiSsid?.toString()?.removeSurrounding("\"") else c.ssid
                     hotspotInfo = JSONObject().put("ssid", ssid ?: "").put("pass", c.passphrase ?: "")
-                    Thread { if (http.sharing) http.stopShare(); engines.startShareKiwix(); shareUrl = http.startShare()
+                    Thread { if (http.sharing && http.mesh?.parent == null) http.stopShare(); engines.startShareKiwix(); shareUrl = http.startShare()
                         main.post { if (!isDestroyed) web.evaluateJavascript("if(location.hash === '#chat') showChat()", null) }
                         toast(if (shareUrl != null) "Hotspot on: others can join it now" else "Hotspot on, but sharing did not start") }.start()
                 }
@@ -307,10 +329,15 @@ class MainActivity : Activity() {
                 p.edit().putString("emergency", j.optString("emergency", "911")).putString("title", j.optString("title", "Bugout Disk")).apply() } } }
             val extra = JSONObject().put("docs", true).put("token", http.token).put("pocketApi", !BuildConfig.MESH_FIELD).put("meshPresence", true).put("meshField", BuildConfig.MESH_FIELD)
                 .put("pocketEmpty", engines.model == null && engines.zims.isEmpty())
+                .put("mesh4",BuildConfig.MESH_FIELD)
+                .put("relayCode",http.mesh?.code ?: "")
+                .put("relayDepth",http.mesh?.depth ?: 0)
+                .put("relayParent",http.mesh?.parent?.ip ?: "")
                 .put("share", JSONObject().put("on", http.sharing).put("url", shareUrl ?: JSONObject.NULL))
                 .put("hotspot", hotspotInfo ?: JSONObject.NULL)
             return engines.config(actions(), p.getString("emergency", "911")!!, p.getString("title", "Bugout Disk")!!, extra)
         }
+        @JavascriptInterface fun wifiGateway(): String = if (BuildConfig.MESH_FIELD) http.gateway() ?: "" else ""
         @JavascriptInterface fun boostLeft(): Long = (MeshService.until - android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0L)
         @JavascriptInterface fun aiBusy(on: Boolean) = Pocket.aiWorking(on)
         @JavascriptInterface fun load(key: String): String = storeFile(key)?.takeIf { it.isFile }?.readText() ?: ""
@@ -322,6 +349,7 @@ class MainActivity : Activity() {
                     "torch" -> torch(arg == "1")
                     "lowpower" -> Thread { engines.lowpower = arg == "1"; if (engines.lowpower) engines.stopAI() else engines.startAI() }.start()
                     "meshShortcut" -> pinMesh()
+                    "meshJoin" -> joinRoom(arg)
                     "meshBoost" -> boost(arg == "1")
                     "share" -> share(arg == "1")
                     "hotspot" -> if (arg == "1") startHotspot() else stopHotspot()
