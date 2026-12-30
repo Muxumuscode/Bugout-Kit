@@ -55,3 +55,42 @@ delivery. One phone alone can test hosting and a browser tab, not range.
 
 Future candidates include family check-ins, moderated announcements,
 expiring resource requests, opt-in location and offline file sharing.
+
+## Field 2 | 2026-12-30
+
+Use Bugout Field 2 on the Android host. Stop sharing in the first build
+before starting this one. Both use TCP 8085. The separate app ID lets
+temporary test signatures coexist. The two installations keep separate
+data and shortcuts. No file access is required to use chat.
+
+1. Disable mobile data, create a hotspot and open Invite people. Join
+   from a browser. Use the room QR even if the guest has installed the APK.
+   Launching that app creates an independent host, never a relay.
+2. Tap I'm OK, check the draft and send. Compare the host acceptance
+   number to the message on the guest. Have the guest tap Confirm and
+   Send. This is a public reply anyone can imitate, not verified delivery.
+3. Enable screen-off hosting and lock the host for 5 minutes. Have a guest
+   send at 1 and 4 minutes. Record whether the host acknowledged each
+   while locked. Repeat without boost. Ending boost does not stop sharing.
+   The service holds a partial wake lock for up to two hours, consumes
+   battery and cannot guarantee connectivity under power management.
+   Do not close the app. Keep the screen on if this test fails.
+4. Disconnect a guest and try to send. Rejoin and retry unchanged on the
+   same open page. Verify one copy. Retries reuse the request ID only
+   while the draft and room remain unchanged on that page. The host
+   remembers up to 300 accepted IDs. There is no automatic offline queue.
+5. Stop and start sharing. Verify an empty room and no old messages.
+   Field 2 keeps the last 300 messages in memory. A guest may keep a
+   copy. The HTTP room is for non-sensitive messages only.
+
+Run node tools/mesh/test.cjs for simulated disconnects, retries, room
+changes and bilingual help. Run node tools/mesh/browser.cjs with Chrome
+for the full web page using synthetic server responses. The Android
+workflow runs FieldRoomTest against the field variant via Robolectric.
+None of these checks measures physical range or sleep behavior.
+
+Build 84a00d9 passed the [Android build and room test](https://github.com/Muxumuscode/Bugout-Kit/actions/runs/52821841437).
+The [Chrome and Node tests](https://github.com/Muxumuscode/Bugout-Kit/actions/runs/52822048619)
+passed for the same UI. APK SHA-256
+`891704576cb0fc04f5b91c9a327a8ed04255a724a35572d1aeca11a59aecd66a`.
+Physical hotspot, lock-screen delivery and battery use remain unverified.
