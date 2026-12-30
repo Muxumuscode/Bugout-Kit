@@ -1,0 +1,35 @@
+name: Android Mesh field build
+on:
+  push:
+    branches: [codex/mesh-field]
+    paths: ['android/**', 'mux/web/**']
+permissions:
+  contents: read
+jobs:
+  field:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+          cache-disabled: true
+      - name: Build field variant
+        working-directory: android
+        run: |
+          gradle --no-daemon -PmeshField :app:assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk Bugout-Mesh-Field.apk
+          unzip -p Bugout-Mesh-Field.apk assets/web/index.html | grep -q 'meshShortcut'
+          sha256sum Bugout-Mesh-Field.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bugout-Mesh-Field
+          path: android/Bugout-Mesh-Field.apk
+          retention-days: 14
