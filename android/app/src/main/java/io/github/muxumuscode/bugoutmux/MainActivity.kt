@@ -25,7 +25,7 @@ import java.io.File
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
-    companion object { private var shared: MuxHttp? = null }
+    companion object { private var shared: MuxHttp? = null; fun roomOpen() = shared?.sharing == true }
     private lateinit var engines: Engines
     private lateinit var http: MuxHttp
     private val main = Handler(Looper.getMainLooper())
@@ -38,7 +38,7 @@ class MainActivity : Activity() {
         "mesh" to listOf("com.geeksville.mesh"),
         "meshcore" to listOf("com.meshcore.meshcore_open", "com.liamcottle.meshcore.android"),   // MeshCore Open, or the official MeshCore app
         "briar" to listOf("org.briarproject.briar.android"))
-    private var shareUrl: String? = null
+    @Volatile private var shareUrl: String? = null
     // Nearby chat: a hotspot only for this app (no internet), started with one tap. Its name and password become a Wi-Fi join code.
     private var hotspot: WifiManager.LocalOnlyHotspotReservation? = null
     private var hotspotInfo: JSONObject? = null
@@ -70,7 +70,7 @@ class MainActivity : Activity() {
         // One page server too: a second one would get another address, where the page cannot see what you saved (family info looks empty).
         http = shared ?: MuxHttp(app, { engines.drive?.let { File(it, "AI/webui/kb.md") }?.takeIf { it.isFile } },
             { listOfNotNull(app.getExternalFilesDir("Documents")) + engines.pocketDirs().map { File(it, "Books") } + (engines.drive?.let { d -> listOf(File(d, "Documents"), File(d, "Knowledge/Books")) } ?: emptyList()) })   // this phone's own Documents folder (copy files in by USB) and downloaded books, then the drive's
-        http.guestConfig = { host -> JSONObject().put("meshPresence", true).put("installerBytes", http.installer()?.length() ?: 0L).put("platform", "guest").put("guest", true).put("drive", false).put("llama", JSONObject.NULL)
+        http.guestConfig = { host -> JSONObject().put("meshPresence", true).put("meshField", BuildConfig.MESH_FIELD).put("installerBytes", http.installer()?.length() ?: 0L).put("platform", "guest").put("guest", true).put("drive", false).put("llama", JSONObject.NULL)
             .put("title", prefs().getString("title", "Bugout Disk")).put("emergency", prefs().getString("emergency", "911"))
             .put("kiwix", if (engines.shareKiwixOn) "http://$host:${Engines.SHARE_KIWIX_PORT}" else JSONObject.NULL).put("actions", org.json.JSONArray()).toString() }
         // The phone sets itself up (pocket AI, books, apps): from the internet or the drive.
@@ -107,7 +107,7 @@ class MainActivity : Activity() {
             addAction(Intent.ACTION_MEDIA_MOUNTED); addAction(Intent.ACTION_MEDIA_UNMOUNTED)
             addAction(Intent.ACTION_MEDIA_EJECT); addAction(Intent.ACTION_MEDIA_REMOVED); addDataScheme("file")
         })
-        if (!engines.canReadDrives()) askForDriveAccess()
+        if (!BuildConfig.MESH_FIELD && !engines.canReadDrives()) askForDriveAccess()
     }
 
     private val mediaReceiver = object : BroadcastReceiver() {
@@ -219,7 +219,17 @@ class MainActivity : Activity() {
         cm.cameraIdList.firstOrNull { cm.getCameraCharacteristics(it).get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true } } }.getOrNull() }
     private fun torch(on: Boolean) { torchId?.let { id -> runCatching { (getSystemService(CAMERA_SERVICE) as CameraManager).setTorchMode(id, on) } } }
 
+    private fun boost(on: Boolean) {
+        if (!BuildConfig.MESH_FIELD) return
+        val service = Intent(this, MeshService::class.java)
+        if (on && http.sharing) {
+            runCatching { startForegroundService(service); askNotify() }
+                .onFailure { toast("Keep the app open. Background boost unavailable.") }
+        } else stopService(service)
+    }
+
     private fun share(on: Boolean) {
+        if (!on) boost(false)
         Thread {
             if (on) { engines.startShareKiwix(); shareUrl = http.startShare()
                 toast(shareUrl?.let { "Sharing at $it" } ?: "Turn on Wi-Fi or this phone's hotspot first.") }
@@ -243,7 +253,14 @@ class MainActivity : Activity() {
                         main.post { if (!isDestroyed) web.evaluateJavascript("if(location.hash === '#chat') showChat()", null) }
                         toast(if (shareUrl != null) "Hotspot on: others can join it now" else "Hotspot on, but sharing did not start") }.start()
                 }
-                override fun onStopped() { hotspot = null; hotspotInfo = null }
+                override fun onStopped() {
+                    if (hotspot == null) return
+                    hotspot = null; hotspotInfo = null
+                    if (BuildConfig.MESH_FIELD) {
+                        boost(false); http.stopShare(); shareUrl = null
+                        if (!isDestroyed) web.evaluateJavascript("if(location.hash === '#chat') showChat()", null)
+                    }
+                }
                 override fun onFailed(reason: Int) { hotspot = null; hotspotInfo = null
                     toast("Could not start the hotspot (turn Wi-Fi on, and the regular hotspot off). Or use the hotspot in Settings and type its name and password.") }
             }, main)
@@ -275,7 +292,7 @@ class MainActivity : Activity() {
         if (!BuildConfig.MESH_FIELD) a += "pocket"
         if (getSystemService(android.content.pm.ShortcutManager::class.java)?.isRequestPinShortcutSupported == true)
             a += "meshShortcut"
-        if (!engines.canReadDrives()) a += "access"
+        if (!BuildConfig.MESH_FIELD && !engines.canReadDrives()) a += "access"
         if (torchId != null) a += "torch"
         if (engines.model != null) a += "lowpower"
         a += "share"; a += "openfile"; a += "hotspot"
@@ -294,6 +311,7 @@ class MainActivity : Activity() {
                 .put("hotspot", hotspotInfo ?: JSONObject.NULL)
             return engines.config(actions(), p.getString("emergency", "911")!!, p.getString("title", "Bugout Disk")!!, extra)
         }
+        @JavascriptInterface fun boostLeft(): Long = (MeshService.until - android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0L)
         @JavascriptInterface fun aiBusy(on: Boolean) = Pocket.aiWorking(on)
         @JavascriptInterface fun load(key: String): String = storeFile(key)?.takeIf { it.isFile }?.readText() ?: ""
         @JavascriptInterface fun save(key: String, value: String) { if (value.length < 1_000_000) storeFile(key)?.let { f -> val t = File(f.path + ".tmp"); t.writeText(value); t.renameTo(f) } }   // (never half written)
@@ -304,6 +322,7 @@ class MainActivity : Activity() {
                     "torch" -> torch(arg == "1")
                     "lowpower" -> Thread { engines.lowpower = arg == "1"; if (engines.lowpower) engines.stopAI() else engines.startAI() }.start()
                     "meshShortcut" -> pinMesh()
+                    "meshBoost" -> boost(arg == "1")
                     "share" -> share(arg == "1")
                     "hotspot" -> if (arg == "1") startHotspot() else stopHotspot()
                     "openfile" -> openDoc(arg)
@@ -320,6 +339,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         runCatching { unregisterReceiver(mediaReceiver) }
+        boost(false)
         stopHotspot()
         if (engines.close()) { http.stop(); shared = null }   // another copy of the screen may still be using them
         web.destroy()

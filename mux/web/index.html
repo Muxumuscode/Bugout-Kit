@@ -700,9 +700,12 @@ async function showChat() {
     <p id="meshState" role="status" class="note"></p>
     <div id="meshPeople" style="overflow-wrap:anywhere"></div>
     <div class="field" style="margin:0 0 8px"><input type="text" id="chName" maxlength="24" placeholder="${L('Your name', 'Su nombre')}" value="${esc(localStorage.mux_chatName || '')}"></div>
+    ${CFG.meshField && owner && on ? '<button class="btn ghost" id="meshBoost"></button>' : ''}
+    ${CFG.meshField ? '<p class="note">'+L('New room each time sharing starts. Stop clears the host history. Guests may keep copies.', 'Cada sesión abre una sala nueva. Al detenerla se borra el historial del anfitrión. Los invitados pueden guardar copias.')+'</p>' : ''}
     <div id="chLog" class="chlog"><p class="note">${L('No messages yet.', 'Todavía no hay mensajes.')}</p></div>
+    ${CFG.meshField ? '<div id="quickChat" style="display:flex;gap:6px;overflow:auto;padding-bottom:6px"></div><div id="receipt" role="status" class="note"></div>' : ''}
     <form class="askbar" id="chForm" style="position:static"><textarea id="chText" maxlength="500" placeholder="${L('Message', 'Mensaje')}"></textarea><button class="btn">${L('Send', 'Enviar')}</button></form>
-    <p class="note">${L('Messages stay on the device that shares. Anyone on its Wi-Fi can read them: use the hotspot password. This does not reach ' + emgNum() + '.', 'Los mensajes se quedan en el aparato que comparte. Cualquiera en su Wi-Fi los puede leer: use la contraseña del punto de acceso. Esto no llega al ' + emgNum() + '.')}</p>`;
+    <p class="note">${L('Anyone on its Wi-Fi can read them: use the hotspot password. This does not reach ' + emgNum() + '.', 'Cualquiera en su Wi-Fi los puede leer: use la contraseña del punto de acceso. Esto no llega al ' + emgNum() + '.')}</p>`;
   if ($('chShare')) $('chShare').onclick = busyBtn(async () => { await act('share', '1'); await sleep(2500); await showChat(); if (LNX() && !(CFG.share && CFG.share.on)) muxToast(noNet()); }, W.start());
   if ($('wfMake')) $('wfMake').onclick = () => { const n = $('wfName').value.trim(); if (!n) { $('wfName').focus(); return; } localStorage.mux_wifiName = n; localStorage['mux_wifiPass_' + n] = $('wfPass').value; if (!$('wfPass').value) localStorage['mux_wifiOpen_' + n] = '1'; showChat(); };
   if ($('hsOn')) $('hsOn').onclick = busyBtn(async () => { act('hotspot', '1'); await sleep(5000); showChat(); }, L('Starting the hotspot…', 'Encendiendo el punto de acceso…'));
@@ -712,7 +715,30 @@ async function showChat() {
   const nameField = $('chName'), people = $('meshPeople'), state = $('meshState');
   const room = !owner || on;
   state.textContent = room ? L('Connecting…','Conectando…') : L('Only on this device','Solo en este dispositivo');
-  let polling = false;
+  let polling = false, roomId = '', pending = null;
+  const field = !!CFG.meshField, receipt = $('receipt');
+  const tell = msg => { if (field) receipt.textContent = msg; else muxToast(msg); };
+  const prepare = message => {
+    const input = $('chText');
+    if (input.value.trim()) { input.focus(); return; }
+    input.value = message; input.focus();
+  };
+  if (field) {
+    for (const text of [L("I'm OK","Estoy bien"), L('Where are you?', '¿Dónde estás?'), L('Meet at…','Nos vemos en…'), L('On my way','Voy en camino')]) {
+      const button = document.createElement('button');
+      button.className = 'btn ghost'; button.style.whiteSpace = 'nowrap'; button.textContent = text;
+      button.onclick = () => prepare(text);
+      $('quickChat').append(button);
+    }
+  }
+  const updateBoost = () => {
+    if (!field || !owner || !on || !$('meshBoost') || !window.MuxNative) return;
+    const mins = Math.ceil(window.MuxNative.boostLeft()/60000);
+    $('meshBoost').textContent = mins ? L('End screen-off boost','Desactivar modo de pantalla apagada')+' · '+mins+' min' :
+      L('Keep hosting with screen off · 2h · uses battery','Seguir con pantalla apagada · 2h · consume batería');
+    $('meshBoost').onclick = () => { act('meshBoost',mins?'0':'1'); setTimeout(() => { if (generation===chatGeneration) updateBoost(); },600); };
+  };
+  updateBoost();
   nameField.onchange = () => { localStorage.mux_chatName = nameField.value.trim(); poll(); };
   async function getJSON(url, options = {}) {
     const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 6000);
@@ -729,6 +755,16 @@ async function showChat() {
     try {
       j = await getJSON('chat?since=' + chatLast);
       if (generation !== chatGeneration) return;
+      if (field && j.room) {
+        if (roomId && j.room !== roomId) {
+          chatLast = 0; pending = null; $('chLog').innerHTML = '';
+          $('chText').value = '';
+          tell(L('Room changed. Check the group before sending.', 'Sala nueva. Revise el grupo antes de enviar.'));
+          j.msgs = [];
+        }
+        roomId = j.room;
+        updateBoost();
+      }
       if (room) state.textContent = L('Connected · local Wi-Fi','Conectado · Wi-Fi local');
       if (CFG.meshPresence && room) {
         const roster = await getJSON('presence', {method:'POST', headers:{'Content-Type':'application/json'}, body:asciiJson({name:localStorage.mux_chatName || ''})});
@@ -744,25 +780,46 @@ async function showChat() {
     const log = $('chLog'); if (!chatLast) log.innerHTML = '';
     const me = (localStorage.mux_chatName || '').trim(), atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
     j.msgs.forEach(m => { if (m.id <= chatLast) return; chatLast = Math.max(chatLast, m.id); const d = document.createElement('div'); d.className = 'chm' + (me && m.name === me ? ' mine' : '');
-      d.innerHTML = `<b>${esc(m.name)}</b> <small>${new Date(m.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small><div>${esc(m.text).replace(/\n/g, '<br>')}</div>`; log.append(d); });
-    if (atEnd || j.msgs.length) log.scrollTop = log.scrollHeight;
+      d.innerHTML = `<b>${esc(m.name)}</b> <small>${new Date(m.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small><div>${esc(m.text).replace(/\n/g, '<br>')}</div>`; if (field) {
+        const reply = document.createElement('button');
+        reply.textContent = L('Confirm #','Confirmar #') + m.id;
+        reply.onclick = () => prepare(L('Received #','Recibido #') + m.id);
+        reply.style.cssText = 'margin-top:5px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:8px;padding:6px';
+        d.append(reply);
+      }
+      log.append(d); });
+    if (atEnd || !field) log.scrollTop = log.scrollHeight;
   };
   let sending = false;
   $('chForm').onsubmit = async e => {
     e.preventDefault(); const input = $('chText'), text = input.value.trim(); if (!text || sending) return;
     let name = $('chName').value.trim(); if (!name) { $('chName').focus(); muxToast(L('Type your name first.', 'Escriba su nombre primero.')); return; }
     localStorage.mux_chatName = name;
+    if (field && !roomId) { tell(L('Wait for the room to connect.', 'Espere la conexión a la sala.')); return; }
+    if (field && (!pending || pending.name!==name || pending.text!==text || pending.room!==roomId)) {
+      const requestId = Array.from(crypto.getRandomValues(new Uint8Array(16)), b=>b.toString(16).padStart(2,'0')).join('');
+      pending = { name, text, room:roomId, requestId };
+    }
+    const payload = field ? pending : {name,text};
+    if (field) tell(L('Sending…','Enviando…'));
     sending = true;
     try {
       for (let k=0; k<3 && generation===chatGeneration; k++) {
-        const r = await getJSON('chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:asciiJson({name,text})});
-        if (r.ok) { if (input.value.trim()===text) input.value=''; poll(); return; }
+        const r = await getJSON('chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:asciiJson(payload)});
+        if (generation!==chatGeneration || (field && payload.room!==roomId)) return;
+        if (r.changed) { tell(L('Room changed. Reconnect.', 'Cambió la sala. Reconecte.')); poll(); return; }
+        if (r.ok) {
+          if (input.value.trim()===text) input.value='';
+          pending = null;
+          if (field) tell((room ? L('Accepted by host #','Aceptado por el anfitrión #') : L('Only on this device #','Solo en este dispositivo #')) + r.id);
+          poll(); return;
+        }
         if (!r.slow) break;
         await sleep(900);
       }
-      muxToast(L('Not sent. Try again.', 'No enviado. Inténtelo de nuevo.'));
+      tell(L('Not sent. Try again.', 'No enviado. Inténtelo de nuevo.'));
     } catch {
-      muxToast(L('Send unconfirmed. Check before retrying.', 'Envío sin confirmar. Revise antes de reintentar.'));
+      tell(L('Send unconfirmed. Check before retrying.', 'Envío sin confirmar. Revise antes de reintentar.'));
     } finally { sending=false; }
   };
   $('chText').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('chForm').requestSubmit(); } };

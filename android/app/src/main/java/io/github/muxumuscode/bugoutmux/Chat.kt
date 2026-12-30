@@ -26,6 +26,15 @@ object Chat {
         return JSONObject().put("people", JSONArray(participants.values.map { it.first })).toString()
     }
 
+    private var room = java.util.UUID.randomUUID().toString()
+    private val receipts = linkedMapOf<String, Long>()
+
+    @Synchronized fun freshRoom() {
+        room = java.util.UUID.randomUUID().toString()
+        msgs.clear(); last.clear(); participants.clear(); receipts.clear()
+        next = 1L
+    }
+
     private var file: File? = null
 
     @Synchronized fun init(f: File) {
@@ -36,19 +45,27 @@ object Chat {
     }
 
     @Synchronized fun get(since: Long): String =
-        JSONObject().put("msgs", JSONArray(msgs.filter { it.optLong("id") > since })).put("next", next).toString()
+        JSONObject().put("room", room).put("msgs", JSONArray(msgs.filter { it.optLong("id") > since })).put("next", next).toString()
 
     @Synchronized fun post(body: String, who: String): String {
         val m = runCatching { JSONObject(body) }.getOrNull() ?: return """{"ok":false}"""
         val text = m.optString("text").replace("\r", "").trim().take(500)
         if (text.isEmpty()) return """{"ok":false}"""
         val name = m.optString("name").replace(Regex("[\\r\\n\\t]"), " ").trim().take(24).ifEmpty { "?" }
+        if (BuildConfig.MESH_FIELD && m.optString("room") != room)
+            return JSONObject().put("ok", false).put("changed", true).toString()
+        val key = m.optString("requestId").takeIf { it.matches(Regex("[a-f0-9]{32}")) }
+        if (key != null) receipts[key]?.let { return JSONObject().put("ok", true).put("id", it).toString() }
         val now = System.currentTimeMillis()
         if (now - (last[who] ?: 0L) < 800) return """{"ok":false,"slow":true}"""
         last[who] = now
         msgs += JSONObject().put("id", next++).put("name", name).put("text", text).put("t", now)
         while (msgs.size > 300) msgs.removeAt(0)
         file?.let { f -> runCatching { f.writeText(JSONArray(msgs).toString()) } }
-        return """{"ok":true}"""
+        if (key != null) {
+            receipts[key] = next - 1
+            if (receipts.size > 300) receipts.remove(receipts.keys.first())
+        }
+        return JSONObject().put("ok", true).put("id", next - 1).toString()
     }
 }

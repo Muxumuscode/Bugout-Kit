@@ -33,3 +33,6 @@ jobs:
           name: Bugout-Mesh-Field
           path: android/Bugout-Mesh-Field.apk
           retention-days: 14
+      - name: Check message retry and room isolation
+        working-directory: android
+        run: gradle --no-daemon -PmeshField :app:testReleaseUnitTest --tests '*.FieldRoomTest'

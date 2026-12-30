@@ -28,6 +28,7 @@
         <package android:name="org.briarproject.briar.android" />
         <intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="application/pdf" /></intent>
     </queries>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <application
         android:label="${kitLabel}"
         android:icon="@mipmap/ic_launcher"
@@ -45,6 +46,7 @@
                 <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
             </intent-filter>
         </activity>
+        <service android:name=".MeshService" android:exported="false" android:foregroundServiceType="connectedDevice" />
         <service android:name=".PocketService" android:exported="false" android:foregroundServiceType="dataSync" />
         <provider android:name=".DocProvider" android:authorities="${applicationId}.docs"
             android:exported="false" android:grantUriPermissions="true" />

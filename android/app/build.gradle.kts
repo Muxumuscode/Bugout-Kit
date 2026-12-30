@@ -12,8 +12,8 @@ android {
     ndkVersion = "27.2.12479018"
     defaultConfig {
         applicationId = "io.github.muxumuscode.bugoutmux"
-        if (meshField) applicationIdSuffix = ".field"
-        manifestPlaceholders["kitLabel"] = if (meshField) "Bugout Field" else "Bugout Kit"
+        if (meshField) applicationIdSuffix = ".field2"
+        manifestPlaceholders["kitLabel"] = if (meshField) "Bugout Field 2" else "Bugout Kit"
         buildConfigField("boolean", "MESH_FIELD", meshField.toString())
         minSdk = 30
         targetSdk = 35

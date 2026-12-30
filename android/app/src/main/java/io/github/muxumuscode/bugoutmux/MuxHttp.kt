@@ -19,7 +19,7 @@ class MuxHttp(private val ctx: Context, private val kbOverride: () -> File?, pri
     companion object { const val SHARE_PORT = 8085 }
     var port = 8090; private set
     private var server: ServerSocket? = null
-    private var shareServer: ServerSocket? = null
+    @Volatile private var shareServer: ServerSocket? = null
     @Volatile var guestConfig: (String) -> String = { "{}" }
     /** Only the app's own screen knows this: other apps on the phone can reach 127.0.0.1 too, so every change needs it. */
     val token: String = java.util.UUID.randomUUID().toString().replace("-", "")
@@ -34,7 +34,7 @@ class MuxHttp(private val ctx: Context, private val kbOverride: () -> File?, pri
     }
 
     fun start() {
-        Chat.init(File(ctx.filesDir, "chat.json"))
+        if (!BuildConfig.MESH_FIELD) Chat.init(File(ctx.filesDir, "chat.json"))
         for (p in 8090..8099) {
             try { server = ServerSocket(p, 16, InetAddress.getByName("127.0.0.1")); port = p; break } catch (e: Exception) {}
         }
@@ -43,14 +43,15 @@ class MuxHttp(private val ctx: Context, private val kbOverride: () -> File?, pri
     fun stop() { runCatching { server?.close() }; stopShare() }
 
     /** Returns the address other devices should open, or null if no Wi-Fi/hotspot address was found. */
-    fun startShare(): String? {
+    @Synchronized fun startShare(): String? {
+        if (shareServer == null && BuildConfig.MESH_FIELD) Chat.freshRoom()
         if (shareServer == null) shareServer = runCatching { ServerSocket(SHARE_PORT, 32) }.getOrNull()?.also { serve(it, guest = true) }
         if (!sharing) return null
         val ip = lanIp()
         if (ip == null) stopShare()
         return ip?.let { "http://$it:$SHARE_PORT/" }
     }
-    fun stopShare() { runCatching { shareServer?.close() }; shareServer = null; Chat.resetPresence() }
+    @Synchronized fun stopShare() { runCatching { shareServer?.close() }; shareServer = null; if (BuildConfig.MESH_FIELD) Chat.freshRoom() else Chat.resetPresence() }
     val sharing get() = shareServer?.isClosed == false
 
     private fun serve(s: ServerSocket, guest: Boolean) = Thread {
