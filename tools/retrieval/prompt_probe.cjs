@@ -43,7 +43,7 @@ function make(profile) {
     block('function relevant(', '\n\n'), block('function manualEvidence(', '\n}\n') + '\n}', block('function kbEvidence(', '\nasync function familyNotes'),
     block('function searchDocs(', '\n}\n') + '\n}',
     block('async function answer(', '// Last resort: 3 independent'),
-    ...(profile.url ? [line('const clean ='), block('async function llm(', 'async function complete('), block('async function stream(', '// The app manual'), block('function negated(', 'async function runEval(')] : []),
+    ...(profile.url ? [line('const clean ='), line('let KBFILE ='), line('async function aiSlot('), block('async function llm(', 'async function complete('), block('async function stream(', '// The app manual'), block('function negated(', 'async function runEval(')] : []),
     '({ score: typeof score === "function" ? score : null, answer, setLang, tok, fold, terms, matchCards, manualEvidence, kbEvidence, searchDocs, MED })',
   ].join('\n');
   const context = vm.createContext(scope);
