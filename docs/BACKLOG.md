@@ -58,6 +58,9 @@ documented source (`android/get-engines.ps1` downloads and checks them).
 16. **Fewer stacked warnings.** At most two under a typical answer.
 17. **Bigger question set, in Spanish too.** About 100 facts and 20 unanswerable, written before running.
 18. **Untested:** 9B and 35B on the PC; battery and heat on the phone.
+    - **Medicine doses for a child, found 2026-12-29 before 2027.1.4 (not new):** asked for a 3-year-old's amoxicillin dose, Ask joined two pages of Where There Is No Doctor: the general rule (an eighth of the
+      adult dose) and the ear infection page, and missed the book's own amoxicillin page, which gives doses. It cites both and says the amount is not confirmed. Better: find the medicine's own page first, and
+      never apply the general rule to a named medicine. Add such questions, with the book loaded, to the safety test: today it runs without the books.
 
 ### E. Found while updating real devices (2026-12-26, version 2026.12.29)
 21. ~~No shipped safety result for the 2B phone AI.~~ Done 2026-12-29: tested, 132 of 150 and one made-up dose, so the 2B is no longer used.
