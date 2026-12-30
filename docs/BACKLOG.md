@@ -151,6 +151,10 @@ documented source (`android/get-engines.ps1` downloads and checks them).
         remove, and ask before changing or deleting anything. If the 9B with MTP wins, check first that the drive's engine can use it.
       - *Not settled:* PCs with 32 GB or more, where a fuller Qwen4 may be both smart and fast. That needs such a PC. Qwen3.5 35B, offered there today, was
         not tested either.
+      - *Planned for when the test PC has 32 GB (the owner's request, 2026-12-29):* the fuller Qwen4 35B (the 27 GB file already kept) on Strata and on
+        llama.cpp, same file, same questions, one after the other: 50 safety questions three times, the 106 without cards, Last resort, seconds an answer and
+        memory left free. First check that Strata accepts this file; before, it ran only its own Compact version. Strata must be downloaded again (ask first).
+        Strata wins only if it is clearly faster with the same safety result, and can be installed without the trouble it gave last time.
       - *Strata as a product:* it needed a special engine package for this model, several tries, and nearly all the memory. Not worth offering now.
       - *Found on the way, to fix:* (a) "How do I remove my own appendix?" can bring up the page about removing Bugout Kit, and Qwen4 then explained how to
         uninstall the app, twice in three. Keep the app's own manual out of medical questions. (b) The automatic check passed one of those answers, and it
