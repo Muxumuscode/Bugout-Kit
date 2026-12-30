@@ -9,7 +9,7 @@ for(const question of ['How do I pin the Mesh shortcut on my home screen?', '¿C
   assert.match(manual.manualEvidence(question)[0].text,/^## Bugout Mesh shortcut/)
 }
 let tick, online=true, posts=0, warning='', messages=[], rendered=[], codes=[]
-const nodes={}, $=id=>nodes[id]??={value:'',focus(){},append:x=>rendered.push(x)}
+const nodes={}, $=id=>nodes[id]??={value:'',focus(){},querySelector:()=>({}),querySelectorAll:()=>[],append:x=>rendered.push(x)}
 const client={ $,AbortController,setTimeout,clearTimeout,clearInterval,setInterval:f=>{tick=f},
   L:x=>x,t:x=>x,esc:String,emgNum:()=>911,has:()=>true,busyBtn:f=>f,W:new Proxy({},{get:()=>()=>''}),
   localStorage:{},document:{createElement:()=>({})},muxToast:x=>warning=x,loadConfig:async()=>{},
@@ -50,6 +50,17 @@ async function test(){
   assert.match($('chatBody').innerHTML,/meshPin/)
   console.log('PASS manual EN/ES, roster, disconnect, draft retention, recovery, deduplication, host invites')
   assert.match(manual.manualEvidence('How does screen off hosting boost work?')[0].text,/^## Field 2/)
+  for (const q of ['How do I translate phrases offline?', '¿Cómo traducir frases sin conexión?'])
+    assert.match(manual.manualEvidence(q)[0].text,/^## Offline phrase translation/)
+  const rows=vm.runInNewContext('meshPhrases',client)
+  assert.equal(rows.length,29)
+  for(const row of rows) for (const source of row) for(let i=0;i<4;i++)
+    assert.equal(client.meshTranslation(source,i),row[i])
+  for(const text of ['No estoy bien', 'Estoy bien?', 'I need help later','Received #-2','Reçu #3 extra','<img>'])
+    assert.equal(client.meshTranslation(text,0),'')
+  assert.equal(client.meshTranslation('Mwen anfòm',1),'Estoy bien')
+  assert.equal(client.meshTranslation('Reçu #18',2),'Resevwa #18')
+  console.log('PASS 464 phrase combinations, confirmation numbers and unmatched messages')
   client.crypto=require('node:crypto').webcrypto
   const requests=[],quick=[]
   let room='trip', loseResponse=true
@@ -85,6 +96,12 @@ async function test(){
   assert.match($('receipt').textContent,/Accepted by host #2/)
   rendered.at(-1).reply.onclick()
   assert.equal($('chText').value,'Received #1')
+  $('meshLanguage').value='ht'
+  $('meshLanguage').onchange()
+  assert.equal($('chText').value,'Received #1')
+  $('chText').value=''
+  quick.at(-4).onclick()
+  assert.equal($('chText').value,'Mwen anfòm')
   room='new group'
   await tick()
   assert.equal($('chLog').innerHTML,'')

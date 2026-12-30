@@ -664,6 +664,50 @@ async function showVault() {
 // ---------------- nearby chat ----------------
 // Everyone on the sharing device's Wi-Fi or hotspot reads and posts in one conversation, in the browser: no app needed.
 let chatTimer = null, chatLast = 0, chatGeneration = 0;
+const meshLanguages = ['en','es','ht','fr'];
+const meshPhrases = [
+  ["I'm OK","Estoy bien","Mwen anfòm","Je vais bien"],
+  ["Where are you?","¿Dónde estás?","Ki kote ou ye?","Où es-tu ?"],
+  ["On my way","Voy en camino","Mwen sou wout","Je suis en route"],
+  ["I need help","Necesito ayuda","Mwen bezwen èd","J’ai besoin d’aide"],
+  ["Are you OK?","¿Estás bien?","Èske ou anfòm?","Ça va ?"],
+  ["I'm here","Estoy aquí","Mwen la","Je suis là"],
+  ["I'm lost","Me perdí","Mwen pèdi","Je me suis perdu(e)"],
+  ["Wait for me","Espérame","Tann mwen","Attends-moi"],
+  ["I'll be late","Voy a llegar tarde","M ap rive anreta","Je serai en retard"],
+  ["I'm going back","Voy de regreso","M ap tounen","Je reviens"],
+  ["Let's meet at the entrance","Nos vemos en la entrada","Ann rankontre nan antre a","Retrouvons-nous à l’entrée"],
+  ["Let's meet at the car","Nos vemos en el carro","Ann rankontre bò machin nan","Retrouvons-nous à la voiture"],
+  ["Let's meet at the meeting point","Nos vemos en el punto de encuentro","Ann rankontre nan pwen randevou a","Retrouvons-nous au point de rendez-vous"],
+  ["I need drinking water","Necesito agua potable","Mwen bezwen dlo pou bwè","J’ai besoin d’eau potable"],
+  ["I need food","Necesito comida","Mwen bezwen manje","J’ai besoin de nourriture"],
+  ["I need a ride","Necesito transporte","Mwen bezwen transpò","J’ai besoin d’un moyen de transport"],
+  ["I need a phone charger","Necesito un cargador de celular","Mwen bezwen yon chajè telefòn","J’ai besoin d’un chargeur de téléphone"],
+  ["My battery is low","Me queda poca batería","Batri m prèske fini","Ma batterie est presque vide"],
+  ["I need medical help","Necesito atención médica","Mwen bezwen swen medikal","J’ai besoin de soins médicaux"],
+  ["Someone is hurt","Hay una persona herida","Gen yon moun ki blese","Quelqu’un est blessé"],
+  ["The road is blocked","La carretera está bloqueada","Wout la bloke","La route est bloquée"],
+  ["I can't hear you","No te escucho","Mwen pa tande ou","Je ne t’entends pas"],
+  ["I don't understand","No entiendo","Mwen pa konprann","Je ne comprends pas"],
+  ["Please repeat","Por favor, repite","Tanpri repete","Répète, s’il te plaît"],
+  ["Please confirm","Por favor, confirma","Tanpri konfime","Confirme, s’il te plaît"],
+  ["Thank you","Gracias","Mèsi","Merci"],
+  ["Hello","Hola","Bonjou","Bonjour"],
+  ["Meet at…","Nos vemos en…","Ann rankontre nan…","Rendez-vous à…"],
+  ["Good night","Buenas noches","Bòn nuit","Bonne nuit"]
+];
+const meshAck = ['Received #','Recibido #','Resevwa #','Reçu #'];
+const meshKey = text => text.normalize('NFC').trim().replace(/’/g,"'").replace(/\s+/g,' ').toLowerCase();
+const meshLookup = new Map(meshPhrases.flatMap(row => row.map(text => [meshKey(text),row])));
+function meshTranslation(text,lang) {
+  const key = meshKey(text), row = meshLookup.get(key);
+  if (row) return row[lang];
+  for (const prefix of meshAck) {
+    const start = meshKey(prefix), number = key.slice(start.length);
+    if (key.startsWith(start) && /^[1-9][0-9]{0,14}$/.test(number)) return meshAck[lang]+number;
+  }
+  return '';
+}
 function stopChat() { chatGeneration++; clearInterval(chatTimer); chatTimer = null; }
 const asciiJson = o => JSON.stringify(o).replace(/[\u007f-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
 async function showChat() {
@@ -703,7 +747,7 @@ async function showChat() {
     ${CFG.meshField && owner && on ? '<button class="btn ghost" id="meshBoost"></button>' : ''}
     ${CFG.meshField ? '<p class="note">'+L('New room each time sharing starts. Stop clears the host history. Guests may keep copies.', 'Cada sesión abre una sala nueva. Al detenerla se borra el historial del anfitrión. Los invitados pueden guardar copias.')+'</p>' : ''}
     <div id="chLog" class="chlog"><p class="note">${L('No messages yet.', 'Todavía no hay mensajes.')}</p></div>
-    ${CFG.meshField ? '<div id="quickChat" style="display:flex;gap:6px;overflow:auto;padding-bottom:6px"></div><div id="receipt" role="status" class="note"></div>' : ''}
+    ${CFG.meshField ? '<label style="display:flex;gap:8px;align-items:center">🌐 <select id="meshLanguage" aria-label="Language / Idioma / Lang / Langue"><option value="en">English</option><option value="es">Español</option><option value="ht">Kreyòl ayisyen</option><option value="fr">Français</option></select></label><small id="meshHint"></small><div id="quickChat" style="display:flex;gap:6px;overflow:auto;padding-bottom:6px"></div><details id="meshDetails"><summary id="meshMore" style="padding:8px"></summary><div id="meshBook" style="max-height:34vh;overflow:auto"></div></details><div id="receipt" role="status" class="note"></div>' : ''}
     <form class="askbar" id="chForm" style="position:static"><textarea id="chText" maxlength="500" placeholder="${L('Message', 'Mensaje')}"></textarea><button class="btn">${L('Send', 'Enviar')}</button></form>
     <p class="note">${L('Anyone on its Wi-Fi can read them: use the hotspot password. This does not reach ' + emgNum() + '.', 'Cualquiera en su Wi-Fi los puede leer: use la contraseña del punto de acceso. Esto no llega al ' + emgNum() + '.')}</p>`;
   if ($('chShare')) $('chShare').onclick = busyBtn(async () => { await act('share', '1'); await sleep(2500); await showChat(); if (LNX() && !(CFG.share && CFG.share.on)) muxToast(noNet()); }, W.start());
@@ -723,14 +767,40 @@ async function showChat() {
     if (input.value.trim()) { input.focus(); return; }
     input.value = message; input.focus();
   };
+  let lang = meshLanguages.indexOf(localStorage.meshLanguage || (typeof navigator !== 'undefined' ? navigator.language.split('-')[0] : ''));
+  if (lang < 0) lang = L(0,1);
+  const showTranslation = (line, original) => {
+    const translated = meshTranslation(original,lang);
+    line.textContent = translated && meshKey(translated)!==meshKey(original) ? '↳ '+translated : '';
+    line.hidden = !line.textContent;
+  };
   if (field) {
-    for (const text of [L("I'm OK","Estoy bien"), L('Where are you?', '¿Dónde estás?'), L('Meet at…','Nos vemos en…'), L('On my way','Voy en camino')]) {
-      const button = document.createElement('button');
-      button.className = 'btn ghost'; button.style.whiteSpace = 'nowrap'; button.textContent = text;
-      button.onclick = () => prepare(text);
-      $('quickChat').append(button);
+    const selector = $('meshLanguage'), book = $('meshBook');
+    selector.value = meshLanguages[lang];
+    function drawPhrases() {
+      $('quickChat').innerHTML = ''; book.innerHTML = '';
+      meshPhrases.forEach((row,i) => {
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'btn ghost'; button.textContent = row[lang];
+        button.style.cssText = i<4 ? 'white-space:nowrap;flex:none' : 'width:100%;text-align:left;margin:3px 0';
+        button.onclick = () => { prepare(row[lang]); $('meshDetails').open = false; };
+        (i<4 ? $('quickChat') : book).append(button);
+      });
+      $('meshHint').textContent = ['Only listed phrases translate. Tap to draft.','Solo se traducen las frases de la lista. Toca para redactar.','Se sèlman fraz ki nan lis la ki tradui. Peze pou ekri.','Seules les phrases de la liste sont traduites. Touchez pour rédiger.'][lang];
+      $('meshMore').textContent = ['More phrases','Más frases','Plis fraz','Autres phrases'][lang];
+      $('chForm').querySelector('button').textContent = ['Send','Enviar','Voye','Envoyer'][lang];
+      nameField.placeholder = ['Your name','Tu nombre','Non ou','Votre nom'][lang];
     }
+    drawPhrases();
+    selector.onchange = () => {
+      lang = meshLanguages.indexOf(selector.value);
+      localStorage.meshLanguage = selector.value;
+      drawPhrases();
+      $('chLog').querySelectorAll('.meshTranslation').forEach(line => showTranslation(line,line.original));
+      $('chLog').querySelectorAll('.meshConfirm').forEach(btn => btn.textContent = confirmText(btn.number));
+    };
   }
+  function confirmText(id) { return ['Confirm #','Confirmar #','Konfime #','Confirmer #'][lang]+id; }
   const updateBoost = () => {
     if (!field || !owner || !on || !$('meshBoost') || !window.MuxNative) return;
     const mins = Math.ceil(window.MuxNative.boostLeft()/60000);
@@ -782,8 +852,13 @@ async function showChat() {
     j.msgs.forEach(m => { if (m.id <= chatLast) return; chatLast = Math.max(chatLast, m.id); const d = document.createElement('div'); d.className = 'chm' + (me && m.name === me ? ' mine' : '');
       d.innerHTML = `<b>${esc(m.name)}</b> <small>${new Date(m.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small><div>${esc(m.text).replace(/\n/g, '<br>')}</div>`; if (field) {
         const reply = document.createElement('button');
-        reply.textContent = L('Confirm #','Confirmar #') + m.id;
-        reply.onclick = () => prepare(L('Received #','Recibido #') + m.id);
+        const line = document.createElement('div');
+        line.className = 'meshTranslation'; line.original = m.text;
+        line.style.cssText = 'font-weight:600;margin-top:6px';
+        showTranslation(line,m.text); d.append(line);
+        reply.className = 'meshConfirm'; reply.number = m.id;
+        reply.textContent = confirmText(m.id);
+        reply.onclick = () => prepare(meshAck[lang] + m.id);
         reply.style.cssText = 'margin-top:5px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:8px;padding:6px';
         d.append(reply);
       }

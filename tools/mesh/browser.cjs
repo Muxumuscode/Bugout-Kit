@@ -10,12 +10,13 @@ const server=http.createServer(async(req,res)=>{
   if(path==='/host'||path==='/guest'){
     res.setHeader('Content-Type','text/html;charset=utf-8')
     const bridge=path==='/host'?'window.MuxNative={config:()=>JSON.stringify('+JSON.stringify(cfg)+'),boostLeft:()=>0,act(){}};':''
-    return res.end(html.replace('<head>','<head><script>'+bridge+'</script>'))
+    const language=path==='/host'?'ht':'fr'
+    return res.end(html.replace('<head>','<head><script>localStorage.meshLanguage="'+language+'";'+bridge+'</script>'))
   }
   if(['/cards.json','/cards-es.json','/emergency.json','/manual.md','/vendor/qrcode.js'].includes(path))
     return res.end(fs.readFileSync('mux/web'+path))
   if(path==='/mux.json')return res.end(JSON.stringify({...cfg,guest:true,platform:'guest',actions:[]}))
-  if(path==='/chat')return res.end(JSON.stringify({room:'trial',msgs:[{id:3,name:'Ana',text:'Hola campo',t:12}]}))
+  if(path==='/chat')return res.end(JSON.stringify({room:'trial',msgs:[{id:3,name:'Ana',text:'Estoy bien',t:12}]}))
   if(path==='/presence')return res.end(JSON.stringify({people:['Ana','José']}))
   res.writeHead(404);res.end()
 })
@@ -25,7 +26,7 @@ server.listen(0,'127.0.0.1',async()=>{
       const url='http://127.0.0.1:'+server.address().port+'/'+role+'#chat'
       const {stdout}=await chrome(process.env.CHROME||'google-chrome',['--headless','--disable-gpu','--no-first-run','--window-size=390,844','--virtual-time-budget=8500','--dump-dom',url],{maxBuffer:16000000,timeout:30000})
       const page=stdout.replace(/<script[^>]*>[\s\S]*?<\/script>/gi,'')
-      for(const term of ['Hola campo','José','id="quickChat"','Confirm #3'])
+      for(const term of ['Estoy bien','José','id="quickChat"',role==='host'?'↳ Mwen anfòm':'↳ Je vais bien',role==='host'?'Konfime #3':'Confirmer #3'])
         assert.ok(page.includes(term),role+' missing '+term)
       for(const term of ['id="meshBoost"','id="meshPin"','id="meshStop"'])
         assert.equal(page.includes(term),role==='host',role+' '+term)
