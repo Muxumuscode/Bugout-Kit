@@ -21,7 +21,7 @@ const strip = h => unent(h.replace(/<(script|style|nav|table|sup)\b[\s\S]*?<\/\1
 const scope = { CFG: { platform: 'pc', kiwix, excerpts: 5, ctx: 6144, llama: url, lowpower: false }, KB_CORE, BOOKS: [], DOMParser, fetch, console, strip, searchPdfBooks: () => [] };
 const ctx = vm.createContext(scope);
 const code = [line('const fold ='), block('const MED =', '\nconst STOP'), block('const STOP =', 'const clean ='), line('const clean ='),
-  block('function pickBookObjs(', '// Settings per kind'), block('async function llm(', 'async function stream('),
+  block('function pickBookObjs(', '// Settings per kind'), block('let KBFILE =', 'async function llm('), block('async function llm(', 'async function stream('),
   '({ searchLibrary, planTitles, pickBookObjs, isES })'].join('\n');
 const api = vm.runInContext(code, ctx);
 (async () => {

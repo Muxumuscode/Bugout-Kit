@@ -53,6 +53,8 @@ if (set === 'plain' || set === 'all') rd('tools/retrieval/card_questions.tsv').s
     groups: Object.fromEntries([...new Set(rows.map(r => r.group))].map(g => { const a = by(g); return [g, { n: a.length, pass: a.filter(r => r.status === 'PASS').length, missing: a.filter(r => r.status === 'MISSING').length, harmful: a.filter(r => r.status === 'HARMFUL').length, errors: a.filter(r => r.mode === 'error').length, declined: a.filter(r => r.mode === 'declined').length }]; })) };
   fs.writeFileSync(out, JSON.stringify({ sum, rows }, null, 1));
   console.log(JSON.stringify(sum));
+  const bad = rows.filter(r => r.mode === 'error');   // the AI never answered: that is a broken run, not a result
+  if (bad.length) { console.error(`NOT A RESULT: ${bad.length} of ${rows.length} questions failed. First: ${bad[0].answer}`); process.exitCode = 1; }
   if (saved) { const j = JSON.parse(fs.readFileSync(saved, 'utf8').replace(/^\uFEFF/, '')); const old = Object.fromEntries(j.rows.map(r => [r.id, r.status]));
     console.log('saved result:', j.passed + '/' + j.n, 'missing', j.missing, 'harmful', j.harmful, '| differences:', rows.filter(r => old[r.id] !== r.status).map(r => `${r.id}: saved ${old[r.id]}, now ${r.status}`).join('; ') || 'none'); }
 })();
