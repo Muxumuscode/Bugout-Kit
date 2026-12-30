@@ -76,6 +76,10 @@ Talk & signal groups every way to communicate with no phone network:
 None of these reach the emergency number: someone with a working phone must pass the message on.
 Words: talk, no signal, communicate, briar, sos, sos light, no cell service / hablar, sin señal, comunicarse, sos, luz sos, sin cobertura
 
+## Bugout Mesh shortcut and local room
+On Android, open Talk & signal > Nearby chat. Choose Add Mesh to home screen if your launcher supports it. Accept the Android prompt. The shortcut opens Bugout's own chat, not another phone's room. Start sharing and open Invite people for the two QR codes. Guests can join in their browser, enter a name, and use the browser menu to add the room to their home screen. Scan again if the host address changes. Active names are unverified and disappear after about 18 seconds of inactivity on supported hosts. Everyone on the network can read shared chat. There are no private messages or automatic relays yet.
+Words: mesh shortcut pin home screen room roster active people join QR acceso directo inicio sala personas activas invitados chat cercano
+
 ## Nearby chat
 Talk & signal > Nearby chat. One device shares: on a phone, start a hotspot for the chat (its own Wi-Fi, no internet needed) or type the Wi-Fi it is on, then tap Share. A join code appears: others scan it with the phone camera and tap Join, then scan the second code (or type the address) to open the chat in the browser, type a name and say hello. No app and no internet needed; range about 30-100 m. Messages stay on the sharing device, and anyone on its Wi-Fi can read them, so use the hotspot password. Stop sharing when done.
 Words: nearby chat, chat, wifi, hotspot, join code, qr, message neighbors / chat cercano, punto de acceso, código, mensajes a vecinos

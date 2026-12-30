@@ -29,7 +29,7 @@
         <intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="application/pdf" /></intent>
     </queries>
     <application
-        android:label="Bugout Kit"
+        android:label="${kitLabel}"
         android:icon="@mipmap/ic_launcher"
         android:theme="@style/Mux"
         android:largeHeap="true"
@@ -46,7 +46,7 @@
             </intent-filter>
         </activity>
         <service android:name=".PocketService" android:exported="false" android:foregroundServiceType="dataSync" />
-        <provider android:name=".DocProvider" android:authorities="io.github.muxumuscode.bugoutmux.docs"
+        <provider android:name=".DocProvider" android:authorities="${applicationId}.docs"
             android:exported="false" android:grantUriPermissions="true" />
     </application>
 </manifest>

@@ -26,6 +26,13 @@ class MuxHttp(private val ctx: Context, private val kbOverride: () -> File?, pri
     /** The This phone screen: GET pocket = the state; POST pocket/... = actions (answered by MainActivity). */
     @Volatile var pocketApi: (String, Map<String, String>) -> String = { _, _ -> "{}" }
 
+    fun installer(): File? {
+        if (!BuildConfig.MESH_FIELD || !sharing) return null
+        val info = ctx.applicationInfo
+        if (!info.splitSourceDirs.isNullOrEmpty()) return null
+        return File(info.sourceDir).takeIf { it.isFile && it.length() > 0 }
+    }
+
     fun start() {
         Chat.init(File(ctx.filesDir, "chat.json"))
         for (p in 8090..8099) {
@@ -38,9 +45,12 @@ class MuxHttp(private val ctx: Context, private val kbOverride: () -> File?, pri
     /** Returns the address other devices should open, or null if no Wi-Fi/hotspot address was found. */
     fun startShare(): String? {
         if (shareServer == null) shareServer = runCatching { ServerSocket(SHARE_PORT, 32) }.getOrNull()?.also { serve(it, guest = true) }
-        return lanIp()?.let { "http://$it:$SHARE_PORT/" }
+        if (!sharing) return null
+        val ip = lanIp()
+        if (ip == null) stopShare()
+        return ip?.let { "http://$it:$SHARE_PORT/" }
     }
-    fun stopShare() { runCatching { shareServer?.close() }; shareServer = null }
+    fun stopShare() { runCatching { shareServer?.close() }; shareServer = null; Chat.resetPresence() }
     val sharing get() = shareServer?.isClosed == false
 
     private fun serve(s: ServerSocket, guest: Boolean) = Thread {
@@ -79,6 +89,22 @@ class MuxHttp(private val ctx: Context, private val kbOverride: () -> File?, pri
         val body: ByteArray? = when {
             path.contains("..") -> null
             !guest && host != "127.0.0.1" && host != "localhost" -> null   // a web site that points its own name at this phone
+            guest && method == "GET" && target == "/Bugout-Field.apk" -> installer()?.let {
+                file = it
+                type = "application/vnd.android.package-archive"
+                ByteArray(0)
+            }
+            path == "presence" && method == "POST" && sharing -> {
+                type = types["json"]
+                val buf = CharArray(len)
+                var got = 0
+                while (got < len) {
+                    val n = rd.read(buf, got, len - got)
+                    if (n <= 0) break
+                    got += n
+                }
+                Chat.presence(if (guest) sock.inetAddress.hostAddress ?: "guest" else "host", String(buf, 0, got)).toByteArray()
+            }
             path == "chat" -> { type = types["json"]   // Nearby chat: this phone's screen and the guests share one conversation
                 if (method == "POST") { val buf = CharArray(len); var got = 0
                     while (got < len) { val k = rd.read(buf, got, len - got); if (k <= 0) break; got += k }

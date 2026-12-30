@@ -3,12 +3,18 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val meshField = providers.gradleProperty("meshField").isPresent
+
 android {
+    buildFeatures { buildConfig = true }
     namespace = "io.github.muxumuscode.bugoutmux"
     compileSdk = 35
     ndkVersion = "27.2.12479018"
     defaultConfig {
         applicationId = "io.github.muxumuscode.bugoutmux"
+        if (meshField) applicationIdSuffix = ".field"
+        manifestPlaceholders["kitLabel"] = if (meshField) "Bugout Field" else "Bugout Kit"
+        buildConfigField("boolean", "MESH_FIELD", meshField.toString())
         minSdk = 30
         targetSdk = 35
         versionCode = 20270104
@@ -22,8 +28,11 @@ android {
     kotlinOptions { jvmTarget = "17" }
     // Engines run as programs, so they must be unpacked on the phone (lib*.so in nativeLibraryDir).
     testOptions { unitTests.isIncludeAndroidResources = true }
-    packaging { jniLibs { useLegacyPackaging = true } }
-    sourceSets["main"].jniLibs.srcDir("../engines/jniLibs")          // filled by get-engines.ps1
+    packaging {
+        jniLibs { useLegacyPackaging = true }
+        if (meshField) dex { useLegacyPackaging = true }
+    }
+    if (!meshField) sourceSets["main"].jniLibs.srcDir("../engines/jniLibs")          // filled by get-engines.ps1
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("muxassets"))
 }
 

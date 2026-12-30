@@ -43,6 +43,26 @@ class MainActivity : Activity() {
     private var hotspot: WifiManager.LocalOnlyHotspotReservation? = null
     private var hotspotInfo: JSONObject? = null
 
+    private val meshAction get() = "$packageName.OPEN_MESH"
+
+    private fun pinMesh() {
+        val manager = getSystemService(android.content.pm.ShortcutManager::class.java) ?: return
+        val shortcut = android.content.pm.ShortcutInfo.Builder(this, "bugout_mesh")
+            .setShortLabel("Bugout Mesh")
+            .setIcon(android.graphics.drawable.Icon.createWithResource(this, R.mipmap.ic_launcher))
+            .setIntent(Intent(this, MainActivity::class.java).setAction(meshAction))
+            .build()
+        if (!runCatching { manager.requestPinShortcut(shortcut, null) }.getOrDefault(false))
+            toast("Shortcut unavailable. Open Talk & signal → Nearby chat.")
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.action == meshAction) {
+            web.evaluateJavascript("if(location.hash !== '#chat') location.hash='chat'", null)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         engines = Engines.get(this)
@@ -50,7 +70,7 @@ class MainActivity : Activity() {
         // One page server too: a second one would get another address, where the page cannot see what you saved (family info looks empty).
         http = shared ?: MuxHttp(app, { engines.drive?.let { File(it, "AI/webui/kb.md") }?.takeIf { it.isFile } },
             { listOfNotNull(app.getExternalFilesDir("Documents")) + engines.pocketDirs().map { File(it, "Books") } + (engines.drive?.let { d -> listOf(File(d, "Documents"), File(d, "Knowledge/Books")) } ?: emptyList()) })   // this phone's own Documents folder (copy files in by USB) and downloaded books, then the drive's
-        http.guestConfig = { host -> JSONObject().put("platform", "guest").put("guest", true).put("drive", false).put("llama", JSONObject.NULL)
+        http.guestConfig = { host -> JSONObject().put("meshPresence", true).put("installerBytes", http.installer()?.length() ?: 0L).put("platform", "guest").put("guest", true).put("drive", false).put("llama", JSONObject.NULL)
             .put("title", prefs().getString("title", "Bugout Disk")).put("emergency", prefs().getString("emergency", "911"))
             .put("kiwix", if (engines.shareKiwixOn) "http://$host:${Engines.SHARE_KIWIX_PORT}" else JSONObject.NULL).put("actions", org.json.JSONArray()).toString() }
         // The phone sets itself up (pocket AI, books, apps): from the internet or the drive.
@@ -81,7 +101,8 @@ class MainActivity : Activity() {
         }
         setContentView(web)
         refresh(force = true)
-        web.loadUrl("http://127.0.0.1:${http.port}/index.html")
+        val route = if (intent.action == meshAction || BuildConfig.MESH_FIELD) "#chat" else ""
+        web.loadUrl("http://127.0.0.1:${http.port}/index.html$route")
         registerReceiver(mediaReceiver, IntentFilter().apply {
             addAction(Intent.ACTION_MEDIA_MOUNTED); addAction(Intent.ACTION_MEDIA_UNMOUNTED)
             addAction(Intent.ACTION_MEDIA_EJECT); addAction(Intent.ACTION_MEDIA_REMOVED); addDataScheme("file")
@@ -219,6 +240,7 @@ class MainActivity : Activity() {
                     @Suppress("DEPRECATION") val ssid = if (Build.VERSION.SDK_INT >= 33) c.wifiSsid?.toString()?.removeSurrounding("\"") else c.ssid
                     hotspotInfo = JSONObject().put("ssid", ssid ?: "").put("pass", c.passphrase ?: "")
                     Thread { if (http.sharing) http.stopShare(); engines.startShareKiwix(); shareUrl = http.startShare()
+                        main.post { if (!isDestroyed) web.evaluateJavascript("if(location.hash === '#chat') showChat()", null) }
                         toast(if (shareUrl != null) "Hotspot on: others can join it now" else "Hotspot on, but sharing did not start") }.start()
                 }
                 override fun onStopped() { hotspot = null; hotspotInfo = null }
@@ -250,7 +272,9 @@ class MainActivity : Activity() {
         apps.forEach { (k, pkgs) -> if (pkgs.any { installed(it) }) a += k }
         if (engines.file("Guide.pdf") != null) a += "guide"
         if (engines.file("Cheat Sheet.pdf") != null) a += "cheatsheet"
-        a += "pocket"
+        if (!BuildConfig.MESH_FIELD) a += "pocket"
+        if (getSystemService(android.content.pm.ShortcutManager::class.java)?.isRequestPinShortcutSupported == true)
+            a += "meshShortcut"
         if (!engines.canReadDrives()) a += "access"
         if (torchId != null) a += "torch"
         if (engines.model != null) a += "lowpower"
@@ -264,7 +288,7 @@ class MainActivity : Activity() {
             engines.drive?.let { d -> File(d, "Mux/mux.config.json").takeIf { it.isFile }?.let { f -> runCatching {
                 val j = JSONObject(f.readText().trimStart('﻿'))
                 p.edit().putString("emergency", j.optString("emergency", "911")).putString("title", j.optString("title", "Bugout Disk")).apply() } } }
-            val extra = JSONObject().put("docs", true).put("token", http.token).put("pocketApi", true)
+            val extra = JSONObject().put("docs", true).put("token", http.token).put("pocketApi", !BuildConfig.MESH_FIELD).put("meshPresence", true).put("meshField", BuildConfig.MESH_FIELD)
                 .put("pocketEmpty", engines.model == null && engines.zims.isEmpty())
                 .put("share", JSONObject().put("on", http.sharing).put("url", shareUrl ?: JSONObject.NULL))
                 .put("hotspot", hotspotInfo ?: JSONObject.NULL)
@@ -279,6 +303,7 @@ class MainActivity : Activity() {
                     "vault", "maps", "files", "mesh", "meshcore", "briar" -> launch(name)
                     "torch" -> torch(arg == "1")
                     "lowpower" -> Thread { engines.lowpower = arg == "1"; if (engines.lowpower) engines.stopAI() else engines.startAI() }.start()
+                    "meshShortcut" -> pinMesh()
                     "share" -> share(arg == "1")
                     "hotspot" -> if (arg == "1") startHotspot() else stopHotspot()
                     "openfile" -> openDoc(arg)

@@ -12,7 +12,7 @@ import java.io.File
 /** Lets a PDF reader open the Guide and Cheat Sheet from the drive or pocket pack (read-only, only files we hand out). */
 class DocProvider : ContentProvider() {
     companion object {
-        const val AUTHORITY = "io.github.muxumuscode.bugoutmux.docs"
+        val AUTHORITY = BuildConfig.APPLICATION_ID + ".docs"
         private val shared = mutableMapOf<String, File>()
         fun share(f: File): Uri { val key = f.name.replace(Regex("[^A-Za-z0-9._-]"), "_"); synchronized(shared) { shared[key] = f }; return Uri.parse("content://$AUTHORITY/$key") }
         private fun get(uri: Uri) = synchronized(shared) { shared[uri.lastPathSegment] }

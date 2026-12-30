@@ -88,6 +88,7 @@ class Engines private constructor(private val ctx: Context) {
     }
 
     fun scan() {
+        if (BuildConfig.MESH_FIELD) return // The isolated field build ships without engines.
         drive = findDrive()
         val found = mutableListOf<File>()
         drive?.let { d -> File(d, "Knowledge").listFiles { f -> f.name.endsWith(".zim") }?.let { found += it } }

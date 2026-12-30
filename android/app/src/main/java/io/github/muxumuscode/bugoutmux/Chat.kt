@@ -12,6 +12,20 @@ object Chat {
     private val msgs = ArrayList<JSONObject>()
     private val last = HashMap<String, Long>()
     private var next = 1L
+    private val participants = mutableMapOf<String, Pair<String, Long>>()
+
+    @Synchronized fun resetPresence() = participants.clear()
+
+    // One unverified display name per network address. No addresses leave the host.
+    @Synchronized fun presence(who: String, body: String): String {
+        val now = android.os.SystemClock.elapsedRealtime()
+        participants.entries.removeAll { now - it.value.second >= 18000L }
+        val name = runCatching { JSONObject(body).getString("name").trim().take(24) }.getOrDefault("")
+        if (name.isBlank()) participants.remove(who)
+        else if (participants.size < 100 || who in participants) participants[who] = name to now
+        return JSONObject().put("people", JSONArray(participants.values.map { it.first })).toString()
+    }
+
     private var file: File? = null
 
     @Synchronized fun init(f: File) {

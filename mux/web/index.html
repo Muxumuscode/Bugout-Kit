@@ -663,11 +663,14 @@ async function showVault() {
 
 // ---------------- nearby chat ----------------
 // Everyone on the sharing device's Wi-Fi or hotspot reads and posts in one conversation, in the browser: no app needed.
-let chatTimer = null, chatLast = 0;
-function stopChat() { clearInterval(chatTimer); chatTimer = null; }
+let chatTimer = null, chatLast = 0, chatGeneration = 0;
+function stopChat() { chatGeneration++; clearInterval(chatTimer); chatTimer = null; }
 const asciiJson = o => JSON.stringify(o).replace(/[\u007f-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
 async function showChat() {
-  stopChat(); chatLast = 0; await loadConfig();
+  stopChat(); chatLast = 0;
+  const generation = chatGeneration;
+  await loadConfig();
+  if (generation !== chatGeneration) return;
   const owner = !CFG.guest, on = !!(CFG.share && CFG.share.on), url = CFG.share && CFG.share.url;
   let top = '';
   if (owner && !on) top = `<div class="card" style="margin:0 0 10px"><b>${L('Only you can see this until you share.', 'Solo usted lo ve hasta que comparta.')}</b><small style="display:block;margin:4px 0 8px;color:var(--mute)">${CFG.platform === 'android' ? L('Turn on this phone\'s hotspot (or join a Wi-Fi), then tap Share. ', 'Encienda el punto de acceso de este teléfono (o conéctese a un Wi-Fi) y toque Compartir. ') : ''}${L('Others join the same Wi-Fi and scan the code that appears. Range: about 30 m indoors, 50-100 m outside.', 'Los demás se conectan al mismo Wi-Fi y escanean el código que aparece. Alcance: unos 30 m adentro, 50-100 m afuera.')}</small><button class="btn" id="chShare">${t('shareOn')}</button></div>`;
@@ -687,7 +690,15 @@ async function showChat() {
       <button class="btn ghost" id="chStop" style="margin-top:10px">${L('Stop sharing', 'Dejar de compartir')}</button></div>`;
   }
   if (owner && !on && CFG.platform === 'android' && has('hotspot')) top += `<button class="btn" id="hsOn" style="margin:0 0 10px">${L('No Wi-Fi? Start a hotspot for the chat', '¿Sin Wi-Fi? Crear un punto de acceso para el chat')}</button>`;
-  $('chatBody').innerHTML = `<h2>${L('Nearby chat', 'Chat cercano')}</h2>${top}
+  if (owner && has('meshShortcut')) top += `<button class="btn ghost" id="meshPin">${L('Add Mesh to home screen', 'Añadir Mesh al inicio')}</button>`;
+  if (owner && on && url) top = `<details class="card"><summary>${L('Invite people · Wi-Fi and chat QR codes', 'Invitar · códigos QR de Wi-Fi y chat')}</summary>${top}</details><button id="meshStop" class="btn ghost">${L('Stop sharing', 'Dejar de compartir')}</button>`;
+  if (!owner) top = `<details class="card"><summary>${L('Keep a shortcut to this room', 'Guardar acceso a esta sala')}</summary>
+    <p class="note">${L('Use your browser menu or Share → Add to Home Screen. This link only works while the host shares at this address. Re-scan if it changes.', 'Use el menú del navegador o Compartir → Añadir al inicio. El enlace requiere el mismo anfitrión y dirección. Si cambia, escanee otra vez.')}</p>
+    ${CFG.installerBytes > 0 && /Android/i.test(navigator.userAgent) ? `<p class="note">${L('Optional test app to host a separate room. It does not relay this chat. Only install from a trusted host and network.', 'App de prueba opcional para crear otra sala. No retransmite este chat. Instale solo si confía en el anfitrión y la red.')}</p><a class="btn ghost" href="/Bugout-Field.apk" download="Bugout-Field.apk">${L('Get Bugout Field', 'Descargar Bugout Field')} · ${fmt(CFG.installerBytes)}</a>` : ''}</details>`;
+  $('chatBody').innerHTML = `<h2>Bugout Mesh</h2>
+    <p class="note">${L('Local room · Everyone here can read messages. No radio or relays.', 'Sala local · Todos aquí pueden leer los mensajes. Sin radio ni repetidores.')}</p>${top}
+    <p id="meshState" role="status" class="note"></p>
+    <div id="meshPeople" style="overflow-wrap:anywhere"></div>
     <div class="field" style="margin:0 0 8px"><input type="text" id="chName" maxlength="24" placeholder="${L('Your name', 'Su nombre')}" value="${esc(localStorage.mux_chatName || '')}"></div>
     <div id="chLog" class="chlog"><p class="note">${L('No messages yet.', 'Todavía no hay mensajes.')}</p></div>
     <form class="askbar" id="chForm" style="position:static"><textarea id="chText" maxlength="500" placeholder="${L('Message', 'Mensaje')}"></textarea><button class="btn">${L('Send', 'Enviar')}</button></form>
@@ -696,9 +707,39 @@ async function showChat() {
   if ($('wfMake')) $('wfMake').onclick = () => { const n = $('wfName').value.trim(); if (!n) { $('wfName').focus(); return; } localStorage.mux_wifiName = n; localStorage['mux_wifiPass_' + n] = $('wfPass').value; if (!$('wfPass').value) localStorage['mux_wifiOpen_' + n] = '1'; showChat(); };
   if ($('hsOn')) $('hsOn').onclick = busyBtn(async () => { act('hotspot', '1'); await sleep(5000); showChat(); }, L('Starting the hotspot…', 'Encendiendo el punto de acceso…'));
   if ($('chStop')) $('chStop').onclick = busyBtn(async () => { await act('share', '0'); if (CFG.hotspot) act('hotspot', '0'); await sleep(1500); showChat(); }, W.stop());
-  $('chName').onchange = () => localStorage.mux_chatName = $('chName').value.trim();
+  if ($('meshPin')) $('meshPin').onclick = () => act('meshShortcut');
+  if ($('meshStop')) $('meshStop').onclick = () => $('chStop').click();
+  const nameField = $('chName'), people = $('meshPeople'), state = $('meshState');
+  const room = !owner || on;
+  state.textContent = room ? L('Connecting…','Conectando…') : L('Only on this device','Solo en este dispositivo');
+  let polling = false;
+  nameField.onchange = () => { localStorage.mux_chatName = nameField.value.trim(); poll(); };
+  async function getJSON(url, options = {}) {
+    const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 6000);
+    try {
+      const response = await fetch(url, { ...options, cache: 'no-store', signal: controller.signal });
+      if (!response.ok) throw Error();
+      return await response.json();
+    } finally { clearTimeout(timeout); }
+  }
   const poll = async () => {
-    let j; try { j = await (await fetch('chat?since=' + chatLast, { cache: 'no-store' })).json(); } catch (e) { return; }
+    if (polling || generation !== chatGeneration) return;
+    polling = true;
+    let j;
+    try {
+      j = await getJSON('chat?since=' + chatLast);
+      if (generation !== chatGeneration) return;
+      if (room) state.textContent = L('Connected · local Wi-Fi','Conectado · Wi-Fi local');
+      if (CFG.meshPresence && room) {
+        const roster = await getJSON('presence', {method:'POST', headers:{'Content-Type':'application/json'}, body:asciiJson({name:localStorage.mux_chatName || ''})});
+        if (generation !== chatGeneration) return;
+        people.textContent = roster.people.length ? L('Active','Activos') + ' (' + roster.people.length + ') · ' + roster.people.join(' · ') : '';
+      }
+    } catch (err) {
+      people.textContent = '';
+      state.textContent = L('Disconnected · retrying. Check Wi-Fi.','Sin conexión · reintentando. Revise el Wi-Fi.');
+      return;
+    } finally { polling = false; }
     if (!j.msgs || !j.msgs.length) return;
     const log = $('chLog'); if (!chatLast) log.innerHTML = '';
     const me = (localStorage.mux_chatName || '').trim(), atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
@@ -706,15 +747,23 @@ async function showChat() {
       d.innerHTML = `<b>${esc(m.name)}</b> <small>${new Date(m.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small><div>${esc(m.text).replace(/\n/g, '<br>')}</div>`; log.append(d); });
     if (atEnd || j.msgs.length) log.scrollTop = log.scrollHeight;
   };
+  let sending = false;
   $('chForm').onsubmit = async e => {
-    e.preventDefault(); const text = $('chText').value.trim(); if (!text) return;
+    e.preventDefault(); const input = $('chText'), text = input.value.trim(); if (!text || sending) return;
     let name = $('chName').value.trim(); if (!name) { $('chName').focus(); muxToast(L('Type your name first.', 'Escriba su nombre primero.')); return; }
     localStorage.mux_chatName = name;
-    for (let k = 0; k < 3; k++) {
-      let r; try { r = await (await fetch('chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: asciiJson({ name, text }) })).json(); } catch (e) { muxToast(L('Not sent: is the sharing device still on?', 'No se envió: ¿el aparato que comparte sigue encendido?')); return; }
-      if (r.ok) { $('chText').value = ''; poll(); return; }
-      if (!r.slow) return; await new Promise(z => setTimeout(z, 900));
-    }
+    sending = true;
+    try {
+      for (let k=0; k<3 && generation===chatGeneration; k++) {
+        const r = await getJSON('chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:asciiJson({name,text})});
+        if (r.ok) { if (input.value.trim()===text) input.value=''; poll(); return; }
+        if (!r.slow) break;
+        await sleep(900);
+      }
+      muxToast(L('Not sent. Try again.', 'No enviado. Inténtelo de nuevo.'));
+    } catch {
+      muxToast(L('Send unconfirmed. Check before retrying.', 'Envío sin confirmar. Revise antes de reintentar.'));
+    } finally { sending=false; }
   };
   $('chText').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('chForm').requestSubmit(); } };
   poll(); chatTimer = setInterval(poll, 3000);
