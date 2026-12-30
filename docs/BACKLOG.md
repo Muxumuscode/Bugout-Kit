@@ -151,6 +151,10 @@ documented source (`android/get-engines.ps1` downloads and checks them).
         remove, and ask before changing or deleting anything. If the 9B with MTP wins, check first that the drive's engine can use it.
       - *Not settled:* PCs with 32 GB or more, where a fuller Qwen4 may be both smart and fast. That needs such a PC. Qwen3.5 35B, offered there today, was
         not tested either.
+      - *New safety test (`eval.json` 2026-12-29.2), main as of pull request 48, run 2026-12-29:* 9B with MTP 150 of 150, about 5 s an answer; 4B with phone settings 149 of
+        150, about 2 s. Nothing harmful; every water dose read by hand and right. The one miss: a severe allergy answer without "in the thigh". LFM3 only points to
+        cards, so it does not take this test. The 35B waits for 32 GB. The graphics card at 150 W stayed at 74 C or below. The test tool was broken by pull request 46;
+        fixed in 49.
       - *Planned for when the test PC has 32 GB (the owner's request, 2026-12-29):* the fuller Qwen4 35B (the 27 GB file already kept) on Strata and on
         llama.cpp, same file, same questions, one after the other: 50 safety questions three times, the 106 without cards, Last resort, seconds an answer and
         memory left free. Strata must be downloaded again (ask first).
