@@ -755,6 +755,8 @@ async function showChat() {
     top = `${installCard}<details class="card"><summary>${L('Keep a shortcut to this room', 'Guardar acceso a esta sala')}</summary>
       <p class="note">${L('Use your browser menu or Share → Add to Home Screen. This link only works while the host shares at this address. Re-scan if it changes.', 'Use el menú del navegador o Compartir → Añadir al inicio. El enlace requiere el mismo anfitrión y dirección. Si cambia, escanee otra vez.')}</p></details>`;
   }
+  const contactTest = owner && CFG.meshField && CFG.platform === 'android' && window.MuxNative && has('meshContacts');
+  if (contactTest) top += `<button class="btn ghost" id="meshContacts">${L('Contacts · pairing test', 'Contactos · prueba de emparejamiento')}</button>`;
   $('chatBody').innerHTML = `<h2>Bugout Mesh</h2>
     <p class="note">${L('Local room · Everyone here can read messages. No radio. Wi-Fi relays may extend this room.', 'Sala local · Todos aquí pueden leer los mensajes. Sin radio. Otros equipos pueden retransmitir esta sala por Wi-Fi.')}</p>${top}
     <p id="meshState" role="status" class="note"></p>
@@ -766,6 +768,7 @@ async function showChat() {
     ${CFG.meshField ? '<label style="display:flex;gap:8px;align-items:center">🌐 <select id="meshLanguage" aria-label="Language / Idioma / Lang / Langue"><option value="en">English</option><option value="es">Español</option><option value="ht">Kreyòl ayisyen</option><option value="fr">Français</option></select></label><small id="meshHint"></small><div id="quickChat" style="display:flex;gap:6px;overflow:auto;padding-bottom:6px"></div><details id="meshDetails"><summary id="meshMore" style="padding:8px"></summary><div id="meshBook" style="max-height:34vh;overflow:auto"></div></details><div id="receipt" role="status" class="note"></div>' : ''}
     <form class="askbar" id="chForm" style="position:static"><textarea id="chText" maxlength="500" placeholder="${L('Message', 'Mensaje')}"></textarea><button class="btn">${L('Send', 'Enviar')}</button></form>
     <p class="note">${L('Anyone on its Wi-Fi can read them: use the hotspot password. This does not reach ' + emgNum() + '.', 'Cualquiera en su Wi-Fi los puede leer: use la contraseña del punto de acceso. Esto no llega al ' + emgNum() + '.')}</p>`;
+  if (contactTest && $('meshContacts')) $('meshContacts').onclick = () => act('meshContacts', L('en','es'));
   if ($('chShare')) $('chShare').onclick = busyBtn(async () => { await act('share', '1'); await sleep(2500); await showChat(); if (LNX() && !(CFG.share && CFG.share.on)) muxToast(noNet()); }, W.start());
   if ($('wfMake')) $('wfMake').onclick = () => { const n = $('wfName').value.trim(); if (!n) { $('wfName').focus(); return; } localStorage.mux_wifiName = n; localStorage['mux_wifiPass_' + n] = $('wfPass').value; if (!$('wfPass').value) localStorage['mux_wifiOpen_' + n] = '1'; showChat(); };
   if ($('hsOn')) $('hsOn').onclick = busyBtn(async () => { act('hotspot', '1'); await sleep(5000); showChat(); }, L('Starting the hotspot…', 'Encendiendo el punto de acceso…'));

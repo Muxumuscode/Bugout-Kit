@@ -151,5 +151,21 @@ async function test(){
   assert.match($('chatBody').innerHTML,/id="meshInstallInvite"/)
   assert.doesNotMatch($('chatBody').innerHTML,/id="meshInstall"/)
   console.log('PASS offline installer: Android available, unavailable, iPhone browser, and host directions')
+  client.has = name => name !== 'meshContacts'
+  await client.showChat()
+  assert.doesNotMatch($('chatBody').innerHTML,/id="meshContacts"/)
+  client.has = () => true
+  await client.showChat()
+  assert.match($('chatBody').innerHTML,/id="meshContacts"/)
+  $('meshContacts').onclick()
+  assert.deepEqual(actions.at(-1),['meshContacts','en'])
+  client.CFG.guest=true
+  await client.showChat()
+  assert.doesNotMatch($('chatBody').innerHTML,/id="meshContacts"/)
+  client.CFG.guest=false
+  delete client.window.MuxNative
+  await client.showChat()
+  assert.doesNotMatch($('chatBody').innerHTML,/id="meshContacts"/)
+  console.log('PASS contact test: native Field 5 only; public and browser guest isolation')
 }
 test().catch(e=>{console.error(e);process.exitCode=1})
