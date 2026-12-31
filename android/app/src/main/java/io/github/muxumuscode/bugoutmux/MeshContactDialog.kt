@@ -98,8 +98,10 @@ internal class MeshContactDialog(private val activity: Activity) {
                 ");q.make();document.getElementById('qr').innerHTML=q.createSvgTag(5,20);</script>"
             loadData(android.util.Base64.encodeToString(page.toByteArray(Charsets.UTF_8), android.util.Base64.NO_WRAP), "text/html", "base64")
         }
-        button(l("Copy my public code", "Copiar mi código público")) { copy("Mesh public code", own.encoded) }
+        val publicCopy = button(l("Copy my public code", "Copiar mi código público")) { copy("Mesh public code", own.encoded) }
         text(l("Your full fingerprint (compare in person):", "Tu huella digital completa (comparar en persona):"))
+        if (BuildConfig.MESH_DIRECT) publicCopy.contentDescription =
+            l("Copy my public code: ", "Copiar mi c\u00f3digo: ") + own.encoded
         text(fingerprint(own), true)
         button(l("Copy my fingerprint", "Copiar mi huella")) { copy("Mesh fingerprint", fingerprint(own)) }
         text(l("Add a contact", "Añadir contacto"))

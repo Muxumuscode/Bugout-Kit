@@ -381,3 +381,5 @@ a separate experiment for future asynchronous relays. A direct TLS session
 must never be terminated at a relay. Do not expose this path in ordinary
 builds before hardware pairing and Android Keystore checks. Exercise the
 same screen and transport with synthetic identities and loopback sockets.
+
+Direct preview uses its own .field5direct application ID and separate contact pins to preserve existing Field 5 data when CI signing keys differ. Verify pairing from scratch and test both directions.
