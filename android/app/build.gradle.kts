@@ -48,3 +48,23 @@ val copyMuxWeb by tasks.registering(Copy::class) {
     into(layout.buildDirectory.dir("muxassets/web"))
 }
 tasks.named("preBuild") { dependsOn(copyMuxWeb) }
+
+// The isolated prototype is compiled only for the Field 5 experiment.
+if (meshField5) {
+    dependencies { implementation("com.nimbusds:nimbus-jose-jwt:10.11.1") }
+    val sealedSources = layout.buildDirectory.dir("generated/meshSealed")
+    val prepareSealed by tasks.registering(Copy::class) {
+        from("../../tools/mesh/sealed") {
+            include("MeshSealedMessage.kt")
+            into("main")
+        }
+        from("../../tools/mesh/sealed") {
+            include("MeshSealedMessageTest.kt")
+            into("test")
+        }
+        into(sealedSources)
+    }
+    android.sourceSets["main"].java.srcDir(sealedSources.map { it.dir("main") })
+    android.sourceSets["test"].java.srcDir(sealedSources.map { it.dir("test") })
+    tasks.named("preBuild") { dependsOn(prepareSealed) }
+}
