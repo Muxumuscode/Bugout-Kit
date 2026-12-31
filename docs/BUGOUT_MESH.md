@@ -238,3 +238,29 @@ Tonight's first small change: make the existing Android download link readily vi
 chat and explain it on the host's invite screen; cover it with the browser test and manual.
 The larger private-message, queue and routing work follows in a dedicated development session.
 Real installation/hopping cannot be certified by simulated tests or by a successful build alone.
+
+### First individual-chat milestone: identity and contact pinning
+
+Approved next step on 2026-12-30. Keep this an internal, Android-only foundation on
+the field branch; there is no new chat mode yet.
+
+- A device gets a persistent P-256 signing key through Android Keystore. Generate
+  it lazily, keep the private key non-exportable through the platform, and fail
+  instead of silently replacing an existing inaccessible key. No network use.
+- Export only a versioned public identity card (canonical DER public key, URL-safe
+  encoding), validate the key/curve, and show the full SHA-256 fingerprint. A
+  domain-separated, 32-byte fresh challenge can test possession of the key; this
+  is only a primitive, not a finished authentication protocol or encryption.
+- Once a contact's full fingerprint is verified out of band, pin that public
+  identity in app-private no-backup storage. Reject unexpected replacement keys
+  and malformed/corrupt records; never trust a display name or IP. A changed key
+  will need a later, explicit re-verification flow.
+- Unit tests cover malformed/non-canonical/wrong-curve cards, proof tampering,
+  mismatched fingerprints, persisted pins and refusing a changed key. Real
+  Android Keystore persistence across restarts remains a physical-device test
+  before the identity is exposed. No private messages, forwarding queue,
+  transport protocol, contact UI or encryption are claimed by this milestone.
+- Use the platform primitives documented by Android's Keystore guide
+  (https://developer.android.com/privacy-and-security/keystore). The next
+  session must choose and review an established end-to-end encryption protocol
+  and library before hooking identity into the existing chat/relay code.
