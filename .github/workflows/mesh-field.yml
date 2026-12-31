@@ -4,7 +4,7 @@ on:
     branches: [codex/mesh-field]
     paths: ['android/**', 'mux/web/**']
   pull_request:
-    branches: [codex/mesh-field, claude/mesh-field-next, claude/mesh-contact-identity]
+    branches: [codex/mesh-field, claude/mesh-field-next, claude/mesh-contact-identity, claude/mesh-durable-spool]
     paths: ['android/**', 'mux/web/**']
 permissions:
   contents: read
@@ -27,15 +27,15 @@ jobs:
       - name: Build field variant
         working-directory: android
         run: |
-          gradle --no-daemon -PmeshField :app:assembleRelease
-          cp app/build/outputs/apk/release/app-release.apk Bugout-Mesh-Field.apk
-          unzip -p Bugout-Mesh-Field.apk assets/web/index.html | grep -q 'meshShortcut'
-          sha256sum Bugout-Mesh-Field.apk
+          gradle --no-daemon -PmeshField5 :app:assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk Bugout-Mesh-Field-5.apk
+          unzip -p Bugout-Mesh-Field-5.apk assets/web/index.html | grep -q 'meshContacts'
+          sha256sum Bugout-Mesh-Field-5.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Bugout-Mesh-Field
-          path: android/Bugout-Mesh-Field.apk
+          name: Bugout-Mesh-Field-5
+          path: android/Bugout-Mesh-Field-5.apk
           retention-days: 14
       - name: Check relay, room isolation, contact identity, and durable spool
         working-directory: android
-        run: gradle --no-daemon -PmeshField :app:testReleaseUnitTest --tests '*.FieldRoomTest' --tests '*.MeshIdentityTest' --tests '*.MeshRelaySpoolTest'
+        run: gradle --no-daemon -PmeshField5 :app:testReleaseUnitTest --tests '*.FieldRoomTest' --tests '*.MeshIdentityTest' --tests '*.MeshRelaySpoolTest' --tests '*.MeshContactDirectoryTest'

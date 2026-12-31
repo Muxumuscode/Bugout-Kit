@@ -4,7 +4,7 @@ const chrome = require('node:util').promisify(execFile)
 const assert = require('node:assert/strict')
 const html=fs.readFileSync('mux/web/index.html','utf8')
 const cfg={mesh4:true,relayDepth:1,relayCode:"654321",relayParent:"192.168.7.1",meshField:true,meshPresence:true,platform:'android',share:{on:true,url:'http://192.168.1.1/'},
-  hotspot:{ssid:'Test',pass:'12345678'},actions:['hotspot','meshShortcut'],emergency:'911'}
+  hotspot:{ssid:'Test',pass:'12345678'},actions:['hotspot','meshShortcut','meshContacts'],emergency:'911'}
 const server=http.createServer(async(req,res)=>{
   const path=req.url.split('?')[0]
   if(path==='/host'||path==='/guest'){
@@ -30,7 +30,7 @@ server.listen(0,'127.0.0.1',async()=>{
       const page=stdout.replace(/<script[^>]*>[\s\S]*?<\/script>/gi,'')
       for(const term of ['Wi-Fi relays: 1','Estoy bien','José','id="quickChat"',role==='host'?'↳ Mwen anfòm':'↳ Je vais bien',role==='host'?'Konfime #3':'Confirmer #3'])
         assert.ok(page.includes(term),role+' missing '+term)
-      for(const term of ['654321','id="meshBoost"','id="meshPin"','id="meshStop"'])
+      for(const term of ['654321','id="meshBoost"','id="meshPin"','id="meshStop"','id="meshContacts"'])
         assert.equal(page.includes(term),role==='host',role+' '+term)
       if(host)assert.ok((page.match(/<svg/g)||[]).length>=2,'two QR images')
       assert.equal(page.includes('id="meshInstallInvite"'),host,role+' host install instructions')

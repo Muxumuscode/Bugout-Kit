@@ -25,6 +25,7 @@ import java.io.File
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
+    private val meshContactDialog by lazy { MeshContactDialog(this) }
     companion object { private var shared: MuxHttp? = null; fun roomOpen() = shared?.sharing == true }
     private lateinit var engines: Engines
     private lateinit var http: MuxHttp
@@ -317,6 +318,7 @@ class MainActivity : Activity() {
         if (!BuildConfig.MESH_FIELD && !engines.canReadDrives()) a += "access"
         if (torchId != null) a += "torch"
         if (engines.model != null) a += "lowpower"
+        if (BuildConfig.MESH_FIELD5) a += "meshContacts"
         a += "share"; a += "openfile"; a += "hotspot"
         return a
     }
@@ -349,6 +351,7 @@ class MainActivity : Activity() {
                     "torch" -> torch(arg == "1")
                     "lowpower" -> Thread { engines.lowpower = arg == "1"; if (engines.lowpower) engines.stopAI() else engines.startAI() }.start()
                     "meshShortcut" -> pinMesh()
+                    "meshContacts" -> if (BuildConfig.MESH_FIELD5 && !isDestroyed) meshContactDialog.open(arg == "es") else Unit
                     "meshJoin" -> joinRoom(arg)
                     "meshBoost" -> boost(arg == "1")
                     "share" -> share(arg == "1")
@@ -370,6 +373,7 @@ class MainActivity : Activity() {
         boost(false)
         stopHotspot()
         if (engines.close()) { http.stop(); shared = null }   // another copy of the screen may still be using them
+        meshContactDialog.close()
         web.destroy()
         super.onDestroy()
     }
