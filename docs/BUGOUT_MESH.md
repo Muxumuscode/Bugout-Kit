@@ -314,3 +314,13 @@ identities for a chat protocol. A public card can be copied or scanned
 from a QR code; copying or scanning alone does not verify the fingerprint.
 Next: review established end-to-end encryption and authenticated transport
 before connecting individual conversations to the durable spool.
+
+### Forwarding reliability: independent relay retries
+
+Before wiring up network traffic, retain retry timing separately for each
+envelope and peer across restarts. Prefer messages the selected peer has
+not accepted, then its oldest eligible retries. Keep at most 16 recent
+peer records per message. A seventeenth peer can evict the oldest timing
+record, never a message. Preserve the last acceptance from existing stores.
+Check alternating peers, restarts, batch progress, expiry and record bounds.
+This does not enable network forwarding or establish recipient delivery.
