@@ -4,6 +4,7 @@ plugins {
 }
 
 val meshField5 = providers.gradleProperty("meshField5").isPresent
+val directPreview = meshField5 && providers.gradleProperty("meshDirectPreview").isPresent
 val meshField = meshField5 || providers.gradleProperty("meshField").isPresent
 
 android {
@@ -13,10 +14,11 @@ android {
     ndkVersion = "27.2.12479018"
     defaultConfig {
         applicationId = "io.github.muxumuscode.bugoutmux"
-        if (meshField) applicationIdSuffix = if (meshField5) ".field5" else ".field4"
-        manifestPlaceholders["kitLabel"] = if (meshField5) "Bugout Field 5" else if (meshField) "Bugout Field 4" else "Bugout Kit"
+        if (meshField) applicationIdSuffix = if (directPreview) ".field5direct2" else if (meshField5) ".field5" else ".field4"
+        manifestPlaceholders["kitLabel"] = if (directPreview) "Bugout Direct 2" else if (meshField5) "Bugout Field 5" else if (meshField) "Bugout Field 4" else "Bugout Kit"
         buildConfigField("boolean", "MESH_FIELD", meshField.toString())
         buildConfigField("boolean", "MESH_FIELD5", meshField5.toString())
+        buildConfigField("boolean", "MESH_DIRECT", (meshField5 && providers.gradleProperty("meshDirectPreview").isPresent).toString())
         minSdk = 30
         targetSdk = 35
         versionCode = 20270104

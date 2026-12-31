@@ -137,4 +137,31 @@ internal class MeshDraftVault private constructor(
         write(path(peer), JSONArray(updated).toString().toByteArray())
         updated
     }
+
+    data class Entry(val id: java.util.UUID, val text: String, val incoming: Boolean)
+
+    fun conversation(peer: MeshIdentityCard): List<Entry> = synchronized(lock) {
+        val name = path(peer) + ".direct"
+        if (!File(root, name).exists() && !File(root, "$name.bak").exists()) return@synchronized emptyList()
+        val rows = JSONArray(read(name).decodeToString(throwOnInvalidSequence = true))
+        require(rows.length() in 1..LIMIT)
+        List(rows.length()) {
+            val row = rows.getJSONArray(it)
+            Entry(java.util.UUID.fromString(row.getString(0)), row.getString(1).also(::validate), row.getBoolean(2))
+        }
+    }
+
+    fun record(peer: MeshIdentityCard, id: java.util.UUID, text: String, incoming: Boolean) = synchronized(lock) {
+        validate(text)
+        val entries = conversation(peer)
+        val next = Entry(id, text, incoming)
+        entries.find { it.id == id }?.let {
+            check(it == next)
+            return@synchronized
+        }
+        check(entries.size < LIMIT)
+        val data = JSONArray()
+        for (row in entries + next) data.put(JSONArray().put(row.id.toString()).put(row.text).put(row.incoming))
+        write(path(peer) + ".direct", data.toString().toByteArray())
+    }
 }

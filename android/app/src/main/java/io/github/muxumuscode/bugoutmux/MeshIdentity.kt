@@ -123,7 +123,7 @@ internal class MeshDeviceIdentity private constructor(private val keyPair: KeyPa
     fun prove(challenge: ByteArray): ByteArray = MeshIdentityProof.sign(keyPair.private, card, challenge)
 
     companion object {
-        private const val ALIAS = "bugout.mesh.identity.sign.v1"
+        internal const val ALIAS = "bugout.mesh.identity.sign.v1"
         @Synchronized fun loadOrCreate(): MeshDeviceIdentity {
             check(BuildConfig.MESH_FIELD) { "Identity experiments are field-only" }
             val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
@@ -136,7 +136,12 @@ internal class MeshDeviceIdentity private constructor(private val keyPair: KeyPa
                     initialize(KeyGenParameterSpec.Builder(ALIAS,
                         KeyProperties.PURPOSE_SIGN or KeyProperties.PURPOSE_VERIFY)
                         .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
-                        .setDigests(KeyProperties.DIGEST_SHA256)
+                        // Conscrypt hashes the TLS transcript before invoking Android Keystore.
+                        // Only the separate Direct 2 identity needs this authorization.
+                        .apply {
+                            if (BuildConfig.MESH_DIRECT) setDigests(KeyProperties.DIGEST_SHA256, KeyProperties.DIGEST_NONE)
+                            else setDigests(KeyProperties.DIGEST_SHA256)
+                        }
                         .build())
                     generateKeyPair()
                 }

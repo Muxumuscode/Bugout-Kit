@@ -73,7 +73,7 @@ internal class MeshLink private constructor(val ip: String, val room: String, va
 
         // Bind to a directly attached Wi-Fi network, including a hotspot without internet.
         // No DNS, redirects, arbitrary ports, cellular fallback or default-network proxy.
-        private fun sameSubnet(a: ByteArray, b: ByteArray, bits: Int): Boolean =
+        internal fun sameSubnet(a: ByteArray, b: ByteArray, bits: Int): Boolean =
             bits in 1..32 && (0 until bits).all { i ->
                 ((a[i/8].toInt() xor b[i/8].toInt()) and (128 shr (i%8))) == 0
             }

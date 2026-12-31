@@ -98,8 +98,10 @@ internal class MeshContactDialog(private val activity: Activity) {
                 ");q.make();document.getElementById('qr').innerHTML=q.createSvgTag(5,20);</script>"
             loadData(android.util.Base64.encodeToString(page.toByteArray(Charsets.UTF_8), android.util.Base64.NO_WRAP), "text/html", "base64")
         }
-        button(l("Copy my public code", "Copiar mi código público")) { copy("Mesh public code", own.encoded) }
+        val publicCopy = button(l("Copy my public code", "Copiar mi código público")) { copy("Mesh public code", own.encoded) }
         text(l("Your full fingerprint (compare in person):", "Tu huella digital completa (comparar en persona):"))
+        if (BuildConfig.MESH_DIRECT) publicCopy.contentDescription =
+            l("Copy my public code: ", "Copiar mi c\u00f3digo: ") + own.encoded
         text(fingerprint(own), true)
         button(l("Copy my fingerprint", "Copiar mi huella")) { copy("Mesh fingerprint", fingerprint(own)) }
         text(l("Add a contact", "Añadir contacto"))
@@ -120,7 +122,8 @@ internal class MeshContactDialog(private val activity: Activity) {
             threads.removeAllViews()
             if (BuildConfig.MESH_FIELD5) contacts.forEach { contact ->
                 threads.addView(Button(activity).apply {
-                    text = l("Local drafts: ", "Borradores locales: ") + contact.name
+                    text = (if (BuildConfig.MESH_DIRECT) l("Direct test: ", "Prueba directa: ")
+                        else l("Local drafts: ", "Borradores locales: ")) + contact.name
                     setOnClickListener { drafts.open(own, contact) }
                 })
             }
