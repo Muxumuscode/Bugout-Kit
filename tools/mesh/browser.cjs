@@ -15,22 +15,31 @@ const server=http.createServer(async(req,res)=>{
   }
   if(['/cards.json','/cards-es.json','/emergency.json','/manual.md','/vendor/qrcode.js'].includes(path))
     return res.end(fs.readFileSync('mux/web'+path))
-  if(path==='/mux.json')return res.end(JSON.stringify({...cfg,guest:true,platform:'guest',actions:[]}))
+  if(path==='/mux.json')return res.end(JSON.stringify({...cfg,guest:true,platform:'guest',actions:[],installerBytes:(req.headers['user-agent']||'').includes('FieldNoInstaller')?0:3811349}))
   if(path==='/chat')return res.end(JSON.stringify({room:'trial',depth:1,msgs:[{id:3,name:'Ana',text:'Estoy bien',t:12}]}))
   if(path==='/presence')return res.end(JSON.stringify({people:['Ana','José']}))
   res.writeHead(404);res.end()
 })
 server.listen(0,'127.0.0.1',async()=>{
   try{
-    for(const role of ['host','guest']){
-      const url='http://127.0.0.1:'+server.address().port+'/'+role+'#chat'
-      const {stdout}=await chrome(process.env.CHROME||'google-chrome',['--headless','--disable-gpu','--no-first-run','--window-size=390,844','--virtual-time-budget=8500','--dump-dom',url],{maxBuffer:16000000,timeout:30000})
+    for(const role of ['host','guest','android-guest','android-unavailable']){
+      const host=role==='host', android=role.startsWith('android-')
+      const url='http://127.0.0.1:'+server.address().port+'/'+(host?'host':'guest')+'#chat'
+      const ua=android?['--user-agent=Mozilla/5.0 (Linux; Android 14; Pixel 6) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36'+(role==='android-unavailable'?' FieldNoInstaller':'')]:[]
+      const {stdout}=await chrome(process.env.CHROME||'google-chrome',['--headless','--disable-gpu','--no-first-run','--window-size=390,844','--virtual-time-budget=8500','--dump-dom',...ua,url],{maxBuffer:16000000,timeout:30000})
       const page=stdout.replace(/<script[^>]*>[\s\S]*?<\/script>/gi,'')
       for(const term of ['Wi-Fi relays: 1','Estoy bien','José','id="quickChat"',role==='host'?'↳ Mwen anfòm':'↳ Je vais bien',role==='host'?'Konfime #3':'Confirmer #3'])
         assert.ok(page.includes(term),role+' missing '+term)
       for(const term of ['654321','id="meshBoost"','id="meshPin"','id="meshStop"'])
         assert.equal(page.includes(term),role==='host',role+' '+term)
-      if(role==='host')assert.ok((page.match(/<svg/g)||[]).length>=2,'two QR images')
+      if(host)assert.ok((page.match(/<svg/g)||[]).length>=2,'two QR images')
+      assert.equal(page.includes('id="meshInstallInvite"'),host,role+' host install instructions')
+      assert.equal(page.includes('id="meshInstall"'),role==='android-guest',role+' visible Android installer')
+      assert.equal(page.includes('id="meshInstallUnavailable"'),role==='android-unavailable',role+' unavailable fallback')
+      if(role==='android-guest'){
+        assert.ok(page.indexOf('id="meshInstall"')<page.indexOf('Keep a shortcut to this room'),'installer is visible before collapsed shortcut')
+        assert.ok(page.includes('href="/Bugout-Field.apk"'),'original single APK endpoint')
+      }
       console.log('PASS Chrome mobile window',role)
     }
   }catch(e){console.error(e.message.slice(0,500));process.exitCode=1}
