@@ -2,10 +2,10 @@ name: Android Mesh field build
 on:
   push:
     branches: [codex/mesh-field]
-    paths: ['android/**', 'mux/web/**']
+    paths: ['android/**', 'mux/web/**', 'tools/mesh/sealed/**', '.github/workflows/mesh-field.yml']
   pull_request:
-    branches: [codex/mesh-field, claude/mesh-field-next, claude/mesh-contact-identity, claude/mesh-durable-spool, claude/mesh-field-contact-test, claude/mesh-peer-retries]
-    paths: ['android/**', 'mux/web/**']
+    branches: [codex/mesh-field, claude/mesh-field-next, claude/mesh-contact-identity, claude/mesh-durable-spool, claude/mesh-field-contact-test, claude/mesh-peer-retries, claude/mesh-room-reconnect]
+    paths: ['android/**', 'mux/web/**', 'tools/mesh/sealed/**', '.github/workflows/mesh-field.yml']
 permissions:
   contents: read
 jobs:
@@ -36,6 +36,18 @@ jobs:
           name: Bugout-Mesh-Field-5
           path: android/Bugout-Mesh-Field-5.apk
           retention-days: 14
-      - name: Check relay, room isolation, contact identity, and durable spool
+      - name: Check relay, room isolation, contact identity, durable spool and sealed messages
         working-directory: android
-        run: gradle --no-daemon -PmeshField5 :app:testReleaseUnitTest --tests '*.FieldRoomTest' --tests '*.MeshIdentityTest' --tests '*.MeshRelaySpoolTest' --tests '*.MeshContactDirectoryTest'
+        run: gradle --no-daemon -PmeshField5 :app:testReleaseUnitTest --tests '*.FieldRoomTest' --tests '*.MeshIdentityTest' --tests '*.MeshRelaySpoolTest' --tests '*.MeshContactDirectoryTest' --tests '*.MeshSealedMessageTest'
+      - name: Confirm sealed message checks ran
+        working-directory: android
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from xml.etree import ElementTree
+          reports = list(Path("app/build/test-results/testReleaseUnitTest").glob("TEST-*.MeshSealedMessageTest.xml"))
+          assert len(reports) == 1, reports
+          suite = ElementTree.parse(reports[0]).getroot()
+          assert int(suite.attrib["tests"]) >= 3
+          assert all(int(suite.attrib[k]) == 0 for k in ("skipped", "failures", "errors"))
+          PY

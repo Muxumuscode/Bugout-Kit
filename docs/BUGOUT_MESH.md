@@ -334,3 +334,23 @@ come back. Ignore stale completions from earlier attempts. Never replay
 a send or select another network on behalf of the user. Check multiple
 guests, recovery, changed rooms, and late responses in the Android build.
 This is public room continuity, not peer authentication or Wi-Fi roaming.
+
+### Individual conversations: signed and encrypted offline messages
+
+Build an isolated Field 5 experiment with synthetic keys before connecting
+the contact directory, real identities or public network. Evaluate compact
+nested JOSE (RFC 7515, 7516 and 7518) with Nimbus. Sign with ES256 before
+encrypting with ECDH-ES and A256GCM. A separate P-256 encryption key must
+be bound to the verified signing identity. Never repurpose a signing key.
+Compare the expected sender and recipient, message ID and expiration with
+the signed content. Persist only opaque payloads in the existing test queue.
+Check wrong recipients, unverified keys, duplicate IDs, expiry, tampering,
+restart and bidirectional Unicode messages. No plaintext fallback.
+
+Design references: https://connect2id.com/products/nimbus-jose-jwt/examples/signed-and-encrypted-jwt
+and https://developers.google.com/tink/hybrid (hybrid encryption alone does
+not authenticate a sender). Static recipient keys lack forward secrecy.
+The relay sees timing, sizes and routing metadata. No network path yet.
+Before exposure: verify contact exchange on real devices, review key
+rotation, protected storage and replay handling, evaluate a ratcheting
+protocol and authenticated transport, then test with the public room off.
