@@ -10,26 +10,59 @@ import java.util.UUID
 
 /** One parent per relay. Only the three public room operations can cross a link. */
 internal class MeshLink private constructor(val ip: String, val room: String, val depth: Int,
-    private val code: String, private val transport: (JSONObject) -> JSONObject) {
+    private val code: String, private val clock: () -> Long, private val transport: (JSONObject) -> JSONObject) {
+    // All browser guests share one parent. Never hold this lock during network I/O.
+    private var generation = 0L
+    private var delayMs = 0L
+    private var retryAt = 0L
+    private var probing = false
+
+    @Synchronized private fun begin(action: String): Long {
+        if (delayMs != 0L) {
+            check(action == "read" && !probing && clock() >= retryAt) { "Relay awaiting room check" }
+            probing = true
+        }
+        return generation
+    }
+
+    @Synchronized private fun complete(ticket: Long, success: Boolean) {
+        // An older request cannot clear a newer failure or undo a successful probe.
+        if (ticket != generation) return
+        if (success && !probing) return
+        generation++
+        probing = false
+        delayMs = if (success) 0L else if (delayMs == 0L) 1000L else minOf(8000L, delayMs * 2)
+        retryAt = clock() + delayMs
+    }
+
     fun forward(action: String, client: String, body: String, since: Long): JSONObject {
         val request = JSONObject().put("op", action).put("client", client)
             .put("code", code).put("room",room).put("depth",depth-1).put("since",since)
         if (action != "read") request.put("data", JSONObject(body))
-        val result = transport(request)
-        check(result.getString("room") == room && result.getInt("depth") == depth-1)
-        return result.put("depth", depth)
+        val ticket = begin(action)
+        var success = false
+        try {
+            val result = transport(request)
+            check(result.getString("room") == room && result.getInt("depth") == depth-1)
+            success = true
+            return result.put("depth", depth)
+        } finally {
+            complete(ticket, success)
+        }
     }
 
     companion object {
         const val LIMIT = 3
 
-        fun connect(ip: String, code: String, transport: (JSONObject) -> JSONObject): MeshLink {
+        fun connect(ip: String, code: String,
+                    clock: () -> Long = { android.os.SystemClock.elapsedRealtime() },
+                    transport: (JSONObject) -> JSONObject): MeshLink {
             require(code.matches(Regex("[0-9]{6}")))
             val hello = transport(JSONObject().put("op","join").put("code",code))
             val room = UUID.fromString(hello.getString("room")).toString()
             val depth = hello.getInt("depth")
             require(depth in 0 until LIMIT)
-            return MeshLink(ip,room,depth+1,code,transport)
+            return MeshLink(ip,room,depth+1,code,clock,transport)
         }
 
         fun address(ip: String): InetAddress {

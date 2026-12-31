@@ -4,7 +4,7 @@ on:
     branches: [codex/mesh-field]
     paths: ['android/**', 'mux/web/**']
   pull_request:
-    branches: [codex/mesh-field, claude/mesh-field-next, claude/mesh-contact-identity, claude/mesh-durable-spool, claude/mesh-field-contact-test]
+    branches: [codex/mesh-field, claude/mesh-field-next, claude/mesh-contact-identity, claude/mesh-durable-spool, claude/mesh-field-contact-test, claude/mesh-peer-retries]
     paths: ['android/**', 'mux/web/**']
 permissions:
   contents: read
