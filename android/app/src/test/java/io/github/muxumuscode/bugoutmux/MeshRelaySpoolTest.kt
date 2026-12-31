@@ -87,4 +87,67 @@ class MeshRelaySpoolTest {
                 spool.accept(e3.copy(expiresAtMs = start + MeshRelaySpool.MAX_TTL_MS + 1), null, start))
         }
     }
+
+    @Test fun twoPeersKeepIndependentRetryWindowsAcrossRestart() {
+        val path = file("alternate")
+        val e = envelope()
+        MeshRelaySpool.open(path).use { spool ->
+            assertEquals(MeshRelaySpool.Accept.STORED, spool.accept(e, null, start))
+            assertTrue(spool.recordNextHopAcceptance(e.id, a, start + 1))
+            assertTrue(spool.recordNextHopAcceptance(e.id, b, start + 2))
+        }
+        MeshRelaySpool.open(path).use { spool ->
+            val boundary = start + 1 + MeshRelaySpool.RETRY_MS
+            assertTrue(spool.forRelay(a, boundary - 1).isEmpty())
+            assertEquals(e.id, spool.forRelay(a, boundary).single().id)
+            assertTrue(spool.forRelay(b, boundary).isEmpty())
+            assertEquals(e.id, spool.forRelay(b, boundary + 1).single().id)
+        }
+    }
+
+    @Test fun missedMessagesPrecedeRetriesOnlyForTheSelectedPeer() {
+        MeshRelaySpool.open(file("fair")).use { spool ->
+            val first = envelope()
+            val next = envelope(id = "22".repeat(16))
+            spool.accept(first, null, start)
+            spool.accept(next, null, start + 1)
+            assertTrue(spool.recordNextHopAcceptance(first.id, a, start + 2))
+            val later = start + 2 + MeshRelaySpool.RETRY_MS
+            assertEquals(next.id, spool.forRelay(a, later, 1).single().id)
+            assertEquals(first.id, spool.forRelay(b, later, 1).single().id)
+            assertTrue(spool.recordNextHopAcceptance(next.id, a, later))
+            assertEquals(first.id, spool.forRelay(a, later + MeshRelaySpool.RETRY_MS, 1).single().id)
+        }
+    }
+
+    @Test fun evictionAndExpiryDoNotLoseMessagesOrLeakOldRetryTimes() {
+        MeshRelaySpool.open(file("bounded")).use { spool ->
+            val e = envelope(expiry = start + 1000)
+            spool.accept(e, null, start)
+            val peers = (0..MeshRelaySpool.MAX_PEERS_PER_MESSAGE).map { it.toString(16).padStart(64, '0') }
+            peers.forEachIndexed { i, peer ->
+                assertTrue(spool.recordNextHopAcceptance(e.id, peer, start + i))
+            }
+            assertEquals(e.id, spool.forRelay(peers.first(), start + 100).single().id)
+            assertTrue(spool.forRelay(peers.last(), start + 100).isEmpty())
+            assertEquals(MeshRelaySpool.Accept.STORED, spool.accept(envelope(), null, start + 1000))
+            assertEquals(e.id, spool.forRelay(peers.last(), start + 1000).single().id)
+        }
+    }
+
+    @Test fun legacyAcceptanceSurvivesUpgrade() {
+        val path = file("legacy")
+        val e = envelope()
+        MeshRelaySpool.open(path).use { spool ->
+            spool.accept(e, null, start)
+            assertTrue(spool.recordNextHopAcceptance(e.id, a, start + 1))
+        }
+        android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(path, null).use { db ->
+            db.execSQL("DROP TABLE relay_retry")
+        }
+        MeshRelaySpool.open(path).use { spool ->
+            assertTrue(spool.forRelay(a, start + 2).isEmpty())
+            assertEquals(e.id, spool.forRelay(b, start + 2).single().id)
+        }
+    }
 }

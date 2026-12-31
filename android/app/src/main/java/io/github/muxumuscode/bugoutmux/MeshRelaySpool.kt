@@ -36,6 +36,7 @@ internal class MeshRelaySpool private constructor(
         const val MAX_TTL_MS = 24 * 60 * 60 * 1000L
         const val RETRY_MS = 5000L
         const val MAX_BATCH = 16
+        const val MAX_PEERS_PER_MESSAGE = 16
         private val ID = Regex("[0-9a-f]{32}")
         private val PEER = Regex("[0-9a-f]{64}")
         private const val TABLE = "envelope"
@@ -59,6 +60,15 @@ internal class MeshRelaySpool private constructor(
                     last_accept_ms INTEGER NOT NULL DEFAULT 0
                 )""")
                 db.execSQL("CREATE INDEX IF NOT EXISTS envelope_expiry ON envelope(expires_ms)")
+                db.execSQL("""CREATE TABLE IF NOT EXISTS relay_retry (
+                    envelope_id TEXT NOT NULL,
+                    peer TEXT NOT NULL,
+                    accepted_ms INTEGER NOT NULL,
+                    PRIMARY KEY (envelope_id, peer)
+                )""")
+                // Older stores retained only the most recent peer. Safe to repeat on reopen.
+                db.execSQL("""INSERT OR IGNORE INTO relay_retry (envelope_id, peer, accepted_ms)
+                    SELECT id, last_peer, last_accept_ms FROM envelope WHERE last_peer IS NOT NULL""")
                 return MeshRelaySpool(db, capacity)
             } catch (failure: Throwable) {
                 db.close()
@@ -89,6 +99,8 @@ internal class MeshRelaySpool private constructor(
 
     private fun purge(nowMs: Long) {
         require(nowMs > 0)
+        db.execSQL("""DELETE FROM relay_retry WHERE envelope_id IN
+            (SELECT id FROM envelope WHERE expires_ms <= ?)""", arrayOf(nowMs))
         db.delete(TABLE, "expires_ms <= ?", arrayOf(nowMs.toString()))
     }
 
@@ -145,11 +157,14 @@ internal class MeshRelaySpool private constructor(
         require(PEER.matches(peer) && limit in 1..MAX_BATCH)
         return transaction {
             purge(nowMs)
-            db.query(TABLE, COLUMNS,
-                "hops_left > 0 AND (source_peer IS NULL OR source_peer != ?) AND " +
-                    "(last_peer IS NULL OR last_peer != ? OR last_accept_ms <= ?)",
-                arrayOf(peer, peer, (nowMs - RETRY_MS).coerceAtLeast(0).toString()),
-                null, null, "received_ms ASC, id ASC", limit.toString()).use { c ->
+            // Only this peer's history affects ordering. Never let an old accepted
+            // batch monopolize the next window after a long disconnection.
+            db.rawQuery("""SELECT e.id, e.recipient, e.expires_ms, e.hops_left, e.payload, e.last_peer
+                FROM envelope e LEFT JOIN relay_retry r ON r.envelope_id = e.id AND r.peer = ?
+                WHERE e.hops_left > 0 AND (e.source_peer IS NULL OR e.source_peer != ?)
+                AND (r.accepted_ms IS NULL OR r.accepted_ms <= ?)
+                ORDER BY r.accepted_ms ASC, e.received_ms ASC, e.id ASC LIMIT ?""",
+                arrayOf(peer, peer, (nowMs - RETRY_MS).coerceAtLeast(0).toString(), limit.toString())).use { c ->
                 buildList {
                     while (c.moveToNext()) {
                         val e = entry(c).envelope
@@ -169,8 +184,16 @@ internal class MeshRelaySpool private constructor(
                 put("last_peer", peer)
                 put("last_accept_ms", nowMs)
             }
-            db.update(TABLE, values, "id = ? AND hops_left > 0 AND (source_peer IS NULL OR source_peer != ?)",
-                arrayOf(id, peer)) == 1
+            if (db.update(TABLE, values, "id = ? AND hops_left > 0 AND (source_peer IS NULL OR source_peer != ?)",
+                    arrayOf(id, peer)) != 1) return@transaction false
+            db.execSQL("""INSERT OR REPLACE INTO relay_retry (envelope_id, peer, accepted_ms)
+                VALUES (?, ?, ?)""", arrayOf(id, peer, nowMs))
+            // Always keep the peer just recorded, even on ties or clock rollback.
+            db.execSQL("""DELETE FROM relay_retry WHERE envelope_id = ? AND peer IN (
+                SELECT peer FROM relay_retry WHERE envelope_id = ? AND peer != ?
+                ORDER BY accepted_ms DESC, peer ASC LIMIT -1 OFFSET ?
+            )""", arrayOf(id, id, peer, MAX_PEERS_PER_MESSAGE - 1))
+            true
         }
     }
 
