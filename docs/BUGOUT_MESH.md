@@ -292,3 +292,25 @@ identity; not yet a network protocol or user-visible forwarding feature.
   and use reviewed end-to-end encryption before adding network routes; this
   storage layer does not establish authentication or confidentiality. Keep the
   current public Field 4 room untouched and do not add a private-chat label.
+
+
+### Field contact-pairing test (next Android side-by-side build)
+
+Approved 2026-12-30: continue in this session. Build an explicitly experimental,
+native-only contact screen. It will let the owner display/copy their public
+identity card and full fingerprint, and save a contact under a unique local
+nickname only after comparing the full fingerprint directly with the other
+person. Store nicknames and verified pins in app-private no-backup storage;
+never overwrite an existing different key or silently merge names. This does
+not prove a live peer has the key yet. No identity or contact endpoints are
+served to browsers, and no private-chat or delivery claim is made.
+
+Keep the public room and existing Field 4 package unchanged. Provide an
+opt-in Field 5 test application ID so a differently signed CI build can
+coexist without uninstalling Field 4. Test contact persistence, wrong
+fingerprints, changed keys and browser-guest isolation; test real Android
+Keystore and two-device exchange on physical phones before using these
+identities for a chat protocol. A public card can be copied or scanned
+from a QR code; copying or scanning alone does not verify the fingerprint.
+Next: review established end-to-end encryption and authenticated transport
+before connecting individual conversations to the durable spool.
