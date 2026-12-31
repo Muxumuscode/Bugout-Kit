@@ -14,8 +14,8 @@ android {
     ndkVersion = "27.2.12479018"
     defaultConfig {
         applicationId = "io.github.muxumuscode.bugoutmux"
-        if (meshField) applicationIdSuffix = if (directPreview) ".field5direct" else if (meshField5) ".field5" else ".field4"
-        manifestPlaceholders["kitLabel"] = if (directPreview) "Bugout Direct" else if (meshField5) "Bugout Field 5" else if (meshField) "Bugout Field 4" else "Bugout Kit"
+        if (meshField) applicationIdSuffix = if (directPreview) ".field5direct2" else if (meshField5) ".field5" else ".field4"
+        manifestPlaceholders["kitLabel"] = if (directPreview) "Bugout Direct 2" else if (meshField5) "Bugout Field 5" else if (meshField) "Bugout Field 4" else "Bugout Kit"
         buildConfigField("boolean", "MESH_FIELD", meshField.toString())
         buildConfigField("boolean", "MESH_FIELD5", meshField5.toString())
         buildConfigField("boolean", "MESH_DIRECT", (meshField5 && providers.gradleProperty("meshDirectPreview").isPresent).toString())

@@ -136,7 +136,12 @@ internal class MeshDeviceIdentity private constructor(private val keyPair: KeyPa
                     initialize(KeyGenParameterSpec.Builder(ALIAS,
                         KeyProperties.PURPOSE_SIGN or KeyProperties.PURPOSE_VERIFY)
                         .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
-                        .setDigests(KeyProperties.DIGEST_SHA256)
+                        // Conscrypt hashes the TLS transcript before invoking Android Keystore.
+                        // Only the separate Direct 2 identity needs this authorization.
+                        .apply {
+                            if (BuildConfig.MESH_DIRECT) setDigests(KeyProperties.DIGEST_SHA256, KeyProperties.DIGEST_NONE)
+                            else setDigests(KeyProperties.DIGEST_SHA256)
+                        }
                         .build())
                     generateKeyPair()
                 }

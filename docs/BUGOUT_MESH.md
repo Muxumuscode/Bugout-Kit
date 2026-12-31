@@ -383,3 +383,9 @@ builds before hardware pairing and Android Keystore checks. Exercise the
 same screen and transport with synthetic identities and loopback sockets.
 
 Direct preview uses its own .field5direct application ID and separate contact pins to preserve existing Field 5 data when CI signing keys differ. Verify pairing from scratch and test both directions.
+
+Physical test: the original direct build paired successfully but both TLS
+roles failed with Android Keystore incompatible digest. Direct 2 uses a
+fresh isolated application ID and permits the platform TLS stack to sign
+its already hashed transcript. Existing app keys remain unchanged.
+See https://developer.android.com/reference/android/security/keystore/KeyGenParameterSpec.Builder#setDigests(java.lang.String...)
