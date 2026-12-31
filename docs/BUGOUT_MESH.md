@@ -354,3 +354,15 @@ The relay sees timing, sizes and routing metadata. No network path yet.
 Before exposure: verify contact exchange on real devices, review key
 rotation, protected storage and replay handling, evaluate a ratcheting
 protocol and authenticated transport, then test with the public room off.
+
+### Field 5 local conversation screen and protected key storage
+
+From a saved contact, open a local draft thread. Explicitly label every
+entry unsent. Save up to 32 drafts per contact, at most 1400 UTF-8 bytes
+each. No autosend, browser exposure, network, or public room changes.
+Use Android Keystore AES-GCM to protect app-private no-backup files, with
+different authenticated context for each local identity, peer and purpose.
+Protect a separate P-256 encryption key for later use by the sealed-message
+prototype. Never replace unreadable keys or silently reset damaged threads.
+Check restart, isolation, tamper detection, missing keys, size limits and
+the native interface with synthetic data. Device checks remain deferred.
