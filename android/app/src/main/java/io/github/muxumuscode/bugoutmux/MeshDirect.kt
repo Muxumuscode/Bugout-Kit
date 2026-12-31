@@ -89,17 +89,24 @@ internal class MeshDirect(
 
     private fun exchange(raw: Socket, server: Boolean, action: (DataInputStream, DataOutputStream) -> Unit) {
         track(raw)
-        val host = raw.inetAddress.hostAddress!!
-        (tls().socketFactory.createSocket(raw, host, raw.port, true) as SSLSocket).use { socket ->
-            socket.useClientMode = !server
-            socket.enabledProtocols = arrayOf("TLSv1.3")
-            if (server) socket.needClientAuth = true
-            socket.soTimeout = 6000
-            socket.startHandshake()
-            check(!closed && socket.session.protocol == "TLSv1.3")
-            check(MessageDigest.isEqual(socket.session.peerCertificates.first().publicKey.encoded, peer.publicKey.encoded))
-            action(DataInputStream(socket.inputStream), DataOutputStream(socket.outputStream))
-        }
+        // A read timeout alone resets on each byte. Bound the whole handshake and transfer.
+        val deadline = java.util.Timer(true)
+        deadline.schedule(object : java.util.TimerTask() {
+            override fun run() { runCatching { raw.close() } }
+        }, 15000L)
+        try {
+            val host = raw.inetAddress.hostAddress!!
+            (tls().socketFactory.createSocket(raw, host, raw.port, true) as SSLSocket).use { socket ->
+                socket.useClientMode = !server
+                socket.enabledProtocols = arrayOf("TLSv1.3")
+                if (server) socket.needClientAuth = true
+                socket.soTimeout = 6000
+                socket.startHandshake()
+                check(!closed && socket.session.protocol == "TLSv1.3")
+                check(MessageDigest.isEqual(socket.session.peerCertificates.first().publicKey.encoded, peer.publicKey.encoded))
+                action(DataInputStream(socket.inputStream), DataOutputStream(socket.outputStream))
+            }
+        } finally { deadline.cancel() }
     }
 
     fun send(raw: Socket, address: InetSocketAddress, text: String, id: UUID = UUID.randomUUID()) {

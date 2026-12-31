@@ -123,6 +123,7 @@ internal class MeshDraftDialog(private val activity: Activity, private val spani
                 val result = runCatching {
                     val storage = vault()
                     check(storage.conversation(peer.card).size < MeshDraftVault.LIMIT)
+                    val destination = if (sending) MeshLink.address(ip) else null
                     val link = MeshDirect.device(own, peer.card, storage)
                     synchronized(dialog) {
                         if (cancelled.get()) { link.close(); error("Closed") }
@@ -130,7 +131,7 @@ internal class MeshDraftDialog(private val activity: Activity, private val spani
                     }
                     link.use {
                         if (sending) {
-                            val target = MeshLink.address(ip)
+                            val target = checkNotNull(destination)
                             val (network, _) = MeshDirect.wifi(activity, target)
                             network.socketFactory.createSocket().use { raw ->
                                 it.send(raw, java.net.InetSocketAddress(target, MeshDirect.PORT), value)

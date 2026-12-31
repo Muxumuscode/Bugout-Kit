@@ -71,7 +71,7 @@ class MeshDraftVaultTest {
         assertEquals("draft 0", vault().history(other).first())
     }
 
-    @Test fun localConversationSavesAndReopensWithoutSendButton() {
+    @Test fun conversationSeparatesExplicitSendFromSavingAndReopening() {
         val activity = Robolectric.buildActivity(android.app.Activity::class.java).setup().get()
         val peer = MeshContactDirectory.Contact("01", "Test", other)
         fun views(v: View): List<View> = if (v is ViewGroup)
@@ -80,8 +80,22 @@ class MeshDraftVaultTest {
         fun open() = MeshDraftDialog(activity, false, { it() }).also { it.open(own, peer) { vault() } }
         val first = open()
         val buttons = screen().filterIsInstance<Button>()
-        assertFalse(buttons.any { it.text.toString().equals("Send", true) })
-        screen().filterIsInstance<EditText>().single().setText("Hello")
+        val inputs = screen().filterIsInstance<EditText>()
+        val message = inputs.single { it.hint.toString() == "Write a test draft" }
+        message.setText("Hello")
+        if (BuildConfig.MESH_DIRECT) {
+            val address = inputs.single { it.hint.toString() == "Other device Wi-Fi address" }
+            val send = buttons.single { it.text.toString() == "Send directly" }
+            assertTrue(buttons.single { it.text.toString() == "Receive once" }.isEnabled)
+            address.setText("invalid")
+            send.performClick()
+            assertTrue(screen().filterIsInstance<TextView>().any { it.text.toString().startsWith("Unconfirmed") })
+            assertEquals("Hello", message.text.toString())
+            assertTrue(vault().conversation(other).isEmpty())
+        } else {
+            assertEquals(1, inputs.size)
+            assertFalse(buttons.any { it.text.toString() == "Send directly" })
+        }
         buttons.single { it.text.toString() == "Save draft" }.performClick()
         first.close()
         val second = open()
