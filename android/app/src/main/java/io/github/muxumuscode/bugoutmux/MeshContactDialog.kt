@@ -120,7 +120,8 @@ internal class MeshContactDialog(private val activity: Activity) {
             threads.removeAllViews()
             if (BuildConfig.MESH_FIELD5) contacts.forEach { contact ->
                 threads.addView(Button(activity).apply {
-                    text = l("Local drafts: ", "Borradores locales: ") + contact.name
+                    text = (if (BuildConfig.MESH_DIRECT) l("Direct test: ", "Prueba directa: ")
+                        else l("Local drafts: ", "Borradores locales: ")) + contact.name
                     setOnClickListener { drafts.open(own, contact) }
                 })
             }

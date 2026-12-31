@@ -17,6 +17,7 @@ android {
         manifestPlaceholders["kitLabel"] = if (meshField5) "Bugout Field 5" else if (meshField) "Bugout Field 4" else "Bugout Kit"
         buildConfigField("boolean", "MESH_FIELD", meshField.toString())
         buildConfigField("boolean", "MESH_FIELD5", meshField5.toString())
+        buildConfigField("boolean", "MESH_DIRECT", (meshField5 && providers.gradleProperty("meshDirectPreview").isPresent).toString())
         minSdk = 30
         targetSdk = 35
         versionCode = 20270104

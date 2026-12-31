@@ -123,7 +123,7 @@ internal class MeshDeviceIdentity private constructor(private val keyPair: KeyPa
     fun prove(challenge: ByteArray): ByteArray = MeshIdentityProof.sign(keyPair.private, card, challenge)
 
     companion object {
-        private const val ALIAS = "bugout.mesh.identity.sign.v1"
+        internal const val ALIAS = "bugout.mesh.identity.sign.v1"
         @Synchronized fun loadOrCreate(): MeshDeviceIdentity {
             check(BuildConfig.MESH_FIELD) { "Identity experiments are field-only" }
             val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
