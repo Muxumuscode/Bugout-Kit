@@ -324,3 +324,13 @@ peer records per message. A seventeenth peer can evict the oldest timing
 record, never a message. Preserve the last acceptance from existing stores.
 Check alternating peers, restarts, batch progress, expiry and record bounds.
 This does not enable network forwarding or establish recipient delivery.
+
+### Recover the existing live room after a Wi-Fi interruption
+
+Keep the current parent and existing room polls. After a failed exchange,
+allow only one read probe at a time, spacing failures by 1, 2, 4, then 8
+seconds. Resume sends and presence only after a matching room and depth
+come back. Ignore stale completions from earlier attempts. Never replay
+a send or select another network on behalf of the user. Check multiple
+guests, recovery, changed rooms, and late responses in the Android build.
+This is public room continuity, not peer authentication or Wi-Fi roaming.

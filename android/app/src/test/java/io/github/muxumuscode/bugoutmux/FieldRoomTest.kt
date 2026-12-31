@@ -76,4 +76,78 @@ class FieldRoomTest {
             }
         }
     }
+
+    @Test fun interruptedLinkChecksOriginalRoomBeforeAcceptingNewSends() {
+        var now = 0L
+        val room = java.util.UUID.randomUUID().toString()
+        val calls = mutableListOf<String>()
+        var available = true
+        var responseRoom = room
+        var depth = 0
+        val link = MeshLink.connect("test", "123456", { now }) { request ->
+            calls.add(request.getString("op"))
+            if (!available) throw java.io.IOException("offline")
+            JSONObject().put("room", responseRoom).put("depth", depth)
+        }
+        fun attempt(op: String) = runCatching { link.forward(op, "client", "{}", 0) }.isSuccess
+        available = false
+        assertFalse(attempt("send"))
+        for (delay in listOf(1000L, 2000L, 4000L, 8000L, 8000L)) {
+            val count = calls.size
+            now += delay - 1
+            assertFalse(attempt("read"))
+            now++
+            assertFalse(attempt("people"))
+            assertFalse(attempt("send"))
+            assertEquals(count, calls.size)
+            assertFalse(attempt("read"))
+            assertEquals(count + 1, calls.size)
+        }
+        available = true
+        responseRoom = java.util.UUID.randomUUID().toString()
+        now += 8000
+        assertFalse(attempt("read"))
+        assertFalse(attempt("send"))
+        responseRoom = room
+        depth = 1
+        now += 8000
+        assertFalse(attempt("read"))
+        depth = 0
+        now += 8000
+        assertTrue(attempt("read"))
+        assertEquals(1, calls.count { it == "send" })
+        assertTrue(attempt("send"))
+        available = false
+        assertFalse(attempt("read"))
+        available = true
+        now += 1000
+        assertTrue(attempt("read"))
+    }
+
+    @Test fun staleSuccessCannotReopenLinkAndOnlyOneGuestProbes() {
+        val room = java.util.UUID.randomUUID().toString()
+        var now = 0L
+        var reads = 0
+        lateinit var link: MeshLink
+        fun readRoom() = link.forward("read", "guest", "", 0)
+        link = MeshLink.connect("test", "123456", { now }) { request ->
+            if (request.getString("op") == "read") {
+                // Nested calls model a second guest completing while the first is in flight.
+                when (++reads) {
+                    1 -> assertTrue(runCatching { readRoom() }.isFailure)
+                    2 -> throw java.io.IOException("link dropped")
+                    3 -> assertTrue(runCatching { readRoom() }.isFailure)
+                    else -> error("unexpected transport call")
+                }
+            }
+            JSONObject().put("room", room).put("depth", 0)
+        }
+        readRoom()
+        assertTrue(runCatching { readRoom() }.isFailure)
+        assertEquals(2, reads)
+        now = 1000
+        readRoom()
+        assertEquals(3, reads)
+        assertEquals(room, link.forward("people", "guest", "{}", 0).getString("room"))
+    }
 }

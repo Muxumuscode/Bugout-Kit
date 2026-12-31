@@ -71,7 +71,13 @@ try:
         if good.returncode or not wrong.returncode: bad.append('the vault does not open with its password, or opens with another')
         x = subprocess.run('timeout 4 %s/AI/kiwix-tools-linux/*/kiwix-serve --address=0.0.0.0 --port=9977 %s/Knowledge/*.zim' % (root, root), shell=True, capture_output=True, text=True); say('0.0.0.0:', x.returncode, (x.stdout + x.stderr)[-300:])
         # --- sharing and chat, from a "phone" on the network ---
-        p.evaluate("go('chat')"); time.sleep(2); p.click('#chShare'); p.wait_for_selector('#chStop', timeout=20000); shot('9-chat-owner'); u = get('mux.json')['share']['url']; say('shared at', u)
+        p.evaluate("go('chat')"); time.sleep(2); p.click('#chShare'); p.wait_for_selector('#meshStop', timeout=20000)
+        # The QR and the original stop control are inside Invite people.
+        invite = p.locator('details:has(#chStop)')
+        if not invite.evaluate('(panel) => panel.open'):
+            invite.locator('summary').first.click()
+        p.wait_for_selector('#chStop', timeout=20000)
+        shot('9-chat-owner'); u = get('mux.json')['share']['url']; say('shared at', u)
         q = b.new_context(viewport=dict(width=390, height=800), locale='es-DO', is_mobile=True).new_page(); q.on('pageerror', lambda e: bad.append('guest page error: %s' % e)); q.goto(u + '#chat'); q.wait_for_selector('#chName', timeout=20000); q.fill('#chName', 'Leo'); q.fill('#chText', '¿Están bien?'); q.click('#chForm button')
         p.wait_for_function("document.querySelector('#chLog').innerText.includes('¿Están bien?')", timeout=15000); time.sleep(1); q.screenshot(path=os.path.join(out, '9-chat-guest.png')); q.evaluate("go('library')"); time.sleep(4); q.screenshot(path=os.path.join(out, '9-library-guest.png'))
         n = q.evaluate('async () => (new DOMParser().parseFromString(await (await fetch(CFG.kiwix + "/catalog/v2/entries?count=200")).text(), "application/xml")).querySelectorAll("entry").length'); say('books the guest sees:', n)
