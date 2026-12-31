@@ -4,7 +4,7 @@ on:
     branches: [codex/mesh-field]
     paths: ['android/**', 'mux/web/**', 'tools/mesh/sealed/**', '.github/workflows/mesh-field.yml']
   pull_request:
-    branches: [codex/mesh-field, claude/mesh-field-next, claude/mesh-contact-identity, claude/mesh-durable-spool, claude/mesh-field-contact-test, claude/mesh-peer-retries, claude/mesh-room-reconnect]
+    branches: [codex/mesh-field, claude/mesh-field-next, claude/mesh-contact-identity, claude/mesh-durable-spool, claude/mesh-field-contact-test, claude/mesh-peer-retries, claude/mesh-room-reconnect, claude/mesh-sealed-messages]
     paths: ['android/**', 'mux/web/**', 'tools/mesh/sealed/**', '.github/workflows/mesh-field.yml']
 permissions:
   contents: read
@@ -38,7 +38,7 @@ jobs:
           retention-days: 14
       - name: Check relay, room isolation, contact identity, durable spool and sealed messages
         working-directory: android
-        run: gradle --no-daemon -PmeshField5 :app:testReleaseUnitTest --tests '*.FieldRoomTest' --tests '*.MeshIdentityTest' --tests '*.MeshRelaySpoolTest' --tests '*.MeshContactDirectoryTest' --tests '*.MeshSealedMessageTest'
+        run: gradle --no-daemon -PmeshField5 :app:testReleaseUnitTest --tests '*.FieldRoomTest' --tests '*.MeshIdentityTest' --tests '*.MeshRelaySpoolTest' --tests '*.MeshContactDirectoryTest' --tests '*.MeshSealedMessageTest' --tests '*.MeshDraftVaultTest'
       - name: Confirm sealed message checks ran
         working-directory: android
         run: |
@@ -50,4 +50,8 @@ jobs:
           suite = ElementTree.parse(reports[0]).getroot()
           assert int(suite.attrib["tests"]) >= 3
           assert all(int(suite.attrib[k]) == 0 for k in ("skipped", "failures", "errors"))
+          vault = list(Path("app/build/test-results/testReleaseUnitTest").glob("TEST-*.MeshDraftVaultTest.xml"))
+          assert len(vault) == 1
+          suite = ElementTree.parse(vault[0]).getroot()
+          assert int(suite.attrib["tests"]) >= 4 and int(suite.attrib["skipped"]) == 0
           PY
