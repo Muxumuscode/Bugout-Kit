@@ -264,3 +264,31 @@ the field branch; there is no new chat mode yet.
   (https://developer.android.com/privacy-and-security/keystore). The next
   session must choose and review an established end-to-end encryption protocol
   and library before hooking identity into the existing chat/relay code.
+
+### First durable-forwarding milestone: bounded envelope spool
+
+Approved next step on 2026-12-30. Internal storage only, stacked after device
+identity; not yet a network protocol or user-visible forwarding feature.
+
+- Store opaque, already-validated envelopes in app-private no-backup SQLite
+  storage. IDs are stable 128-bit hex strings, recipients use full identity
+  fingerprints, maximum payload is 4 KiB, maximum lifetime 24 hours, and at
+  most three remaining relay hops. Default cap 256 records. Do not silently
+  evict unexpired records to make space.
+- Duplicate ID + identical contents is a no-op, including after restart. The
+  same ID with different recipient, expiry or payload is a conflict. Duplicate
+  arrivals never increase the retained hop budget. Reject oversize or malformed
+  envelopes; expire old entries transactionally.
+- In a future authenticated transport, prepare eligible envelopes for an
+  explicitly selected peer, omit the immediate source, decrement remaining
+  hops in the outgoing copy without changing the stored envelope, and retain
+  a copy after a next-hop acceptance. A short same-peer retry backoff avoids
+  busy loops. No acceptance by a relay implies the recipient read or even
+  received it; no delivered state exists until authenticated recipient receipts
+  are implemented. Recipient-only local reads are separate from relay batches.
+- Test reopen after restart, exact duplicate/conflict, capacity and expiry,
+  source exclusion, bounded hops, retries after a dropped link, and recipient
+  isolation. The caller must authenticate/validate immutable message metadata
+  and use reviewed end-to-end encryption before adding network routes; this
+  storage layer does not establish authentication or confidentiality. Keep the
+  current public Field 4 room untouched and do not add a private-chat label.
