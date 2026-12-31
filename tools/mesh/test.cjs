@@ -65,6 +65,8 @@ async function test(){
     assert.match(manual.manualEvidence(q)[0].text,/^## Field 4/)
   client.crypto=require('node:crypto').webcrypto
   const requests=[],quick=[]
+  for(const q of ['How do I install Bugout Field from another Android phone offline?', '¿Cómo instalar la app por WiFi sin internet desde otro teléfono?'])
+    assert.match(manual.manualEvidence(q)[0].text,/^## Install Bugout Field/)
   let room='trip', loseResponse=true
   client.CFG={guest:true,meshField:true,meshPresence:true}
   client.document.createElement=()=>({style:{},append(x){this.reply=x}})
@@ -126,5 +128,28 @@ async function test(){
   await $('relayJoin').onclick()
   assert.deepEqual(actions,[['meshJoin','192.168.12.1|123456']])
   console.log('PASS Field 4 gateway prefill, code validation and room URL to native link action')
+  client.fmt = n => String(n)
+  client.navigator = {userAgent:'Mozilla/5.0 (Linux; Android 14)'}
+  client.CFG={guest:true,meshField:true,meshPresence:true,installerBytes:3811349}
+  await client.showChat()
+  assert.match($('chatBody').innerHTML,/id="meshInstall"/)
+  assert.match($('chatBody').innerHTML,/href="\/Bugout-Field\.apk"/)
+  assert.ok($('chatBody').innerHTML.indexOf('id="meshInstall"') < $('chatBody').innerHTML.indexOf('Keep a shortcut to this room'))
+  assert.doesNotMatch($('chatBody').innerHTML,/id="meshInstallUnavailable"/)
+  client.CFG.installerBytes=0
+  await client.showChat()
+  assert.doesNotMatch($('chatBody').innerHTML,/id="meshInstall"/)
+  assert.match($('chatBody').innerHTML,/id="meshInstallUnavailable"/)
+  client.CFG.installerBytes=3811349
+  client.navigator.userAgent='Mozilla/5.0 (iPhone)'
+  await client.showChat()
+  assert.doesNotMatch($('chatBody').innerHTML,/id="meshInstall(Card|Unavailable)?"/)
+  assert.match($('chatBody').innerHTML,/Keep a shortcut to this room/)
+  client.CFG={platform:'android',mesh4:true,meshField:true,share:{on:true,url:'http://192.168.1.1/'},hotspot:{ssid:'Test',pass:'example1'}}
+  client.window.MuxNative.boostLeft=()=>0
+  await client.showChat()
+  assert.match($('chatBody').innerHTML,/id="meshInstallInvite"/)
+  assert.doesNotMatch($('chatBody').innerHTML,/id="meshInstall"/)
+  console.log('PASS offline installer: Android available, unavailable, iPhone browser, and host directions')
 }
 test().catch(e=>{console.error(e);process.exitCode=1})

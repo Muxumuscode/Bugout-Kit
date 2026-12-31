@@ -730,7 +730,7 @@ async function showChat() {
     top = `<div class="card" style="margin:0 0 10px">
       <h3 style="margin-top:0">1. ${L('Everyone joins the same Wi-Fi', 'Todos se unen al mismo Wi-Fi')}</h3>${s1}${ask}
       <h3>2. ${L('Open the chat', 'Abran el chat')}</h3><div class="note">${L('Once on that Wi-Fi, scan this with the camera (or type the address in the browser):', 'Ya en ese Wi-Fi, escaneen esto con la cámara (o escriban la dirección en el navegador):')}</div><b style="font-size:18px">${esc(url)}#chat</b><br>${qrTag(url + '#chat')}
-      <h3>3. ${L('Type your name and say hello', 'Escriban su nombre y saluden')}</h3><div class="note">${L('No app or internet needed. Range varies.', 'Sin app ni internet. El alcance varía.')}</div>
+      <h3>3. ${L('Type your name and say hello', 'Escriban su nombre y saluden')}</h3><div class="note">${L('No app or internet needed. Range varies.', 'Sin app ni internet. El alcance varía.')}</div> ${CFG.meshField ? `<p id="meshInstallInvite" class="note">${L('Android guests can download the test app from the chat page to host or relay, without internet. Opening chat in a browser does not require installation.', 'Los invitados con Android pueden descargar la app de prueba desde el chat para crear o retransmitir una sala, sin internet. Para chatear en el navegador no hay que instalarla.')}</p>` : ''}
       <button class="btn ghost" id="chStop" style="margin-top:10px">${L('Stop sharing', 'Dejar de compartir')}</button></div>`;
   }
   if (owner && !on && CFG.platform === 'android' && has('hotspot')) top += `<button class="btn" id="hsOn" style="margin:0 0 10px">${L('No Wi-Fi? Start a hotspot for the chat', '¿Sin Wi-Fi? Crear un punto de acceso para el chat')}</button>`;
@@ -745,9 +745,16 @@ async function showChat() {
   if (owner && on && url) top = `<details class="card"><summary>${L('Invite people · Wi-Fi and chat QR codes', 'Invitar · códigos QR de Wi-Fi y chat')}</summary>${top}</details><button id="meshStop" class="btn ghost">${L('Stop sharing', 'Dejar de compartir')}</button>`;
   if (owner && CFG.mesh4 && on && CFG.relayParent) top += `<div class="card"><b>📡 ${L('Relay via','Enlace vía')} ${esc(CFG.relayParent)}</b>
     <p class="note">${L('To extend range, start a second hotspot under Invite people. Both Wi-Fi links must stay up. If Wi-Fi drops, try Wi-Fi sharing in Android Settings and relink.','Para ampliar el alcance, crea otro punto de acceso en Invitar. Ambos enlaces deben seguir activos. Si se corta el Wi-Fi, prueba compartir Wi-Fi en Ajustes y vuelve a enlazar.')}</p></div>`;
-  if (!owner) top = `<details class="card"><summary>${L('Keep a shortcut to this room', 'Guardar acceso a esta sala')}</summary>
-    <p class="note">${L('Use your browser menu or Share → Add to Home Screen. This link only works while the host shares at this address. Re-scan if it changes.', 'Use el menú del navegador o Compartir → Añadir al inicio. El enlace requiere el mismo anfitrión y dirección. Si cambia, escanee otra vez.')}</p>
-    ${CFG.installerBytes > 0 && /Android/i.test(navigator.userAgent) ? `<p class="note">${L('Optional Android test app to host or relay a room. Ask the host for the relay code. Only install from a trusted host and network.', 'App Android opcional para crear o retransmitir una sala. Pide el código de enlace al anfitrión. Instale solo si confía en el anfitrión y la red.')}</p><a class="btn ghost" href="/Bugout-Field.apk" download="Bugout-Field.apk">${L('Get Bugout Field', 'Descargar Bugout Field')} · ${fmt(CFG.installerBytes)}</a>` : ''}</details>`;
+  if (!owner) {
+    const androidGuest = CFG.meshField && typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent || '');
+    const canInstall = androidGuest && Number.isFinite(Number(CFG.installerBytes)) && Number(CFG.installerBytes) > 0;
+    const installCard = canInstall ? `<div class="card" id="meshInstallCard"><b>${L('Want to host or relay too?', '¿También quieres crear o retransmitir una sala?')}</b>
+      <p class="note">${L('Download the optional Android test app over this Wi-Fi. No internet needed. Install only from a trusted host and confirm in Android. You can keep chatting here without installing.', 'Descarga la app de prueba para Android por este Wi-Fi. No necesita internet. Instálala solo desde un anfitrión de confianza y confirma en Android. Puedes seguir chateando aquí sin instalarla.')}</p>
+      <a class="btn" id="meshInstall" href="/Bugout-Field.apk" download="Bugout-Field.apk">${L('Install Bugout Field', 'Instalar Bugout Field')} · ${fmt(Number(CFG.installerBytes))}</a></div>`
+      : androidGuest ? `<p class="note" id="meshInstallUnavailable">${L('This host cannot provide a single installable Android APK right now. You can still chat in your browser.', 'Este anfitrión no puede ofrecer ahora un APK instalable de Android. Todavía puedes chatear desde tu navegador.')}</p>` : '';
+    top = `${installCard}<details class="card"><summary>${L('Keep a shortcut to this room', 'Guardar acceso a esta sala')}</summary>
+      <p class="note">${L('Use your browser menu or Share → Add to Home Screen. This link only works while the host shares at this address. Re-scan if it changes.', 'Use el menú del navegador o Compartir → Añadir al inicio. El enlace requiere el mismo anfitrión y dirección. Si cambia, escanee otra vez.')}</p></details>`;
+  }
   $('chatBody').innerHTML = `<h2>Bugout Mesh</h2>
     <p class="note">${L('Local room · Everyone here can read messages. No radio. Wi-Fi relays may extend this room.', 'Sala local · Todos aquí pueden leer los mensajes. Sin radio. Otros equipos pueden retransmitir esta sala por Wi-Fi.')}</p>${top}
     <p id="meshState" role="status" class="note"></p>

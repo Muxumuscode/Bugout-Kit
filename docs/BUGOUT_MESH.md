@@ -199,3 +199,42 @@ hop limit, changed session and link failure. The [browser smoke test](https://gi
 used synthetic responses. APK SHA-256
 `ffe4f1d24d1ca02dcb12b9ff9ede1689a60119a417bc93316a9ef2509c6e551f`.
 Real network selection, hotspot concurrency and range need device tests.
+
+## Owner's next field-test priorities (2026-12-30)
+
+The owner reports Field 4 is installed on an Android phone. Physical tests are still pending.
+The owner wants the phone app to spread to other nearby phones without internet, individual
+chats, message forwarding and a complete resilient mesh, not just the current public live room.
+This extends the existing backlog above; it does not replace it.
+
+1. **Offline installation first.** Field 4 already exposes its own single APK to Android browser
+   guests under "Keep a shortcut to this room" -> "Get Bugout Field". Make that path obvious,
+   alongside the normal browser-only option. Show when the installer is unavailable (including
+   split APKs); never silently install anything. The guest must use Android's own installer and
+   explicitly confirm. Test installation from one owner's phone to a second phone with both
+   mobile data and internet off, and then use that second phone as a relay. Preserve current
+   production and test app identities and all existing data. A local network/hash alone is not
+   proof of publisher identity: for broader distribution, pin the known signing identity, verify
+   the original artifact, and document safe updates before calling it trusted.
+2. **Individual messages.** Design stable per-device identities and explicit contact verification
+   before claiming a chat is private. Separate public rooms from 1-to-1 end-to-end encrypted
+   messages; use reviewed cryptography and persistent keys, not names, IPs or shared relay codes.
+   Test unauthorized readers, impersonation, blocked contacts, offline recipients, reinstallation
+   and key changes. Retain browser-only public chat as the fallback. Do not ship plaintext
+   messages with a "private" label.
+3. **Forwarding.** Field 4 already forwards live traffic along a manually linked Wi-Fi chain.
+   Next add a durable, bounded store-and-forward queue with stable IDs, expiration, duplicate
+   suppression, and separate queued/relayed/delivered/confirmed states. Test A-B-C with no A-C
+   contact, interrupted links, retry, restart, duplicate paths and reconnect. Messages must not
+   escape their intended audience; private content stays encrypted at the relay. Manual
+   forward-to-contact and automated relaying are distinct features; confirm the desired manual
+   forward behavior before exposing it. Never imply receipt by the recipient from host acceptance.
+4. **Complete mesh, in stages.** After the above works: automatic peer discovery and route
+   recovery, reliable screen-off behavior, battery/range tests, and optional gateway adapters
+   when the Cardputer and radios arrive. Separate the experimental Android package from stable
+   Bugout Kit. No claim of emergency reliability until real-device field tests pass.
+
+Tonight's first small change: make the existing Android download link readily visible in guest
+chat and explain it on the host's invite screen; cover it with the browser test and manual.
+The larger private-message, queue and routing work follows in a dedicated development session.
+Real installation/hopping cannot be certified by simulated tests or by a successful build alone.
