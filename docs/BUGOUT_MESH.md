@@ -366,3 +366,18 @@ Protect a separate P-256 encryption key for later use by the sealed-message
 prototype. Never replace unreadable keys or silently reset damaged threads.
 Check restart, isolation, tamper detection, missing keys, size limits and
 the native interface with synthetic data. Device checks remain deferred.
+
+### Direct one-to-one experiment (separate opt-in Field 5 build)
+
+Use a single direct Wi-Fi connection between two open conversation screens.
+No discovery, router fallback, relay, public-room endpoint or background
+listener. Both sides check the other TLS certificate's P-256 public key
+against the independently verified contact. Use platform TLS 1.3 mutual
+authentication, a fixed port, a short one-shot receive window, bounded
+UTF-8 frames and explicit sends. Report receipt only after the receiver
+stores an encrypted local entry. Keep fresh IDs for duplicate suppression.
+Do not auto-retry an uncertain send. Static signed Nimbus envelopes remain
+a separate experiment for future asynchronous relays. A direct TLS session
+must never be terminated at a relay. Do not expose this path in ordinary
+builds before hardware pairing and Android Keystore checks. Exercise the
+same screen and transport with synthetic identities and loopback sockets.
