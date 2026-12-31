@@ -114,7 +114,16 @@ internal class MeshContactDialog(private val activity: Activity) {
         lateinit var save: Button
         val status = TextView(activity).apply { textSize = 16f }
         val names = TextView(activity).apply { textSize = 16f; setTextIsSelectable(true) }
+        val drafts = MeshDraftDialog(activity, spanish)
+        val threads = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
         fun draw(contacts: List<MeshContactDirectory.Contact>) {
+            threads.removeAllViews()
+            if (BuildConfig.MESH_FIELD5) contacts.forEach { contact ->
+                threads.addView(Button(activity).apply {
+                    text = l("Local drafts: ", "Borradores locales: ") + contact.name
+                    setOnClickListener { drafts.open(own, contact) }
+                })
+            }
             names.text = if (contacts.isEmpty()) l("No contacts saved", "No hay contactos guardados") else
                 contacts.joinToString("\n\n") { it.name + "\n" + fingerprint(it.card) }
         }
@@ -161,11 +170,13 @@ internal class MeshContactDialog(private val activity: Activity) {
         }
         body.addView(status)
         text(l("Saved contact fingerprints (local only)", "Huellas de contactos guardados (solo local)"))
+        body.addView(threads)
         body.addView(names)
         draw(initial)
         val d = AlertDialog.Builder(activity).setTitle(l("Contacts · Field 5 test", "Contactos · prueba Field 5"))
             .setView(scroll).setPositiveButton(l("Close", "Cerrar"), null).create()
         d.setOnDismissListener {
+            drafts.close()
             body.removeView(qr); qr.destroy()
             if (dialog == d) dialog = null
         }
