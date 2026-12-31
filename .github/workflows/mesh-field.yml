@@ -4,7 +4,7 @@ on:
     branches: [codex/mesh-field]
     paths: ['android/**', 'mux/web/**']
   pull_request:
-    branches: [codex/mesh-field, claude/mesh-field-next]
+    branches: [codex/mesh-field, claude/mesh-field-next, claude/mesh-contact-identity]
     paths: ['android/**', 'mux/web/**']
 permissions:
   contents: read
@@ -36,6 +36,6 @@ jobs:
           name: Bugout-Mesh-Field
           path: android/Bugout-Mesh-Field.apk
           retention-days: 14
-      - name: Check relay, room isolation, and contact identity
+      - name: Check relay, room isolation, contact identity, and durable spool
         working-directory: android
-        run: gradle --no-daemon -PmeshField :app:testReleaseUnitTest --tests '*.FieldRoomTest' --tests '*.MeshIdentityTest'
+        run: gradle --no-daemon -PmeshField :app:testReleaseUnitTest --tests '*.FieldRoomTest' --tests '*.MeshIdentityTest' --tests '*.MeshRelaySpoolTest'
